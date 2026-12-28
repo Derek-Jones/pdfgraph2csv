@@ -417,7 +417,7 @@ def without_stray_end(pairs: ScaleTicks) -> LinearMap | None:
     its label's place (2311.12139-014's -80, 4.3 pt in, by which every bar
     read up to 1.4 too high).  None otherwise."""
     ps = sorted(pairs)
-    if len(ps) < _STRAY_MIN or any(not isinstance(v, (int, float)) for _, v in ps):
+    if len(ps) < _STRAY_MIN:
         return None
     for end, rest in ((ps[0], ps[1:]), (ps[-1], ps[:-1])):
         (c0, v0), (c1, v1) = rest[0], rest[-1]

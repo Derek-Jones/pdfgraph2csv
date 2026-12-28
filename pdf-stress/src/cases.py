@@ -828,7 +828,7 @@ def build(a: dict[str, str], seed: int, set_name: str, tol_frac: float = 0.005,
     warnings: list[str] = []
     no_rows = a["kind"] == "rast"
     if no_rows:
-        warnings.append("picture covers")
+        warnings.append("image covers")
     # (the output rules this case relies on: the comparer reports each one
     # it uses as an EXPECTED_LIMIT, so that a change of rule shows as a
     # difference, not noise - SPEC.md section 6)

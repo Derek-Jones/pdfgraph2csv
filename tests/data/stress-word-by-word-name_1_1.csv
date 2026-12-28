@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,box-min,,0,Configuration Ant with a rather long name,-4.9360063058,darkcyan,#0072b2
+1,1,box-q1,,0,Configuration Ant with a rather long name,-3.5614048137,darkcyan,#0072b2
+1,1,box-median,,0,Configuration Ant with a rather long name,-2.6055800394,darkcyan,#0072b2
+1,1,box-q3,,0,Configuration Ant with a rather long name,-1.8609153438,darkcyan,#0072b2
+1,1,box-max,,0,Configuration Ant with a rather long name,-0.0342360324,darkcyan,#0072b2

@@ -599,58 +599,38 @@ def _name_values(rows: list[Row], name: str) -> None:
         r[name] = r.get("value", "")
 
 
+# the columns written only when some row has a value in them
+_AFTER_X = (
+    "x_group",         # a second row of x labels: the name of each bar's group of bars
+    "x_coord_2",       # a second number printed with x, in brackets: "50% (71)", "5032 (166)"
+    "x_printed",       # the number printed at a bar's end, where it is not the measured one
+    "x_top",           # the top axis's values, or the name in a facet strip on top
+    "x_top_group",     # the group named over such strips (DM, MU ... over three each: s10664-022-10192-9-032)
+)
+_AFTER_Y = (
+    "y_right",         # the right axis's values (a series read on both scales), or a side strip's name
+    "y_outer",         # the values of a third y scale, further right
+    "y_base",          # stacked areas: each band's bottom (its own share is y_coord - y_base)
+    "z_coord",         # ternary plots: the third component (bottom, right, left sides)
+)
+_AT_END = (
+    "label",           # text printed beside points (values, names)
+    "axis",            # a graph with a scale on both sides: which one each value is read against
+    "confidence",      # points reconstructed (flattened markers rebuilt): how sure each is
+)
+
+
 def _columns_of(use: ColumnUse, args: argparse.Namespace, info: RunInfo) -> tuple[list[str], str | None]:
     """The columns written for rows that use these columns, and the name
     of the colour-bar value column (None: no such column)."""
-    cols = ["page", "graph", "symbol", "series", "legend_key",
-            "x_coord", "y_coord", "color", "color_hex"]
-    name = None
-    if "value" in use:
-        # heat maps: the value of each tile's (or each point's) colour on
-        # the colour bar, the column named after it
-        name = value_column(use, info.meta, cols)
-        cols.insert(cols.index("y_coord") + 1, name)
-    if "z_coord" in use:
-        # ternary plots: the third component (bottom, right, left sides)
-        cols.insert(cols.index("y_coord") + 1, "z_coord")
-    if "y_base" in use:
-        # stacked areas: each band's bottom (its own share is y_coord - y_base)
-        cols.insert(cols.index("y_coord") + 1, "y_base")
-    # (after x_coord, in order: x_group, x_coord_2, x_printed, x_top,
-    # x_top_group)
-    if "x_top_group" in use:
-        # the group named over a facet strip on top (DM, MU ... over three
-        # strips each: s10664-022-10192-9-032)
-        cols.insert(cols.index("x_coord") + 1, "x_top_group")
-    if "x_top" in use:
-        # the top axis's values (a second scale along the top, or the
-        # name in a facet strip on top): a column of their own
-        cols.insert(cols.index("x_coord") + 1, "x_top")
-    if "x_printed" in use:
-        # the number printed at a bar's end, where it is not the measured one
-        cols.insert(cols.index("x_coord") + 1, "x_printed")
-    if "x_coord_2" in use:
-        # a second number printed with x, in brackets: "50% (71)", "5032 (166)"
-        cols.insert(cols.index("x_coord") + 1, "x_coord_2")
-    if "x_group" in use:
-        # a second row of x labels: the name of each bar's group of bars
-        cols.insert(cols.index("x_coord") + 1, "x_group")
-    if "y_outer" in use:
-        # the values of a third y scale, further right
-        cols.insert(cols.index("y_coord") + 1, "y_outer")
-    if "y_right" in use:
-        # the right axis's values (a series read on both scales) or the
-        # name in a facet strip at the side
-        cols.insert(cols.index("y_coord") + 1, "y_right")
-    if "label" in use:
-        # text printed beside points (values, names): the data labels
-        cols.append("label")
-    if "axis" in use:
-        # a graph with a scale on both sides: which one each value is read against
-        cols.append("axis")
-    if "confidence" in use:
-        # some points reconstructed (flattened markers rebuilt): how sure each is
-        cols.append("confidence")
+    base = ["page", "graph", "symbol", "series", "legend_key", "x_coord", "y_coord", "color", "color_hex"]
+    # heat maps: the value of each tile's (or each point's) colour on the
+    # colour bar, the column named after it
+    name = value_column(use, info.meta, base) if "value" in use else None
+    cols = [*base[:5], "x_coord", *(c for c in _AFTER_X if c in use), "y_coord", *(c for c in _AFTER_Y if c in use)]
+    if name is not None:
+        cols.append(name)
+    cols += ["color", "color_hex", *(c for c in _AT_END if c in use)]
     if args.rotation:
         cols.append("rotation")
     if args.sizesymbol:

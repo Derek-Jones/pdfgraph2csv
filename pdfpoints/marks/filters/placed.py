@@ -19,6 +19,7 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from ...colours import is_grey
 from ...geometry import (
     bbox_of,
     exact_sum,
@@ -293,8 +294,10 @@ def drop_corner_ticks(symbols: list[Symbol], graphs: list[GraphGeometry]) -> lis
         h = s.size / 2
         return min(abs(s.cx - h - qx), abs(s.cx + h - qx)) <= _EDGE_ARM_PT and \
             min(abs(s.cy - h - qy), abs(s.cy + h - qy)) <= _EDGE_ARM_PT
+    # (a coloured one is a marker: a point at the corner itself - pdf-stress
+    # seed 24's 318560fd14e9)
     return [s for s in symbols if not (
-        s.shape == "plus" and (any(
+        s.shape == "plus" and (s.rgb is None or is_grey(s.rgb)) and (any(
             abs(s.cx - cx) <= tol and abs(s.cy - cy) <= tol and _CORNER_PLUS_MIN_TICKS * L <= s.size <= _CORNER_PLUS_MAX_TICKS * L
             for cx, cy, L, tol in corners) or any(reaches(s, *e) for e in fitting(s.size))))]
 

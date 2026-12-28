@@ -140,7 +140,7 @@ def _radial_map(rings: list[Ring], inner: list[tuple[float, Text]], big: float
     distances (three or more).  Returns (scale, [(radius, label value)])
     or None."""
     radii = sorted({round(r.r, 2) for r in rings})
-    nums = [(d, float(v), t.size) for d, t in inner if isinstance((v := t.value), (int, float))]
+    nums = [(d, v, t.size) for d, t in inner if (v := t.value) is not None]
     # (a label stands off its ring by the same amount as the others: the
     # shift that pairs every label with a ring of its own and fits one
     # scale best - not each label's nearest ring, which may be the frame
@@ -168,7 +168,7 @@ def _radial_map(rings: list[Ring], inner: list[tuple[float, Text]], big: float
     pairs: dict[float, float] = dict(best[1]) if best is not None else {}
     pts = sorted(pairs.items())
     if len(pts) < 2 or len({v for _, v in pts}) < 2:
-        pts = sorted((d, float(v)) for d, t in inner if isinstance((v := t.value), (int, float)))
+        pts = sorted((d, v) for d, t in inner if (v := t.value) is not None)
         if len(pts) < 3:
             return None
     m = fit_axis(pts)

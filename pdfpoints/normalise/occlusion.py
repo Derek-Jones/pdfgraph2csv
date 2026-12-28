@@ -295,6 +295,21 @@ _GROUND_EMS = 5.0      # under a plot's ground: five of its sizes or more each w
 _NUMBER_SHOWN = 0.25   # pdf-stress seed 20, 388453fc61be: a number with a quarter of its length shown is read (0.4)
 
 
+_CUT_NAMES_MIN = 3       # three names or more cut alike (35c770c8a0b5: 7)
+_CUT_ALIGNED_PT = 0.5    # their ends in line within 0.5 pt (0.0)
+
+
+def _cut_names(texts: list[Text]) -> set[int]:
+    """The level texts begun left of their clip and ending in it, three or
+    more of one size ending in line: the names up a y axis, too long for
+    the page."""
+    ends: dict[tuple[int, float], list[Text]] = {}
+    for t in texts:
+        if t.clip is not None and t.p0[0] < t.clip[0] < t.p1[0] <= t.clip[2] and abs(t.p1[1] - t.p0[1]) < _CUT_ALIGNED_PT:
+            ends.setdefault((round(t.p1[0] / _CUT_ALIGNED_PT), round(t.size, 1)), []).append(t)
+    return {id(t) for same in ends.values() if len({round(t.p0[1], 1) for t in same}) >= _CUT_NAMES_MIN for t in same}
+
+
 def drop_clipped_texts(texts: list[Text]) -> list[Text]:
     """Text whose middle lies outside its clipping box or the /BBox of the
     form drawing it (by more than 0.5 pt) is not seen: a figure included
@@ -307,6 +322,7 @@ def drop_clipped_texts(texts: list[Text]) -> list[Text]:
     its start outside, all its glyphs seen; a full stop clipped to its own
     dot keeps its start inside (978-3-031-36060-2_2-006's "2.00B")."""
     out = []
+    rows = _cut_names(texts)
 
     def inside(x: float, y: float, c: Box | None) -> bool:
         return c is None or (c[0] - _CLIP_SLACK_PT <= x <= c[2] + _CLIP_SLACK_PT and
@@ -324,7 +340,9 @@ def drop_clipped_texts(texts: list[Text]) -> list[Text]:
         # (or a number's far end, shown past the clip's side: a tick label
         # cut by the page's left edge, "10" of "3e+10" - pdf-stress seed
         # 20's 388453fc61be, base R's first panel)
-        if not has_centre(t) and t.up is not None and parse_number(t.text.strip()) is not None:
+        # (or a name's, one of three or more ending in line, all cut by the
+        # page's left edge: seed 24's 35c770c8a0b5, Octave's lying bars)
+        if not has_centre(t) and t.up is not None and (parse_number(t.text.strip()) is not None or id(t) in rows):
             places += [(a[0] + f * (b[0] - a[0]) + t.up[0] / 2, a[1] + f * (b[1] - a[1]) + t.up[1] / 2)
                        for a, b in ((t.p0, t.p1), (t.p1, t.p0)) for f in (_NUMBER_SHOWN,)]
         clips = (t.clip, t.form_box)

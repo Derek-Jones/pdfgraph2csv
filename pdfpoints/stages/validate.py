@@ -113,9 +113,10 @@ def _unpaired(g: GraphOut, texts: list[Text], used: set[int], cell: bool) -> lis
     """'x: 2 number labels unpaired' for numbers along a scale axis,
     outside the plot, that no axis took."""
     out = []
-    x0, y0, x1, y1 = g["rect"]
+    rect = g["rect"]
     for k in _KEYS:
-        a = g["x"] if k == "x" else g["y"]
+        # (c: the direction across the axis)
+        a, c = (g["x"], 1) if k == "x" else (g["y"], 0)
         m = a["map"]
         if m["kind"] == "nominal" or a.get("shared") or cell:
             continue
@@ -124,17 +125,9 @@ def _unpaired(g: GraphOut, texts: list[Text], used: set[int], cell: bool) -> lis
             if id(t) in used or parse_number(t.text) is None:
                 continue
             b, reach = t.bbox, _UNPAIRED_EMS * t.size
-            if k == "x":
-                below = a["pos"] - reach <= b[3] <= a["pos"] and b[3] <= y0 + 0.5
-                above = a["pos"] <= b[1] <= a["pos"] + reach and b[1] >= y1 - 0.5
-                along = a["lo"] <= (b[0] + b[2]) / 2 <= a["hi"]
-                hit = along and (below if a["pos"] <= (y0 + y1) / 2 else above)
-            else:
-                left = a["pos"] - reach <= b[2] <= a["pos"] and b[2] <= x0 + 0.5
-                right = a["pos"] <= b[0] <= a["pos"] + reach and b[0] >= x1 - 0.5
-                along = a["lo"] <= (b[1] + b[3]) / 2 <= a["hi"]
-                hit = along and (left if a["pos"] <= (x0 + x1) / 2 else right)
-            n += hit
+            before = a["pos"] - reach <= b[c + 2] <= a["pos"] and b[c + 2] <= rect[c] + 0.5
+            after = a["pos"] <= b[c] <= a["pos"] + reach and b[c] >= rect[c + 2] - 0.5
+            n += a["lo"] <= (b[1 - c] + b[3 - c]) / 2 <= a["hi"] and (before if a["pos"] <= (rect[c] + rect[c + 2]) / 2 else after)
         if n >= _UNPAIRED_MIN:
             out.append(f"{k}: {n} number labels unpaired")
     return out
@@ -235,5 +228,6 @@ def _cell_misfits(pno: int, no: int, rows: list[Row]) -> list[str]:
     shown = "; ".join(f"{_short(r['x_coord'])}, {_short(r['y_coord'])}: {t} printed, {r['value']:g} by colour"
                       for r, t in bad[:_MISFITS_SHOWN])
     more = "" if len(bad) <= _MISFITS_SHOWN else f"; and {len(bad) - _MISFITS_SHOWN} more"
-    return [(f"page {pno} graph {no}: {len(bad)} of {cells} cells' printed values differ from the values "
-             f"their colours give on the colour bar ({shown}{more}); the colours' values are written")]
+    differ = "cell differs" if len(bad) == 1 else "cells differ"
+    return [(f"page {pno} graph {no}: {len(bad)} of {cells} values printed within heatmap {differ} from the values "
+             f"inferred from their colour on colour bar legend ({shown}{more}); the colours' values are written")]

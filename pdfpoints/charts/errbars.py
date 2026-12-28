@@ -40,6 +40,7 @@ from ..marks.dashes import written_dashes
 from ..model import Box, ErrorBar, GraphOut, Path, Point, Pt, Shape, Symbol, is_nominal
 from ..outlined_strokes import as_strokes
 from ..spatial import BoxGrid
+from .frame import box_inside_axes
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -221,6 +222,11 @@ _LONG_CLEAR_FRAC = 0.01  # and its ends 1% clear of the plot's edges (0.04)
 _OWNER_CAP_FRAC = 0.25  # a marker owning a bar is a quarter of its caps or bigger
 
 
+def _bar_long(length: float, span: float) -> bool:
+    """Is a stroke as long as an error bar of a plot `span` high may be?"""
+    return BAR_MIN_PT <= length < _BAR_MAX_FRAC * span
+
+
 _OWN_COLOUR = 0.02   # a bar of its marker's colour: channels within 0.02
 
 
@@ -314,7 +320,7 @@ def lone_capped_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callabl
         if id(g) in boxed:
             continue
         gx0, gy0, gx1, gy1 = g["rect"]
-        if not (gx0 <= x <= gx1) or hi - lo < BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * (gy1 - gy0):
+        if not (gx0 <= x <= gx1) or not _bar_long(hi - lo, gy1 - gy0):
             continue
         # (on the plot's side, or its middle outside the plot: a piece
         # of the frame between two ticks - 0802.2306v1-003's gnuplot
@@ -351,7 +357,10 @@ def lone_capped_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callabl
         # 20's ef0089da5799 and 76fe75e5f5c9)
         stroke = p.stroke_rgb
         mine = [s for s in on if s.rgb is not None and stroke is not None and _same_rgb(cast("tuple[float, ...]", s.rgb), stroke)]
-        if len(mine) == 1 and lo < mine[0].cy < hi:
+        # (or two or more of its colour on one spot, a bar each: seed 24's
+        # 1934f96d2483, points drawn twice)
+        if mine and lo < mine[0].cy < hi and all(
+                max(abs(s.cx - mine[0].cx), abs(s.cy - mine[0].cy)) <= _ONE_SPOT_PT for s in mine[1:]):
             continue
         out.append(ErrorBar(shape="errorbar", cx=x, cy=(lo + hi) / 2,
                     size=max(c_lo, c_hi), filled=False,
@@ -360,6 +369,7 @@ def lone_capped_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callabl
     return out
 
 
+_ONE_SPOT_PT = 0.05     # markers on one spot within 0.05 pt (1934f96d2483: 0.0)
 _MARK_MIN_PT = 0.5      # markers counted 0.5 pt at least
 _BAR_TOL_SIZES = 0.15   # a bar through a marker: within 0.15 of its size
 _BAR_TOL_PT = 0.3       # or 0.3 pt
@@ -376,21 +386,6 @@ _IN_TICK_FRAC = 0.03     # a tick from the plot's edge inwards: 3% of the plot o
 _ARM_USUAL = 0.25        # a plus read up to a quarter larger or smaller than the middle one (b40ceda174b6: 0.16)
 _ARM_PT = 0.02           # a stroke as long as the plus, on its middle, within 0.02 pt (0)
 _EDGE_TICK_PT = 0.1      # a stroke ending on the axis line within 0.1 pt, the marker beyond it: a tick
-_CORNER_TICK_FRAC = 0.1  # a plot box run on past its axis lines by corner ticks: a tenth of it at most (97f14f6024ac: 0.01)
-
-
-def _inside_axes(g: GraphOut) -> Box:
-    """The plot box from its axis lines on: a tick at a marker's x, below
-    the x axis line but in a box run on by the corner's tick, is no error
-    bar (pdf-stress seed 21's 97f14f6024ac)."""
-    x0, y0, x1, y1 = g["rect"]
-    xa, ya = g["x"], g["y"]
-    if xa["has_line"] and xa.get("orient") == "x" and y0 < xa["pos"] < y0 + _CORNER_TICK_FRAC * (y1 - y0):
-        y0 = xa["pos"]
-    if ya["has_line"] and ya.get("orient") == "y" and x0 < ya["pos"] < x0 + _CORNER_TICK_FRAC * (x1 - x0):
-        x0 = ya["pos"]
-    return x0, y0, x1, y1
-
 
 def _plus_arms(symbols: list[Symbol]) -> dict[tuple[str, int], set[tuple[float, float, float]]]:
     """The strokes of the plus markers, by direction and place across."""
@@ -497,7 +492,7 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
         g = graph_of(s)
         if g is None:
             continue
-        box = x0, y0, x1, y1 = _inside_axes(g)
+        box = x0, y0, x1, y1 = box_inside_axes(g)
         # (a bar's error bar crosses the middle of its end, along the bar:
         # 2020.01.30.927558.full-023's bars hanging from 0, -026's
         # horizontal bars; measured as a marker of 1 pt there)
@@ -730,7 +725,7 @@ def _capped_runs(pieces: list[Point], cx: float, cy: float, index: SegmentIndex,
         best: tuple[float, int, int] | None = None
         for i, lo, w_lo in los:
             for j, hi, w_hi in his:
-                if j < i or hi - lo < BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height or \
+                if j < i or not _bar_long(hi - lo, height) or \
                         max(w_lo, w_hi) > 2 * min(w_lo, w_hi):
                     continue
                 key = (lo - hi, i, j)
@@ -833,9 +828,6 @@ def _centred_runs(pieces: list[Point], cy: float, height: float) -> list[Point]:
     out = []
     for c in chains:
         lo, hi = c[0][0], c[-1][1]
-        if not (lo - _TOL <= cy <= hi + _TOL) or hi - lo < BAR_MIN_PT or hi - lo >= _BAR_MAX_FRAC * height:
-            continue
-        if abs((lo + hi) / 2 - cy) > _CENTRED_FRAC * (hi - lo):
-            continue
-        out.append((lo, hi))
+        if _bar_long(hi - lo, height) and abs((lo + hi) / 2 - cy) <= _CENTRED_FRAC * (hi - lo):
+            out.append((lo, hi))
     return out

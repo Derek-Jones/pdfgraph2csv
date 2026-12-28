@@ -38,9 +38,9 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, Callable, TypedDict
+from typing import TYPE_CHECKING, Callable, NamedTuple, TypedDict
 
 from ..geometry import (
     ENCLOSE_SLACK_PT,
@@ -58,7 +58,7 @@ from ..geometry import (
 from ..graphs.nongraphs import axis_label_ids, axis_labels, text_boxes
 from ..marks.symbols import symbol_signature
 from ..model import Box, GraphOut, Legend, Point, Pt, Symbol, Text, text_copy
-from ..spatial import BoxGrid, SortedIndex
+from ..spatial import BoxGrid, PointGrid, SortedIndex
 from ..typing_compat import Required
 
 if TYPE_CHECKING:
@@ -104,25 +104,41 @@ def _in_bar(box: Box, s: Symbol) -> bool:
 _BAR_BOX_PT = 0.5  # a box is a bar's: its sides within 0.5 pt of the bar's (phd-thesis-048)
 
 
-_Cells = tuple[float, dict[tuple[int, int], list[tuple[float, float, float]]]]
+_BAR_END_PT = 0.5         # a box on a bar's top or end: within 0.5 pt
 
 
-def _cells(marks: list[tuple[float, float, float]], reach: Pt | None = None) -> _Cells:
-    """Marks (x, y, size) filed in square cells as wide as `reach` (by
-    default a bar end's reach, _BAR_END_PT)."""
-    c = max(_BAR_END_PT if reach is None else reach, 1e-6)
-    grid: dict[tuple[int, int], list[tuple[float, float, float]]] = {}
-    for m in marks:
-        grid.setdefault((int(m[0] // c), int(m[1] // c)), []).append(m)
-    return c, grid
+class _Spot(NamedTuple):
+    """A mark's place and size."""
+    x: float
+    y: float
+    size: float
 
 
-def _near_marks(cells: _Cells, x: float, y: float) -> list[tuple[float, float, float]]:
-    """The filed marks in the cell of (x, y) and the eight round it: every
-    mark within `reach` of it each way, and some further."""
-    c, grid = cells
-    i, j = int(x // c), int(y // c)
-    return [m for di in (-1, 0, 1) for dj in (-1, 0, 1) for m in grid.get((i + di, j + dj), ())]
+class _Spots:
+    """Marks filed in square cells as wide as `reach` (by default a bar
+    end's reach, _BAR_END_PT)."""
+
+    def __init__(self, spots: list[_Spot], reach: Pt = _BAR_END_PT) -> None:
+        self.grid: PointGrid[_Spot] = PointGrid(max(reach, 1e-6))
+        for m in spots:
+            self.grid.add(m, m.x, m.y)
+
+    @classmethod
+    def tiles(cls, spots: list[_Spot]) -> _Spots:
+        """Heat-map tiles, filed to be found from within a quarter of each."""
+        return cls(spots, max((m.size / 4 for m in spots), default=_BAR_END_PT))
+
+    def __bool__(self) -> bool:
+        return bool(self.grid.cells)
+
+    def near(self, b: Box) -> Iterator[_Spot]:
+        """The marks within `reach` of box b's middle, each way, and some
+        further."""
+        return self.grid.near(mid_x(b), mid_y(b))
+
+    def tile_round(self, b: Box) -> float:
+        """The size of a tile box b is centred in, within a quarter of it; or 0."""
+        return next((m.size for m in self.near(b) if abs(mid_x(b) - m.x) <= m.size / 4 and abs(mid_y(b) - m.y) <= m.size / 4), 0.0)
 
 
 def _bar_box(s: Symbol) -> Box | None:
@@ -507,7 +523,6 @@ _LABEL_MAX_TICK = 1.29    # and at most 1.29 times it (2403.05812v1-008: model n
 _NOTE_BOX_FRAC = 0.5      # a note box is under half the graph
 _BACKING_EMS = 1.0        # a label's own backing box: within a font size of it each way (ARTEAGA_PhD-056)
 _PLOT_BOX_PT = 1.5        # a plot's own box: each side within 1.5 pt of its graph's (ARTEAGA_PhD-056)
-_BAR_END_PT = 0.5         # a box on a bar's top or end: within 0.5 pt
 _LABEL_CELL_PT = 10.0     # marks filed in cells of 10 pt or their size
 _NUMERIC_REACH_EMS = 0.8  # a numeric label within 0.8 of a font size of its point
 _TEXT_REACH_EMS = 1.5     # a text label within 1.5
@@ -551,22 +566,10 @@ def split_run_values(texts: list[Text]) -> list[Text]:
     return texts if out is None else out
 
 
-_TILE_LABEL_FRAC = 0.85  # a number centred in a heat-map tile: its font up to 0.85 of the tile (2604.07769v1-006; 3030207.3030221-007: 5.75 pt in 7.0 pt cells)
+_TILE_LABEL_FRAC = 0.85  # a number centred in a heat-map tile: its font up to 0.85 of the tile, larger perhaps than the tick labels (2604.07769v1-006: 7 pt by names of 5.5; 3030207.3030221-007: 5.75 pt in 7.0 pt cells)
 
 
-def _in_tile_most(ln: LabelLine, tiles: list[tuple[float, float, float]]) -> float:
-    """The largest size of a data label centred in a heat-map tile (within
-    a quarter of the tile): 0.85 of the tile's size - a cell's value may be
-    set larger than the tick labels (2604.07769v1-006's 7 pt values by
-    5.5 pt row and column names); 0 when in no tile."""
-    cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
-    for x, y, sz in tiles:
-        if abs(cx - x) <= sz / 4 and abs(cy - y) <= sz / 4:
-            return _TILE_LABEL_FRAC * sz
-    return 0.0
-
-
-def _tile_row(ln: LabelLine, tiles: list[tuple[float, float, float]]) -> float:
+def _tile_row(ln: LabelLine, tiles: _Spots) -> float:
     """The tiles' size when every piece of a line is a number centred in a
     heat-map tile (within a quarter of it): a row of cell values run
     together, split cell by cell below (2610.03095v1-019's rows of ten
@@ -577,11 +580,9 @@ def _tile_row(ln: LabelLine, tiles: list[tuple[float, float, float]]) -> float:
     for t in ln["items"]:
         if not _NUMERIC.fullmatch(t.text.strip()):
             return 0.0
-        cx, cy = mid_x(t.bbox), mid_y(t.bbox)
-        hit = next(((x, y, sz) for x, y, sz in tiles if abs(cx - x) <= sz / 4 and abs(cy - y) <= sz / 4), None)
-        if hit is None:
+        size = tiles.tile_round(t.bbox)
+        if not size:
             return 0.0
-        size = hit[2]
     return size
 
 
@@ -669,9 +670,9 @@ def _axes_own(graphs: list[GraphOut], texts: list[Text]) -> set[int]:
 
 
 def _note_boxes(symbols: list[Symbol], is_marker: Callable[[Symbol], bool], boxes: list[Box],
-                graphs: list[GraphOut]) -> tuple[list[tuple[float, float, float]], list[Symbol], list[Box]]:
+                graphs: list[GraphOut]) -> tuple[_Spots, list[Symbol], list[Box]]:
     """The boxes of the page that may hold a note, less those that are bars,
-    markers, tiles, plots and panels; and the heat-map tiles (x, y, size)."""
+    markers, tiles, plots and panels; and the heat-map tiles."""
     # note boxes: not bars (a bar's value is often printed inside it) and
     # not square markers (charts print a point's id inside its marker)
     bar_tops = [(s.cx, s.cy) for s in symbols if s.shape == "bar" and not s.horizontal]
@@ -680,14 +681,12 @@ def _note_boxes(symbols: list[Symbol], is_marker: Callable[[Symbol], bool], boxe
     # (and heat-map tiles: a cell's value printed in it, 2308.04785-006)
     # (a tile by its larger side: 3030207.3030221-007's cells 6.1 pt wide,
     # 7.1 high, each red one with its number in it)
-    marker_boxes = [(s.cx, s.cy, max(s.size, (s.w or 0.0), (s.h or 0.0)) if s.shape == "tile" else s.size)
-                    for s in symbols if s.shape in ("square", "tile") and is_marker(s)]
-    tiles = [(x, y, sz) for (x, y, sz), s in zip(marker_boxes, (s for s in symbols
-             if s.shape in ("square", "tile") and is_marker(s))) if s.shape == "tile"]
+    squares = [s for s in symbols if s.shape in ("square", "tile") and is_marker(s)]
+    tiles = [_Spot(s.cx, s.cy, max(s.size, (s.w or 0.0), (s.h or 0.0))) for s in squares if s.shape == "tile"]
     # (the marks filed by place, so that each box meets those near it only:
     # 25 000 square markers against 25 000 boxes, two such tests, took over
     # a minute - pdf-stress bundle of 2026-12-15, seed 4, 1897c3b50559)
-    marker_cells = _cells(marker_boxes)
+    marker_spots = _Spots([*tiles, *(_Spot(s.cx, s.cy, s.size) for s in squares if s.shape != "tile")])
     bar_syms = [s for s in symbols if s.shape == "bar" and s.base is not None]
     small_boxes = [b for b in boxes if any(rect_area(b) < _NOTE_BOX_FRAC * rect_area(g["rect"]) for g in graphs)
                    and not any(abs(mid_x(b) - x) < _BAR_END_PT and
@@ -696,7 +695,7 @@ def _note_boxes(symbols: list[Symbol], is_marker: Callable[[Symbol], bool], boxe
                                min(abs(b[2] - x), abs(b[0] - x)) < _BAR_END_PT for x, y in bar_ends)
                    and not any(abs(mid_x(b) - x) < _BAR_END_PT and abs(mid_y(b) - y) < _BAR_END_PT
                                and abs(max(width(b), height(b)) - sz) < 1.0
-                               for x, y, sz in _near_marks(marker_cells, mid_x(b), mid_y(b)))
+                               for x, y, sz in marker_spots.near(b))
                    and not any(_band(b, g["rect"]) for g in graphs)
                    # (nor a figure's frame round a whole plot: 3674805.3686691-005's
                    # second chart, its bars' values 51, 20, 20 inside it)
@@ -711,21 +710,20 @@ def _note_boxes(symbols: list[Symbol], is_marker: Callable[[Symbol], bool], boxe
                    # bar, "180 (1)" inside at its end)
                    and not any(abs(b[0] - g["rect"][0]) <= _BAR_END_PT and abs(b[1] - g["rect"][1]) <= _BAR_END_PT
                                and abs(b[3] - g["rect"][3]) <= _BAR_END_PT for g in graphs)]
-    return tiles, bar_syms, small_boxes
+    return _Spots.tiles(tiles), bar_syms, small_boxes
 
 
-def _swatches(tiles: list[tuple[float, float, float]], bar_syms: list[Symbol], boxes: list[Box]) -> list[Box]:
+def _swatches(tiles: _Spots, bar_syms: list[Symbol], boxes: list[Box]) -> list[Box]:
     """The boxes that are a legend's swatches, no bar's and no tile's."""
     # (a short bar is no swatch: phd-thesis-048's bars of 9.6 pt, their
     # values "764 (2)" printed at their ends)
     # (nor is a heat map's tile: each cell's value starts just right of the
     # tile before it - 2610.03095v1-019's 8 pt cells, 4 pt values)
-    tile_cells = _cells(tiles, max((sz / 4 for _x, _y, sz in tiles), default=_BAR_END_PT))
     bar_boxes = SortedIndex([q for s in bar_syms if (q := _bar_box(s)) is not None], key=lambda q: q[0])
     swatches = [b for b in boxes if not any(same_box(b, q, _BAR_BOX_PT) for q in bar_boxes.between(b[0] - 2 * _BAR_BOX_PT, b[0] + 2 * _BAR_BOX_PT)) and
                 not any(abs(mid_x(b) - x) <= sz / 4 and abs(mid_y(b) - y) <= sz / 4 and
                         abs(max(width(b), height(b)) - sz) <= sz / 4
-                        for x, y, sz in _near_marks(tile_cells, mid_x(b), mid_y(b)))]
+                        for x, y, sz in tiles.near(b))]
     return swatches
 
 
@@ -776,7 +774,7 @@ def _ranked(near: list[int], ln: LabelLine, symbols: list[Symbol], keys: dict[in
     return ranked
 
 
-def _place(queue: list[LabelLine], grid: BoxGrid[int], symbols: list[Symbol], tiles: list[tuple[float, float, float]],
+def _place(queue: list[LabelLine], grid: BoxGrid[int], symbols: list[Symbol], tiles: _Spots,
            got: dict[int, list[LabelLine]], bar_marks: list[int], graphs: list[GraphOut], marks: list[int], page: Page,
            keys: dict[int, str]) -> list[tuple[LabelLine, list[tuple[float, int]]]]:
     """Give each label line of `queue` its mark: into `got`.  Returned: the
@@ -911,8 +909,7 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         txt, em = ln["text"], ln["size"]
         in_tiles = _tile_row(ln, tiles)
         if (len(txt) > MAX_CHARS or len(txt.split()) > MAX_WORDS) and not in_tiles or \
-                not least <= em <= max(most, _in_tile_most(ln, tiles),
-                                       _TILE_LABEL_FRAC * in_tiles):
+                not least <= em <= max(most, _TILE_LABEL_FRAC * max(in_tiles, tiles.tile_round(ln["bbox"]))):
             continue
         if any(id(t) in own for t in ln["items"]) or "=" in txt or ":" in txt:
             continue

@@ -56,6 +56,23 @@ def frame_of(graph: GraphOut, lying: bool) -> Frame:
         Frame(graph["rect"], graph["x"], graph["y"], False)
 
 
+_CORNER_TICK_FRAC = 0.1  # a plot box run on past its axis lines by corner ticks: a tenth of it at most (97f14f6024ac: 0.01)
+
+
+def box_inside_axes(g: GraphOut) -> Box:
+    """The plot box from its axis lines on, where it begins at the ends of
+    the ticks at its corner (pdf-stress seed 21's 97f14f6024ac: a tick at a
+    marker's x, below the x axis line, is no error bar; matplotlib's bar's
+    box is 3.5 pt wider)."""
+    x0, y0, x1, y1 = g["rect"]
+    xa, ya = g["x"], g["y"]
+    if xa["has_line"] and xa["orient"] == "x" and y0 < xa["pos"] < y0 + _CORNER_TICK_FRAC * (y1 - y0):
+        y0 = xa["pos"]
+    if ya["has_line"] and ya["orient"] == "y" and x0 < ya["pos"] < x0 + _CORNER_TICK_FRAC * (x1 - x0):
+        x0 = ya["pos"]
+    return x0, y0, x1, y1
+
+
 def lies(graph: GraphOut) -> bool:
     """Are the graph's categories up its y axis and its values along x?"""
     return is_nominal(graph["y"]) and not is_nominal(graph["x"])

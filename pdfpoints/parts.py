@@ -50,8 +50,6 @@ from typing import TYPE_CHECKING, TypeVar, cast
 from .geometry import (
     bbox_of,
     median,
-    on_box_outline,
-    outline_corners,
     rect_of,
     union_box,
     vertices,
@@ -78,23 +76,8 @@ _LIGHT_MAX = 0.995     # and not white
 _B = TypeVar("_B", bound=tuple[float, ...])   # a box, perhaps with more fields after
 
 def upright_rect(sp: Subpath) -> Box | None:
-    """(x0, y0, x1, y1) of a subpath that is an upright rectangle (3 or 4
-    straight segments, two x and two y values to 0.001 pt), else None."""
-    segs = sp.segs
-    if len(segs) < 3 or any(s[0] != "l" for s in segs):
-        return None
-    pts = [sp.start] + [s[-1] for s in segs]
-    if len(segs) > 4:
-        # (started partway along a side: madsk-mysql-on-itanium-020)
-        if not on_box_outline(pts, 0.001):
-            return None
-        pts = outline_corners(pts, 0.001)
-        if len(pts) != 4:
-            return None
-    xs, ys = sorted({round(q[0], 3) for q in pts}), sorted({round(q[1], 3) for q in pts})
-    if len(xs) != 2 or len(ys) != 2:
-        return None
-    return xs[0], ys[0], xs[1], ys[1]
+    """The rectangle a subpath traces, to 0.001 pt."""
+    return rect_of(sp, 3)
 
 
 class Parts:

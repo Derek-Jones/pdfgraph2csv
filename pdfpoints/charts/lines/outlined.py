@@ -5,6 +5,7 @@ runs of one path, pieces sliced as one outline (trace_centre).
 from __future__ import annotations
 
 import bisect
+import itertools
 import math
 from collections.abc import Sequence
 from typing import Callable
@@ -288,14 +289,14 @@ _RIBBON_CAP_TRIES = 3     # round-capped: the 3 pairs of turns back farthest apa
 def _near_on(q: Point, side: list[Point]) -> tuple[float, Point, float]:
     """(distance, nearest point, position: segment index plus fraction) of
     point q to polyline `side`."""
-    best = (math.inf, side[0], 0.0)
-    for k, (a, b) in enumerate(zip(side, side[1:])):
-        c = nearest_on_segment(q, a, b)
-        d = math.dist(q, c)
-        if d < best[0]:
-            L = math.dist(a, b)
-            best = (d, c, k + (math.dist(a, c) / L if L else 0.0))
-    return best
+    near = [nearest_on_segment(q, a, b) for a, b in zip(side, side[1:])]
+    if not near:
+        return math.inf, side[0], 0.0
+    far = list(map(math.dist, itertools.repeat(q), near))
+    d = min(far)
+    k = far.index(d)
+    long = math.dist(side[k], side[k + 1])
+    return d, near[k], k + (math.dist(side[k], near[k]) / long if long else 0.0)
 
 
 def _ribbon(pts: Sequence[Point], width: float, tries: int = 1) -> list[Point] | None:
@@ -587,6 +588,20 @@ def trace_centre(edges: list[tuple[Point, Point]], box: Box, width: float) -> li
     too few slices chain up, even with the slices that cross the shape
     more than once taken run by run (_trace)."""
     return _trace(edges, box, width, by_runs=False) or _trace(edges, box, width, by_runs=True)
+
+
+def centre_across(q: Sequence[Point], box: Box, thick: float, width: float) -> list[Point]:
+    """The centre line, left to right, of a thin outline q running along x
+    (`thick`: its own width, `width`: the line's): traced, or from the
+    middle of its left end to that of its right end."""
+    ends = []
+    for side in (box[0], box[2]):
+        near = [v for v in q if abs(v[0] - side) <= width / 2]
+        ends.append((exact_sum(v[0] for v in near) / len(near), exact_sum(v[1] for v in near) / len(near)))
+    line = trace_centre(list(zip(q, [*q[1:], q[0]])), box, thick) or []
+    if line and line[0][0] > line[-1][0]:
+        line.reverse()
+    return [ends[0], *(v for v in line if ends[0][0] < v[0] < ends[1][0]), ends[1]]
 
 
 def _trace(edges: list[tuple[Point, Point]], box: Box, width: float, by_runs: bool) -> list[Point] | None:

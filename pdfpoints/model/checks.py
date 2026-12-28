@@ -14,7 +14,7 @@ from typing import (
     get_args,
 )
 
-from .axes import AnyAxis, Axis
+from .axes import AnyAxis, Axis, FuncMap, LinearMap, LogMap, NominalMap, PiecewiseMap
 from .basic import CHECKING, QUARTERS, SHAPES, DrawStyle, Orient, Side
 from .drawing import Drawn, Path, Poly, Segs, Subpath
 from .graphs import GRAPH_RECORDS, GraphGeometry, GraphOut
@@ -50,7 +50,7 @@ def _tokens(text: str) -> list[str]:
 def _value_check(text: str) -> Callable[[Any], bool]:
     """A test of a value against a declared type, from its annotation text
     ("Required[Box]", "RGB | None", "list[Point]", "dict[str, Any]", ...).
-    Numbers: an int is a float (as for type checkers); a bool an int."""
+    Numbers: an int is a float (as for type checkers); a bool is neither."""
     toks = _tokens(text)
     pos = 0
 
@@ -105,7 +105,7 @@ def _between(lo: float, hi: float = math.inf, *, above: bool = False, whole: boo
     """A test for a number from `lo` (or over it, `above`) to `hi`, so not
     for one that is no number (NaN)."""
     kinds = int if whole else (int, float)
-    return lambda v: isinstance(v, kinds) and (lo < v if above else lo <= v) and v <= hi
+    return lambda v: isinstance(v, kinds) and not isinstance(v, bool) and (lo < v if above else lo <= v) and v <= hi
 
 
 # The facts of basic.py told by name: ranges of numbers, sets of words
@@ -113,6 +113,28 @@ _NAMED_FACTS: dict[str, Callable[[Any], bool]] = {
     "Size": _between(0.0, above=True), "Extent": _between(0.0), "Share": _between(0.0, 1.0),
     "Count": _between(0, whole=True), "DrawStep": _between(-1, whole=True),
     "Orient": lambda v: v in get_args(Orient), "Turn": lambda v: v in QUARTERS, "Side": lambda v: v in get_args(Side), "Shape": lambda v: v in SHAPES}
+
+
+# Names for types made of others (model/labels.py, model/graphs.py)
+_ALIASES = {"NumberLabel": "tuple[tuple[float, float], Label]", "NameLabel": "tuple[tuple[float, str], Label]",
+            "Labelled": "NumberLabel | NameLabel", "TimelineEvent": "tuple[float, float, float, str, int, RGB | None]"}
+
+# The kinds of an axis's map that each name for its type allows
+_MAPS = {"LinearMap": ("linear",), "LogMap": ("log",), "NominalMap": ("nominal",), "PiecewiseMap": ("piecewise",), "FuncMap": ("func",),
+         "ScaleMap": ("linear", "log", "piecewise", "func"), "AxisMap": ("linear", "log", "nominal", "piecewise", "func")}
+_MAP_TYPES: dict[str, type] = {"linear": LinearMap, "log": LogMap, "nominal": NominalMap, "piecewise": PiecewiseMap, "func": FuncMap}
+_MAP_CHECKS: dict[str, dict[str, Callable[[Any], bool]]] = {}
+
+
+def _is_map(v: Mapping[str, Any]) -> bool:
+    """Has an axis's map the keys its kind must have (a piecewise one its
+    pieces, a function's its parameters), each of its declared type?"""
+    kind = v["kind"]
+    got = _MAP_CHECKS.get(kind)
+    if got is None:
+        got = _MAP_CHECKS[kind] = {k: _value_check(getattr(a, "__forward_arg__", None) or str(a))
+                                   for k, a in _MAP_TYPES[kind].__annotations__.items() if k != "kind"}
+    return _required(_MAP_TYPES[kind]) <= set(v) and all(k == "kind" or k in got and got[k](x) for k, x in v.items())
 
 
 def _is_box(v: Any) -> bool:
@@ -127,13 +149,15 @@ def _is_rgb(v: Any) -> bool:
 
 def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str) -> Callable[[Any], bool]:
     def num(v: Any) -> bool:
-        return isinstance(v, (int, float))
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
     if name in ("Required", "Final"):
         a = args[0]
         assert a is not None
         return a
     if name in _NAMED_FACTS:
         return _NAMED_FACTS[name]
+    if name in _ALIASES:
+        return _value_check(_ALIASES[name])
     if name == "Box":
         return _is_box
     if name == "RGB":
@@ -143,7 +167,7 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, tuple) and len(v) == n and all(num(x) for x in v)
     simple: dict[str, Callable[[Any], bool]] = {
         "Any": lambda v: True, "None": lambda v: v is None, "float": num,
-        "int": lambda v: isinstance(v, int), "bool": lambda v: isinstance(v, bool),
+        "int": lambda v: isinstance(v, int) and not isinstance(v, bool), "bool": lambda v: isinstance(v, bool),
         "str": lambda v: isinstance(v, str), "bytes": lambda v: isinstance(v, bytes)}
     if name in simple and not args:
         return simple[name]
@@ -173,18 +197,6 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, dict) and all(kc(k) and vc(x) for k, x in _items(list(v.items())))
     if name == "DrawStyle":
         return lambda v: isinstance(v, DrawStyle)
-    if name == "Labelled":
-        return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
-            and isinstance(v[1], (Text, Blob))
-    if name == "NumberLabel":
-        return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
-            and num(v[0][1]) and isinstance(v[1], (Text, Blob))
-    if name == "NameLabel":
-        return lambda v: isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], tuple) and len(v[0]) == 2 \
-            and isinstance(v[0][1], str) and isinstance(v[1], (Text, Blob))
-    if name == "TimelineEvent":
-        return lambda v: isinstance(v, tuple) and len(v) == 6 and all(num(x) for x in v[:3]) and \
-            isinstance(v[3], str) and isinstance(v[4], int)
     if name == "Ticks":
         return lambda v: (isinstance(v, ScaleTicks) and all(num(x) for _, x in _items(v))) or \
             (isinstance(v, NameTicks) and all(isinstance(x, str) for _, x in _items(v)))
@@ -195,12 +207,8 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, tuple) and (
             (line and len(v) == 2 and v[0] == "l" and pt(v[1])) or
             (curve and len(v) == 4 and v[0] == "c" and all(pt(q) for q in v[1:])))
-    if name in ("AxisMap", "ScaleMap", "LinearMap", "LogMap", "NominalMap", "PiecewiseMap", "FuncMap"):
-        map_kinds = {"AxisMap": ("linear", "log", "nominal", "piecewise", "func"),
-                     "ScaleMap": ("linear", "log", "piecewise", "func"), "LinearMap": ("linear",),
-                     "LogMap": ("log",), "NominalMap": ("nominal",), "PiecewiseMap": ("piecewise",),
-                     "FuncMap": ("func",)}[name]
-        return lambda v: isinstance(v, dict) and v.get("kind") in map_kinds and num(v.get("a")) and num(v.get("b"))
+    if name in _MAPS:
+        return lambda v: isinstance(v, dict) and v.get("kind") in _MAPS[name] and _is_map(v)
     if name == "Segs":
         return lambda v: isinstance(v, Segs)
     if name == "Poly":

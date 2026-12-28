@@ -123,7 +123,7 @@ class Normaliser:
 
     __slots__ = ("name", "run", "why")
 
-    def __init__(self, name: str, run: Callable[..., Any], why: str) -> None:
+    def __init__(self, name: str, run: Callable[[Drawing], None], why: str) -> None:
         self.name = name
         self.run = run
         self.why = why
@@ -310,30 +310,6 @@ def _fill_stroke(d: Drawing) -> None:
     d.text_parts -= {(p.idx, 0) for p, q in zip(d.it.paths, before) if p is not q}
 
 
-def _bold_letters(d: Drawing) -> None:
-    d.it.paths = bold_letters(d.it.paths)
-
-
-def _stroked_dots(d: Drawing) -> None:
-    d.it.paths = stroked_dots(d.it.paths)
-
-
-def _hatched_bars(d: Drawing) -> None:
-    d.it.paths = hatched_bars(d.it.paths)
-
-
-def _dotted_rules(d: Drawing) -> None:
-    d.it.paths = dotted_rules(d.it.paths)
-
-
-def _point_strokes(d: Drawing) -> None:
-    d.it.paths = point_strokes(d.it.paths)
-
-
-def _skylines(d: Drawing) -> None:
-    d.it.paths = split_skylines(d.it.paths)
-
-
 def _merge_words(d: Drawing) -> None:
     marks = scattered_marks(d.it.texts)
     set_texts, outlined = exponents_of_text([t for t in d.it.texts if id(t) not in marks], d.outlined)
@@ -377,6 +353,13 @@ def _vector_minus(d: Drawing) -> None:
     attach_vector_minus(d.words, d.it.paths)
 
 
+def _on_paths(step: Callable[[list[Path]], list[Path]]) -> Callable[[Drawing], None]:
+    """A step that rewrites the paths alone, as one of the drawing."""
+    def run(d: Drawing) -> None:
+        d.it.paths = step(d.it.paths)
+    return run
+
+
 def _dashed_dates(d: Drawing) -> None:
     d.words[:] = join_dashed_dates(d.words, d.it.paths)
 
@@ -400,19 +383,19 @@ NORMALISERS: list[Normaliser] = [
                "a run of tiny stroked circles, each moved on evenly by under a third of its size, is one line through their middles"),
     Normaliser("pen_lines", _pen_lines,
                "filled outlines of a square pen dragged from point to point, each beginning where the last ended, are one line; the three slivers of an outlined arrow are strokes"),
-    Normaliser("dotted_rules", _dotted_rules,
+    Normaliser("dotted_rules", _on_paths(dotted_rules),
                "a path of twenty small squares or more, evenly spaced on one line, is a dotted stroke"),
-    Normaliser("point_strokes", _point_strokes,
+    Normaliser("point_strokes", _on_paths(point_strokes),
                "ten or more round-capped strokes of no length, 1.4 pt wide or more, are filled circles: a scatter plot's points"),
-    Normaliser("hatched_bars", _hatched_bars,
+    Normaliser("hatched_bars", _on_paths(hatched_bars),
                "slivers of hatching drawn in outlined white bars are their fill, not marks"),
     Normaliser("strip_discs", _strip_discs,
                "a fan of thin triangles, or rows of pixels, filling a disc is one filled circle"),
     Normaliser("break_marks", _break_marks,
                "axis-break wiggles, known before glyphs are read (they are none)"),
-    Normaliser("bold_letters", _bold_letters,
+    Normaliser("bold_letters", _on_paths(bold_letters),
                "letters drawn as outlines, filled and then stroked in their colour, are their fills"),
-    Normaliser("stroked_dots", _stroked_dots,
+    Normaliser("stroked_dots", _on_paths(stroked_dots),
                "a stroke under 1 pt between outlined digits, at their foot, is a decimal point"),
     Normaliser("outlined_text", _outlined_text,
                "filled glyph outlines read as text: numbers by shape, other words kept unread"),
@@ -420,7 +403,7 @@ NORMALISERS: list[Normaliser] = [
                "a shape filled, then stroked as a separate path of the same outline, is one path; two filled bars crossed in a plus are two strokes"),
     Normaliser("half_markers", _half_markers,
                "a marker drawn as two halves, one filled, the other open or in another colour, is one marker"),
-    Normaliser("skylines", _skylines,
+    Normaliser("skylines", _on_paths(split_skylines),
                "a row of bars drawn as one outline from a common foot is a rectangle per bar"),
     Normaliser("words", _merge_words, "glyph runs merged into words and labels"),
     Normaliser("cut_numbers", _cut_numbers, "a number cut off by the page's side after its point is no value"),

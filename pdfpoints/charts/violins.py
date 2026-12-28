@@ -165,8 +165,7 @@ def _by_outline(ups: list[_Upright], outlines: list[Box]) -> dict[Box, list[_Upr
         # 2355585.2355594-022's dashed line at 1.00 - slivers of a reference
         # line laid over the violins - dark red where it crosses them - are
         # no part of them)
-        ref = _ink(max(grp, key=lambda u: (round(u[3], 2), u[2] - u[1])))
-        grp = [u for u in grp if max(abs(a - b) for a, b in zip(_ink(u), ref)) <= _VIOLIN_EDGE_PT]
+        grp = _of_one_ink(grp)
         if not grp or max(u[2] - u[1] for u in grp) < _VIOLIN_MIN_PT:
             continue            # (specks alone - slivers - make no violin)
         gx = exact_sum(u[0] for u in grp) / len(grp)
@@ -185,11 +184,16 @@ def _by_outline(ups: list[_Upright], outlines: list[Box]) -> dict[Box, list[_Upr
     return by_box
 
 
+def _of_one_ink(grp: list[_Upright]) -> list[_Upright]:
+    """The strokes in the colour of the widest (the longest of those)."""
+    ref = _ink(max(grp, key=lambda u: (round(u[3], 2), u[2] - u[1])))
+    return [u for u in grp if max(abs(a - b) for a, b in zip(_ink(u), ref)) <= _VIOLIN_EDGE_PT]
+
+
 def _add_violin(grp: list[_Upright], box: Box, polygons: set[Box], lone: bool,
                 levels: list[tuple[float, float, float, float, Path]], out: list[BoxPoints]) -> None:
     """Add the violin with outline `box` and strokes `grp`, if it is one."""
-    ref = _ink(max(grp, key=lambda u: (round(u[3], 2), u[2] - u[1])))
-    grp = [u for u in grp if max(abs(a - b) for a, b in zip(_ink(u), ref)) <= _VIOLIN_EDGE_PT]
+    grp = _of_one_ink(grp)
     # (the commonest width is the whisker's: slivers 0.2 pt wide, where
     # pieces overlap, are no measure)
     widths = collections.Counter(round(u[3], 2) for u in grp)

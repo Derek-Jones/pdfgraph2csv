@@ -261,7 +261,7 @@ shares stays at the top of the package:
 
 | Package | Holds |
 |---|---|
-| `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`; pictures read as pixels and colour strips (`images`); `memory`; `page_cache`, drawn pages kept for running the same PDFs again (`PDFPOINTS_PAGE_CACHE`). |
+| `read/` | Opening the PDF and drawing a page: `document`, `tokenizer`, `interpreter`, `fonts`, `code_map`; pictures read as pixels and colour strips (`images`); `memory`; `page_cache`, drawn pages kept for running the same PDFs again (`PDFPOINTS_PAGE_CACHE`). |
 | `producers/` | The programs that write PDFs: what the file records (`recorded`), a guess from the drawing style (`styles`), and the producer profiles measured by pdf-habits.sh (`profiles`, `pdf-habits.json`): accuracy, invisible copies, point loss. |
 | `text/` | Text items and words (`items`), tick labels (`labels`), glyph outlines read as text (`outlined_text/`: the stage, with `glyphs`, `words`, `digits`, `blobs`, and `records`, the parts, glyphs and readings they pass), titles (`titles`) and captions (`captions`), group labels (`grouplabels`), and the normalisation stage (`normalise`, with `occlusion`). |
 | `axes/` | Finding axes (see `axes/README.md`). |
@@ -333,6 +333,7 @@ shares stays at the top of the package:
 | `normalise/accents.py` | Accents and degree signs set as texts of their own, joined to their letters. |
 | `normalise/drawn_numbers.py` | Numbers partly drawn as paths: stacked fractions, minus signs drawn as dashes, dates split by dashes. |
 | `normalise/fill_stroke.py` | A shape filled and stroked as two paths becomes one. |
+| `normalise/runs.py` | The finder of lines drawn piece by piece: runs of small shapes, each following the last; used by `brush`, `pen` and `dotted_rules`. |
 | `normalise/discs.py` | Discs drawn as fans of triangles or as rows of pixels become filled circles. |
 | `text/items.py` | The word pattern and `is_number`, used by every stage. |
 | `letterforms.py`, `letter_shapes.txt` | Letters known by the area, centre and moments of their outlines, and the numbers of some fifty fonts they are compared with (a text file made by `tests/make_letter_templates.py`, read when a page first has letters drawn as outlines or a font with a lost map). |

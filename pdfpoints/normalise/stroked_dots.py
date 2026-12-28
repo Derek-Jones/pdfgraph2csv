@@ -8,8 +8,8 @@ stop (not marked rebuilt: glyphs are looked for among drawn paths only).
 
 from __future__ import annotations
 
-from ..geometry import subpath_bbox
-from ..model import Path, Seg, Segs, Subpath
+from ..geometry import rect_outline, subpath_bbox
+from ..model import Path
 
 _DOT_MAX_PT = 1.0     # a dot stroke under 1 pt long (0.7)
 _GLYPH_MIN_PT = 3.0   # beside glyphs 3 pt tall or more (5.6)
@@ -32,12 +32,6 @@ def _dot_box(p: Path) -> tuple[float, float, float, float] | None:
     side = w + max(x1 - x0, y1 - y0) / 2
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     return (cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2)
-
-
-def _square(b: tuple[float, float, float, float]) -> Subpath:
-    x0, y0, x1, y1 = b
-    segs: list[Seg] = [("l", (x1, y0)), ("l", (x1, y1)), ("l", (x0, y1)), ("l", (x0, y0))]
-    return Subpath((x0, y0), Segs(segs), True)
 
 
 def _beside(b: tuple[float, float, float, float], g: tuple[float, float, float, float], left: bool) -> bool:
@@ -64,7 +58,7 @@ def stroked_dots(paths: list[Path]) -> list[Path]:
             out.append(p)
             continue
         if any(_beside(b, g, left=True) for g in glyphs) and any(_beside(b, g, left=False) for g in glyphs):
-            out.append(p.replace(subpaths=[_square(b)], fill=True, stroke=False, fill_rgb=p.stroke_rgb))
+            out.append(p.replace(subpaths=[rect_outline(b)], fill=True, stroke=False, fill_rgb=p.stroke_rgb))
         else:
             out.append(p)
     return out

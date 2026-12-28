@@ -6,7 +6,7 @@ widest box 54 pt, then 27, 13.5, ... down to 0.1 pt)."""
 
 from __future__ import annotations
 
-from ..geometry import level_line
+from ..geometry import level_line, traced_box
 from ..model import Box, GraphOut, Path, Shape, Symbol, is_nominal
 from .boxes import LETTER_PAIRS, BoxPoints
 
@@ -22,17 +22,7 @@ _LV_MEDIAN_PT = 0.5     # the median line as wide as the widest box within 0.5 p
 
 def _rect(p: Path) -> Box | None:
     """The box of a filled path that is one axis-aligned rectangle."""
-    if not p.fill or p.fill_rgb is None or len(p.subpaths) != 1:
-        return None
-    sp = p.subpaths[0]
-    pts = [sp.start] + [s[-1] for s in sp.segs if s[0] == "l"]
-    if len(pts) != len(sp.segs) + 1 or len(pts) not in (4, 5):
-        return None
-    for a, b in zip(pts, pts[1:] + pts[:1]):
-        if abs(a[0] - b[0]) > _LV_NEST_PT and abs(a[1] - b[1]) > _LV_NEST_PT:
-            return None
-    xs, ys = [q[0] for q in pts], [q[1] for q in pts]
-    return (min(xs), min(ys), max(xs), max(ys))
+    return traced_box(p.subpaths[0], _LV_NEST_PT) if p.fill and p.fill_rgb is not None and len(p.subpaths) == 1 else None
 
 
 def find_letter_values(g: GraphOut, paths: list[Path]) -> list[BoxPoints]:
@@ -43,7 +33,7 @@ def find_letter_values(g: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     the widest box.  [] unless two categories or more have a stack of
     three boxes or more, each about half as wide as the one under it
     (0.4 to 0.6 times) and spanning it."""
-    if not is_nominal(g["x"]) or is_nominal(g["y"]):
+    if is_nominal(g["y"]):
         return []
     x0, y0, x1, y1 = g["rect"]
     # (their middles inside the plot across: a box made by the outer
@@ -51,6 +41,15 @@ def find_letter_values(g: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     # 2026-12-15, seed 2, ac1a6fe42488, grid lines only, no frame)
     rects = [(r, p) for p in paths if (r := _rect(p)) is not None and
              x0 - _LV_NEST_PT <= (r[0] + r[2]) / 2 <= x1 + _LV_NEST_PT and r[3] >= y0 - _LV_NEST_PT and r[1] <= y1 + _LV_NEST_PT]
+    # (categories named by numbers, 2005 ... 2007, read as a scale: most of
+    # the boxes stand each at a number - pdf-stress seed 24's aa9c0d7f13d8)
+    x = g["x"]
+    if x["map"]["kind"] != "nominal":
+        at = sorted(c for (c, _v), _t in x["labels"])
+        on = [rp for rp in rects if any(abs((rp[0][0] + rp[0][2]) / 2 - c) <= _LV_LONE_PT for c in at)] if len(rects) >= _LV_BOXES_MIN else []
+        if len(on) <= len(rects) / 2:
+            return []
+        rects = on
     # (seaborn 0.13 draws each narrower level as two boxes, one under the
     # wider level and one over it: pdf-stress case 0b4bda53522d - joined
     # into one box spanning the gap, which must be the wider level, below)
@@ -90,7 +89,7 @@ def find_letter_values(g: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     # (one on the one tick of a category axis of one category: a letter-
     # value plot of one group - pdf-stress bundle of 2026-12-15, seed 2,
     # 8c0cded1ae33)
-    ticks = g["x"]["map"]["ticks"]
+    ticks = x["map"]["ticks"] if x["map"]["kind"] == "nominal" else []
     lone = len(ticks) == 1 and len(stacks) == 1 and \
         abs((stacks[0][0][0][0] + stacks[0][0][0][2]) / 2 - ticks[0][0]) <= _LV_LONE_PT
     if len(stacks) < _LV_STACKS_MIN and not lone:

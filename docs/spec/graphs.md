@@ -930,3 +930,15 @@ Panels on one category y axis with the same category x names, each named
 by different words set under its x names, are titled by them
 (`facets.under_named_rows`: 2016syllogisms-indvl-diffs-003's three tables;
 their gaps over half a panel, the lattice step leaves them apart).
+
+**One title on every panel** (`lattice_names._untitled`, pdf-stress seed 24,
+2026-12-27): the same words over half of the panels of a grid or more, three
+at least, and no others, name none of them: the axis title over axes numbered
+at the top, or one note in each plot. Such a grid on shared scales, the outer
+panels labelled only, is one lattice, numbered (stress-top-axis-titles,
+stress-one-note-each).
+
+**One y description, two x descriptions** (J41-010, the user's ruling,
+2026-12-28): the panels of a numbered figure side by side, one y scale and
+description and one legend repeated in each, the x descriptions different
+("Number of Days", "Number of Changes"), are one lattice a figure.

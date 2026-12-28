@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from ..colours import is_grey
 from ..geometry import (
     flatten_subpath,
     line_strokes,
@@ -80,6 +81,9 @@ def _drop_lines(stems: list[Symbol], paths: list[Path], rect: tuple[float, float
             if on >= _DROP_SHARE * len(stems):
                 return True
     return False
+
+
+_GRID_TOP_FRAC = 0.9     # up to nine tenths of the plot's height or more (cab452a3f184: 0.98)
 
 
 def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> tuple[list[Symbol], set[int]]:
@@ -204,6 +208,11 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
             ticks.update(id(s) for s in group)
     stems = [s for s in stems if id(s) not in ticks]
     if stems and _drop_lines(stems, paths, graph["rect"]):
+        return [], set()
+    # (grid lines at the ticks, all ending level near the plot's top:
+    # gnuplot's in a plot with no frame - pdf-stress seed 24's cab452a3f184)
+    if stems and max(s.cy for s in stems) - min(s.cy for s in stems) <= tol and min(s.cy for s in stems) >= y0 + _GRID_TOP_FRAC * h and \
+            all(on_tick_run(s.cx) for s in stems) and all(s.rgb is None or is_grey(s.rgb) for s in stems):
         return [], set()
     heights = sorted(abs(s.cy - s.foot()) for s in stems if abs(s.cy - s.foot()) > tol)
     # (stems of one height are data when they stand on the line of value 0

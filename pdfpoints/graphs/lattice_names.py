@@ -496,7 +496,19 @@ def _numbers(block: list[GraphText], pairs: list[Pair]) -> bool:
     return (any(d == "row" for d, _a, _b in pairs) or column) and (_declared(pairs) or shared_rows or rows_declared) and \
         all_agree(pairs) and \
         (_one_category_axis(block) or all(both_numbered(g) for g in block)) and \
-        (shared_rows or all(g["y"]["map"]["kind"] != "nominal" for g in block)) and not any(_titles(block))
+        (shared_rows or all(g["y"]["map"]["kind"] != "nominal" for g in block)) and _untitled(block)
+
+
+_ONE_WORDS_MIN = 3       # the same words over three panels or more and half of them (seed 24's adf6c7ce0be3: 9 of 9; f8df080324f4: 6 of 9)
+
+
+def _untitled(block: list[GraphText]) -> bool:
+    """Has no panel a title of its own?  The same words over half of
+    them or more, and no others, name none: the axis title over axes numbered at their
+    tops, or a note at the top of each plot (matplotlib's grids of
+    pdf-stress seed 24, adf6c7ce0be3 "Time (s)", f8df080324f4 "peak load")."""
+    names = [t for t in _titles(block) if t]
+    return not names or len(set(names)) == 1 and len(names) >= max(_ONE_WORDS_MIN, len(block) / 2)
 
 
 def _stacked_measures(block: list[GraphText], texts: list[Text]) -> dict[int, str] | None:
@@ -1082,6 +1094,8 @@ def panels_identity(block: list[GraphText], pairs: list[Pair], texts: list[Text]
     if _stacked_titles(block, pairs, inset):
         return Identity("titles", "titles over rows")
     if _numbers(block, pairs):
+        for g in block:
+            g["title"] = ""
         return Identity("numbers", "none")
     if pairs and not inset and (measures := _stacked_measures(block, texts)) is not None:
         for g in block:

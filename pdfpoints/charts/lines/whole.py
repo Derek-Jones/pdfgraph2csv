@@ -9,8 +9,8 @@ from collections.abc import Sequence
 
 from ...colours import is_coloured
 from ...geometry import bbox_of, exact_sum, flatten_subpath, median, vertices
-from ...model import RGB, GraphOut, LineSeries, Path, Point
-from .outlined import trace_centre
+from ...model import RGB, GraphOut, LineSeries, Path, Point, Seg
+from .outlined import centre_across
 from .shared import simplify
 
 _LINES_MIN = 3            # three lines or more (cheyette2024limited-006: 15)
@@ -46,7 +46,8 @@ def _polygon(p: Path, graph: GraphOut) -> tuple[list[Point], list[Point]] | None
     pts: list[Point] = []
     bent: list[Point] = []
     at = p.subpaths[0].start
-    for seg in [("l", at), *p.subpaths[0].segs]:
+    segments: list[Seg] = [("l", at), *p.subpaths[0].segs]
+    for seg in segments:
         end = seg[-1]
         if not (x0 - 1 <= end[0] <= x1 + 1 and y0 - 1 <= end[1] <= y1 + 1):
             return None                   # (before a curve that runs far off is followed)
@@ -244,13 +245,7 @@ def _dashes(p: Path, graph: GraphOut) -> tuple[list[Point], float] | None:
             mid = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
             line.append((b[0], mid[1]) if k == 0 else (b[2], mid[1]) if k == len(pieces) - 1 else mid)
             continue
-        inner = trace_centre(list(zip(q, [*q[1:], q[0]])), bbox_of(q), max(w, _WIDTH_PT[0])) or []
-        left, right = min(v[0] for v in q), max(v[0] for v in q)
-        ends = []
-        for side in (left, right):
-            near = [v for v in q if abs(v[0] - side) <= width / 2]
-            ends.append((exact_sum(v[0] for v in near) / len(near), exact_sum(v[1] for v in near) / len(near)))
-        for v in [ends[0], *sorted(v for v in inner if ends[0][0] < v[0] < ends[1][0]), ends[1]]:
+        for v in centre_across(q, b, max(w, _WIDTH_PT[0]), width):
             if not line or v[0] > line[-1][0]:
                 line.append(v)
     line.sort()

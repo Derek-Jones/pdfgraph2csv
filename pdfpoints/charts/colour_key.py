@@ -7,6 +7,7 @@ the label of the stretch of the key its colour matches."""
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 from collections.abc import Sequence
@@ -102,10 +103,11 @@ def find_range_keys(pictures: Sequence[Picture], texts: list[Text]) -> list[Key]
     return out
 
 
-def _match(rows: list[tuple[RGB, str]], c: RGB) -> str | None:
+def _match(colours: list[RGB], labels: list[str], c: RGB) -> str | None:
     """The label of the key colour nearest c, if within _KEY_MATCH."""
-    best = min(rows, key=lambda kc: math.dist(kc[0], c))
-    return best[1] if math.dist(best[0], c) <= _KEY_MATCH else None
+    far = list(map(math.dist, colours, itertools.repeat(c)))
+    least = min(far)
+    return labels[far.index(least)] if least <= _KEY_MATCH else None
 
 
 def key_tiles(g: GraphOut, pictures: Sequence[Picture], keys: list[Key]) -> list[Symbol]:
@@ -137,7 +139,8 @@ def key_tiles(g: GraphOut, pictures: Sequence[Picture], keys: list[Key]) -> list
             tiles: list[Symbol] = []
             # (a colour looked up once: 43 000 pixels against 690 steps)
             values: dict[RGB, str | None] = {}
-            distinct = list({c: v for c, v in reversed(key.rows)}.items())[::-1]
+            distinct = {c: v for c, v in reversed(key.rows)}
+            colours, labels = list(distinct)[::-1], list(distinct.values())[::-1]
             for j in range(rows):
                 py = j * k + k // 2
                 cy = by1 - (py + 0.5) / h * (by1 - by0)
@@ -145,7 +148,7 @@ def key_tiles(g: GraphOut, pictures: Sequence[Picture], keys: list[Key]) -> list
                     px = i * k + k // 2
                     col = rgb[py * w + px]
                     if col not in values:
-                        values[col] = _match(distinct, col)
+                        values[col] = _match(colours, labels, col)
                     label = values[col]
                     if label is None:
                         continue

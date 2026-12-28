@@ -17,7 +17,7 @@ import logging
 import os
 import re
 import zlib
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from typing import Any
 
 import pikepdf
@@ -30,6 +30,7 @@ from pdfminer.pdftypes import PDFStream, resolve1
 from .. import scope
 from ..producers.recorded import document_record
 from ..untrusted import tolerate
+from .code_map import CodeMap, pack_codes
 from .page_cache import cache_dir as page_cache_dir
 
 # pdfminer reports every oddity of a file through logging; the program
@@ -108,7 +109,7 @@ class Document:
             raise ValueError(f"the file is damaged beyond repair ({_reason(e)})") from None
         buf.seek(0)
         self._repaired = buf               # (operator_pairs reopens it, for the producer guess)
-        self.rsrcmgr = PDFResourceManager(caching=True)
+        self.rsrcmgr = _Fonts(caching=True)
         self._pages = list(PDFPage.create_pages(PDFDocument(PDFParser(buf))))
         if not self._pages:
             raise ValueError("no pages found (damaged file?)")
@@ -246,6 +247,15 @@ class Document:
         return self._pages
 
 
+class _Fonts(PDFResourceManager):
+    """pdfminer's keeper of fonts, their large code maps packed."""
+
+    def get_font(self, objid: Any, spec: Mapping[str, Any]) -> Any:
+        font = super().get_font(objid, spec)
+        pack_codes(font)
+        return font
+
+
 _KEEP_FONTS = 64          # cbook1_2: up to 64 fonts kept from page to page
 _KEEP_FONT_CODES = 4096   # each mapping up to 4096 codes (Phister_DataProcessingTechEcon_2ed_1979-265-272's 65 000 go)
 
@@ -259,8 +269,10 @@ def _font_codes(font: Any) -> int:
         return int(got)
 
     def count(d: Any) -> int:
-        if not isinstance(d, dict):
+        if not isinstance(d, Mapping):
             return 0
+        if isinstance(d, CodeMap):
+            return len(d)
         return sum(count(v) if isinstance(v, dict) else 1 for v in d.values())  # whole numbers
     n = count(getattr(font, "widths", None))
     n += count(getattr(getattr(font, "cmap", None), "code2cid", None))

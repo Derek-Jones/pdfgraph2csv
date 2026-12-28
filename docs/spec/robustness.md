@@ -446,3 +446,16 @@ start.
     (`nongraphs.ruled_form_words`; 2305.15675v1-015's three histograms,
     chained by their bars, spanned the body text under them). A chart's frame and grid lines span
     little more than the chart; ticks and marker strokes are shorter.
+
+**Shapes tried as letters** (`normalise.outlined_text.letters`, the user's
+Fuchs_PhD-121, 3368089.3417046-005 and 2000_005_001_13754-022, 2026-12-28:
+drawings, no graphs, each over a gigabyte and two minutes). A bar or a dot is
+tried as a letter of a font only on the baseline of another letter of that
+font, about as large (`_on_line`). A slant is tried only when half as many
+shapes again are letters at it as at the middle one of the 34 slants
+(`_slants`): arrowheads are letters at every slant alike. They now take 100
+to 185 MB and 3 to 11 seconds.
+
+**Fonts naming every code** (`read.code_map`, BYTE-Printers-1993-11-018): a
+ToUnicode map of more than 4096 codes is kept as two bytes a code (130 KB in
+place of 10 MB).

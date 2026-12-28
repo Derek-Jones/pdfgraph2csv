@@ -139,7 +139,7 @@ def ternary_chart(corners: list[Point], grid: set[int], paths: list[Path], texts
     at_ticks: dict[int, dict[float, tuple[float, float]]] = {k: {} for k in range(3)}
     for t in texts:
         v = t.value
-        if not isinstance(v, (int, float)) or t.date:
+        if v is None or t.date:
             continue
         x, y = t.center
         s = t.size

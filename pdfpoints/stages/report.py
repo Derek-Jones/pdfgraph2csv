@@ -388,6 +388,12 @@ def _place(g: GraphOut) -> str:
     return f" ({title + ', ' if title else ''}the plot with its corner at {g['rect'][0]:.0f}, {g['rect'][1]:.0f} pt)"
 
 
+def _others_read(g: GraphOut) -> str:
+    """What the warning of an image adds for a numbered graph, one with rows:
+    the user asked that it say what of the plot is read."""
+    return ".  The other data points, using vector graphics, are read" if g["no"] else ""
+
+
 def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], warn: Callable[[str], None],
                   tiles: Sequence[Point] = ()) -> None:
     """Warn of a picture inside a plot: most likely many data points
@@ -413,10 +419,8 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
         cover, pieces = _picture_cover(g, pictures, tiles)
         if cover is not None:
             which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
-            # (a numbered graph has rows: the user asked what of it is read)
-            rest = "; what is drawn beside it as vector graphics is read" if g["no"] else ""
-            warn(f"{which}: a picture covers {round(100 * cover)}% of its plot, most likely many data points drawn as "
-                 f"one image (rasterised); they are not read{rest}{_place(g)}")
+            warn(f"{which}: an image covers {round(100 * cover)}% of the plot, most likely multiple data points merged as "
+                 f"an image (rasterised); they are not read{_others_read(g)}{_place(g)}")
             warned = True
         else:
             # (pictures in tiles, none a fifth of the plot, a fifth or more
@@ -424,8 +428,8 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
             # to eight JPEG 2000 tiles in each plot, a few vector pieces)
             if len(pieces) >= 2 and exact_sum(pieces) >= _PIC_COVER:
                 which = f'page {pno} graph {g["no"]}' if g["no"] else f"page {pno}, a graph with no points"
-                warn(f"{which}: {len(pieces)} pictures cover {round(100 * min(1.0, exact_sum(pieces)))}% of its plot, most "
-                     f"likely data drawn as images (rasterised); what they show is not read")
+                warn(f"{which}: {len(pieces)} images cover {round(100 * min(1.0, exact_sum(pieces)))}% of the plot, most "
+                     f"likely multiple data points merged as images (rasterised); they are not read{_others_read(g)}")
                 warned = True
             elif not g["no"]:
                 left.append(g)
@@ -433,5 +437,5 @@ def warn_pictures(pno: int, graphs: list[GraphOut], pictures: list[Picture], war
         r = g["rect"]
         under = exact_sum(overlap_area(pic["box"], r) for pic in pictures if not one_value(pic["xobj"])) / max(rect_area(r), 1e-9)
         if under >= _PIC_COVER:
-            warn(f"page {pno}, a graph with no points: parts of pictures cover {round(100 * min(1.0, under))}% of its plot, most "
-                 f"likely data drawn as images (rasterised); what they show is not read{_place(g)}")
+            warn(f"page {pno}, a graph with no points: parts of images cover {round(100 * min(1.0, under))}% of the plot, most "
+                 f"likely multiple data points merged as images (rasterised); they are not read{_place(g)}")

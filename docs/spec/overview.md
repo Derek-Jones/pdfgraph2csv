@@ -33,6 +33,8 @@ is a table (section 10).
 * Linear, logarithmic, category (nominal), date/month and broken axes;
   symlog, logit, probit (normal probability), square-root and reciprocal
   axes (section 9.3).
+* Axes whose tick values fit no scale (1, 3, 4, 20, 25, 90 a step apart;
+  releases of a program): see the guiding principles.
 * Graphs turned by 90 degrees on the page.
 * Text drawn as fonts or as filled glyph outlines.
 * Encrypted and damaged files that qpdf can repair.
@@ -59,6 +61,19 @@ experience):
   out of view) are still reported.
 * No output at all when there are no points (no CSV header, no output file).
 * One bad page or one bad stream must not lose the rest of the file.
+* Tick values that fit no known scale are not forced onto one (the user's
+  rule, 2026-12-27). They are names where every tick has a name of its own
+  or every point stands at a tick; else, the numbers rising or falling from
+  tick to tick, the stretch between two adjacent ticks is divided evenly, so
+  that a point midway between the ticks 20 and 50 is at 35. One label off
+  the scale among four or more is a misread label: the scale stays, with a
+  warning (section 9, "No scale at all").
+* A graph with markers reports its markers and not the lines among them,
+  which join or fit them. Exceptions are the lines that are data of their
+  own: those a legend names, and, on a graph with a y scale on each side
+  whose markers are all in the colour one scale is written in, the curves in
+  the colour of the other scale, read on that scale (220222_2-166; section
+  12, where the rest are given).
 * The coordinates must be as accurate as the PDF's own numbers allow
   (section 16).
 * Decisions are made relative to the size of the things involved (font
@@ -154,7 +169,7 @@ error (message `error: ...` on stderr); 2 for usage errors.
 |---|---|
 | no graph found | `No vector graphics found` (no "warning:" before it, at the user's request) |
 | graphs found, no points | `warning: page N: graphs found, but no data points in them` (`pages N, M:` for several) |
-| a picture in a plot | `warning: page N graph G: a picture covers P% of its plot, most likely many data points drawn as one image (rasterised); they are not read`, or for smaller pictures that together cover a fifth of it or more, two or more (Modern_Directional_Statistics-054's tiles), `warning: page N graph G: K pictures cover P% of its plot, most likely data drawn as images (rasterised); what they show is not read` (`page N, a graph with no points:` when the graph gives none). A picture covering a fifth of a plot or more, half of it or more inside the plot box grown by 5%; not one read as a heat map (filling 90% of the plot), nor one of a single value throughout (its decoded samples all alike, not a JPEG, up to 4 MB: boxer 45's black stencil under the plot). Asked for by the user: matplotlib's `rasterized=True` (mpl-rasterised) |
+| a picture in a plot | `warning: page N graph G: an image covers P% of the plot, most likely multiple data points merged as an image (rasterised); they are not read.  The other data points, using vector graphics, are read`, or for smaller pictures that together cover a fifth of it or more, two or more (Modern_Directional_Statistics-054's tiles), `warning: page N graph G: K images cover P% of the plot, most likely multiple data points merged as images (rasterised); they are not read.  The other data points, using vector graphics, are read` (`page N, a graph with no points:` when the graph gives none, the last sentence left out). A picture covering a fifth of a plot or more, half of it or more inside the plot box grown by 5%; not one read as a heat map (filling 90% of the plot), nor one of a single value throughout (its decoded samples all alike, not a JPEG, up to 4 MB: boxer 45's black stencil under the plot). Asked for by the user: matplotlib's `rasterized=True` (mpl-rasterised) |
 | not a PDF | `error: not a PDF file` |
 | beyond repair | `error: the file is damaged beyond repair (<qpdf reason>)` |
 | encrypted, no/empty password fails | `error: the file is encrypted and needs a password (use --password)` |
@@ -205,7 +220,8 @@ MB` limits each process to MB. `--progress` prints a page as it is given
 out. The drawn-page cache (`read/page_cache.py`) is written whole or not
 at all (a temporary file renamed), and a temporary file is removed as
 left behind only when an hour old, so processes may share it.
-`extractor.peak_memory_mb` in the JSON is the largest process's peak.
+`extractor.peak_memory_mb` in the JSON is the largest process's peak (of
+this program's processes, not of the program that started it).
 Developer instruments and `--debug` keep one process (see `--jobs`).
 
 

@@ -747,6 +747,33 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | stress-flat-violins | charts.violin_outlines: _flat_violins |
 | stress-thin-plot | graphs.nongraphs: _points_along |
 | stress-size-key | graphs.nongraphs: _two_label_sliver |
+| stress-cross-halo | marks.filters.drawn: halo of strokes |
+| stress-long-names-cut | normalise.occlusion: _cut_names |
+| stress-minor-row | text.shared_labels: _without_minor_rows |
+| stress-clipped-ends | marks.filters.drawn: drop_canvas_ends |
+| stress-two-label-log | axes.logs: _minor_row_logs |
+| stress-few-tick-log | axes.logs: _minor_row_logs, five ticks |
+| stress-lattice-one-box | axes.lone_names: _one_shapes |
+| stress-four-line-frame | axes.lone_names: _ruled_box |
+| stress-boxen-numbered | charts.letters |
+| stress-dot-grid | normalise.dotted_rules: _dot_runs |
+| stress-foot-line-bars | charts.bars |
+| stress-open-arrow | charts.lines.stroked: _open_heads |
+| stress-white-key | charts.bars: _key_grounds |
+| stress-corner-plus | marks.filters.placed: drop_corner_ticks |
+| stress-same-spot-bars | charts.errbars: lone_capped_bars |
+| stress-grid-only-steps | charts.stems |
+| stress-twin-dates | axes.tick_names: names_scale, dates |
+| stress-titles-between-rows | axes.category_labels: _column_foot |
+| stress-grid-right-scale | axes.lone_names: _ruled_box, whiskers |
+| stress-word-by-word-name | axes.lone_names, text.label_lines: joined_word_runs |
+| stress-top-axis-titles | graphs.lattice_names: _untitled |
+| stress-one-note-each | graphs.lattice_names: _untitled |
+| mpl-symlog-one-side | funcscales: _symlog_few |
+| Fuchs_PhD-121 | normalise.outlined_text.letters: _slants, _on_line |
+| 3368089.3417046-005 | normalise.outlined_text.letters: _on_line |
+| 2000_005_001_13754-022 | normalise.outlined_text.letters: _on_line |
+| BYTE-Printers-1993-11-018 | read.code_map |
 | Beyond_Good_and_Evil-025 | read.fonts.glyph_outline (the font's outlines kept) |
 | BYTE-Printers-1993-11-001 | read.fonts.glyph_outline (the font's outlines kept) |
 | 3650212.3652114-012 | axes.group_tools.at_bar_ends |

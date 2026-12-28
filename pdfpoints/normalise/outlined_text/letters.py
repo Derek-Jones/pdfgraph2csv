@@ -7,6 +7,7 @@ exponents and scales; this module reads names, titles and legends.
 
 from __future__ import annotations
 
+import bisect
 import collections
 import math
 import operator
@@ -87,6 +88,9 @@ _HYPHEN_THICK_EMS = 0.17         # its thickness at most (0.14)
 _HYPHEN_AT_EMS = (0.17, 0.4)     # and its height over the baseline (0.26)
 _SLANT_SHARE = 0.2         # a slant is tried when a fifth of the sample are letters of one font at it
 _SLANT_SAMPLE = 60        # each slant tried on 60 unread shapes or so
+_SLANT_ABOVE = 1.5        # and half as many again as at the middle one of the slants (Fuchs_PhD-121: 1.3; 2355585.2355594-011: 27)
+_MARK_SIZE = 0.06         # a bar or dot counts in the sizes within 6% of another letter's of its font (its area, rounded, tells the size to 5%)
+_MARK_BASE_EMS = 0.1      # and on its baseline within 0.1 em (a line's own window: 0.06)
 _ROUNDING_PT = 0.01       # coordinates written to 0.01 pt (dea158ee6072's names of 2.2 pt)
 _END_GAP_EMS = 0.2        # no letter unread within 0.2 em of a word's ends ("Res po" of "Response", dea158ee6072)
 _BESIDE_EMS = 0.5         # 2355585.2355594-011: a parallel name's baseline half a size off or more (0.94)
@@ -395,6 +399,7 @@ def _hits(found: list[Moments | None], holes: list[int], turn: int, taken: set[i
     c, s = math.cos(math.radians(-turn)), math.sin(math.radians(-turn))
     by_font: dict[int, list[_Hit]] = collections.defaultdict(list)
     marks: list[int] = []
+    on_lines: dict[tuple[int, int], list[float]] = {}      # (font, size step) -> the baselines of its letters
     least = most = 0.0
     sizes_of: dict[int, list[float]] = collections.defaultdict(list)      # (the sizes each font was read at)
     around: set[tuple[int, int]] = set()          # (and those near enough to them)
@@ -428,8 +433,11 @@ def _hits(found: list[Moments | None], holes: list[int], turn: int, taken: set[i
                     # width rounded, tells the size to 5% only)
                     read = size
                     size = min(sizes_of[f.font], key=lambda z: abs(z - read))
-                if _SIZE_MIN_PT <= size <= _SIZE_MAX_PT:
-                    by_font[f.font].append(_Hit(k, f, size, up[2] - f.m[2] * size, up[1] - f.m[1] * size))
+                if not _SIZE_MIN_PT <= size <= _SIZE_MAX_PT:
+                    continue
+                base = up[2] - f.m[2] * size
+                if only is None or near is not None or _on_line(on_lines.get((f.font, _size_step(size))), base, size):
+                    by_font[f.font].append(_Hit(k, f, size, base, up[1] - f.m[1] * size))
     for k, m in enumerate(found):
         if m is None or k in taken:
             continue
@@ -441,11 +449,34 @@ def _hits(found: list[Moments | None], holes: list[int], turn: int, taken: set[i
         else:
             add(k, m, None)
     fonts = set(by_font)
+    # (and on the baselines of those shapes, in their sizes: 18 430 slices of clip art, each a
+    # bar in 45 fonts, made 640 000 hits a turn of 2000_005_001_13754-022)
+    for hits in by_font.values():
+        for h in hits:
+            k = _size_step(h.size)
+            for near_k in (k - 1, k, k + 1):
+                on_lines.setdefault((h.form.font, near_k), []).append(h.base)
+    for bases in on_lines.values():
+        bases.sort()
     if fonts:
         for k in marks:
             if (mk := found[k]) is not None:
                 add(k, mk, fonts)
     return by_font
+
+
+def _size_step(size: float) -> int:
+    """A size, in steps of _MARK_SIZE."""
+    return round(math.log(size) / _MARK_SIZE)
+
+
+def _on_line(bases: list[float] | None, base: float, size: float) -> bool:
+    """Does a letter of about this size stand on this baseline (`bases`:
+    those of its font and size, in order)?"""
+    if bases is None:
+        return False
+    i = bisect.bisect_left(bases, base - _MARK_BASE_EMS * size)
+    return i < len(bases) and bases[i] <= base + _MARK_BASE_EMS * size
 
 
 def _centres(good: set[tuple[int, int]]) -> set[tuple[int, int]]:
@@ -488,10 +519,14 @@ def _slants(found: list[Moments | None], holes: list[int], taken: set[int]) -> l
     """The slants some of the unread shapes are letters at: tried on a
     sample of them, three of one font at least and a fifth of it (thousands
     of slivers of flattened rings look like a letter or two at any slant:
-    cheyette2024limited-011, 11 000 shapes, two minutes)."""
+    cheyette2024limited-011, 11 000 shapes, two minutes), and more than at
+    most slants: arrowheads and round corners pass for letters at every
+    one alike (Fuchs_PhD-121's flow chart, 9 to 13 of 40 at each of the 34:
+    a gigabyte of lines; names set at 50 degrees, 27 of 66 and no more
+    than 5 elsewhere)."""
     left = [k for k, m in enumerate(found) if m is not None and k not in taken and not plain(m)]
     sample = left[::max(1, len(left) // _SLANT_SAMPLE)]
-    out = []
+    votes: dict[int, int] = {}
     for turn in _SLANTS:
         c, s = math.cos(math.radians(-turn)), math.sin(math.radians(-turn))
         fonts: collections.Counter[int] = collections.Counter()
@@ -499,9 +534,9 @@ def _slants(found: list[Moments | None], holes: list[int], taken: set[int]) -> l
             m = found[k]
             assert m is not None
             fonts.update({f.font for f in forms_like(turned(m, c, s), holes[k], _ROUNDING_PT / math.sqrt(m[0]))})
-        if fonts and fonts.most_common(1)[0][1] >= max(min(_WORD_LETTERS, len(sample)), _SLANT_SHARE * len(sample)):
-            out.append(turn)
-    return out
+        votes[turn] = max(fonts.values(), default=0)
+    least = max(min(_WORD_LETTERS, len(sample)), _SLANT_SHARE * len(sample), _SLANT_ABOVE * median(list(votes.values())))
+    return [turn for turn, n in votes.items() if 0 < n >= least]
 
 
 def _hyphen(b: Box, base: float, size: float) -> bool:

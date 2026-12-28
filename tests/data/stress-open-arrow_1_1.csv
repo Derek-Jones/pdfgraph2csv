@@ -1,0 +1,10 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,band-upper,,0,0.999997243,82.5373364,steelblue,#1f77b4
+1,1,band-lower,,0,0.999997243,61.06093445,steelblue,#1f77b4
+1,1,line,,0,0.999997243,73.99988156,steelblue,#1f77b4
+1,1,band-upper,,0,1.5000038599,87.48646886,steelblue,#1f77b4
+1,1,band-lower,,0,1.5000038599,57.99917097,steelblue,#1f77b4
+1,1,line,,0,1.5000038599,76.00023686,steelblue,#1f77b4
+1,1,band-upper,,0,1.9999950372,70.32368093,steelblue,#1f77b4
+1,1,band-lower,,0,1.9999950372,45.75045895,steelblue,#1f77b4
+1,1,line,,0,1.9999950372,56.99982236,steelblue,#1f77b4

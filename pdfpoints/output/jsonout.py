@@ -847,7 +847,15 @@ def _find_doi(text: str) -> str:
 def peak_memory_mb() -> float:
     """The process's peak resident memory, megabytes: with --jobs, the
     largest of its own and its page-reading processes' peaks."""
-    r = max(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
+    own, pages = (resource.getrusage(w).ru_maxrss for w in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+    try:
+        # (Linux's ru_maxrss keeps the peak of the program that started this
+        # one: 8.4 GB for a page of 7 points under pdf-stress)
+        with open("/proc/self/status", encoding="ascii") as f:
+            own = next((int(line.split()[1]) for line in f if line.startswith("VmHWM:")), own)
+    except OSError:
+        pass
+    r = max(own, pages)
     return round(r / (1024 * 1024) if sys.platform == "darwin" else r / 1024, 1)
 
 

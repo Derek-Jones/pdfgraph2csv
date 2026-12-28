@@ -87,12 +87,12 @@
 4a	pdfpoints/graphs/lattice_names.py:_group_headings	None
 4a	pdfpoints/graphs/sharing.py:frame_twin_graphs	None
 4a	pdfpoints/charts/line_naming.py:name_tagged_curves	None
-4a	pdfpoints/normalise/stage.py:_hatched_bars	None
+4a	pdfpoints/normalise/hatching.py:hatched_bars	None
 4a	pdfpoints/axes/noted.py:detect_noted_axes	None
 4a	pdfpoints/axes/label_rest.py:rest_of_labels	None
 4a	pdfpoints/charts/bar_shapes.py:shouldered_bins	{}
-4a	pdfpoints/normalise/stage.py:_point_strokes	None
-4a	pdfpoints/normalise/stage.py:_stroked_dots	None
+4a	pdfpoints/normalise/point_strokes.py:point_strokes	None
+4a	pdfpoints/normalise/stroked_dots.py:stroked_dots	None
 4a	pdfpoints/axes/interval_names.py:detect_interval_name_axes	None
 4a	pdfpoints/axes/nested_names.py:nest_category_axes	None
 4a	pdfpoints/stages/naming.py:_drop_note_keys	FIRST

@@ -35,7 +35,7 @@ from .bar_shapes import (
     PaintedRect,
     rect_corners,
 )
-from .frame import Frame
+from .frame import Frame, box_inside_axes
 
 BAR_BASE_PT = 0.75         # a bar stands on the baseline: within 0.75 pt
 PLOT_FILL_FRAC = 0.98  # a rectangle over 98% of the plot both ways is its background (pdf-stress seed 14, 37f63b4fab11: 1.0 both ways)
@@ -92,7 +92,9 @@ def rect_grid(f: Frame, paths: list[Path]) -> set[int]:
     """The paths (their numbers) of upright grid lines written as thin
     rectangles: three or more of one colour and size, as tall as the plot,
     each at a tick of its x scale of numbers (Octave's through pdftocairo:
-    f92e67dacd10, read as bars to the top)."""
+    f92e67dacd10, read as bars to the top); and of the ticks of the value
+    scale repeated at the plot's far side, thin strips one over another
+    (Octave's: 47efcf646dc1)."""
     at = [] if is_nominal(f.places) else f.places["tick_pos"]
     x0, y0, x1, y1 = f.rect
     tall = _RULED_TALL * (y1 - y0)
@@ -103,7 +105,23 @@ def rect_grid(f: Frame, paths: list[Path]) -> set[int]:
             if b[2] - b[0] <= _RULED_WIDE_PT and b[3] - b[1] >= tall and x0 <= b[0] and b[2] <= x1 and y0 - 1.0 <= b[1] and b[3] <= y1 + 1.0:
                 rows.setdefault((p.fill_rgb, round(b[1], 1), round(b[3], 1)), {})[p.idx] = (b[0] + b[2]) / 2
     return {i for row in rows.values() if len(row) >= _RULED_MIN and
-            all(min(abs(c - t) for t in at) <= _RULED_AT_PT for c in row.values()) for i in row}
+            all(min(abs(c - t) for t in at) <= _RULED_AT_PT for c in row.values()) for i in row} | _far_ticks(f, paths)
+
+
+def _far_ticks(f: Frame, paths: list[Path]) -> set[int]:
+    """The thin strips at the ticks of the value scale that end at the
+    plot's far side, three or more of one colour and one width, no longer
+    than the scale's own (not discrate-023's top row of cells)."""
+    at, x1 = [] if is_nominal(f.values) else f.values["tick_pos"], f.rect[2]
+    rows: dict[tuple[RGB | None, float, float], dict[int, float]] = {}
+    for p in paths if at else ():
+        if p.fill and not p.stroke and len(p.subpaths) == 1 and len(p.subpaths[0].segs) <= _RECT_SEGS:
+            b = path_bbox(p)
+            if b[3] - b[1] <= AXIS_BAR_PT and abs(b[2] - x1) <= _RULED_AT_PT and \
+                    b[2] - b[0] <= f.values["tick_len"] + 1.0 and \
+                    min(abs((b[1] + b[3]) / 2 - t) for t in at) <= _RULED_AT_PT:
+                rows.setdefault((p.fill_rgb, round(b[0], 1), round(b[2], 1)), {})[p.idx] = b[1]
+    return {i for row in rows.values() if len({round(y, 1) for y in row.values()}) >= _RULED_MIN for i in row}
 
 
 def white_sides(paths: list[Path], rect: Box) -> list[Box]:
@@ -521,14 +539,7 @@ def lone_wide_bar(graph: GraphOut, paths: list[Path]) -> list[Bar]:
     at the plot's side, its middle on the plot's, not reaching the far
     side, with nothing else drawn in the plot but its ground and grid
     lines."""
-    x0, y0, x1, y1 = graph["rect"]
-    # (the axis lines themselves, the plot box starting at the ends of the
-    # corner ticks: matplotlib's bar's is 3.5 pt wider)
-    xa, ya = graph["x"], graph["y"]
-    if ya["has_line"] and ya.get("orient") == "y" and x0 < ya["pos"] < x0 + BAR_FOOT_FRAC * (x1 - x0):
-        x0 = ya["pos"]
-    if xa["has_line"] and xa.get("orient") == "x" and y0 < xa["pos"] < y0 + BAR_FOOT_FRAC * (y1 - y0):
-        y0 = xa["pos"]
+    x0, y0, x1, y1 = box_inside_axes(graph)
     held: list[tuple[Box, Path]] = []
     for p in paths:
         for sp in p.subpaths:

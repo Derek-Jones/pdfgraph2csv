@@ -1170,9 +1170,10 @@ range off the scale the others give: the ticks' names are read, where every
 tick has one (1217935.1217942-008); else, the numbers rising or falling from
 tick to tick, a piecewise map through every tick, each stretch between two
 divided evenly (uneven-ticks); else names. A single label off among four or
-more is misread, and four on one scale are a scale: it stays, with a warning. Before that a comma among
-whole numbers is tried as a decimal point ("1", "1,5", "2":
-`scales.decimal_commas`), and a number off the scale and smaller than the
+more is misread, and four on one scale are a scale: it stays, with a
+warning. Where every point of the plot stands at a tick the numbers are
+names (`charts.tick_names`). Before that a comma among whole numbers is
+tried as a decimal point ("1", "1,5", "2": `scales.decimal_commas`), and a number off the scale and smaller than the
 others is no label (the 2 of "CO2" beside 220222_2-166's axis).
 
 **Names by turns** (`alternating.alternating_names`): an x axis whose ticks,
@@ -1192,3 +1193,24 @@ Liao_Large-scale_Empirical_Study-009, langdon_2022_TELO-019).
 
 **Numbers run together** ("0.2970.2980.299", no space between) are cut at the
 ticks as rows of whole numbers are.
+
+**Lone categories, minor ticks and dates** (pdf-stress seed 24, 2026-12-27):
+
+* A plot of one bar or one box is found by the frame's four lines
+  (stress-four-line-frame) or by its grid lines alone, the numbers at either
+  side; a whisker past the lowest grid line is the plot's foot, its name up
+  to 5% of the height further off (stress-grid-right-scale). A name set word
+  by word is taken whole (stress-word-by-word-name).
+* A name under an upper panel but nearer the top of the frame beneath it is
+  that frame's title: the panel's category is named under the column
+  (`category_labels._column_foot`, stress-titles-between-rows).
+* Two labels with a row of minor ticks on the same line, spaced as a decade
+  is, make a log scale (`logs._minor_row_logs`, five ticks or more:
+  stress-two-label-log, stress-few-tick-log). Minor ticks midway between the
+  numbers make no scale of their own (stress-minor-row).
+* Names that are dates each, three or more on one scale, are a date axis
+  (`tick_names.names_scale`, stress-twin-dates).
+* Runs of 15 single grey dots or more are dotted grid lines
+  (`dotted_rules.dotted_rules`, stress-dot-grid).
+* A symlog scale labelled 0, a decade and the next one may lie on either side
+  of 0 (`funcscales._symlog_few`, mpl-symlog-one-side).

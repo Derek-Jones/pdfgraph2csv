@@ -286,9 +286,9 @@ _NEARLY_FRAC = 0.02   # every label within 2% of the labels' range of its scale 
 def _nearly_fits(a: Axis) -> bool:
     """Does every number of the axis stand within 2% of its scale?"""
     m = a["map"]
-    if m["kind"] != "linear":
+    if is_nominal(a) or m["kind"] != "linear":
         return False
-    return all(isinstance(v, (int, float)) and abs(map_number(m, c) - v) <= _NEARLY_FRAC * m["range"] for (c, v), _t in a["labels"])
+    return all(abs(map_number(m, c) - v) <= _NEARLY_FRAC * m["range"] for (c, v), _t in a["labels"])
 
 
 _RUN_LABEL_EMS = 3.0  # ESEUR-333: a run's labels within 3 of their size of the line, across

@@ -38,7 +38,7 @@ import math
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
-from .geometry import least_squares
+from .geometry import LineFits
 from .model import FuncMap, Point
 
 FUNC_MIN = 3           # another scale judged with 3 labels or more (gg-tests sec-axis: 0.1 0.2 0.3 on a probit scale)
@@ -61,15 +61,22 @@ Transform = Callable[[float, float], "float | None"]   # (p, parameter) -> t, or
 Inverse = Callable[[float, float], float]            # (t, parameter) -> p
 
 
-def lsq_fit(cs: list[float], ts: list[float]) -> tuple[float, float, float] | None:
-    """t = a * c + b by least squares: (a, b, largest residual as a share
-    of the range of t), or None."""
-    line = least_squares(cs, ts)
-    rng = max(ts) - min(ts)
-    if line is None or rng <= 0:
-        return None
-    a, b = line
-    return a, b, max(abs(a * c + b - t) for c, t in zip(cs, ts)) / rng
+class ScaleFits:
+    """Fits of t = a * c + b by least squares at the same positions c."""
+
+    __slots__ = ("cs", "lines")
+
+    def __init__(self, cs: list[float]) -> None:
+        self.cs, self.lines = cs, LineFits(cs)
+
+    def fit(self, ts: list[float]) -> tuple[float, float, float] | None:
+        """(a, b, largest residual as a share of the range of t), or None."""
+        rng = max(ts) - min(ts)
+        line = self.lines.line(ts) if rng > 0 else None
+        if line is None:
+            return None
+        a, b = line
+        return a, b, max(abs(a * c + b - t) for c, t in zip(self.cs, ts)) / rng
 
 
 def golden_min(f: Callable[[float], float], lo: float, hi: float, steps: int) -> float:
@@ -135,24 +142,27 @@ class ParamScale(FuncScale):
         except (ValueError, OverflowError, ZeroDivisionError):
             return None
 
-    def _fit_at(self, cs: list[float], ps: list[float], q: float) -> tuple[float, float, float] | None:
-        ts = [self._t(p, q) for p in ps]
-        if any(t is None for t in ts):
-            return None
-        return lsq_fit(cs, [t for t in ts if t is not None])
+    def _fit_at(self, at: ScaleFits, ps: list[float], q: float) -> tuple[float, float, float] | None:
+        ts: list[float] = []
+        for p in ps:
+            t = self._t(p, q)
+            if t is None:
+                return None
+            ts.append(t)
+        return at.fit(ts)
 
     def _fit(self, pairs: list[Point]) -> FuncMap | None:
         if self.params is not None and len(pairs) < _PARAM_MIN:
             return None
-        cs = [c for c, _ in pairs]
+        at = ScaleFits([c for c, _ in pairs])
         vals = [v for _, v in pairs]
         best: tuple[float, float, float, float, float] | None = None    # (resid, a, b, mult, param)
         for mult in self.mults:
             if mult != 1.0 and max(abs(v) for v in vals) <= 1:
                 continue                # (percent: labels over 1)
             ps = [v / mult for v in vals]
-            for q in self._best_param(cs, ps):
-                fit = self._fit_at(cs, ps, q)
+            for q in self._best_param(at, ps):
+                fit = self._fit_at(at, ps, q)
                 if fit is not None and (best is None or fit[2] < best[0]):
                     best = (fit[2], fit[0], fit[1], mult, q)
         if best is None:
@@ -161,20 +171,20 @@ class ParamScale(FuncScale):
         return FuncMap(kind="func", fn=self.name, mult=mult, a=a, b=b, n=len(pairs), resid=resid,
                        range=max(vals) - min(vals), params=() if self.params is None else (q,))
 
-    def _best_param(self, cs: list[float], ps: list[float]) -> list[float]:
+    def _best_param(self, at: ScaleFits, ps: list[float]) -> list[float]:
         """The parameter to fit with: [0.0] for none; else the best of the
         candidates, narrowed between its neighbours ([] when none fits)."""
         if self.params is None:
             return [0.0]
         grid = self.params(ps)
-        scored = [(fit[2], i) for i, q in enumerate(grid) if (fit := self._fit_at(cs, ps, q)) is not None]
+        scored = [(fit[2], i) for i, q in enumerate(grid) if (fit := self._fit_at(at, ps, q)) is not None]
         if not scored:
             return []
         _r, i = min(scored)
         lo, hi = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
 
         def resid(q: float) -> float:
-            fit = self._fit_at(cs, ps, q)
+            fit = self._fit_at(at, ps, q)
             return math.inf if fit is None else fit[2]
         return [grid[i], golden_min(resid, lo, hi, _PARAM_REFINE)]
 
@@ -307,6 +317,8 @@ def _symlog_fit(pairs: list[Point]) -> FuncMap | None:
             abs(math.log10(m) - round(math.log10(m))) < 1e-9 for m in mags):
         return None                       # (four labels: 0 and decades only)
 
+    at_labels = ScaleFits([c for c, _ in pairs])
+
     def trial(lt: float) -> tuple[float, float, float, float, float] | None:
         rows = []
         for c, v in pairs:
@@ -321,7 +333,7 @@ def _symlog_fit(pairs: list[Point]) -> FuncMap | None:
         if p == 0 or q / p <= 0:
             return None
         k = q / p
-        fit = lsq_fit([c for c, _ in pairs], [_symlog_t(v, lt, k) for v in vals])
+        fit = at_labels.fit([_symlog_t(v, lt, k) for v in vals])
         return None if fit is None else (fit[0], fit[1], fit[2], lt, k)
 
     lo, hi = math.log10(mags[0]) - 2, math.log10(mags[-1])
@@ -357,11 +369,19 @@ def _symlog_few(pairs: list[Point]) -> FuncMap | None:
     and 20)."""
     mags = sorted({abs(v) for _, v in pairs if v != 0})
     if len(pairs) not in _SYMLOG_FEW or len(mags) != 2 or abs(mags[1] / mags[0] - 10) > 1e-6 or \
-            abs(math.log10(mags[0]) - round(math.log10(mags[0]))) > 1e-9 or not any(v == 0 for _, v in pairs) or \
-            len({v for _, v in pairs}) != len(pairs) or any(v < 0 for _, v in pairs) != (len(pairs) == max(_SYMLOG_FEW)):
+            abs(math.log10(mags[0]) - round(math.log10(mags[0]))) > 1e-9:
         return None
     at = {v: c for c, v in pairs}
-    side = 1 if mags[0] in at and mags[1] in at else -1
+    if len(at) != len(pairs) or 0 not in at:
+        return None
+    # Both decades must be on the same side. With five distinct labels
+    # both sides are complete, so keep using the positive side.
+    if mags[0] in at and mags[1] in at:
+        side = 1
+    elif -mags[0] in at and -mags[1] in at:
+        side = -1
+    else:
+        return None
     far = at[side * mags[1]] - at[0]
     if far == 0:
         return None
@@ -378,7 +398,7 @@ def _symlog_few(pairs: list[Point]) -> FuncMap | None:
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if ratio(mid) > want else (lo, mid)
     lt = 10 ** ((lo + hi) / 2)
-    fit = lsq_fit([c for c, _ in pairs], [_symlog_t(v, lt, _SYMLOG_K) for _, v in pairs])
+    fit = ScaleFits([c for c, _ in pairs]).fit([_symlog_t(v, lt, _SYMLOG_K) for _, v in pairs])
     if fit is None or (len(pairs) == min(_SYMLOG_FEW) and not nice_width(lt, _SYMLOG_NICE)):
         return None
     return _as_map((fit[0], fit[1], fit[2], lt, _SYMLOG_K), pairs)

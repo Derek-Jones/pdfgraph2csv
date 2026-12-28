@@ -301,6 +301,14 @@ def names_scale(lab: list[NameLabel], pairs: ScaleTicks, numeric: list[Text], or
             dated = (month_pieces(mm, mp), mp)
     if dated is None:
         dated = date_time_axis(lab)
+    if dated is None and len(lab) >= _DATED_MIN and all(getattr(tx, "date", False) and tx.value is not None for _, tx in lab):
+        # (dates each, too slanted to be numbers of the ticks: matplotlib's
+        # "Jan 2020" ... "Jan 2024" turned 25 degrees - pdf-stress seed
+        # 24's b78d024c18d9)
+        mp = ScaleTicks([(t, tx.value or 0.0) for (t, _), tx in lab], [0.0] * len(lab), [tx for _, tx in lab])
+        mm = fit_axis(mp)
+        if mm is not None and mm["n"] == len(lab):
+            dated = (mm, mp)
     if dated:
         return dated[0], dated[1], None
     if len(lab) > 1 and len({text_of(tx).strip().lower() for _, tx in lab}) == 1 and \
@@ -317,6 +325,7 @@ def names_scale(lab: list[NameLabel], pairs: ScaleTicks, numeric: list[Text], or
     return nominal_map(lab), pairs, names
 
 
+_DATED_MIN = 3           # names that are dates: three or more on one scale (7)
 _UNREAD_MIN = 3          # unread labels: three ticks or more, evenly spaced
 _UNREAD_CELL_FRAC = 0.9  # shapes by a tick 0.9 of a step wide or more are cells, not names (Fuchs_PhD-062)
 _UNREAD_EVEN_FRAC = 0.1  # (within 10%)

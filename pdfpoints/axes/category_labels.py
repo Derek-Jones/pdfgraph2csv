@@ -3,7 +3,6 @@ category names (axes.categories)."""
 
 from __future__ import annotations
 
-import itertools
 import math
 import re
 from dataclasses import dataclass
@@ -447,11 +446,21 @@ def without_caption(cs: CatSearch, near: list[NearLabel]) -> list[NearLabel]:
 
 def _level_strokes(page: Page) -> list[tuple[Point, Point]]:
     """The two ends of every stroke of one segment that is upright or
-    level (within 0.1 pt), in drawing order."""
+    level (within 0.1 pt), in drawing order; then of every stroke turned
+    into a fill, a thin rectangle, by its middle (pdf-stress seed 18's
+    83e89bb37257)."""
     paths = page.drawn.paths
-    return page.index.get("upright and level strokes", paths, lambda: [
-        (a, b) for q in paths if q.stroke for sp in q.subpaths if len(sp.segs) == 1
-        for a, b in ((sp.start, sp.segs[0][-1]),) if abs(a[0] - b[0]) <= 0.1 or abs(a[1] - b[1]) <= 0.1])
+
+    def ends() -> list[tuple[Point, Point]]:
+        out = [(a, b) for q in paths if q.stroke for sp in q.subpaths if len(sp.segs) == 1
+               for a, b in ((sp.start, sp.segs[0][-1]),) if abs(a[0] - b[0]) <= 0.1 or abs(a[1] - b[1]) <= 0.1]
+        for r in parts_of(page).rects:
+            b = r["box"]
+            if not r["stroked"] and min(b[2] - b[0], b[3] - b[1]) <= _LONE_TICK_PT:
+                x, y = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+                out.append(((x, b[1]), (x, b[3])) if b[2] - b[0] <= b[3] - b[1] else ((b[0], y), (b[2], y)))
+        return out
+    return page.index.get("upright and level strokes", paths, ends)
 
 
 def _mid_tick(cs: CatSearch, at: float | None = None) -> bool:
@@ -488,12 +497,7 @@ def _mid_tick(cs: CatSearch, at: float | None = None) -> bool:
     # (each piece of a path on its own: gnuplot draws a tick and its
     # mirror at the frame's far side as one path of two pieces - pdf-
     # stress bundle of 2026-12-15, seed 3, 1b5bc16f8c65)
-    # (and strokes turned into fills, thin rectangles, by their middles:
-    # pdf-stress seed 18's 83e89bb37257)
-    thin = [(((b[0] + b[2]) / 2, b[1]), ((b[0] + b[2]) / 2, b[3])) if b[2] - b[0] <= b[3] - b[1] else
-            ((b[0], (b[1] + b[3]) / 2), (b[2], (b[1] + b[3]) / 2))
-            for r in parts_of(page).rects if not r["stroked"] for b in (r["box"],) if min(b[2] - b[0], b[3] - b[1]) <= _LONE_TICK_PT]
-    for (ax, ay), (bx, by) in itertools.chain(_level_strokes(page), thin):
+    for (ax, ay), (bx, by) in _level_strokes(page):
         if orient == "y":
             (ax, ay), (bx, by) = (ay, ax), (by, bx)
         if abs(ax - bx) <= 0.1 and abs(ay - by) > _LONE_GRID_PT and min(abs(ay - pos), abs(by - pos)) <= _LONE_TICK_PT and \
@@ -567,6 +571,27 @@ _TITLE_LEVEL_EMS = 0.2   # the same words elsewhere, set level alike in size wit
 _TITLE_ROW_EMS = 3.5     # e1175643466f: a row of tick labels within 3.5 sizes over them (1.3 to 3)
 _TITLE_FOOT_PT = 0.5      # the y label of a plot's foot is level with it or over it, within 0.5 pt
 _TITLE_UNDER_EMS = 1.0   # an axis title under a category's name: within a font size (stress-seaborn-one-boxen: 0.4)
+
+
+_COLUMN_PT = 0.5         # the frames of a column: sides within 0.5 pt (seed 24's 975de04d652a: 0.0)
+
+
+def _column_foot(cs: CatSearch, t: Label) -> Label | None:
+    """The one name under the lowest frame of a column of panels, where t,
+    under the line of an upper one, stands nearer the top of the frame
+    beneath it: that panel's title ("Panel G" over the second row of
+    seaborn's letter-value plots with a shared x axis, the names "Ant"
+    under the last row alone: pdf-stress seed 24's 975de04d652a)."""
+    size, mid = t.size, (cs.lo + cs.hi) / 2
+    sides = [ln.pos for ln in cs.page.axis_facts.all_lines[0] if ln.pos < cs.pos and
+             abs(ln.lo - cs.lo) <= _COLUMN_PT and abs(ln.hi - cs.hi) <= _COLUMN_PT]
+    # (a number, or a slanted name, is no title: stress-half-hidden-numbers)
+    if len(sides) < 2 or t.rotated or t.value is not None or not 0 <= t.bbox[1] - max(sides) < cs.pos - t.bbox[3]:
+        return None
+    foot = min(sides)
+    under = [u for u in cs.page.text_facts.nominal_texts if u is not t and not u.rotated and u.text.strip() and
+             0 <= foot - u.bbox[3] <= CAT_GAP_X_EMS * size and abs(mid_x(u.bbox) - mid) <= _LONE_CENTRE_EMS * size]
+    return max(under, key=lambda u: u.bbox[3], default=None)
 
 
 def _titles_elsewhere(t: Label, page: Page) -> bool:
@@ -705,6 +730,10 @@ def lone_name(cs: CatSearch, near: list[NearLabel],
         if len(row0) == 1 and abs(row0[0][0] - (lo + hi) / 2) <= _LONE_CENTRE_EMS * row0[0][2] and \
                 (_mid_tick(cs, row0[0][0]) or orient == "y" and _mid_tick(cs)):
             near, lone = row0, True
+    if lone and orient == "x" and (below := _column_foot(cs, near[0][3])) is not None:
+        # (the title of the panel beneath: this one's category is named
+        # under the column)
+        near = [(near[0][0], near[0][1], below.size, below)]
     if lone and orient == "x" and _titles_elsewhere(near[0][3], page):
         return None
     if lone:

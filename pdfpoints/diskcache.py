@@ -27,6 +27,7 @@ writing and pruning, 2026-12-20; the stage cache did not remove stale
 
 from __future__ import annotations
 
+import math
 import os
 import pickle
 import tempfile
@@ -108,11 +109,14 @@ def _prune(d: str, mine: str) -> None:
 
 def limit_size(d: str, keep: str, env: str, default_mb: float) -> None:
     """A cache directory under its size limit (environment variable `env`,
-    in megabytes; else `default_mb`; 0: no limit): the files used longest
+    in megabytes; else `default_mb`, as when it is no number; 0 or less:
+    no limit): the files used longest
     ago removed (not `keep`, the file just written)."""
     try:
         mb = float(os.environ.get(env, default_mb))
     except ValueError:
+        mb = default_mb
+    if math.isnan(mb):              # ("nan" is a float, and compares with nothing: every file but one went)
         mb = default_mb
     if mb <= 0:
         return

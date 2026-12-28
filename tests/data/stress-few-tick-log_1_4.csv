@@ -1,0 +1,6 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,4,box-min,,0,δ-shift,3.2010000048088e+02,steelblue,#3274a1,
+1,4,box-q1,,0,δ-shift,4.6274999802382e+02,steelblue,#3274a1,
+1,4,box-median,,0,δ-shift,5.1109999939251e+02,steelblue,#3274a1,
+1,4,box-q3,,0,δ-shift,5.6414999790493e+02,steelblue,#3274a1,
+1,4,box-max,,0,δ-shift,6.7329999890059e+02,steelblue,#3274a1,peak load

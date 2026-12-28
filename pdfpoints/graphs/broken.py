@@ -13,6 +13,7 @@ from ..model import (
     Path,
     PiecewiseMap,
     Point,
+    is_nominal,
     new_axis,
     split_labels,
 )
@@ -64,7 +65,7 @@ def _top_piece(a: Axis) -> tuple[float, float, float] | None:
 def _step(a: Axis, above: float = float("-inf")) -> float:
     """The value step between neighbouring labels of axis a (0 if unknown),
     of those above `above`."""
-    vals = sorted(v for (t, v), _tx in a["labels"] if isinstance(v, (int, float)) and t > above)
+    vals = [] if is_nominal(a) else sorted(v for (t, v), _tx in a["labels"] if t > above)
     steps = [b - c for c, b in zip(vals, vals[1:]) if b > c]
     return min(steps) if steps else 0.0
 

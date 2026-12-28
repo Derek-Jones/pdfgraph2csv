@@ -145,7 +145,7 @@ def _points_at(tx: Label, outer: float) -> float | None:
         return min(centres_of(tx), key=lambda c: abs(c[1] - outer))[0]
     ref = _oblique_ref(cast(Text, tx), outer)    # (an unread word's box ends as its baseline's)
     up = tx.up
-    if ref is not None and isinstance(up, tuple) and (up[0] or up[1]):
+    if ref is not None and up is not None and (up[0] or up[1]):
         # (the middle of its end, as labels.label_anchor)
         ref += up[0] / math.hypot(up[0], up[1]) * ANCHOR_UP * tx.size
     return ref
@@ -233,7 +233,7 @@ def _between_ticks(ticks: list[float], orient: Orient, outer: float, sign: int, 
     # (the value of one slot: the labels' values over the slots between
     # them - the ticks are drawn on whole points, 7.26 or 7.86 pt apart)
     i0, i1 = mids.index(halves[0][0]), mids.index(halves[-1][0])
-    if i1 == i0 or not all(isinstance(v, (int, float)) for _, v in halves):
+    if i1 == i0:
         return None
     halves.between = (halves[-1][1] - halves[0][1]) / (i1 - i0)
     return halves

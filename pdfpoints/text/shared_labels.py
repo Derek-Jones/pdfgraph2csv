@@ -51,7 +51,7 @@ _MISFIT_MIN = 3        # a scale judges a label it shares when fitted to 3 label
 _MISFIT_FRAC = 0.05    # and the label is off it by over 5% of its range (log: 0.05 decade) (2308.04748-008)
 
 
-def _misfits(a: Axis, tick: float, v: object) -> bool:
+def _misfits(a: Axis, tick: float, v: float | str) -> bool:
     """Does axis a's scale, fitted to three labels or more, leave out the
     label of value v at `tick` (off by over 5% of its range; log scales
     0.05 decade)?  2308.04748-008: the x axis's 0 under the plot's corner,
@@ -59,7 +59,7 @@ def _misfits(a: Axis, tick: float, v: object) -> bool:
     (8, 10 ... 16 above it; the fit dropped it)."""
     m = a["map"]
     if m["kind"] not in ("linear", "log") or m.get("n", 0) < _MISFIT_MIN or \
-            not isinstance(v, (int, float)) or isinstance(v, bool):
+            isinstance(v, str):
         return False
     got = map_number(m, tick)
     if m["kind"] == "log":
@@ -79,6 +79,27 @@ def _same_axis_rows(a: Axis, b: Axis) -> bool:
             abs(a["lo"] - b["lo"]) <= _ROWS_SAME_PT and abs(a["hi"] - b["hi"]) <= _ROWS_SAME_PT)
 
 
+_OFF_TICK_EMS = 0.35     # pdf-stress seed 24, 6c4cc9795f4e: numbers half a size or so from the minor ticks they were matched to (0.66)
+_OFF_LABELS_MIN = 3      # three upright labels or more, all off to one side (9)
+
+
+def _off_ticks(a: Axis) -> bool:
+    """Do the numbers of a scale all stand off their ticks, to one side?"""
+    k = 0 if a["orient"] == "x" else 1
+    offs = [(t.center[k] - c) / t.size for (c, _v), t in a["labels"] if not t.rotated]
+    return len(offs) >= _OFF_LABELS_MIN and len(offs) == len(a["labels"]) and (min(offs) > _OFF_TICK_EMS or max(offs) < -_OFF_TICK_EMS)
+
+
+def _without_minor_rows(axes: list[Axis]) -> list[Axis]:
+    """The axes less those of minor ticks midway between the numbers, the
+    major ticks of the line being at them (Asymptote's in 12 pt type, both
+    rows matched to the same numbers)."""
+    off = [a for a in axes if not is_nominal(a) and _off_ticks(a)]
+    gone = {id(a) for a in off if any(b is not a and not is_nominal(b) and _same_axis_rows(a, b) and not _off_ticks(b) and
+                                      {id(t) for _, t in a["labels"]} <= {id(t) for _, t in b["labels"]} for b in axes)}
+    return [a for a in axes if id(a) not in gone] if gone else axes
+
+
 def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
     """A tick label belongs to one axis only.  Mirrored tick rows (ticks on
     all four sides of a box) and neighbouring panels can reach the same
@@ -93,6 +114,8 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
     0.8, 1.6, ... 25.6 to log and linear scales).  A scale fitted to three
     labels or more that leaves a shared label out yields it to a claimant
     whose scale fits it (2308.04748-008)."""
+    axes = _without_minor_rows(axes)
+
     def face(a: Axis, tx: Label) -> float:
         """Where axis a faces label tx: its line, or the far end of the grid
         lines that are its ticks when the label lies beyond that."""

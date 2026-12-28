@@ -434,8 +434,9 @@ def heatmap_values(graphs: list[GraphOut], symbols: list[Symbol], strips: list[C
     if not bars:
         return
     of = {}
+    tiled = {id(graph_of(s)) for s in symbols if s.shape == "tile"}
     for g in graphs:
-        if any(s.shape == "tile" for s in symbols if graph_of(s) is g):
+        if id(g) in tiled:
             continue
         bar = graph_bar(g, bars, graphs)
         if bar:

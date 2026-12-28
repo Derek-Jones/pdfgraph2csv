@@ -623,7 +623,9 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   the file, and 14 of its 19 vertices are reported). Lines need three
   vertices; a graph with markers reports no lines: the user does not want
   the regression lines drawn over R scatter plots, nor two-point chords,
-  reported. Only a mark or two among three or more lines of other colours
+  reported. The exceptions: lines named by the legend; and on a graph with a
+  scale each side, the curves in the colour of the scale the markers are not
+  read on ("The other scale's curve", below). Only a mark or two among three or more lines of other colours
   is a note on them, and the lines are reported too (J41-010: a black dot
   where the overall survival curve crosses 0.5). So are markers all piled
   on one spot (their middles within three marker sizes): they mark where
@@ -1483,3 +1485,17 @@ range (85-90 ... 00-05).
 * **Heat maps of whole numbers** (Logemann_MSc-077): a picture whose edge lies
   half a cell before the first number has one cell a whole number; cells
   masked by the picture's mask are left out.
+
+**No data** (pdf-stress seed 24, 2026-12-27):
+
+* A grey line across the feet of the bars and three ticks or more at the far
+  side, one over another at the scale's values, are no bars
+  (stress-foot-line-bars, pg2c-slow-bars); nor are a legend's white key boxes with a
+  line sample in each (`bars._key_grounds`, stress-white-key).
+* Grid lines all ending level near the top are no stems
+  (stress-grid-only-steps).
+* An arrow of three strokes, a shaft and an open head, is a note
+  (`stroked._open_heads`, stress-open-arrow).
+* Error bars of several markers of one colour on one spot belong to all of
+  them (stress-same-spot-bars).
+* A letter-value plot's categories may be numbers (stress-boxen-numbered).

@@ -9,8 +9,8 @@ import itertools
 
 from ...geometry import exact_sum, median
 from ...model import RGB, GraphOut, LineSeries, Path, Point
-from .outlined import trace_centre
-from .ribbons import LINE_WIDTH_PT, Piece, blend_share, ribbon_pieces
+from .outlined import centre_across
+from .ribbons import LINE_WIDTH_PT, blend_share, ribbon_pieces
 from .shared import SAME_POINT_PT, simplify
 
 _THIN_SHARE = 0.9         # nine tenths of the coloured fill in the plot is so thin
@@ -22,21 +22,6 @@ _COLOURS_MAX = 12         # the lines' own colours are among the dozen most inke
 _BLENDS_MIN = 1           # and a blend of two of their colours
 _SPAN_FRAC = 0.2          # a line spans a fifth of the plot's width
 _LAP_FRAC = 0.1           # its pieces overlap along x by a tenth of its span at most: one line of a colour
-
-
-def _middle(piece: Piece, width: float) -> list[Point]:
-    """The centre line of a piece, left to right: traced, or from the
-    middle of its left end to that of its right end."""
-    q = piece.polygon
-    line = trace_centre(list(zip(q, [*q[1:], q[0]])), piece.box, max(piece.width, LINE_WIDTH_PT[0])) or []
-    ends = []
-    for side, k in ((piece.box[0], 0), (piece.box[2], 2)):
-        near = [v for v in q if abs(v[0] - side) <= width / 2]
-        ends.append((exact_sum(v[0] for v in near) / len(near), exact_sum(v[1] for v in near) / len(near)))
-    if line and line[0][0] > line[-1][0]:
-        line.reverse()
-    inner = [v for v in line if ends[0][0] < v[0] < ends[1][0]]
-    return [ends[0], *inner, ends[1]]
 
 
 def cut_lines(graph: GraphOut, paths: list[Path]) -> tuple[list[LineSeries], set[int]] | None:
@@ -82,7 +67,7 @@ def cut_lines(graph: GraphOut, paths: list[Path]) -> tuple[list[LineSeries], set
         mine = sorted(own + [p for b, pair in blends.items() if c in pair for p in by_rgb[b]], key=lambda p: p.box[0])
         pts: list[Point] = []
         for p in mine:
-            pts += [q for q in _middle(p, width) if not pts or q[0] >= pts[-1][0] - SAME_POINT_PT]
+            pts += [q for q in centre_across(p.polygon, p.box, max(p.width, LINE_WIDTH_PT[0]), width) if not pts or q[0] >= pts[-1][0] - SAME_POINT_PT]
         pts = simplify(pts, width / 4)
         out.append({"pts": pts, "points": pts, "rgb": c, "dashed": False, "width": round(width, 2), "idx": min(p.idx for p in own),
                     "pieces": len(mine)})

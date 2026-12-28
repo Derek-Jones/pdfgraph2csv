@@ -1101,7 +1101,7 @@ def cmd_selftest(args: argparse.Namespace) -> int:
         case = cases.build(a, args.seed, "selftest", args.tol_frac)
         for fault in faults:
             doc = fake_output(case, fault)
-            diffs = compare.compare(case, doc, "picture covers" if case["expect"]["no_rows"] else "",
+            diffs = compare.compare(case, doc, "image covers" if case["expect"]["no_rows"] else "",
                                     1 if fault == "crash" else 0, False, why=fake_why(doc))
             got = {x["class"] for x in diffs if x["severity"] == "error"}
             want = {"none": set(), "drop": {"ROW_MISSING"}, "extra": {"ROW_EXTRA"}, "shift": {"VALUE_OFF"},

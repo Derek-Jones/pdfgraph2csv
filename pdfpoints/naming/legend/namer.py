@@ -5,7 +5,7 @@ its outline - and from the names given at a series' end.
 from __future__ import annotations
 
 from collections import Counter
-from typing import TypeVar
+from typing import Generic, TypeVar
 
 from ...charts.boxes import BOX_SHAPES
 from ...colours import color_name
@@ -20,16 +20,41 @@ GNo = int                                # a graph number (model.GraphOut's "no"
 Signature = tuple[str, bool, str]        # marker signature (shape, filled, colour: symbol_signature)
 
 
-def _claim(table: dict[_K, str | None], key: _K, label: str) -> None:
-    """Record that `key` is named `label`; a key claimed by two different
-    labels is ambiguous (None) and names nothing."""
-    table[key] = label if table.get(key, label) == label else None
+class _Names(Generic[_K]):
+    """Names claimed by keys (a marker's look, a colour ...) for what looks
+    alike: `named` the keys one name claims, `several` those that two
+    different names do, which name nothing."""
+
+    __slots__ = ("named", "several")
+
+    def __init__(self) -> None:
+        self.named: dict[_K, str] = {}
+        self.several: set[_K] = set()
+
+    def claim(self, key: _K, name: str) -> None:
+        if self.named.get(key, name) != name:
+            self.several.add(key)
+            del self.named[key]
+        elif key not in self.several:
+            self.named[key] = name
+
+    def offer(self, key: _K, name: str) -> None:
+        """Name `key`, unless it is claimed."""
+        if key not in self.named and key not in self.several:
+            self.named[key] = name
+
+    def get(self, key: _K) -> str:
+        """The name of `key`, "" when it has none or more than one."""
+        return self.named.get(key, "")
+
+    def claimed(self) -> set[_K]:
+        return self.named.keys() | self.several
 
 
 def _seen_colour(s: Symbol) -> str:
     """The colour a symbol shows, by name: a bar drawn as an outline only
     shows the white within it (BayesianModelsCog_ReverseEngMind-445's
-    "Model" bars, named by an open square key: _claim of white below)."""
+    "Model" bars, named by an open square key: a claim of white below)."""
     if s.shape == "bar" and s.outline and not s.hatched:
         return color_name((1.0, 1.0, 1.0))[1]
     return color_name(s.rgb)[1]
@@ -143,17 +168,17 @@ class SeriesNamer:
     def __init__(self, symbols: list[Symbol], legend: Legend, graphs: list[GraphOut], line_names: dict[int, str], end_names: dict[tuple[GNo, Signature], str] | None = None) -> None:
         self.legend = legend
         self.line_names = line_names
-        self.by_marker: dict[tuple[GNo, Signature], str | None] = {}  # (graph no, marker signature) -> label / None
-        self.by_colour: dict[tuple[GNo, str], str | None] = {}       # (graph no, colour) -> label / None (swatches)
-        self.key_colour: dict[tuple[GNo, str], str | None] = {}      # (graph no, colour) -> label / None (any filled key)
-        self.by_shape: dict[tuple[GNo, str, str], str | None] = {}   # (graph no, shape, colour) -> label / None (image markers)
+        self.by_marker: _Names[tuple[GNo, Signature]] = _Names()  # (graph no, marker signature) -> label
+        self.by_colour: _Names[tuple[GNo, str]] = _Names()       # (graph no, colour) -> label (swatches)
+        self.key_colour: _Names[tuple[GNo, str]] = _Names()      # (graph no, colour) -> label (any filled key)
+        self.by_shape: _Names[tuple[GNo, str, str]] = _Names()   # (graph no, shape, colour) -> label (image markers)
         # graph no -> {(shape, filled): label} when the keys' shapes differ
         self.form_keys: dict[GNo, dict[tuple[str, bool], str]] = {}
         self.figure: list[tuple[RGB, Signature, str, str]] = []  # (rgb, signature, label, figure) of keys outside all graphs
-        self.by_outline: dict[tuple[GNo, str, str], str | None] = {}  # (graph no, shape, outline colour) -> label (white keys)
-        self.by_fill: dict[tuple[GNo, bool], str | None] = {}         # (graph no, hatched) -> label / None (swatches)
+        self.by_outline: _Names[tuple[GNo, str, str]] = _Names()  # (graph no, shape, outline colour) -> label (white keys)
+        self.by_fill: _Names[tuple[GNo, bool]] = _Names()         # (graph no, hatched) -> label (swatches)
         self.swatches: dict[GNo, list[tuple[RGB, str]]] = {}  # graph no -> [(rgb, label)] of its colour swatches
-        self.page_colour: dict[str, str | None] = {}  # colour -> label / None, of every graph's swatches
+        self.page_colour: _Names[str] = _Names()  # colour -> label, of every graph's swatches
         self.keyed: set[GNo] = set()  # numbers of the graphs with legend keys of their own
         self._figure_cache: dict[tuple[RGB, Signature, str, str], str] = {}
         self._near_cache: dict[tuple[GNo, tuple[float, ...]], str] = {}
@@ -164,14 +189,14 @@ class SeriesNamer:
         self._shared: dict[GNo, bool] = {}            # graph no -> shares two page swatch colours
         self._per_category: dict[GNo, bool] = {}      # graph no -> a bar, in a colour of its own, to each category
         self.symbols = symbols
-        self.by_line: dict[tuple[GNo, int], str | None] = {}   # (graph no, line's drawing step) -> label
+        self.by_line: _Names[tuple[GNo, int]] = _Names()   # (graph no, line's drawing step) -> label
         # graph no -> its figure number ("" when none: no figure legend shared)
         self.figure_of: dict[GNo, str] = {g["no"]: g["figure"] for g in graphs}
         self.rect_of: dict[GNo, Box] = {g["no"]: g["rect"] for g in graphs}
         self.keyed_in: dict[str, set[GNo]] = {}      # figure -> its panels with keys
-        # (figure, marker signature) -> label / None: the keys inside one
+        # (figure, marker signature) -> label: the keys inside one
         # panel of a figure, for its panels with no keys of their own
-        self.in_figure: dict[tuple[str, Signature], str | None] = {}
+        self.in_figure: _Names[tuple[str, Signature]] = _Names()
         # (a little box plot in a key is one key: its points take its
         # median's label - ICSE24_Extrapolation-009's red key's lowest
         # point, at the edge between two keys, was given the next one's)
@@ -183,22 +208,22 @@ class SeriesNamer:
                 label = box_label.get((s.idx, s.rgb), label)
                 # (and its colour names the boxes of that colour)
                 if label and s.rgb:
-                    _claim(self.by_colour, (g["no"], color_name(s.rgb)[1]), label)
+                    self.by_colour.claim((g["no"], color_name(s.rgb)[1]), label)
             if s.shape == "line":
                 # (a line's corner keys that line only, not every line of its
                 # look: cbook1_2-1507's 53 black pieces of four lines, one of
                 # whose corners stands by "<header>")
-                _claim(self.by_line, (g["no"], s.idx), label)
+                self.by_line.claim((g["no"], s.idx), label)
                 self.keyed.add(g["no"])
                 continue
             # (the same marker with different labels is ambiguous)
-            _claim(self.by_marker, (g["no"], symbol_signature(s)), label)
+            self.by_marker.claim((g["no"], symbol_signature(s)), label)
             if self.figure_of.get(g["no"]):
-                _claim(self.in_figure, (self.figure_of[g["no"]], symbol_signature(s)), label)
+                self.in_figure.claim((self.figure_of[g["no"]], symbol_signature(s)), label)
                 self.keyed_in.setdefault(self.figure_of[g["no"]], set()).add(g["no"])
             # (a marker drawn as an image is filled, while its key may have
             # been exported as an outline: shape and colour must do)
-            _claim(self.by_shape, (g["no"], s.shape, color_name(s.rgb)[1]), label)
+            self.by_shape.claim((g["no"], s.shape, color_name(s.rgb)[1]), label)
             if label:
                 form_labels.setdefault(g["no"], {}).setdefault(
                     (s.shape, bool(s.filled)), []).append(label)
@@ -207,13 +232,13 @@ class SeriesNamer:
                 # (a stacked area takes the name of a filled key of its
                 # colour, whatever its shape: economies-open-intelligence-
                 # 005's legend circles)
-                _claim(self.key_colour, (g["no"], color_name(s.rgb)[1]), label)
+                self.key_colour.claim((g["no"], color_name(s.rgb)[1]), label)
             if s.shape in ("rectangle", "square") and s.filled:
                 # (a swatch's fill style: hatched or plain - _by_fill)
-                _claim(self.by_fill, (g["no"], bool(s.hatched)), label)
-                _claim(self.by_colour, (g["no"], color_name(s.rgb)[1]), label)
+                self.by_fill.claim((g["no"], bool(s.hatched)), label)
+                self.by_colour.claim((g["no"], color_name(s.rgb)[1]), label)
                 if label:
-                    _claim(self.page_colour, color_name(s.rgb)[1], label)
+                    self.page_colour.claim(color_name(s.rgb)[1], label)
                 if label and s.rgb:
                     self.swatches.setdefault(g["no"], []).append((s.rgb, label))
             # (wholly outside: the top key of Memory_systems_cacheDRAMdisk-051's
@@ -237,8 +262,8 @@ class SeriesNamer:
             if not sizes or not any(abs(z - s.size) <= _KEY_SIZE_SAME * s.size for z in sizes):
                 continue
             white = (1.0, 1.0, 1.0)
-            _claim(self.by_colour, (g["no"], color_name(white)[1]), label)
-            _claim(self.page_colour, color_name(white)[1], label)
+            self.by_colour.claim((g["no"], color_name(white)[1]), label)
+            self.page_colour.claim(color_name(white)[1], label)
             self.swatches.setdefault(g["no"], []).append((white, label))
         # (near colours name nothing in a graph whose swatches are themselves
         # near each other: symbols-on-axes' swatches #ff0500, #ff0e00 ...
@@ -264,12 +289,12 @@ class SeriesNamer:
             g = _nearest_graph(graphs, swatch)
             for filled in (False, True):
                 seen_as: Symbol = swatch.replace(filled=filled, rgb=out)
-                self.by_marker.setdefault((g["no"], symbol_signature(seen_as)), label)
-            _claim(self.by_outline, (g["no"], swatch.shape, color_name(out)[1]), label)
+                self.by_marker.offer((g["no"], symbol_signature(seen_as)), label)
+            self.by_outline.claim((g["no"], swatch.shape, color_name(out)[1]), label)
 
         # (marker series named by a description at one end: endnames.py)
         for key, label in (end_names or {}).items():
-            self.by_marker.setdefault(key, label)
+            self.by_marker.offer(key, label)
 
     def name(self, s: Symbol, g: GraphOut) -> str:
         """Series name of symbol `s` in graph `g`.  A heat map's tile has
@@ -282,7 +307,7 @@ class SeriesNamer:
         # as markers: ICSE24_Extrapolation-009's red and teal boxes took
         # either key's name by shape alone)
         named = self.line_names.get(id(s)) or (self.by_line.get((g["no"], s.idx)) if s.shape == "line" else
-                                                None if s.shape in BOX_SHAPES else
+                                                "" if s.shape in BOX_SHAPES else
                                                 self.by_marker.get((g["no"], symbol_signature(s))))
         # (a panel with no keys of its own takes the keys one panel of its
         # figure holds for the whole figure, by marker: 2604.07769v1-006's
@@ -314,7 +339,7 @@ class SeriesNamer:
             # (white violins in outlines of their series' colours, keyed by
             # white squares outlined alike: gg-violin-dodged-outlines)
             cn = color_name(s.rgb)[1]
-            named = next((v for k in ("square", "rectangle") if (v := self.by_outline.get((g["no"], k, cn)))), None)
+            named = next((v for k in ("square", "rectangle") if (v := self.by_outline.get((g["no"], k, cn)))), "")
             if named and not self.by_colour.get((g["no"], cn)):
                 return named
         if s.shape == "area":
@@ -335,7 +360,7 @@ class SeriesNamer:
             # of its own, takes no name from other graphs' keys by colour:
             # s41586-025-09215-4-005's panel a, nine dots each labelled,
             # its grey "Human" no "Control" of panel b's legend)
-            return self.by_colour.get((g["no"], color_name(s.rgb)[1])) or ""
+            return self.by_colour.get((g["no"], color_name(s.rgb)[1]))
         return (self.by_colour.get((g["no"], _seen_colour(s))) or self._figure_series(s, g)
                 or self._by_form(g, s) or self._by_near_swatch(g, s) or self._page_swatch(g, s)
                 or self._by_fill(g, s) or self._row_names(g).get((s.shape, s.rgb), ""))
@@ -431,7 +456,7 @@ class SeriesNamer:
             found = None
             if len(inner) == 1:
                 r = self.rect_of[inner[0]]
-                keys = {sig for k, sig in self.by_marker if k == inner[0]}
+                keys = {sig for k, sig in self.by_marker.claimed() if k == inner[0]}
                 own = {symbol_signature(s) for s in self.symbols if x0 <= s.cx <= x1 and y0 <= s.cy <= y1 and
                        not (r[0] <= s.cx <= r[2] and r[1] <= s.cy <= r[3]) and s.shape not in ("line", "rectangle")}
                 if len(own) >= _INSET_KEYS_MIN and own <= keys:
@@ -495,7 +520,7 @@ class SeriesNamer:
             # and cyan of CPU and memory, shares two of the six in the
             # legend of the chart below it, where cyan is the GPU)
             legends: dict[GNo, list[str]] = {}
-            for (gno, c), lab in self.by_colour.items():
+            for (gno, c), lab in self.by_colour.named.items():
                 if lab:
                     legends.setdefault(gno, []).append(c)
             self._shared[g["no"]] = sum(1 for c in near if self.page_colour.get(c)) >= 2 and any(

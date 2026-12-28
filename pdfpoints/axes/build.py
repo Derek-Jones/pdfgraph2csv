@@ -19,7 +19,6 @@ from ..geometry import (
 from ..model import (
     Axis,
     AxisMap,
-    Labelled,
     Line,
     NameLabel,
     NameTicks,
@@ -485,7 +484,7 @@ def _new_group_axis(g: TickGroup, orient: Orient, line: Line | None, ends: tuple
                     "label_angle": snapped_angle(ticks.angles)})
     if g.get("label_ticks"):
         # label centres as ticks: the error bound the user asked for
-        unc = label_tick_uncertainty(m, labels)
+        unc = label_tick_uncertainty(axis)
         if unc is not None:
             axis["tick_unc"] = unc
     return axis
@@ -494,7 +493,7 @@ def _new_group_axis(g: TickGroup, orient: Orient, line: Line | None, ends: tuple
 _UNC_EMS = 0.2  # tick uncertainty: 0.2 of the label size
 
 
-def label_tick_uncertainty(m: AxisMap, labels: Sequence[Labelled]) -> float | None:
+def label_tick_uncertainty(a: Axis) -> float | None:
     """How far (page points) the true positions may be from an axis whose
     ticks are its label centres: programs centre a label on its cap height,
     its em box or its ink - up to 0.2 of the font size apart (an R plot's
@@ -502,15 +501,14 @@ def label_tick_uncertainty(m: AxisMap, labels: Sequence[Labelled]) -> float | No
     paper's confidence intervals show it) - and the centres stray from the
     fitted scale by the largest residual.  None for
     category and broken axes."""
-    if m["kind"] not in ("linear", "log") or not labels or m["a"] == 0:
+    m = a["map"]
+    if is_nominal(a) or m["kind"] not in ("linear", "log") or not a["labels"] or m["a"] == 0:
         return None
     dev = 0.0
-    for (c, v), _t in labels:
-        if isinstance(v, str):
-            continue                     # (a linear or log scale's labels are numbers)
+    for (c, v), _t in a["labels"]:
         if m["kind"] == "log":
             if v <= 0:
                 continue
             v = math.log10(v)
         dev = max(dev, abs((v - m["b"]) / m["a"] - c))
-    return _UNC_EMS * median(t.size for _, t in labels) + dev
+    return _UNC_EMS * median(t.size for _, t in a["labels"]) + dev

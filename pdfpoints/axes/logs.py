@@ -7,7 +7,7 @@ import math
 import re
 import sys
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from ..context import SETTINGS
 from ..geometry import exact_sum, tolerance
@@ -15,7 +15,6 @@ from ..model import (
     Axis,
     Line,
     LogMap,
-    ScaleAxis,
     ScaleTicks,
     Text,
     axis_copy,
@@ -24,7 +23,7 @@ from ..model import (
 )
 from ..scales import fit_axis, fit_log
 from .group_tools import LINE_TOL_FRAC, TICK_SAME_PT, axes_on
-from .log_patterns import POWER_LABEL
+from .log_patterns import POWER_LABEL, log_by_tick_pattern
 
 if TYPE_CHECKING:
     from ..model import GraphOut
@@ -37,8 +36,30 @@ def detect_log_axes(s: AxisSearch) -> None:
     axes, debug, page = s.axes, s.debug, s.page
     hs_open, vs_open, numeric = s.hs_open, s.vs_open, s.numeric
     axes += _one_label_log_axes(axes, numeric, hs_open, vs_open, debug, page=page)
+    _minor_row_logs(axes, page)
     _two_label_log_axes(axes, debug)
     _zero_on_log_axes(axes, hs_open, vs_open, debug)
+
+
+_ROW_TICKS_MIN = 5      # five ticks or more in all (fe00794a5d62's 60, 70, 80, 200 and 300: 5)
+_ROW_SAME_PT = 1.0      # a row of minor ticks on the axis's own line, its ends the same, within 1 pt (pdf-stress seed 24, a9a23eacb0e2: 0.0)
+
+
+def _minor_row_logs(axes: list[Axis], page: Page) -> None:
+    """An axis of two labelled ticks whose minor ticks, a row of shorter ones
+    on its line, stand at 2, 3 ... 9 times a power of ten between them, is
+    logarithmic (gnuplot's 0.1 and 1 alone: pdf-stress seed 24's
+    a9a23eacb0e2; matplotlib's "2 x 10^2" and "3 x 10^2" over 60, 70 and 80:
+    fe00794a5d62; log_patterns.log_by_tick_pattern)."""
+    for a in axes:
+        if a["map"]["kind"] != "linear" or a["map"]["n"] != 2 or len(a["labels"]) != 2 or not a["has_line"] or \
+                not isinstance(a["ticks"], ScaleTicks):
+            continue
+        rows = [b for b in page.axis_facts.bare_axes if b["orient"] == a["orient"] and
+                max(abs(b["pos"] - a["pos"]), abs(b["lo"] - a["lo"]), abs(b["hi"] - a["hi"])) <= _ROW_SAME_PT]
+        ticks = sorted({round(c, 3) for b in [a, *rows] for c in b["tick_pos"]})
+        if len(ticks) >= _ROW_TICKS_MIN and (m := log_by_tick_pattern(a["map"], a["ticks"], ticks, a["lo"], a["hi"])) is not None:
+            a["map"] = m
 
 
 _LOG_MIN = 3            # a two-label log axis: 3 values or more
@@ -60,8 +81,9 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
     ratios = set()
     for a in axes:
         m = a["map"]
-        vals = sorted(v for (_, v), _ in (a["labels"])
-                      if isinstance(v, (int, float)) and v > 0)
+        if is_nominal(a):
+            continue
+        vals = sorted(v for (_, v), _ in a["labels"] if v > 0)
         if m["kind"] == "log" and len(vals) >= _LOG_MIN:
             # (2, or a power of ten: Maj-Petr_PhD-077 labels 10, 1000,
             # 100000 on three panels and only 10 and 1000 on the fourth)
@@ -71,14 +93,11 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
     for a in axes:
         m = a["map"]
         labs = a["labels"]
-        if m["kind"] != "linear" or m.get("n") != 2 or len(labs) != 2 or not a["has_line"]:
+        if is_nominal(a) or m["kind"] != "linear" or m.get("n") != 2 or len(labs) != 2 or not a["has_line"]:
             continue
         if len(a.get("ticks") or ()) != 2:
             continue                          # unlabelled ticks: labels left unread
-        nums = [(c, float(v)) for (c, v), _ in labs if isinstance(v, (int, float))]
-        if len(nums) != len(labs):
-            continue
-        (c1, v1), (c2, v2) = sorted(nums, key=lambda p: p[1])
+        (c1, v1), (c2, v2) = sorted((p for p, _ in a["labels"]), key=lambda p: p[1])
         if v1 <= 0 or c1 == c2:
             continue
         ratio = v2 / v1
@@ -108,7 +127,7 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
         if "between" in m:
             lm["between"] = m["between"]
         # (an axis of numbers: its map was checked linear above)
-        cast(ScaleAxis, a)["map"] = lm
+        a["map"] = lm
         if debug:
             print("[debug] {}-axis at {:.2f}: labels {:g}, {:g} only, 0 inside the line: log scale".format(a["orient"], a["pos"], v1, v2), file=sys.stderr)
 
@@ -244,12 +263,11 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
     Values must grow along the page's coordinate (up, right)."""
     for a in axes:
         m = a["map"]
-        labs = a["labels"]
-        ticks = a.get("ticks")
-        if m["kind"] != "linear" or not a["has_line"] or not isinstance(ticks, ScaleTicks):
+        if is_nominal(a) or m["kind"] != "linear" or not a["has_line"]:
             continue
-        nums = [(c, float(v)) for (c, v), _ in labs if isinstance(v, (int, float))]
-        if len(nums) != len(labs) or len(nums) < 2:
+        labs, ticks = a["labels"], a["ticks"]
+        nums = [p for p, _ in labs]
+        if len(nums) < 2:
             continue
         zeros = [c for c, v in nums if v == 0]
         pos = sorted((c, v) for c, v in nums if v > 0)
@@ -294,13 +312,12 @@ def _zero_on_log_axes(axes: list[Axis], hs_open: list[Line], vs_open: list[Line]
             continue
         v0 = 10.0 ** round(k0)
         pairs = [(c, v0 if v == 0 else v) for c, v in ticks]
-        sa = cast(ScaleAxis, a)              # (an axis of numbers: its map was checked linear above)
-        sa["ticks"] = ScaleTicks(pairs, ticks.angles, ticks.items)
-        sa["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in sa["labels"]]
+        a["ticks"] = ScaleTicks(pairs, ticks.angles, ticks.items)
+        a["labels"] = [((c, v0 if v == 0 else v), tx) for (c, v), tx in a["labels"]]
         la = 1.0 / D
         lm: LogMap = {"kind": "log", "a": la, "b": round(k0) - la * c0, "n": m["n"], "resid": m["resid"],
                       "range": m["range"]}
-        sa["map"] = lm
+        a["map"] = lm
         if debug:
             print(f"[debug] {orient}-axis at {X:.2f}: label 0 at {c0:.2f} on a log scale ({hits} minor ticks on its "
                   f"decades of {D:.2f} pt): read as {v0:g}", file=sys.stderr)

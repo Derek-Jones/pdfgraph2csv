@@ -54,13 +54,15 @@ def load(root: str) -> None:
     sys.path.insert(0, root)
     from pdfpoints import geometry as g
     from pdfpoints import parse
-    from pdfpoints.funcscales import FUNC_SCALES, ParamScale
+    from pdfpoints.funcscales import FUNC_SCALES, ParamScale, func_fit
     from pdfpoints.model import AnyAxis, Bar, Blob, Path, Symbol, Text
     from pdfpoints.model.axes import CategoryChanges, ScaleChanges
     from pdfpoints.model.basic import QUARTERS, TURN_BACK, Side
+    from pdfpoints.model.checks import _value_check
     from pdfpoints.model.drawing import PathChanges
     from pdfpoints.model.labels import BlobChanges, TextChanges
     from pdfpoints.model.marks import BarChanges, MarkChanges
+    from pdfpoints.read.code_map import CodeMap
     from pdfpoints.scales import day_to_year, year_to_day
 
     # --- text: whatever a PDF holds is read or is None, never an error
@@ -173,11 +175,39 @@ def load(root: str) -> None:
             assert t is not None and math.isclose(fs.inverse(t, q), p, rel_tol=1e-4, abs_tol=1e-4)
         rule(f"scale {fs.name} undoes itself", st.floats(-50, 50) | st.floats(0.001, 0.999), param)(undone)
 
+    labels = st.sampled_from([(0, 1, 10), (0, 10, 100), (-10, -1, 0, 1, 10), (-100, -10, 0, 10, 100)])
+
+    @rule("a symlog scale's labels with their signs turned round give the scale turned round", labels, st.sampled_from([0.5, 2.0, 5.0, 20.0]),
+          examples=(((0, 1, 10), 2.0),))
+    def mirrored(vals: tuple[int, ...], lt: float) -> None:
+        # (not 0 and four decades: a log scale with its 0 set apart, which has no turned form)
+        # (matplotlib's own formula: linear up to lt, one decade 0.9 of it)
+        def at(v: float) -> float:
+            u = abs(v)
+            return 100 + math.copysign(30 * (u / lt / 0.9 if u <= lt else 1 / 0.9 + math.log10(u / lt)), v)
+        up, down = (func_fit(sorted((at(k * v), float(k * v)) for v in vals)) for k in (1, -1))
+        assert (up is None) == (down is None)
+        assert up is None or down is None or up["fn"] == down["fn"] and \
+            all(math.isclose(p, q, rel_tol=1e-3) for p, q in zip(up["params"], down["params"]))
+
     @rule("day_to_year undoes year_to_day", st.floats(1, 3000))
     def days(v: float) -> None:
         assert math.isclose(day_to_year(year_to_day(v)), v, abs_tol=1e-6)
 
+    codes = st.dictionaries(st.integers(-2, 70000), st.text(max_size=2) | st.sampled_from(["\uffff", " ", "\U0001d6fc"]), max_size=8)
+
+    @rule("a packed code map answers as the dict it was made of", codes, st.integers(-3, 70001))
+    def packed(m: dict[int, str], c: int) -> None:
+        q = CodeMap(m)
+        assert dict(q.items()) == m and len(q) == len(m) and q.get(c) == m.get(c) and (c in q) == (c in m)
+
     # --- records
+
+    @rule("a value of the wrong type inside a record's value is caught", st.sampled_from([
+        ("Count", True), ("AxisMap", {"kind": "piecewise", "a": 1.0, "b": 0.0, "n": 3, "resid": 0.0, "range": 1.0}),
+        ("TimelineEvent", (1.0, 2.0, 3.0, "x", 1, "red")), ("NumberLabel", (("1", 1.0), Text(text="1", idx=0, p0=(0.0, 0.0), p1=(1.0, 0.0), size=1.0)))]))
+    def caught(v: tuple[str, Any]) -> None:
+        assert not _value_check(v[0])(v[1])
 
     @rule("the fields a copy may change are the record's, with their types", st.just(0))
     def fields(_: int) -> None:

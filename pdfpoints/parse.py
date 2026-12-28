@@ -394,10 +394,14 @@ def _day_of_year(s: str, month_first: bool) -> float | None:
         return None
     day_s, month_s = (m.group(2), m.group(1)) if month_first else (m.group(1), m.group(2))
     mi = month_index(month_s)
-    day = int(day_s)
-    if mi is None or not 1 <= day <= calendar.monthrange(2001, mi + 1)[1]:
+    return None if mi is None else _yearless_day(mi + 1, int(day_s))
+
+
+def _yearless_day(month: int, day: int) -> float | None:
+    """The day of a year that is not a leap year; None if there is no such."""
+    if not 1 <= month <= 12 or not 1 <= day <= calendar.monthrange(2001, month)[1]:
         return None
-    return float(datetime.date(2001, mi + 1, day).timetuple().tm_yday)
+    return float(datetime.date(2001, month, day).timetuple().tm_yday)
 
 
 _NUM_DAY_MONTH_RE = re.compile(r"(\d{1,2})[/.](\d{1,2})")
@@ -411,10 +415,7 @@ def _numeric_day_of_year(s: str, order: str) -> float | None:
     if not m:
         return None
     a, b = int(m.group(1)), int(m.group(2))
-    day, month = (a, b) if order == "dm" else (b, a)
-    if not 1 <= month <= 12 or not 1 <= day <= calendar.monthrange(2001, month)[1]:
-        return None
-    return float(datetime.date(2001, month, day).timetuple().tm_yday)
+    return _yearless_day(b, a) if order == "dm" else _yearless_day(a, b)
 
 
 def parse_date_time(s: str, numeric_order: str | None = None) -> float | None:

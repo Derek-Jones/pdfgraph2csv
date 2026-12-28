@@ -219,9 +219,9 @@ def groups_on_numbers(g: GraphText, bars: list[Symbol]) -> None:
     451eed63766a and 4ac3418fc0ba, gnuplot's clustered histograms).  Sets
     b["slot"], the number as written."""
     m = g["x"]["map"]
-    if m["kind"] != "linear" or g["rot"] or any(b.slot is not None or b.horizontal for b in bars):
+    if is_nominal(g["x"]) or m["kind"] != "linear" or g["rot"] or any(b.slot is not None or b.horizontal for b in bars):
         return
-    named = sorted((c, float(v), t.text.strip()) for (c, v), t in g["x"]["labels"] if t.text and not isinstance(v, str))
+    named = sorted((c, v, t.text.strip()) for (c, v), t in g["x"]["labels"] if t.text)
     if len(named) < _NUMBERED_MIN or len(named) != len(g["x"]["tick_pos"]) or \
             any(not v.is_integer() for _c, v, _n in named) or any(q[1] - p[1] != 1 for p, q in zip(named, named[1:])):
         return

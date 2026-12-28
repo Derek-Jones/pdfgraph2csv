@@ -6,8 +6,8 @@ round all 16 bars, from the x axis up to the layer's top).
 
 from __future__ import annotations
 
-from ..geometry import rect_of, straight_segments, vertices
-from ..model import Box, Path, Seg, Segs, Subpath
+from ..geometry import rect_of, rect_outline, straight_segments, vertices
+from ..model import Box, Path, Subpath
 
 SKYLINE_FEET = 6       # six or more upright sides standing on the outline's lowest level (32)
 _SKYLINE_ON_PT = 0.2    # their feet on it within 0.2 pt (0.0)
@@ -26,11 +26,6 @@ def skyline_feet(sp: Subpath) -> int:
     foot = min(min(a[1], b[1]) for a, b in pieces)
     return sum(1 for a, b in pieces if abs(a[0] - b[0]) <= _SKYLINE_ON_PT and
                abs(min(a[1], b[1]) - foot) <= _SKYLINE_ON_PT and abs(a[1] - b[1]) > _SKYLINE_ON_PT)
-
-
-def _rect(x0: float, y0: float, x1: float, y1: float) -> Subpath:
-    segs: list[Seg] = [("l", (x1, y0)), ("l", (x1, y1)), ("l", (x0, y1)), ("l", (x0, y0))]
-    return Subpath((x0, y0), Segs(segs), True)
 
 
 def _bars(sp: Subpath) -> list[Subpath]:
@@ -52,16 +47,16 @@ def _bars(sp: Subpath) -> list[Subpath]:
         top = max(tops) if tops else foot
         if top - foot <= _SKYLINE_ON_PT:
             if run:
-                out.append(_rect(run[0], foot, run[1], run[2]))
+                out.append(rect_outline((run[0], foot, run[1], run[2])))
             run = None
         elif run and abs(run[2] - top) <= _SKYLINE_ON_PT and abs(run[1] - x0) <= _SKYLINE_ON_PT:
             run = (run[0], x1, run[2])
         else:
             if run:
-                out.append(_rect(run[0], foot, run[1], run[2]))
+                out.append(rect_outline((run[0], foot, run[1], run[2])))
             run = (x0, x1, top)
     if run:
-        out.append(_rect(run[0], foot, run[1], run[2]))
+        out.append(rect_outline((run[0], foot, run[1], run[2])))
     return out
 
 
@@ -96,7 +91,7 @@ def _run_together(paths: list[Path]) -> dict[int, list[Subpath]]:
         k = [round(v / _TILE_PT) for v in b]
         return any((k[0] + a, k[1] + c, k[2] + d, k[3] + e) in outlines
                    for a in (-1, 0, 1) for c in (-1, 0, 1) for d in (-1, 0, 1) for e in (-1, 0, 1))
-    return {id(p): [_rect(a, box[1], b, box[3]) for a, b in zip(xs, xs[1:])] for p, box, xs in wide
+    return {id(p): [rect_outline((a, box[1], b, box[3])) for a, b in zip(xs, xs[1:])] for p, box, xs in wide
             if all(outlined((a, box[1], b, box[3])) for a, b in zip(xs, xs[1:]))}
 
 

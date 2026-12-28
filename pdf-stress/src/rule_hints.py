@@ -187,7 +187,7 @@ HINTS: dict[str, tuple[str, ...]] = {
     "_line_styles": ("kind=lm;dash=dashed;colour=black;series=2,3;legend=in-tr",),
     "frame_twin_graphs": ("layout=side2,stack2;axline=frame;scales=fixed",),
     "name_tagged_curves": ("kind=ln;legend=inline-tag;colour=black;series=3",),
-    "_hatched_bars": ("kind=bar,gbar;colour=black",),
+    "hatched_bars": ("kind=bar,gbar;colour=black",),
     "_drop_note_keys": ("kind=ln,lm;overlay=annot;route=base-r,matplotlib,ggplot2",),
     "_turned_columns": ("route=base-r;side=right,twin;tx=outlined;series=2",),
     "_group_headings": ("layout=row-headings;kind=sc",),

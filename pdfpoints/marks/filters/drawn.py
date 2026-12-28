@@ -18,6 +18,7 @@ from ...geometry import (
     box_of,
     flatten_subpath,
     median,
+    path_bbox,
     subpath_bbox,
     union_box,
     vertices,
@@ -41,6 +42,8 @@ _HALO_COVERED = 1.001          # (or its very size, drawn over it at once: stres
 _HALO_STEPS = 2                # drawn within 2 drawing steps after it
 
 
+_HALO_STROKES = ("cross", "plus", "asterisk")
+_HALO_STROKES_MAX = 0.8    # 22689e662572: the cross at most 0.8 of the disc's size (0.67)
 _NO_MARKS = ("line", "bar", "stem", "tick", "tile", "area")
 
 
@@ -53,7 +56,8 @@ def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
     under it, only its white edge showing (gnuplot's pdfcairo yerrorlines,
     stress-gnuplot-yerrorlines) - or, white-edged, under a smaller mark of
     strokes (a cross, a ring: gnuplot's yerrorbars, pdf-stress seed 23's
-    41e74bc33056)."""
+    41e74bc33056) - or, with no edge, under a cross or plus well within it
+    (gnuplot's PostScript yerrorbars, seed 24's 22689e662572)."""
     if len(symbols) < 2:
         return symbols
     grid: dict[tuple[int, int], list[Symbol]] = collections.defaultdict(list)
@@ -76,7 +80,9 @@ def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
                 for t in grid.get((gx, gy), ()):
                     trgb = t.rgb
                     if t is s or trgb is None or min(trgb) >= _HALO_WHITE or \
-                            not (t.shape == s.shape and t.filled or white_edged and not t.filled and s.shape == "circle"):
+                            not (t.shape == s.shape and t.filled or (white_edged or edge is None and t.shape in _HALO_STROKES and
+                                                                     t.size <= _HALO_STROKES_MAX * size) and
+                                 not t.filled and s.shape == "circle"):
                         continue
                     if abs(t.cx - cx) <= near and abs(t.cy - cy) <= near and \
                             _HALO_SIZE_MIN * size <= t.size and \
@@ -88,6 +94,7 @@ def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
 
 _CANVAS_PAST_MIN_PT = 0.7  # a marker where a line was cut off, a pixel past the page's edge (pdf-stress seed 20, 965cc7435552: 1.0 pt)
 _CANVAS_PAST_MAX_PT = 1.4
+_CANVAS_LEAST_PT = 50.0    # a figure's ground: 50 pt each way or more (71c82a8638a1: 183)
 
 
 def drop_canvas_ends(symbols: list[Symbol], paths: list[Path], media: Box | None) -> list[Symbol]:
@@ -95,15 +102,21 @@ def drop_canvas_ends(symbols: list[Symbol], paths: list[Path], media: Box | None
     of view: matplotlib's SVG writer cuts a line running off the figure a
     pixel past its edge and sets a marker at each cut, where no point is
     (pdf-stress seed 20's 965cc7435552: two points beyond the plot gave
-    three markers along the page's top, all at one height)."""
+    three markers along the page's top, all at one height).  So too past the
+    figure's own white ground on a larger page, two or more in a line there
+    (seed 24's 71c82a8638a1, wkhtmltopdf's)."""
     if media is None:
         return symbols
-    x0, y0, x1, y1 = media
 
-    def past(s: Symbol) -> bool:
-        d = max(x0 - s.cx, s.cx - x1, y0 - s.cy, s.cy - y1)
+    def past(s: Symbol, c: Box) -> bool:
+        d = max(c[0] - s.cx, s.cx - c[2], c[1] - s.cy, s.cy - c[3])
         return _CANVAS_PAST_MIN_PT <= d <= _CANVAS_PAST_MAX_PT
-    ends = [s for s in symbols if past(s)]
+    ends = [s for s in symbols if past(s, media)]
+    for ground in {b for p in paths if p.fill_rgb is not None and min(p.fill_rgb) >= _HALO_WHITE and len(p.subpaths) == 1
+                   for b in (path_bbox(p),) if min(b[2] - b[0], b[3] - b[1]) >= _CANVAS_LEAST_PT}:
+        by = [s for s in symbols if past(s, ground)]
+        level = collections.Counter(v for s in by for v in (round(s.cx, 2), round(s.cy, 2)))
+        ends += [s for s in by if max(level[round(s.cx, 2)], level[round(s.cy, 2)]) >= 2]
     if not ends:
         return symbols
     clip = {p.idx: p.clip for p in paths}

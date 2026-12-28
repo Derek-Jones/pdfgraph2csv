@@ -30,6 +30,7 @@ from .geometry import (
     mid_y,
     straight_segments,
     subpath_bbox,
+    traced_box,
     vertices,
     width,
 )
@@ -315,7 +316,7 @@ def pen_strokes(paths: list[Path]) -> list[Path]:
             up = height(b) > width(b)
             thin[i] = b, up
             edges.update(key(not up, mid_y(b) if up else mid_x(b), e) for e in ((b[0], b[2]) if up else (b[1], b[3])))
-        elif max(width(b), height(b)) <= _OUTLINED_STUB_PT and _is_rect(p.subpaths[0]):
+        elif max(width(b), height(b)) <= _OUTLINED_STUB_PT and traced_box(p.subpaths[0]) is not None:
             stubs[i] = b
     if not thin:
         return []
@@ -346,13 +347,3 @@ def pen_strokes(paths: list[Path]) -> list[Path]:
     return out
 
 
-def _is_rect(sp: Subpath) -> bool:
-    """Is a subpath an axis-aligned rectangle of four straight sides?"""
-    pts = vertices(sp)
-    if len(pts) == 5 and math.dist(pts[0], pts[4]) <= _RECT_CLOSE_PT:
-        pts = pts[:4]
-    return len(pts) == 4 and not sp.segs.has_curves() and \
-        all(min(abs(p[0] - q[0]), abs(p[1] - q[1])) <= _RECT_CLOSE_PT for p, q in zip(pts, pts[1:] + pts[:1]))
-
-
-_RECT_CLOSE_PT = 0.01   # its sides upright or level, and its end at its start, within 0.01 pt

@@ -261,7 +261,7 @@ later:
 | 3368089.3417046-009.pdf | Paper page (Fig. 8): a diverging stacked bar chart of Likert answers to six questions, its stacks standing on nothing; each segment's x range written "min,max" in x_coord |
 | Peruma_PhD-096.pdf | Thesis page (Figs. 6.1, 6.2): two stacked Google Sheets bar charts, the upper drawn wholly as outlines (170 bars, names numbered), the lower with text names (96 bars); only every third or second bar named |
 | 2308.16729-015.pdf | Paper page (Figs. 5, 6): four ggplot box plots of energy and page load time whose category names are squashed slanted outlines that cannot be read, beside a table |
-| J41-010.pdf | Paper page (Figs. 2, 3): four matplotlib survival plots of vulnerabilities on log axes, each with 11 or 15 step curves and a dot at the median |
+| J41-010.pdf | Paper page (Figs. 2, 3): four matplotlib survival plots of vulnerabilities on log axes, each with 11 or 15 step curves and a dot at the median; each figure one lattice (the user, 2026-12-28) |
 | issta21-004.pdf | Paper page (Fig. 2): two pgfplots bar charts whose x labels are numeric ranges (1-5, 6-10 ... >100), each bar with its count written over it |
 | 2503.15021v1-004.pdf | Paper page (Figs. 4, 5): two matplotlib charts of horizontal bars, SBOM filenames on a linear axis and forges on a log axis |
 | 2028-36058-001-007.pdf (--value-name) | Paper page (Fig. 2): a ggplot chart of 40 stacked horizontal bars (five valence shares each) with no axis lines, ticks or grid, all text outlined, a mean valence printed beside each bar |
@@ -688,6 +688,33 @@ later:
 | stress-flat-violins.pdf | match_rules.sh, 2026-12-27: five violins of one value repeated, each a flat outline; expected CSV and meta file |
 | stress-thin-plot.pdf | match_rules.sh, 2026-12-27: a scatter plot 10 pt high, two labels to each scale: its 12 points are read; expected CSV and meta file |
 | stress-size-key.pdf | match_rules.sh, 2026-12-27: two dots between two-label scales 10 pt apart: a key, no graph; no output |
+| stress-cross-halo.pdf | pdf-stress seed 24, 22689e662572: small crosses drawn twice, a white halo under each: the halo is no second marker; expected CSV and meta file |
+| stress-long-names-cut.pdf | pdf-stress seed 24, 35c770c8a0b5: hbar names so long that the page cuts them at its left edge: still the names of the bars; expected CSV and meta file |
+| stress-minor-row.pdf | pdf-stress seed 24, 6c4cc9795f4e: Asymptote minor ticks midway between the numbers make no second scale; expected CSV and meta file |
+| stress-clipped-ends.pdf | pdf-stress seed 24, 71c82a8638a1: points outside the axis limits, clipped by wkhtmltopdf on a ground of the figure: not data; expected CSV and meta file |
+| stress-two-label-log.pdf | pdf-stress seed 24, a9a23eacb0e2: gnuplot log scale of one bar with two labels and minor ticks spaced as a decade: log; expected CSV and meta file |
+| stress-few-tick-log.pdf | pdf-stress seed 24, fe00794a5d62: matplotlib log scale with 200 and 300 labelled over ticks at 60, 70 and 80: log; expected CSV and meta file |
+| stress-lattice-one-box.pdf | pdf-stress seed 24, 2f0d7be9e89b: lattice box plot of one box with no tick at its name: read; expected CSV and meta file |
+| stress-four-line-frame.pdf | pdf-stress seed 24, d4ddf2387e7a: Asymptote frame drawn as four lines round one bar named by a number: read; expected CSV and meta file |
+| stress-boxen-numbered.pdf | pdf-stress seed 24, aa9c0d7f13d8: letter-value plots of categories that are years: whiskers, quartiles and median read; expected CSV and meta file |
+| stress-dot-grid.pdf | pdf-stress seed 24, 41bc95d16c7e: grid lines set as rows of grey dots: grid, no markers; expected CSV and meta file |
+| stress-foot-line-bars.pdf | pdf-stress seed 24, 47efcf646dc1: Octave grey axis line across the foot of the bars and ticks at the far side: no bars; expected CSV and meta file |
+| stress-open-arrow.pdf | pdf-stress seed 24, 907598baba1b: an arrow drawn as three strokes over a band: a note, not a curve; expected CSV and meta file |
+| stress-white-key.pdf | pdf-stress seed 24, 9ff04d17d1a6: a plain legend whose keys have white boxes with a line sample: no bars; expected CSV and meta file |
+| stress-corner-plus.pdf | pdf-stress seed 24, 318560fd14e9: Excel plus markers on the limits of the axes: kept, only grey or black ones are ticks; expected CSV and meta file |
+| stress-same-spot-bars.pdf | pdf-stress seed 24, 1934f96d2483: error bars of points drawn twice on one spot: each point has its bars; expected CSV and meta file |
+| stress-grid-only-steps.pdf | pdf-stress seed 24, cab452a3f184: base R step lines on grid lines with no axis: the grid lines are no stems; expected CSV and meta file |
+| stress-twin-dates.pdf | pdf-stress seed 24, b78d024c18d9: slanted dates under a plot with two y scales: a date axis, not names; expected CSV and meta file |
+| stress-titles-between-rows.pdf | pdf-stress seed 24, 975de04d652a: two rows of letter-value plots with a shared x axis: the titles of the lower row are not the names of the upper; expected CSV and meta file |
+| stress-grid-right-scale.pdf | pdf-stress seed 24, 4ff240e3a50b: one notched box a panel, white grid, numbers at the right, the whisker past the lowest grid line: all four read; expected CSV and meta file |
+| stress-word-by-word-name.pdf | pdf-stress seed 24, 05d9e99bb2bd: a box whose long name is set word by word: the whole name; expected CSV and meta file |
+| stress-top-axis-titles.pdf | pdf-stress seed 24, adf6c7ce0be3: 3 x 3 scatter plots on shared scales, the axis title over each: one lattice, no titles; expected CSV and meta file |
+| stress-one-note-each.pdf | pdf-stress seed 24, f8df080324f4: 3 x 3 grouped bars on shared scales, the same note at the top of each plot: one lattice; expected CSV and meta file |
+| mpl-symlog-one-side.pdf | matplotlib symlog scales labelled 0, 1, 10 and 0, -1, -10 (linthresh 2): the points under 0 are read as those over it, 0.5, 1.5, 3 and 7; expected CSV and meta file |
+| Fuchs_PhD-121.pdf | from the user: two flow charts, no graph: their arrowheads and round corners are letters at no slant; the page took 1.3 GB and two minutes; no output, under a memory limit |
+| 3368089.3417046-005.pdf | from the user: diagrams of small figures, no graph: 854 plain bars and dots, each tried as a letter of 45 fonts, took 1.4 GB; no output, under a memory limit |
+| 2000_005_001_13754-022.pdf | from the user: clip art of 18 430 slices, no graph: it took 1.8 GB; no output, under a memory limit |
+| BYTE-Printers-1993-11-018.pdf | from the user: a scanned table, no graph: 15 fonts whose maps name all 65 536 codes took 150 MB; no output, under a memory limit |
 | Beyond_Good_and_Evil-025.pdf | from the user, 2026-12-24: no graph: a scanned page of text in ClearScan fonts, their outlines read once a glyph (over 100 s, now 2); no output but the message |
 | BYTE-Printers-1993-11-001.pdf | from the user, 2026-12-24: no graph: a scanned page with a table, in ClearScan fonts (over 100 s, now 6); no output but the message |
 | 3650212.3652114-012.pdf | from the user, 2026-12-24: two lying bar charts on one row of names, values printed at the bars' ends no tick labels, bars of 0 kept; expected CSV and meta file |

@@ -123,7 +123,7 @@ vertically):
   1.25e-4 data units (exactly the PDF's rounding); with 10 significant
   digits → 1.25e-8. The extraction itself must add nothing measurable.
 
-A graph whose data are a picture (the warning "a picture covers N% of its
+A graph whose data are a picture (the warning "an image covers N% of the
 plot") and in which nothing was read but its legend - legend keys, and
 lines named by the legend's samples - writes no rows: the picture's points
 are anonymous, so the legend alone says nothing (the user asked for this:

@@ -517,4 +517,8 @@ test - is open circle markers, and no letters of a slanted word.
 the tick labels' or more is a filled circle at its ink's middle.
 
 **Halos** (gnuplot): a white disc with a white edge under a smaller mark of
-strokes (a cross, a ring) is its halo, no point.
+strokes (a cross, a ring) is its halo, no point. So is a white disc with no
+edge under a small cross or plus (stress-cross-halo). Marks cut by the edge of
+the figure's own white ground are outside the axis limits
+(stress-clipped-ends); a plus on a corner of the plot is a tick only when grey
+or black (stress-corner-plus).

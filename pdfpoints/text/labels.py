@@ -8,6 +8,7 @@ scales.py's.)
 
 from __future__ import annotations
 
+import bisect
 import math
 import sys
 from typing import TYPE_CHECKING, NamedTuple
@@ -76,7 +77,7 @@ def label_anchor(tx: Label, orient: Orient, axis_pos: float) -> float:
         # (3485513-020's labels slanted 60 degrees point 0.9 pt nearer
         # their columns of points)
         up = tx.up                  # (a Text's: a Blob has none)
-        if isinstance(up, tuple) and (up[0] or up[1]):
+        if up is not None and (up[0] or up[1]):
             n = math.hypot(up[0], up[1])
             by_top = orient == "x" and _gg_grey(tx)
             return float(end[i] + up[i] / n * (_GG_ANCHOR_UP if by_top else ANCHOR_UP) * tx.size)
@@ -96,7 +97,7 @@ def label_middle(tx: Label) -> float:
     middle, or the middle of its upper edge in ggplot2's grey
     (ggplot-hung-numbers: 2.4 pt nearer its places)."""
     up = tx.up
-    if _gg_grey(tx) and isinstance(up, tuple) and (up[0] or up[1]):
+    if _gg_grey(tx) and up is not None and (up[0] or up[1]):
         return mid_x(tx.bbox) + up[0] / math.hypot(up[0], up[1]) * (_GG_ANCHOR_UP - ANCHOR_UP) * tx.size
     return mid_x(tx.bbox)
 
@@ -404,9 +405,10 @@ def _place_candidates(ns: _NominalSearch, places: list[float], labels: list[Labe
         if centres_of(tx) and not tx.glyph:     # short outlined word
             k = 0 if orient == "x" else 1
             ancs += [c[k] for c in centres_of(tx)] + [b[k], b[k + 2]]
-        for i, t in enumerate(places):
-            d = min(abs(a - t) for a in ancs)
-            if d <= max(_NOM_ON_TICK * spacing, _NOM_ON_TICK * s) + 1e-9:
+        near = max(_NOM_ON_TICK * spacing, _NOM_ON_TICK * s) + 1e-9
+        for i in range(bisect.bisect_left(places, min(ancs) - near), bisect.bisect_right(places, max(ancs) + near)):
+            d = min(abs(a - places[i]) for a in ancs)
+            if d <= near:
                 cands.append(_Cand(d, i, j, gp, s))
     # (a row of slanted names holds no level one: a heading over the next
     # row of panels, on the middle tick - ed3c4f3318e6's "Group 2")
@@ -739,8 +741,8 @@ def _accepted_pairs(ns: _NominalSearch, best: _Layout) -> list[Placed] | None:
     # them - see `maps` above; whole numbers may number the categories,
     # 2407.03385v3's 1 ... 4)
     if ns.maps and len(pairs) >= _NOM_SCALE_MIN:
-        nums = [(t, float(num)) for t, tx, _ in pairs
-                if isinstance(num := tx.value, (int, float)) and not tx.outlined]
+        nums = [(t, num) for t, tx, _ in pairs
+                if (num := tx.value) is not None and not tx.outlined]
         if len(nums) == len(pairs) and not all(v.is_integer() for _, v in nums):
             fm = fit_axis(nums)
             if fm is not None and fm["kind"] == "linear" and fm["n"] == len(pairs):

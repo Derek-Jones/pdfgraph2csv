@@ -389,21 +389,18 @@ Ticks = Union[ScaleTicks, NameTicks]
 
 def label_rgb(t: Label) -> RGB | None:
     """A label's colour: a Text's, None for a Blob (which has none)."""
-    c = t.rgb
-    return c if isinstance(c, tuple) else None
+    return t.rgb
 
 
 def pieces_of(t: Label) -> list[Text]:
     """The texts a tick label was read from when it is a word or fragments
     of them (axes.tick_reading), [] for any other label."""
-    p = t.pieces
-    return p if isinstance(p, list) else []
+    return t.pieces or []
 
 
 def centres_of(t: Label) -> list[Point]:
     """The glyph middles of an unread word (a Blob), [] for a Text."""
-    c = t.centres
-    return c if isinstance(c, list) else []
+    return t.centres or []
 
 
 def up_of(t: Text) -> Point:

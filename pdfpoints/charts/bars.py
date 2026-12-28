@@ -15,6 +15,7 @@ from ..geometry import (
     height,
     median,
     mid_x,
+    path_bbox,
     tolerance,
     vertices,
     width,
@@ -114,6 +115,8 @@ def find_bars(graph: GraphOut, paths: list[Path]) -> list[Bar]:
     categories up the y axis and numbers along x, lying bars
     (2020.01.30.927558.full-026: model names, bars of delta AIC to the
     right): the same with x and y exchanged, a point at each far end."""
+    if keyed := _key_grounds(paths):
+        paths = [p for p in paths if p.idx not in keyed]
     if is_nominal(graph["y"]) and graph["x"]["map"]["kind"] in ("linear", "log"):
         # (bars along a log x axis too, standing on the plot's left edge:
         # 2503.15021v1-004's forges by SBOM files, 10^2 to 10^4)
@@ -259,6 +262,25 @@ class _Hanging(NamedTuple):
 
 
 resolve_named_tuple(_Hanging, globals())
+
+
+_KEY_MIDDLE_PT = 0.3     # pdf-stress seed 24, 9ff04d17d1a6: a line's sample along the middle of its key within 0.3 pt (0.0)
+
+
+def _key_grounds(paths: list[Path]) -> set[int]:
+    """The steps of the white boxes drawn just before a level coloured
+    stroke along their middle, within them: the keys of a legend of lines
+    in the plot (ggplot2's, on a white ground: three boxes one on another
+    at the plot's foot, read as a stack of bars)."""
+    out: set[int] = set()
+    for p, q in zip(paths, paths[1:]):
+        if p.stroke or p.fill_rgb is None or min(p.fill_rgb) < _WHITE_GROUND or len(p.subpaths) != 1 or not q.stroke or q.fill or \
+                len(q.subpaths) != 1 or len(q.subpaths[0].segs) != 1:
+            continue
+        b, s = path_bbox(p), path_bbox(q)
+        if s[3] - s[1] <= _KEY_MIDDLE_PT and b[0] < s[0] and s[2] < b[2] and abs((b[1] + b[3]) / 2 - s[1]) <= _KEY_MIDDLE_PT:
+            out.add(p.idx)
+    return out
 
 
 class _BarSearch:
@@ -445,6 +467,12 @@ class _BarSearch:
         bw, bh, tol = r.x1 - r.x0, r.y1 - r.y0, self.tol
         if r.opened or r.thick:
             return False
+        # (the axis line under the bars, black or grey from side to side:
+        # Octave's axes with their strokes made outlines, pdf-stress seed
+        # 24's 47efcf646dc1)
+        if bh <= AXIS_BAR_PT and bw >= _AXIS_SPAN_FRAC * self.w and abs(r.y0 - y0) <= tol and \
+                r.path.fill_rgb is not None and is_grey(r.path.fill_rgb):
+            return True
         if self.y_line is not None and (
                 (bw <= AXIS_BAR_PT and r.x0 - tol <= self.y_line <= r.x1 + tol and
                  not (r.x0 > self.y_line and r.y0 - y0 <= _BESIDE_FOOT_PT and one_of_thin(r.path, bw, r.y0, self.thin))) or

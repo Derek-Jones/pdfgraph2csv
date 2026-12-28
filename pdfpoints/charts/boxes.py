@@ -15,12 +15,12 @@ from ..geometry import (
     height,
     median,
     mid_x,
-    outline_corners,
     same_box,
     single_line,
     subpath_bbox,
     swap_xy,
     tolerance,
+    traced_box,
     vertices,
     width,
 )
@@ -137,35 +137,13 @@ _BOX_RECT_SEGS = 12   # a box outline of 12 segments at most (repeated corners, 
 
 
 def _box_rect(sp: Subpath) -> Box | None:
-    """(x0, y0, x1, y1) of an axis-aligned rectangle traced by a subpath of
-    straight segments (closed, or ending where it began), allowing one of
-    no height (a box whose quartiles coincide), or None."""
-    # (3 or 4 segments: 4 or 5 vertices - tested first, so that the
-    # hundreds of thousands of one-stroke marks of a scatter cost nothing)
-    if not 3 <= len(sp.segs) <= _BOX_RECT_SEGS or sp.segs.has_curves():
-        return None
-    pts = vertices(sp)
-    if len(sp.segs) > 4 or len(pts) > 4:
-        # (corners given twice and points midway along the sides: lattice's
-        # bwplot boxes, ten segments - pdf-stress bundle of 2026-12-15,
-        # seed 3, e523469b45f1; or begun midway along one side: the same
-        # through pdftocairo, seed 20's bb060e1757b2)
-        pts = outline_corners(pts, _BOX_CLOSE_PT, least=4)
-    if len(pts) == 5 and math.hypot(pts[4][0] - pts[0][0], pts[4][1] - pts[0][1]) <= _BOX_CLOSE_PT:
-        pts = pts[:4]
-    if len(pts) != 4:
-        return None
-    for p, q in zip(pts, pts[1:] + pts[:1]):
-        if abs(p[0] - q[0]) > _BOX_CLOSE_PT and abs(p[1] - q[1]) > _BOX_CLOSE_PT:
-            return None
-    xs = [p[0] for p in pts]
-    ys = [p[1] for p in pts]
+    """The rectangle a subpath traces, one of no height too (a box whose
+    quartiles coincide), or None."""
     # (0.5 pt across in one direction at least: a horizontal box may be
     # shorter along x - 2305.15675v1-015's are 0.42 pt long, 9 pt thick;
     # the thickness across is tested with the boxes)
-    if max(xs) - min(xs) < _BOX_MIN_PT and max(ys) - min(ys) < _BOX_MIN_PT:
-        return None
-    return (min(xs), min(ys), max(xs), max(ys))
+    b = traced_box(sp) if len(sp.segs) <= _BOX_RECT_SEGS else None
+    return b if b is not None and max(b[2] - b[0], b[3] - b[1]) >= _BOX_MIN_PT else None
 
 
 # a box (or a violin's box) and its five points: box-min, box-q1, box-median, box-q3, box-max

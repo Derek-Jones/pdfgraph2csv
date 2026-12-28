@@ -6,7 +6,6 @@ from __future__ import annotations
 import functools
 from collections.abc import Sequence
 
-from .geometry import exact_sum
 from .model import RGB
 
 _CSS = """aliceblue f0f8ff antiquewhite faebd7 aqua 00ffff aquamarine 7fffd4
@@ -75,5 +74,7 @@ def _color_name(rgb: RGB | None) -> tuple[str, str]:
         return "unknown", ""
     c = tuple(max(0, min(255, round(v * 255))) for v in rgb)
     hexs = "#{:02x}{:02x}{:02x}".format(*c)
-    best = min(_CSS_COLORS, key=lambda nc: exact_sum((a - b) ** 2 for a, b in zip(c, nc[1])))
-    return best[0], hexs
+    # (whole numbers; of two names as near, the first)
+    r, g, b = c
+    _off, k = min(((r - x) ** 2 + (g - y) ** 2 + (b - z) ** 2, k) for k, (_name, (x, y, z)) in enumerate(_CSS_COLORS))
+    return _CSS_COLORS[k][0], hexs

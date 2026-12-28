@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from ..geometry import path_bbox, rect_of
 from ..model import Axis, Box, Line, Orient, Text, TickGroup
 from ..parts import parts_of
+from ..text.label_lines import joined_word_runs
 from ..text.labels import label_anchor
 from .build import axes_from_group
 from .group_tools import FRAME_MIN_PT, label_tick_group, labels_in_use, unlabelled_copy
@@ -118,6 +119,9 @@ _BAR_TICK_PT = 8.0       # the side's one tick 8 pt long or less (2.9)
 _BAR_ON_PT = 0.5         # ending on the frame's side, the bar centred on it, within 0.5 pt (0.0)
 _BAR_THICK_FRAC = 0.3    # the bar 0.3 of the frame thick or more (0.75)
 _VIOLIN_SEGS = 20        # a violin's outline: 20 pieces or more (f7f2469bb5d9: 201)
+_BOX_SEGS_MIN = 3        # a box: a closed outline of three pieces or more (2f0d7be9e89b: 10)
+_BOXES_LOOKED = 200      # a page of more such outlines is no plot of one box
+_MARGIN_FRAC = 0.05      # a plot's margin under its lowest mark: matplotlib's 5% (seed 24's 4ff240e3a50b)
 _BAR_NAME_EMS = 1.5      # its name ends within 1.5 of its size of the tick (0.2)
 
 
@@ -126,13 +130,30 @@ def _ruled_box(s: AxisSearch, a: Axis, shapes: list[Box]) -> list[Box]:
     the same places, up to its line's end or the top of a bar standing on
     it (pdf-stress seed 23's 602c9b17470b: a bar on four grid lines, higher
     than the last): [its box], or []."""
+    # (or closed by lines at both its ends and one opposite: Asymptote's
+    # frame, four lines - seed 24's d4ddf2387e7a)
+    along, across = (s.hs_all, s.vs_all) if a["orient"] == "x" else (s.vs_all, s.hs_all)
+    sides = [{(round(ln.lo, 1), round(ln.hi, 1)) for ln in across if abs(ln.pos - e) <= _BAR_ON_PT and ln.hi - ln.lo >= FRAME_MIN_PT and
+              min(abs(ln.lo - a["pos"]), abs(ln.hi - a["pos"])) <= _BAR_ON_PT} for e in (a["lo"], a["hi"])]
+    for lo, hi in sorted(sides[0] & sides[1]):
+        far = hi if abs(lo - a["pos"]) <= abs(hi - a["pos"]) else lo
+        if any(abs(ln.pos - far) <= _BAR_ON_PT and ln.lo <= a["lo"] + _BAR_ON_PT and ln.hi >= a["hi"] - _BAR_ON_PT for ln in along):
+            return [(a["lo"], lo, a["hi"], hi) if a["orient"] == "x" else (lo, a["lo"], hi, a["hi"])]
     if a["orient"] != "y":
         return []
-    ends = {(round(x0, 1), round(x1, 1)) for x0, x1, y in s.hs_all if x1 - x0 >= FRAME_MIN_PT and abs(x0 - a["pos"]) <= _BAR_TICK_PT and
-            any(abs(y - t) <= _BAR_ON_PT for t in a["tick_pos"])}
+    # (the numbers at either side)
+    ends = {(round(x0, 1), round(x1, 1)) for x0, x1, y in s.hs_all if x1 - x0 >= FRAME_MIN_PT and
+            min(abs(x0 - a["pos"]), abs(x1 - a["pos"])) <= _BAR_TICK_PT and any(abs(y - t) <= _BAR_ON_PT for t in a["tick_pos"])}
     if len(ends) != 1:
         return []
     x0, x1 = next(iter(ends))
+    # (a box plot's whiskers past the outer grid lines: seaborn's one box
+    # on a white grid, its lower whisker 23 pt under the lowest - seed 24's
+    # 4ff240e3a50b)
+    whiskers = [ln for b in shapes if x0 <= b[0] and b[2] <= x1 and b[1] < a["hi"] and b[3] > a["lo"] for ln in s.vs_all
+                if abs(ln.pos - (b[0] + b[2]) / 2) <= _BAR_ON_PT and min(abs(ln.lo - b[3]), abs(ln.hi - b[1])) <= _BAR_ON_PT and ln.hi - ln.lo > _BAR_TICK_PT]
+    if whiskers and min(ln.lo for ln in whiskers) < a["lo"]:
+        return [(x0, min(ln.lo for ln in whiskers), x1, max(a["hi"], *(ln.hi for ln in whiskers)))]
     return [(x0, a["lo"], x1, max([a["hi"], *(b[3] for b in shapes if x0 <= b[0] and b[2] <= x1 and abs(b[1] - a["lo"]) <= _BAR_ON_PT)]))]
 
 
@@ -142,6 +163,15 @@ def _one_shapes(s: AxisSearch) -> tuple[list[Box], list[Box]]:
     rects = [r["box"] for r in parts_of(s.page).rects if r["filled"] and r["path"].fill_rgb is not None and min(r["path"].fill_rgb) < _GROUND_LIGHT]
     violins = [path_bbox(p) for p in s.page.drawn.paths if (p.fill or p.stroke) and len(p.subpaths) == 1 and
                len(p.subpaths[0].segs) >= _VIOLIN_SEGS]
+    # (and the boxes of box plots, a whisker from the middle of each end:
+    # lattice's one box with no tick - seed 24's 2f0d7be9e89b)
+    boxes = [path_bbox(p) for p in s.page.drawn.paths if p.stroke and len(p.subpaths) == 1 and
+             _BOX_SEGS_MIN <= len(p.subpaths[0].segs) < _VIOLIN_SEGS]
+    for b in boxes[:_BOXES_LOOKED]:
+        mid = (b[0] + b[2]) / 2
+        up = [ln for ln in s.vs_all if abs(ln.pos - mid) <= _BAR_ON_PT]
+        if any(abs(ln.lo - b[3]) <= _BAR_ON_PT for ln in up) and any(abs(ln.hi - b[1]) <= _BAR_ON_PT for ln in up):
+            rects.append(b)
     return rects, violins
 
 
@@ -173,17 +203,25 @@ def _one_bar_sides(s: AxisSearch) -> None:
             lo, _hi, at = next(iter(on.values())) if on else (b[al], b[al], (b[ac] + b[ac + 2]) / 2)
             if any(abs((r[ac] + r[ac + 2]) / 2 - at) > _BAR_ON_PT for r in inside):
                 continue
+            # (the plot's own margin under a whisker past the grid)
+            past = _MARGIN_FRAC * (b[al + 2] - b[al]) if b[al] < a["lo"] - _BAR_ON_PT else 0.0
             names = [t for t in s.texts if t.text.strip() and (al == 1 or not t.rotated) and
-                     -_BAR_ON_PT <= lo - t.bbox[al + 2] <= _BAR_NAME_EMS * t.size and
+                     -_BAR_ON_PT <= lo - t.bbox[al + 2] <= _BAR_NAME_EMS * t.size + past and
                      (t.bbox[ac] < at < t.bbox[ac + 2] or t.rotated and abs(label_anchor(t, other, lo) - at) <= _LONE_OFF_EMS * t.size)]
             # (a scale's description stands beside every panel: "Time (s)" in
-            # seed 18's 0bea66188c4d)
+            # seed 18's 0bea66188c4d; not a name over one)
             if len(names) != 1 or \
-                    names[0].value is None and sum(1 for t in s.texts if t.text == names[0].text) > 1:
+                    names[0].value is None and sum(1 for t in s.texts if t.text == names[0].text) > 1 and not (
+                        past and any(0 < names[0].bbox[1] - t.bbox[3] <= _BAR_NAME_EMS * t.size and t.bbox[0] < at < t.bbox[2] for t in s.texts)):
                 continue
-            axes_from_group(_one_name(Line(b[ac], b[ac + 2], b[al]), at, names[0]), other, Line(b[ac], b[ac + 2], b[al]), [], s.axes,
+            # (one word of it, the others set apart: lattice's name through
+            # Ghostscript - seed 24's 05d9e99bb2bd, "with")
+            name = next((t for t in joined_word_runs([t for t in s.page.text_facts.nominal_labels if al == 1 and not t.rotated and
+                                                      abs(t.bbox[1] - names[0].bbox[1]) <= _BAR_ON_PT])
+                         if isinstance(t, Text) and t.bbox[0] <= names[0].bbox[0] and names[0].bbox[2] <= t.bbox[2]), names[0])
+            axes_from_group(_one_name(Line(b[ac], b[ac + 2], b[al]), at, name), other, Line(b[ac], b[ac + 2], b[al]), [], s.axes,
                             s.debug, page=s.page)
-            a["hi"] = max(a["hi"], b[al + 2])
+            a["lo"], a["hi"] = min(a["lo"], b[al]), max(a["hi"], b[al + 2])
             break
 
 

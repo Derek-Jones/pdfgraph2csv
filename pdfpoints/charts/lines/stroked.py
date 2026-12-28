@@ -7,10 +7,11 @@ from __future__ import annotations
 import collections
 import math
 from collections.abc import Sequence
-from typing import Callable, Optional
+from typing import Callable, Literal, Optional
 
 from ...geometry import (
     axis_aligned,
+    flatten_subpath,
     inside_rect,
     line_intersection,
     median,
@@ -100,6 +101,56 @@ def _slanted_end(sp: Subpath) -> Point | None:
     return end if end is not None and axis_aligned(sp.start, end) is None else None
 
 
+_CURVE_FLAT_PT = 0.05    # a curve whose points lie on the line between its ends within 0.05 pt (cairo's arrows, 907598baba1b)
+
+
+def _straight_curve_end(sp: Subpath) -> Point | None:
+    """The end of a subpath of one curve that is a straight line, slanted."""
+    if not sp.segs.has_curves():
+        return None
+    v = vertices(sp)
+    pts = flatten_subpath(sp)
+    if axis_aligned(v[0], v[-1]) is not None or any(polyline_distance(q, [v[0], v[-1]]) > _CURVE_FLAT_PT for q in pts):
+        return None
+    return v[-1]
+
+
+_HEAD_STEPS = 3          # an open head's two sides drawn within three steps of the shaft (pdf-stress seed 24, 907598baba1b: 1, 2)
+_HEAD_TURN_COS = 0.7     # each less than 45 degrees off it (12 and 38)
+_HEAD_SIDES_SAME = 0.1   # as long as each other within a tenth (0.0)
+
+
+def _open_heads(shafts: dict[tuple[int, int], list[tuple[Path, Point, float]]], diag: float) -> set[int]:
+    """The ids of arrows drawn as three strokes: the shaft, and two equal
+    short ones from its tip back along it, drawn just before or after it."""
+    gone: set[int] = set()
+    for meet in shafts.values():
+        if not 3 <= len(meet) <= _HEAD_MEET_MAX:
+            continue
+        for p, tip, long in meet:
+            def back(q: Path, tip: Point = tip) -> Point:
+                a, b = q.subpaths[0].start, vertices(q.subpaths[0])[-1]
+                far = b if math.dist(a, tip) <= math.dist(b, tip) else a
+                d = math.dist(far, tip) or 1.0
+                return (far[0] - tip[0]) / d, (far[1] - tip[1]) / d
+            u = back(p)
+            # (nothing else of its colour ends there: a curve drawn a stroke
+            # a piece goes on - ISSRE21-006, stress-seaborn-dash-strokes)
+            if sum(1 for q, e, _n in meet if q.stroke_rgb == p.stroke_rgb and math.dist(e, tip) <= _ON_LINE_PT) != 3:
+                continue
+            sides = [(q, n) for q, e, n in meet if q is not p and q.stroke_rgb == p.stroke_rgb and math.dist(e, tip) <= _ON_LINE_PT and
+                     abs(q.idx - p.idx) <= _HEAD_STEPS and _SHAFT_SIDES * n < long and n < _HEAD_MAX_FRAC * diag and
+                     u[0] * back(q)[0] + u[1] * back(q)[1] >= _HEAD_TURN_COS]
+            # (one each side of the shaft)
+            turns = [u[0] * back(q)[1] - u[1] * back(q)[0] for q, _n in sides]
+            if len(sides) == 2 and turns[0] * turns[1] < 0 and abs(sides[0][1] - sides[1][1]) <= _HEAD_SIDES_SAME * sides[0][1]:
+                gone |= {id(p), *(id(q) for q, _n in sides)}
+    return gone
+
+
+_HEAD_MEET_MAX = 12      # strokes' ends about one point: more are no arrow
+
+
 def without_arrows(paths: list[Path], rect: Box) -> list[Path]:
     """The paths less the annotation arrows whose heads are closed
     outlines: a small closed figure of three to five straight pieces (under
@@ -116,15 +167,17 @@ def without_arrows(paths: list[Path], rect: Box) -> list[Path]:
             continue
         sp = p.subpaths[0]
         if p.stroke and len(sp.segs) == 1:
-            if (end := _slanted_end(sp)) is not None:
+            if (end := _slanted_end(sp) or _straight_curve_end(sp)) is not None:
                 long = math.dist(sp.start, end)
                 for q in (sp.start, end):
                     shafts.setdefault((round(q[0]), round(q[1])), []).append((p, q, long))
         elif _HEAD_SEGS[0] <= len(sp.segs) <= _HEAD_SEGS[1] and not sp.segs.has_curves():
             closed.append(p)
-    if not closed or not shafts:
+    if not shafts:
         return paths
-    gone: set[int] = set()
+    gone = _open_heads(shafts, diag)
+    if not closed:
+        return [p for p in paths if id(p) not in gone] if gone else paths
     beside = {(kx + dx, ky + dy) for kx, ky in shafts for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
     for h in closed:
         v = vertices(h.subpaths[0])
@@ -829,22 +882,29 @@ _LEVEL_SHARED_MIN = 4  # flat-lines-7f82b6fce9ca (pdf-stress): level lines of 4 
 _LEVEL_STEP_RATIO = 4  # flat-lines-7f82b6fce9ca (pdf-stress): their steps alike within a factor of 4 (1)
 
 
+def _level_steps(pts: list[Point]) -> tuple[Literal[0, 1], list[float]] | None:
+    """(Along x or y, 0 or 1, the steps from vertex to vertex) of a line on
+    one level going one way, else None."""
+    ks: tuple[Literal[0, 1], ...] = (0, 1)
+    for k in ks:
+        if max(q[1 - k] for q in pts) - min(q[1 - k] for q in pts) <= _LEVEL_SAME_PT:
+            steps = [b[k] - a[k] for a, b in zip(pts, pts[1:])]
+            if all(d > _LEVEL_SAME_PT for d in steps) or all(d < -_LEVEL_SAME_PT for d in steps):
+                return k, steps
+    return None
+
+
 def _level_xs(pts: list[Point]) -> tuple[int, ...] | None:
     """The places along a level line of four vertices or more, each further
     along than the one before by a step like the others (rounded to 0.05
     pt), else None."""
-    if len(pts) < _LEVEL_SHARED_MIN:
+    if len(pts) < _LEVEL_SHARED_MIN or (level := _level_steps(pts)) is None:
         return None
-    for k in (0, 1):
-        if max(q[1 - k] for q in pts) - min(q[1 - k] for q in pts) > _LEVEL_SAME_PT:
-            continue
-        steps = [b[k] - a[k] for a, b in zip(pts, pts[1:])]
-        # (in steps alike, within a factor of 4: month-axis's grid lines
-        # run on from their ticks, 0.2 pt and then across the plot)
-        if (all(d > _LEVEL_SAME_PT for d in steps) or all(d < -_LEVEL_SAME_PT for d in steps)) and \
-                max(abs(d) for d in steps) <= _LEVEL_STEP_RATIO * min(abs(d) for d in steps):
-            return (k,) + tuple(sorted(round(q[k] / _LEVEL_SAME_PT) for q in pts))
-    return None
+    # (in steps alike, within a factor of 4: month-axis's grid lines
+    # run on from their ticks, 0.2 pt and then across the plot)
+    k, steps = level
+    return (k, *sorted(round(q[k] / _LEVEL_SAME_PT) for q in pts)) if \
+        max(abs(d) for d in steps) <= _LEVEL_STEP_RATIO * min(abs(d) for d in steps) else None
 
 
 def _shared_levels(lines: list[list[Point]], rect: Box | None) -> set[tuple[int, ...]]:
@@ -871,12 +931,4 @@ def _sampled_level(pts: list[Point]) -> bool:
     one level, each further along than the one before?  dm-book-596's
     Beta(1, 1) density, 100 samples at p(x) = 1 across the plot, in the
     legend with the curves; grid lines and axes are drawn end to end."""
-    if len(pts) < _LEVEL_SAMPLES:
-        return False
-    for k in (0, 1):
-        if max(q[1 - k] for q in pts) - min(q[1 - k] for q in pts) > _LEVEL_SAME_PT:
-            continue
-        steps = [b[k] - a[k] for a, b in zip(pts, pts[1:])]
-        if all(d > _LEVEL_SAME_PT for d in steps) or all(d < -_LEVEL_SAME_PT for d in steps):
-            return True
-    return False
+    return len(pts) >= _LEVEL_SAMPLES and _level_steps(pts) is not None

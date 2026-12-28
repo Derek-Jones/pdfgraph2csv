@@ -45,7 +45,8 @@ import hashlib
 import io
 import os
 import sys
-from collections.abc import Sized
+import zlib
+from collections.abc import Sequence, Sized
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from ..context import SETTINGS
@@ -53,7 +54,7 @@ from ..diskcache import read_entry, write_entry
 from ..read import page_cache
 
 if TYPE_CHECKING:
-    from ..model import GraphGeometry
+    from ..model import GraphGeometry, Text
     from ..read.interpreter import Interpreter
     from .run import PageRun
 
@@ -259,10 +260,12 @@ def summary(run: PageRun) -> str:
     return _summary(run.texts, run.blobs, run.boxes, run.geometry, run.charts)
 
 
-def _summary(texts: Sized, blobs: Sized, boxes: Sized, geometry: list[GraphGeometry], charts: Sized) -> str:
+def _summary(texts: Sequence[Text], blobs: Sized, boxes: Sized, geometry: list[GraphGeometry], charts: Sized) -> str:
     graphs = [(tuple(round(v, 3) for v in g["rect"]), repr(g["x"]["map"]), repr(g["y"]["map"]))
               for g in geometry]
-    return repr((len(texts), len(blobs), len(boxes), graphs, len(charts)))
+    # (the words too, by a checksum: "1" kept as "2" passed)
+    words = zlib.crc32(repr([(t.text, t.value, t.bbox) for t in texts]).encode())
+    return repr((len(texts), words, len(blobs), len(boxes), graphs, len(charts)))
 
 
 def kept_summary(run: PageRun, it: Interpreter) -> str | None:

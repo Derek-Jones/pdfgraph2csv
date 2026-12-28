@@ -6,6 +6,7 @@ pdfminer.utils.mult_matrix and apply_matrix_pt).
 
 from __future__ import annotations
 
+import itertools
 import math
 import statistics
 from collections.abc import Iterable, Iterator, Sequence
@@ -20,6 +21,8 @@ from .model import (
     Point,
     Poly,
     Pt,
+    Seg,
+    Segs,
     Subpath,
     Symbol,
     Text,
@@ -301,13 +304,27 @@ def polyline_distance(q: Point, pts: Sequence[Point]) -> float:
 def least_squares(xs: Sequence[float], ys: Sequence[float]) -> tuple[float, float] | None:
     """The least-squares line y = slope * x + intercept through the points,
     as (slope, intercept); None when the xs do not vary."""
-    n = len(xs)
-    mx, my = exact_sum(xs) / n, exact_sum(ys) / n
-    sxx = exact_sum((x - mx) ** 2 for x in xs)
-    if sxx <= 0:
-        return None
-    a = exact_sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
-    return a, my - a * mx
+    return LineFits(xs).line(ys)
+
+
+class LineFits:
+    """Least-squares lines through points at the same xs, one after another
+    (a scale's parameter searched for: 100 fits to one axis's ticks)."""
+
+    __slots__ = ("mean", "off", "square")
+
+    def __init__(self, xs: Sequence[float]) -> None:
+        self.mean = exact_sum(xs) / len(xs)
+        self.off = [x - self.mean for x in xs]
+        self.square = exact_sum(d ** 2 for d in self.off)
+
+    def line(self, ys: Sequence[float]) -> tuple[float, float] | None:
+        """(slope, intercept) of the line through ys; None when the xs do not vary."""
+        if self.square <= 0:
+            return None
+        my = exact_sum(ys) / len(self.off)
+        a = exact_sum(d * (y - my) for d, y in zip(self.off, ys)) / self.square
+        return a, my - a * self.mean
 
 
 def principal_axis(pts: Sequence[Point]) -> tuple[float, float, float]:
@@ -390,31 +407,46 @@ def outline_corners(pts: list[Point], tol: Pt = _RECT_CLOSE_PT, least: int = 2) 
     return out
 
 
-def rect_of(sp: Subpath) -> Box | None:
-    """Axis-aligned rectangle (x0, y0, x1, y1) traced by a subpath, or None.
-    Strict (coordinates to 0.01): used where a box must be exact, such as
-    plot frames and covers."""
+_SHORT_OUTLINE = 12     # a rectangle written with up to 12 points has them all looked at (lattice's boxes: 11)
+
+
+def traced_box(sp: Subpath, tol: Pt = _RECT_CLOSE_PT) -> Box | None:
+    """The upright rectangle (x0, y0, x1, y1) that a subpath traces, its
+    sides upright or level within `tol`, or None: however the program
+    wrote it - closed or ending where it began, corners given twice, begun
+    partway along a side (lattice's boxes, ten segments; madsk-mysql-on-
+    itanium-020's bars) - and with no height or no width too."""
     # (the cheap tests first: asked of every subpath of a page several times)
-    if len(sp.segs) < 3 or sp.segs.has_curves():
+    if len(sp.segs) < 3 or not sp.segs.straight():
         return None
     pts = vertices(sp)
-    if len(pts) > 5:
-        if not on_box_outline(pts):
+    if len(pts) == 5 and max(abs(pts[4][0] - pts[0][0]), abs(pts[4][1] - pts[0][1])) <= tol:
+        pts = pts[:4]
+    elif len(pts) != 4:
+        if len(pts) > _SHORT_OUTLINE and not on_box_outline(pts, tol):
             return None
-        pts = outline_corners(pts)
-    if not 4 <= len(pts) <= 5:
+        pts = outline_corners(pts, tol, least=4)
+    if len(pts) != 4 or any(abs(p[0] - q[0]) > tol and abs(p[1] - q[1]) > tol for p, q in zip(pts, pts[1:] + pts[:1])):
         return None
-    if len(pts) == 5 and math.hypot(pts[4][0] - pts[0][0], pts[4][1] - pts[0][1]) > _RECT_CLOSE_PT:
+    return bbox_of(pts)
+
+
+def rect_outline(b: Box) -> Subpath:
+    """A closed rectangle of box b."""
+    x0, y0, x1, y1 = b
+    segs: list[Seg] = [("l", (x1, y0)), ("l", (x1, y1)), ("l", (x0, y1)), ("l", (x0, y0))]
+    return Subpath((x0, y0), Segs(segs), True)
+
+
+def rect_of(sp: Subpath, places: int = 2) -> Box | None:
+    """traced_box, its sides to 0.01 pt (or `places` decimals), of some
+    height and width: used where a box must be exact, such as plot frames
+    and covers."""
+    b = traced_box(sp, 10.0 ** -places)
+    if b is None:
         return None
-    pts = pts[:4]
-    xs = sorted({round(p[0], 2) for p in pts})
-    ys = sorted({round(p[1], 2) for p in pts})
-    if len(xs) != 2 or len(ys) != 2:
-        return None
-    for p, q in zip(pts, pts[1:] + pts[:1]):
-        if abs(p[0] - q[0]) > _RECT_CLOSE_PT and abs(p[1] - q[1]) > _RECT_CLOSE_PT:
-            return None
-    return (xs[0], ys[0], xs[1], ys[1])
+    x0, y0, x1, y1 = (round(v, places) for v in b)
+    return (x0, y0, x1, y1) if x0 < x1 and y0 < y1 else None
 
 
 def straight_segments(subpaths: Sequence[Subpath]) -> Iterator[tuple[Point, Point]]:
@@ -636,6 +668,19 @@ def _flatten(sp: Subpath, steps: int) -> list[Point]:
     return pts
 
 
+def _farthest_pair(pts: Sequence[Point]) -> tuple[float, Point, Point]:
+    """The two points farthest apart (of pairs as far, the last in order of
+    their places) and their distance."""
+    best = (-1.0, pts[0], pts[0])
+    for i, u in enumerate(pts[:-1]):
+        rest = pts[i + 1:]
+        far = list(map(math.dist, itertools.repeat(u), rest))
+        d = max(far)
+        if d >= best[0]:
+            best = max(best, (d, u, max(v for v, e in zip(rest, far) if e == d)))
+    return best
+
+
 _CAPSULE_MAX_PTS = 64    # a round-capped dash: 64 points or fewer, flattened (Ernkvist_PhD-090: 27 - 31)
 _CAPSULE_CLOSE_PT = 0.01  # its outline closed within 0.01 pt (Ernkvist_PhD-090)
 
@@ -658,7 +703,7 @@ def capsule(sp: Subpath) -> tuple[Point, Point, float] | None:
         pts = flat
     else:
         return None
-    d, u, v = max((math.dist(u, v), u, v) for i, u in enumerate(pts) for v in pts[i + 1:])
+    d, u, v = _farthest_pair(pts)
     if d <= 0:
         return None
     ex, ey = (v[0] - u[0]) / d, (v[1] - u[1]) / d

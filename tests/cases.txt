@@ -1286,7 +1286,7 @@ case 2308.16729-015, with meta file: four ggplot box plots of energy and load ti
   expect 2308.16729-015.csv
   meta 2308.16729-015.meta.csv
 
-case J41-010, with meta file: four matplotlib survival plots on log x axes (days and changes, two figures), 11 and 15 Kaplan-Meier curves each drawn as steps only (level and upright pieces), named by two-column legends; the black dot where the overall curve crosses 0.5 is no reason to leave the curves out, and a staircase line is no grid line; a curve drawn as one polyline gives one point per step (its value where each level starts, and its end), a curve drawn in separate pieces its corners (11380 points)
+case J41-010, with meta file: four matplotlib survival plots on log x axes (days and changes, two figures), 11 and 15 Kaplan-Meier curves each drawn as steps only (level and upright pieces), named by two-column legends; the black dot where the overall curve crosses 0.5 is no reason to leave the curves out, and a staircase line is no grid line; a curve drawn as one polyline gives one point per step (its value where each level starts, and its end), a curve drawn in separate pieces its corners (11380 points); two lattices, one a figure, each of two panels with one y description, one legend and an x description of its own (days, changes): so ruled by the user, 2026-12-28
   pdf J41-010.pdf
   expect J41-010.csv
   meta J41-010.meta.csv
@@ -1796,7 +1796,7 @@ case ssrn-1029383-026, with meta file: an Excel stacked area chart of two series
 case mpl-rasterised: markers drawn as shapes beside a dense scatter drawn rasterised (one picture in the plot); the picture is warned of, the markers read
   pdf mpl-rasterised.pdf
   expect mpl-rasterised.csv
-  stderr warning: page 1, a graph with no points: a picture covers 78% of its plot, most likely many data points drawn as one image (rasterised); they are not read
+  stderr warning: page 1, a graph with no points: an image covers 78% of the plot, most likely multiple data points merged as an image (rasterised); they are not read
 
 case mpl-varwidth: a histogram of unequal bins on a numeric x axis, the widest bar over a quarter of the plot; each bar written x min,max (its bin) with its foot in y_base; known values
   pdf mpl-varwidth.pdf
@@ -2200,7 +2200,7 @@ case Google-consumer-workloads-data-movement-004, with meta file: an Office stac
   pdf Google-consumer-workloads-data-movement-004.pdf
   expect Google-consumer-workloads-data-movement-004.csv
   meta Google-consumer-workloads-data-movement-004.meta.csv
-  stderr warning: page 1, a graph with no points: a picture covers 81% of its plot, most likely many data points drawn as one image (rasterised); they are not read
+  stderr warning: page 1, a graph with no points: an image covers 81% of the plot, most likely multiple data points merged as an image (rasterised); they are not read
 
 case CPP-11-06-004, with meta file: an event timeline (a line ending in an arrowhead, six ticks with dates under them and event names over them, not in proportion to the dates): one tick point per event, x the date as a decimal year, the event name its series, y empty; the dates read as a scale and the names as a category axis give way
   pdf CPP-11-06-004.pdf
@@ -2657,7 +2657,7 @@ case technology-and-development-exploration-data-031, with meta file: two ggplot
 case va_Pietri_Antoine-217, with meta file: four matplotlib scatter plots drawn as pictures (warned, not read); their legends and two reference lines are all that is drawn as shapes, so nothing is written
   pdf va_Pietri_Antoine-217.pdf
   meta va_Pietri_Antoine-217.meta.csv
-  stderr warning: page 1, a graph with no points: a picture covers 87% of its plot
+  stderr warning: page 1, a graph with no points: an image covers 87% of the plot
   stderr warning: page 1: graphs found, but no data points in them
 
 case vub-tr-soft-20-08-006, with meta file: two seaborn letter-value (boxen) plots: each stack of boxes halving in width written as box-q1, box-median, box-q3 and lv-8 to lv-2048 lower and upper ends; outliers as thin diamonds
@@ -2668,7 +2668,7 @@ case vub-tr-soft-20-08-006, with meta file: two seaborn letter-value (boxen) plo
 case yang2010-003, with meta file: a bar chart with error bars and a line drawn as one picture (warned, not read); only its legend is drawn as shapes, so nothing is written
   pdf yang2010-003.pdf
   meta yang2010-003.meta.csv
-  stderr warning: page 1, a graph with no points: a picture covers 90% of its plot
+  stderr warning: page 1, a graph with no points: an image covers 90% of the plot
   stderr warning: page 1: graphs found, but no data points in them
 
 case zheng-phd-129, with meta file: three stacked R panels sharing the bottom x axis of ten categories whose outlined names are unread (#1 to #10), open circles drawn as outlined rings no letters, stubby filled ticks on the axis line; panel titles inside the plots no categories
@@ -2689,7 +2689,7 @@ case LLMisBoxChocolatesNon-determinis-05, with meta file: five seaborn box plots
 case rsif.2022.0570-006, with meta file: a heat-map scatter, a time series and two line graphs, every plot a picture inside vector axes: warned of, nothing written
   pdf rsif.2022.0570-006.pdf
   meta rsif.2022.0570-006.meta.csv
-  stderr warning: page 1, a graph with no points: a picture covers 100% of its plot
+  stderr warning: page 1, a graph with no points: an image covers 100% of the plot
   stderr warning: page 1: graphs found, but no data points in them
 
 case fuzzing-effectiveness-004, with meta file: an R lattice of 32 line panels named by strips (x_top_coord) on a log time axis, one graph whatever the y range of each panel; two ggplot2 violins with inner boxes, each with one category named only by the title centred under it (one 41 characters long), outliers
@@ -4239,7 +4239,7 @@ case pg2c-violins-dotted: nine matplotlib violin plots three by three over one r
 
 case pg2c-slow-bars: gnuplot bar charts, 2934 outlined labels against 3864 plot boxes: in good time (137 s); the counts are those of today
   pdf pg2c-slow-bars.pdf
-  counts 1 bar=54|1 filled-square=3|2 bar=56|2 filled-square=2|3 bar=52|3 filled-square=2|4 bar=56|4 filled-square=3|5 bar=55|5 filled-square=2|6 bar=54|6 filled-square=2|7 bar=55|7 filled-square=3|8 bar=55|8 filled-square=2|9 bar=54|9 filled-square=3|10 bar=54|10 filled-square=3|11 bar=56|11 filled-square=2|12 bar=52|12 filled-square=2|13 bar=56|13 filled-square=3|14 bar=55|14 filled-square=2|15 bar=54|15 filled-square=2|16 bar=55|16 filled-square=3|17 bar=55|17 filled-square=2|18 bar=54|18 filled-square=3
+  counts 1 bar=52|1 filled-square=3|2 bar=54|2 filled-square=2|3 bar=52|3 filled-square=2|4 bar=54|4 filled-square=3|5 bar=53|5 filled-square=2|6 bar=52|6 filled-square=2|7 bar=53|7 filled-square=3|8 bar=53|8 filled-square=2|9 bar=52|9 filled-square=3|10 bar=52|10 filled-square=3|11 bar=54|11 filled-square=2|12 bar=52|12 filled-square=2|13 bar=54|13 filled-square=3|14 bar=53|14 filled-square=2|15 bar=52|15 filled-square=2|16 bar=53|16 filled-square=3|17 bar=53|17 filled-square=2|18 bar=52|18 filled-square=3
   max-time 90
   args --decimal-comma
 
@@ -4488,6 +4488,121 @@ case uneven-ticks, with meta file: tick values that fit no scale (matplotlib, se
   expect uneven-ticks.csv
   meta uneven-ticks.meta.csv
 
+case stress-cross-halo, with meta file: pdf-stress seed 24, 22689e662572: small crosses drawn twice, a white halo under each: the halo is no second marker
+  pdf stress-cross-halo.pdf
+  expect stress-cross-halo.csv
+  meta stress-cross-halo.meta.csv
+
+case stress-long-names-cut, with meta file: pdf-stress seed 24, 35c770c8a0b5: hbar names so long that the page cuts them at its left edge: still the names of the bars
+  pdf stress-long-names-cut.pdf
+  expect stress-long-names-cut.csv
+  meta stress-long-names-cut.meta.csv
+
+case stress-minor-row, with meta file: pdf-stress seed 24, 6c4cc9795f4e: Asymptote minor ticks midway between the numbers make no second scale
+  pdf stress-minor-row.pdf
+  expect stress-minor-row.csv
+  meta stress-minor-row.meta.csv
+
+case stress-clipped-ends, with meta file: pdf-stress seed 24, 71c82a8638a1: points outside the axis limits, clipped by wkhtmltopdf on a ground of the figure: not data
+  pdf stress-clipped-ends.pdf
+  expect stress-clipped-ends.csv
+  meta stress-clipped-ends.meta.csv
+
+case stress-two-label-log, with meta file: pdf-stress seed 24, a9a23eacb0e2: gnuplot log scale of one bar with two labels and minor ticks spaced as a decade: log
+  pdf stress-two-label-log.pdf
+  expect stress-two-label-log.csv
+  meta stress-two-label-log.meta.csv
+
+case stress-few-tick-log, with meta file: pdf-stress seed 24, fe00794a5d62: matplotlib log scale with 200 and 300 labelled over ticks at 60, 70 and 80: log
+  pdf stress-few-tick-log.pdf
+  expect stress-few-tick-log.csv
+  meta stress-few-tick-log.meta.csv
+
+case stress-lattice-one-box, with meta file: pdf-stress seed 24, 2f0d7be9e89b: lattice box plot of one box with no tick at its name: read
+  pdf stress-lattice-one-box.pdf
+  expect stress-lattice-one-box.csv
+  meta stress-lattice-one-box.meta.csv
+
+case stress-four-line-frame, with meta file: pdf-stress seed 24, d4ddf2387e7a: Asymptote frame drawn as four lines round one bar named by a number: read
+  pdf stress-four-line-frame.pdf
+  expect stress-four-line-frame.csv
+  meta stress-four-line-frame.meta.csv
+
+case stress-boxen-numbered, with meta file: pdf-stress seed 24, aa9c0d7f13d8: letter-value plots of categories that are years: whiskers, quartiles and median read
+  pdf stress-boxen-numbered.pdf
+  expect stress-boxen-numbered.csv
+  meta stress-boxen-numbered.meta.csv
+
+case stress-dot-grid, with meta file: pdf-stress seed 24, 41bc95d16c7e: grid lines set as rows of grey dots: grid, no markers
+  pdf stress-dot-grid.pdf
+  expect stress-dot-grid.csv
+  meta stress-dot-grid.meta.csv
+
+case stress-foot-line-bars, with meta file: pdf-stress seed 24, 47efcf646dc1: Octave grey axis line across the foot of the bars and ticks at the far side: no bars
+  pdf stress-foot-line-bars.pdf
+  expect stress-foot-line-bars.csv
+  meta stress-foot-line-bars.meta.csv
+
+case stress-open-arrow, with meta file: pdf-stress seed 24, 907598baba1b: an arrow drawn as three strokes over a band: a note, not a curve
+  pdf stress-open-arrow.pdf
+  expect stress-open-arrow.csv
+  meta stress-open-arrow.meta.csv
+
+case stress-white-key, with meta file: pdf-stress seed 24, 9ff04d17d1a6: a plain legend whose keys have white boxes with a line sample: no bars
+  pdf stress-white-key.pdf
+  expect stress-white-key.csv
+  meta stress-white-key.meta.csv
+
+case stress-corner-plus, with meta file: pdf-stress seed 24, 318560fd14e9: Excel plus markers on the limits of the axes: kept, only grey or black ones are ticks
+  pdf stress-corner-plus.pdf
+  expect stress-corner-plus.csv
+  meta stress-corner-plus.meta.csv
+
+case stress-same-spot-bars, with meta file: pdf-stress seed 24, 1934f96d2483: error bars of points drawn twice on one spot: each point has its bars
+  pdf stress-same-spot-bars.pdf
+  expect stress-same-spot-bars.csv
+  meta stress-same-spot-bars.meta.csv
+
+case stress-grid-only-steps, with meta file: pdf-stress seed 24, cab452a3f184: base R step lines on grid lines with no axis: the grid lines are no stems
+  pdf stress-grid-only-steps.pdf
+  expect stress-grid-only-steps.csv
+  meta stress-grid-only-steps.meta.csv
+
+case stress-twin-dates, with meta file: pdf-stress seed 24, b78d024c18d9: slanted dates under a plot with two y scales: a date axis, not names
+  pdf stress-twin-dates.pdf
+  expect stress-twin-dates.csv
+  meta stress-twin-dates.meta.csv
+
+case stress-titles-between-rows, with meta file: pdf-stress seed 24, 975de04d652a: two rows of letter-value plots with a shared x axis: the titles of the lower row are not the names of the upper
+  pdf stress-titles-between-rows.pdf
+  expect stress-titles-between-rows.csv
+  meta stress-titles-between-rows.meta.csv
+
+case stress-grid-right-scale, with meta file: pdf-stress seed 24, 4ff240e3a50b: one notched box a panel, white grid, numbers at the right, the whisker past the lowest grid line: all four read
+  pdf stress-grid-right-scale.pdf
+  expect stress-grid-right-scale.csv
+  meta stress-grid-right-scale.meta.csv
+
+case stress-word-by-word-name, with meta file: pdf-stress seed 24, 05d9e99bb2bd: a box whose long name is set word by word: the whole name
+  pdf stress-word-by-word-name.pdf
+  expect stress-word-by-word-name.csv
+  meta stress-word-by-word-name.meta.csv
+
+case stress-top-axis-titles, with meta file: pdf-stress seed 24, adf6c7ce0be3: 3 x 3 scatter plots on shared scales, the axis title over each: one lattice, no titles
+  pdf stress-top-axis-titles.pdf
+  expect stress-top-axis-titles.csv
+  meta stress-top-axis-titles.meta.csv
+
+case stress-one-note-each, with meta file: pdf-stress seed 24, f8df080324f4: 3 x 3 grouped bars on shared scales, the same note at the top of each plot: one lattice
+  pdf stress-one-note-each.pdf
+  expect stress-one-note-each.csv
+  meta stress-one-note-each.meta.csv
+
+case mpl-symlog-one-side, with meta file: matplotlib symlog scales labelled 0, 1, 10 and 0, -1, -10 (linthresh 2): the points under 0 are read as those over it, 0.5, 1.5, 3 and 7
+  pdf mpl-symlog-one-side.pdf
+  expect mpl-symlog-one-side.csv
+  meta mpl-symlog-one-side.meta.csv
+
 case 2612.26678v1-016, with meta file: from the user: two matplotlib scatter plots side by side, (a) and (b), on the same 0 to 100 scales, (b) with no y labels of its own: one lattice named by their titles; the legend of 15 model names right of (b), a marker before each, is no y axis (four names level with grid lines made one); a grouped bar chart and a scatter plot on a log x axis below
   pdf 2612.26678v1-016.pdf
   expect 2612.26678v1-016.csv
@@ -4676,12 +4791,12 @@ case 2607.04614v1-022, with meta file: from the user: matplotlib heat map of 4 S
   pdf 2607.04614v1-022.pdf
   expect 2607.04614v1-022.csv
   meta 2607.04614v1-022.meta.csv
-  no-stderr printed values differ
+  no-stderr printed within heatmap
 
 case 2607.04614v1-022-misfit: from the user (their page, altered): the same page with the C and Trivy cell (printed 17.3) filled in the colour of 100; warned of, the colour value written
   pdf 2607.04614v1-022-misfit.pdf
   expect 2607.04614v1-022-misfit.csv
-  stderr page 1 graph 1: 1 of 40 cells' printed values differ from the values their colours give on the colour bar (C, Trivy: 17.3 printed
+  stderr page 1 graph 1: 1 of 40 values printed within heatmap cell differs from the values inferred from their colour on colour bar legend (C, Trivy: 17.3 printed
 
 case 2401.16228v1-005, with meta file: from the user: two R heat maps side by side sharing their row names, one lattice numbered 1 and 2; values printed at 45 degrees as shares (45%) read as the cells' values, no colour bar; column names under a number in brackets, (17.1) over =, the number written in x_coord_2
   pdf 2401.16228v1-005.pdf
@@ -5069,7 +5184,7 @@ case zheng-phd-182, with meta file: from the user: an SPSS box plot of two serie
 
 case cellBiologyByTheNumbersJuly2015-154, with meta file: from the user: six line graphs drawn as pictures on vector axes: each warned of, nothing written
   pdf cellBiologyByTheNumbersJuly2015-154.pdf
-  stderr warning: page 1, a graph with no points: a picture covers 100% of its plot, most likely many data points drawn as one image (rasterised); they are not read
+  stderr warning: page 1, a graph with no points: an image covers 100% of the plot, most likely multiple data points merged as an image (rasterised); they are not read
   meta cellBiologyByTheNumbersJuly2015-154.meta.csv
 
 case 2001.10488v4-225, with meta file: from the user: two Mathematica scatter plots, 4,920 points drawn as round-capped strokes of no length; notes in the plot and the caption beside it name no series
@@ -5193,7 +5308,7 @@ case electronics-11-03827-017, with meta file: from the user: six Excel stacked 
 
 case 460-016: from the user: twelve R scatter plots, their points flattened into about a hundred pictures: each plot found and warned of, none of their axis lines (corners cut off) read as data
   pdf 460-016.pdf
-  stderr warning: page 1, a graph with no points: parts of pictures cover 100% of its plot, most likely data drawn as images (rasterised); what they show is not read (the plot with its corner at 268, 158 pt)
+  stderr warning: page 1, a graph with no points: parts of images cover 100% of the plot, most likely multiple data points merged as images (rasterised); they are not read (the plot with its corner at 268, 158 pt)
 
 case embeddedsystems-study-181105_en-143: from the user: two ruled tables of numbers under blue headings, no graph
   pdf embeddedsystems-study-181105_en-143.pdf
@@ -5272,7 +5387,7 @@ case ssrn-4650660-015, with meta file: from the user: 4 x 3 box plots and two un
 case 1-s2.0-S0166497225000653-main-018: from the user: three wavelet spectra drawn as pictures on a log period axis (10, 17, 20, 35), a picture for colour bar with numbers beside it, nine plots in all, the text drawn as outlines: the green dashes of a curve are no digits 1, the filled ticks no points (point counts only)
   pdf 1-s2.0-S0166497225000653-main-018.pdf
   counts 1 line=9|1 tile=43161|2 line=19|3 line=7|3 tile=43138|4 line=32|5 line=24|6 line=12|6 tile=43411|7 line=17
-  no-stderr printed values
+  no-stderr printed within heatmap
 
 case 2003.04755v1-021, with meta file: from the user: four ggplot2 line charts whose x labels are ranges, 1,3 to 22,24: names of categories, each line read at them, no numbers 13, 46 ... 2224
   pdf 2003.04755v1-021.pdf
@@ -5313,3 +5428,31 @@ case 220222_2-166, with meta file: from the user: a curve in the colour of the l
   expect 220222_2-166.csv
   meta 220222_2-166.meta.csv
   no-stderr off their scale
+
+case Fuchs_PhD-121: from the user: two flow charts, no graph: their arrowheads and round corners are letters at no slant; the page took 1.3 GB and two minutes
+  pdf Fuchs_PhD-121.pdf
+  meta -
+  stderr No vector graphics found
+  max-memory 600
+  max-time 60
+
+case 3368089.3417046-005: from the user: diagrams of small figures, no graph: 854 plain bars and dots, each tried as a letter of 45 fonts, took 1.4 GB
+  pdf 3368089.3417046-005.pdf
+  meta -
+  stderr No vector graphics found
+  max-memory 600
+  max-time 60
+
+case 2000_005_001_13754-022: from the user: clip art of 18 430 slices, no graph: it took 1.8 GB
+  pdf 2000_005_001_13754-022.pdf
+  meta -
+  stderr No vector graphics found
+  max-memory 600
+  max-time 60
+
+case BYTE-Printers-1993-11-018: from the user: a scanned table, no graph: 15 fonts whose maps name all 65 536 codes took 150 MB
+  pdf BYTE-Printers-1993-11-018.pdf
+  meta -
+  stderr No vector graphics found
+  max-memory 600
+  max-time 60
