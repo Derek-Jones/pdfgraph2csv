@@ -46,6 +46,9 @@ FILES = [
     "opentype/urw-base35/NimbusRoman-Bold.otf", "opentype/urw-base35/NimbusRoman-Italic.otf",
     "truetype/crosextra/Carlito-Regular.ttf",
 ]
+# (another file's Latin letters, by the name of the font they are:
+# 1-s2.0-S2001037021003627-main page 4's 27 names, in Droid Serif, the older Noto Serif)
+BORROWED = {"NotoSerif-Regular": "truetype/noto-scripts/NotoSerifTibetan-Regular.ttf"}
 # (their names in PDFs, as few subsets as hold their letters)
 NAMED = ["ArialMT", "Arial-BoldMT", "Helvetica", "Helvetica-Bold", "HelveticaNeue", "HelveticaNeue-Light", "Calibri", "Calibri-Bold",
          "TimesNewRomanPSMT", "TimesNewRomanPS-BoldMT", "TimesNewRomanPS-ItalicMT", "Times-Roman", "Times-Bold", "Times-Italic",
@@ -225,6 +228,7 @@ def added() -> list[tuple[str, dict[str, list[list[int]]]]]:
         kept.setdefault(font, {}).setdefault(char, []).append([ord(char), *numbers])
     fonts = list(kept.items())
     files = {os.path.splitext(os.path.basename(p))[0]: D + p for p in FILES}
+    fonts += [(n, from_file(D + p)) for n, p in BORROWED.items() if n not in kept and os.path.exists(D + p)]
     for n, chars in fonts:
         if n in files and os.path.exists(files[n]):
             for c, rs in from_file(files[n]).items():
@@ -237,6 +241,7 @@ def main() -> None:
         write(added())
         return
     fonts = [(os.path.splitext(os.path.basename(p))[0], from_file(D + p)) for p in FILES if os.path.exists(D + p)]
+    fonts += [(n, from_file(D + p)) for n, p in BORROWED.items() if os.path.exists(D + p)]
     named = from_pdfs(sys.argv[1:])
     # (a font whose map says "o" for a glyph with no hole is misnamed: a
     # letter's parts and holes must be the ones DejaVu Sans or Serif, or

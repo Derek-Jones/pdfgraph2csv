@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,auctioned by Manheim,6.28,"Plot of penalized spline support vector classifier fit to the car auction training data of size n = 16,952 described in the text. In each panel, the classifier is evaluated over a grid corresponding to that panel’s predictor and all other predictors are set at their averages. In the rug plots at the base of each panel, jittering has been added to the binary predictor data to aid visualization.",,,69,0,100000,-0.4,0.2

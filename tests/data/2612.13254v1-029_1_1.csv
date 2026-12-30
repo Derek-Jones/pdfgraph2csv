@@ -86,6 +86,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,1,area,"Run tests,Claude Opus 5",0,100.000000143358,66.520775050245,27.18282816058,mediumorchid,#9b59b6
 1,1,area,"Build or run ad hoc,Claude Opus 5",0,100.000000143358,76.676722197515,66.520775050245,plum,#c9a3d9
 1,1,area,"Other,Claude Opus 5",0,100.000000143358,100.000000194419,76.6767221975148,lavender,#e6e1ea
+1,1,filled-rectangle,"Edit tests,Claude Opus 5",1,159.078651181674,127.135799243225,,rebeccapurple,#6a2d80
+1,1,filled-rectangle,"Run tests,Claude Opus 5",1,193.851081930317,127.135799243225,,mediumorchid,#9b59b6
+1,1,filled-rectangle,"Build or run ad hoc,Claude Opus 5",1,228.556313516236,127.135799243225,,plum,#c9a3d9
+1,1,filled-rectangle,"Other,Claude Opus 5",1,287.229246473647,127.135799243225,,lavender,#e6e1ea
 1,1,area,"Read specification,GPT 5.6 Sol",0,0,66.022884250382,0,crimson,#c2185b
 1,1,area,"Explore files,GPT 5.6 Sol",0,0,91.046212067084,66.022884250382,pink,#f6c1d3
 1,1,area,"Edit implementation,GPT 5.6 Sol",0,0,98.11082275574,91.046212067084,midnightblue,#3e1a5b
@@ -128,7 +132,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,1,area,"Run tests,GPT 5.6 Sol",0,45.000000229373,88.461459841597,69.97652704972,mediumorchid,#9b59b6
 1,1,area,"Build or run ad hoc,GPT 5.6 Sol",0,45.000000229373,97.858995098218,88.461459841597,plum,#c9a3d9
 1,1,area,"Other,GPT 5.6 Sol",0,45.000000229373,100.000000194419,97.858995098218,lavender,#e6e1ea
-1,1,filled-rectangle,"Edit tests,GPT 5.6 Sol",1,48.48447932007,127.135799243225,,rebeccapurple,#6a2d80
 1,1,area,"Read specification,GPT 5.6 Sol",0,54.999999770627,0,0,crimson,#c2185b
 1,1,area,"Explore files,GPT 5.6 Sol",0,54.999999770627,9.222690803751,0,pink,#f6c1d3
 1,1,area,"Edit implementation,GPT 5.6 Sol",0,54.999999770627,42.724704738713,9.2226908037513,midnightblue,#3e1a5b
@@ -150,7 +153,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,1,area,"Run tests,GPT 5.6 Sol",0,75.000000286716,86.554758471188,53.198769523893,mediumorchid,#9b59b6
 1,1,area,"Build or run ad hoc,GPT 5.6 Sol",0,75.000000286716,97.225285321629,86.554758471188,plum,#c9a3d9
 1,1,area,"Other,GPT 5.6 Sol",0,75.000000286716,100.000000194419,97.2252853216293,lavender,#e6e1ea
-1,1,filled-rectangle,"Run tests,GPT 5.6 Sol",1,83.256910168411,127.135799243225,,mediumorchid,#9b59b6
 1,1,area,"Read specification,GPT 5.6 Sol",0,84.99999982797,0.030303268908,0,crimson,#c2185b
 1,1,area,"Explore files,GPT 5.6 Sol",0,84.99999982797,10.808850134757,0.030303268907858,pink,#f6c1d3
 1,1,area,"Edit implementation,GPT 5.6 Sol",0,84.99999982797,37.119588609979,10.808850134757,midnightblue,#3e1a5b
@@ -186,7 +188,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,1,area,"Run tests,Qwen 3.8 Max",0,5.000000329724,86.785957329951,86.115126214206,mediumorchid,#9b59b6
 1,1,area,"Build or run ad hoc,Qwen 3.8 Max",0,5.000000329724,95.910529669512,86.785957329951,plum,#c9a3d9
 1,1,area,"Other,Qwen 3.8 Max",0,5.000000329724,100.000000194419,95.9105296695125,lavender,#e6e1ea
-1,1,filled-rectangle,"Build or run ad hoc,Qwen 3.8 Max",1,7.367969801718,127.135799243225,,plum,#c9a3d9
 1,1,area,"Read specification,Qwen 3.8 Max",0,14.999999842306,1.66844336218,0,crimson,#c2185b
 1,1,area,"Explore files,Qwen 3.8 Max",0,14.999999842306,23.08973367065,1.6684433621803,pink,#f6c1d3
 1,1,area,"Edit implementation,Qwen 3.8 Max",0,14.999999842306,85.658480374645,23.08973367065,midnightblue,#3e1a5b
@@ -229,7 +230,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_base,color,color_hex
 1,1,area,"Run tests,Qwen 3.8 Max",0,65.000000272381,86.250195706749,46.430078715281,mediumorchid,#9b59b6
 1,1,area,"Build or run ad hoc,Qwen 3.8 Max",0,65.000000272381,96.37141480936,86.250195706749,plum,#c9a3d9
 1,1,area,"Other,Qwen 3.8 Max",0,65.000000272381,100.000000194419,96.3714148093603,lavender,#e6e1ea
-1,1,filled-rectangle,"Other,Qwen 3.8 Max",1,66.040902759129,127.135799243225,,lavender,#e6e1ea
 1,1,area,"Read specification,Qwen 3.8 Max",0,74.999999784963,1.031224327615,0,crimson,#c2185b
 1,1,area,"Explore files,Qwen 3.8 Max",0,74.999999784963,13.788034207975,1.031224327615,pink,#f6c1d3
 1,1,area,"Edit implementation,Qwen 3.8 Max",0,74.999999784963,28.414772129104,13.788034207975,midnightblue,#3e1a5b

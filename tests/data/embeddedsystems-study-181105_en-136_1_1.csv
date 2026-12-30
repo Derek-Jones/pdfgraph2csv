@@ -1,0 +1,142 @@
+page,graph,symbol,series,legend_key,x_coord,x_group,y_coord,color,color_hex
+1,1,bar,Others,0,1999,EU,16344250000,white,#ffffff
+1,1,bar,ICT Services,0,1999,EU,18239976000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,1999,EU,18626288000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,1999,EU,24735052000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,1999,EU,30036480000,purple,#650065
+1,1,bar,Industrial Automation,0,1999,EU,31581167000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,1999,EU,41095633000,royalblue,#0065cc
+1,1,bar,Automotive,0,1999,EU,43377671000,yellow,#ffff00
+1,1,bar,Others,0,2000,EU,19784663000,white,#ffffff
+1,1,bar,ICT Services,0,2000,EU,22066702000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2000,EU,22804053000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2000,EU,29299129000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2000,EU,36145244000,purple,#650065
+1,1,bar,Industrial Automation,0,2000,EU,38040971000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2000,EU,49064851000,royalblue,#0065cc
+1,1,bar,Automotive,0,2000,EU,51346889000,yellow,#ffff00
+1,1,bar,Others,0,2001,EU,20908327000,white,#ffffff
+1,1,bar,ICT Services,0,2001,EU,23190365000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2001,EU,23962988000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2001,EU,31194855000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2001,EU,39164634000,purple,#650065
+1,1,bar,Industrial Automation,0,2001,EU,41446672000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2001,EU,53243176000,royalblue,#0065cc
+1,1,bar,Automotive,0,2001,EU,56297278000,yellow,#ffff00
+1,1,bar,Others,0,2002,EU,22066702000,white,#ffffff
+1,1,bar,ICT Services,0,2002,EU,24735052000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2002,EU,25472403000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2002,EU,32318519000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2002,EU,39164634000,purple,#650065
+1,1,bar,Industrial Automation,0,2002,EU,41095633000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2002,EU,54401551000,royalblue,#0065cc
+1,1,bar,Automotive,0,2002,EU,57455653000,yellow,#ffff00
+1,1,bar,Others,0,2003,EU,22066702000,white,#ffffff
+1,1,bar,ICT Services,0,2003,EU,24735052000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2003,EU,25858715000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2003,EU,31967479000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2003,EU,38813594000,purple,#650065
+1,1,bar,Industrial Automation,0,2003,EU,40709321000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2003,EU,54015240000,royalblue,#0065cc
+1,1,bar,Automotive,0,2003,EU,57807253000,yellow,#ffff00
+1,1,bar,Others,0,1999,US,12552796000,white,#ffffff
+1,1,bar,ICT Services,0,1999,US,18626288000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,1999,US,19784663000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,1999,US,21294638000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,1999,US,34986869000,purple,#650065
+1,1,bar,Industrial Automation,0,1999,US,36145244000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,1999,US,42991359000,royalblue,#0065cc
+1,1,bar,Automotive,0,1999,US,44500774000,yellow,#ffff00
+1,1,bar,Others,0,2000,US,14448523000,white,#ffffff
+1,1,bar,ICT Services,0,2000,US,20908327000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2000,US,22453014000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2000,US,23962988000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2000,US,40323009000,purple,#650065
+1,1,bar,Industrial Automation,0,2000,US,41446672000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2000,US,48328059000,royalblue,#0065cc
+1,1,bar,Automotive,0,2000,US,49837474000,yellow,#ffff00
+1,1,bar,Others,0,2001,US,15957938000,white,#ffffff
+1,1,bar,ICT Services,0,2001,US,22804053000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2001,US,24735052000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2001,US,26630779000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2001,US,44115022000,purple,#650065
+1,1,bar,Industrial Automation,0,2001,US,45273398000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2001,US,52505825000,royalblue,#0065cc
+1,1,bar,Automotive,0,2001,US,54401551000,yellow,#ffff00
+1,1,bar,Others,0,2002,US,16730561000,white,#ffffff
+1,1,bar,ICT Services,0,2002,US,23962988000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2002,US,25858715000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2002,US,27754442000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2002,US,44500774000,purple,#650065
+1,1,bar,Industrial Automation,0,2002,US,45659709000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2002,US,52891576000,royalblue,#0065cc
+1,1,bar,Automotive,0,2002,US,54787863000,yellow,#ffff00
+1,1,bar,Others,0,2003,US,19012600000,white,#ffffff
+1,1,bar,ICT Services,0,2003,US,26630779000,lightcyan,#ccffff
+1,1,bar,Health and Medical Equipment,0,2003,US,28912817000,lime,#00ff00
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2003,US,30808544000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2003,US,46397061000,purple,#650065
+1,1,bar,Industrial Automation,0,2003,US,47555436000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2003,US,54787863000,royalblue,#0065cc
+1,1,bar,Automotive,0,2003,US,57069901000,yellow,#ffff00
+1,1,bar,Others,0,1999,JP,3810395000,white,#ffffff
+1,1,bar,ICT Services,0,1999,JP,4934058000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,1999,JP,10656510000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,1999,JP,15957938000,purple,#650065
+1,1,bar,Industrial Automation,0,1999,JP,16730561000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,1999,JP,19784663000,royalblue,#0065cc
+1,1,bar,Others,0,2000,JP,4547746000,white,#ffffff
+1,1,bar,ICT Services,0,2000,JP,5706681000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2000,JP,12166485000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2000,JP,17502625000,purple,#650065
+1,1,bar,Industrial Automation,0,2000,JP,18626288000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2000,JP,23190365000,royalblue,#0065cc
+1,1,bar,Others,0,2001,JP,4934058000,white,#ffffff
+1,1,bar,ICT Services,0,2001,JP,6444033000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2001,JP,13324860000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2001,JP,19012600000,purple,#650065
+1,1,bar,Industrial Automation,0,2001,JP,20179600000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2001,JP,25086092000,royalblue,#0065cc
+1,1,bar,Others,0,2002,JP,5706681000,white,#ffffff
+1,1,bar,ICT Services,0,2002,JP,7216096000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2002,JP,14448523000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2002,JP,20170975000,purple,#650065
+1,1,bar,Industrial Automation,0,2002,JP,20908327000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2002,JP,27368130000,royalblue,#0065cc
+1,1,bar,Others,0,2003,JP,6092433000,white,#ffffff
+1,1,bar,ICT Services,0,2003,JP,7602408000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2003,JP,15957938000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2003,JP,21294638000,purple,#650065
+1,1,bar,Industrial Automation,0,2003,JP,22453014000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2003,JP,29299129000,royalblue,#0065cc
+1,1,bar,Others,0,1999,Rest Asia,369981000,white,#ffffff
+1,1,bar,ICT Services,0,1999,Rest Asia,756293000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,1999,Rest Asia,1528356000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,1999,Rest Asia,1879956000,purple,#650065
+1,1,bar,Others,0,2000,Rest Asia,756293000,white,#ffffff
+1,1,bar,ICT Services,0,2000,Rest Asia,1142604000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2000,Rest Asia,2265708000,fuchsia,#ff00ff
+1,1,bar,Industrial Automation,0,2000,Rest Asia,2652019000,red,#ff0000
+1,1,bar,Avionics and Aerospace,0,2000,Rest Asia,3038331000,royalblue,#0065cc
+1,1,bar,Others,0,2001,Rest Asia,756293000,white,#ffffff
+1,1,bar,ICT Services,0,2001,Rest Asia,1142604000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2001,Rest Asia,2652019000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2001,Rest Asia,3424643000,purple,#650065
+1,1,bar,Avionics and Aerospace,0,2001,Rest Asia,3810395000,royalblue,#0065cc
+1,1,bar,Others,0,2002,Rest Asia,1142604000,white,#ffffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2002,Rest Asia,3424643000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2002,Rest Asia,4161994000,purple,#650065
+1,1,bar,Avionics and Aerospace,0,2002,Rest Asia,4547746000,royalblue,#0065cc
+1,1,filled-square,Automotive,1,2003,Rest Asia,73430202000,yellow,#ffff00
+1,1,filled-square,Avionics and Aerospace,1,2003,Rest Asia,60124283000,royalblue,#0065cc
+1,1,filled-square,Industrial Automation,1,2003,Rest Asia,46818365000,red,#ff0000
+1,1,filled-square,Telecommunications,1,2003,Rest Asia,33494810000,purple,#650065
+1,1,filled-square,Consumer Electronics and Intelligent Homes,1,2003,Rest Asia,20171255000,fuchsia,#ff00ff
+1,1,filled-square,Health and Medical Equipment,1,2003,Rest Asia,6865336000,lime,#00ff00
+1,1,filled-square,ICT Services,1,2003,Rest Asia,-6458778000,lightcyan,#ccffff
+1,1,filled-square,Others,1,2003,Rest Asia,-19781773000,white,#ffffff
+1,1,bar,Others,0,2003,Rest Asia,1142604000,white,#ffffff
+1,1,bar,ICT Services,0,2003,Rest Asia,1528356000,lightcyan,#ccffff
+1,1,bar,Consumer Electronics and Intelligent Homes,0,2003,Rest Asia,4161994000,fuchsia,#ff00ff
+1,1,bar,Telecommunications,0,2003,Rest Asia,4547746000,purple,#650065
+1,1,bar,Avionics and Aerospace,0,2003,Rest Asia,5320369000,royalblue,#0065cc

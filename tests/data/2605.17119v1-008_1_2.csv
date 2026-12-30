@@ -1,0 +1,29 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,2,bar,Custom - Adv0 (best),0,mudlle,1,sandybrown,#fdb338
+1,2,bar,Malloc - Adv0 (glibc malloc),0,mudlle,1.37211415,lightsteelblue,#acc6dc
+1,2,bar,Malloc - Adv0 (jemalloc),0,mudlle,1.1943171,steelblue,#588cba
+1,2,bar,Malloc - Adv0 (mimalloc),0,mudlle,1.15437988,teal,#025196
+1,2,filled-square,Custom - Adv0 (best),1,mudlle,1.708,sandybrown,#fdb338
+1,2,bar,Custom - Adv0 (best),0,175.vpr,1,sandybrown,#fdb338
+1,2,bar,Malloc - Adv0 (glibc malloc),0,175.vpr,1.05109036,lightsteelblue,#acc6dc
+1,2,bar,Malloc - Adv0 (jemalloc),0,175.vpr,1.02009525,steelblue,#588cba
+1,2,bar,Malloc - Adv0 (mimalloc),0,175.vpr,0.99313605,teal,#025196
+1,2,filled-square,Malloc - Adv0 (glibc malloc),1,175.vpr,1.708,lightsteelblue,#acc6dc
+1,2,bar,Custom - Adv0 (best),0,176.gcc,1,sandybrown,#fdb338
+1,2,bar,Malloc - Adv0 (glibc malloc),0,176.gcc,1.17051795,lightsteelblue,#acc6dc
+1,2,bar,Malloc - Adv0 (jemalloc),0,176.gcc,1.07492587,steelblue,#588cba
+1,2,bar,Malloc - Adv0 (mimalloc),0,176.gcc,1.05949163,teal,#025196
+1,2,filled-square,Malloc - Adv0 (jemalloc),1,176.gcc,1.708,steelblue,#588cba
+1,2,bar,Custom - Adv0 (best),0,197.parser,1,sandybrown,#fdb338
+1,2,bar,Malloc - Adv0 (glibc malloc),0,197.parser,1.33415189,lightsteelblue,#acc6dc
+1,2,bar,Malloc - Adv0 (jemalloc),0,197.parser,1.20451716,steelblue,#588cba
+1,2,bar,Malloc - Adv0 (mimalloc),0,197.parser,1.07135923,teal,#025196
+1,2,bar,Custom - Adv0 (best),0,Clang,1,sandybrown,#fdb338
+1,2,bar,Malloc - Adv0 (glibc malloc),0,Clang,1.15534437,lightsteelblue,#acc6dc
+1,2,bar,Malloc - Adv0 (jemalloc),0,Clang,1.0396338,steelblue,#588cba
+1,2,bar,Malloc - Adv0 (mimalloc),0,Clang,1.01933239,teal,#025196
+1,2,filled-square,Malloc - Adv0 (mimalloc),1,Clang,1.708,teal,#025196
+1,2,bar,Custom - Adv0 (best),0,geometry_nodes,1,sandybrown,#fdb338
+1,2,bar,Malloc - Adv0 (glibc malloc),0,geometry_nodes,1.4085412,lightsteelblue,#acc6dc
+1,2,bar,Malloc - Adv0 (jemalloc),0,geometry_nodes,1.13819597,steelblue,#588cba
+1,2,bar,Malloc - Adv0 (mimalloc),0,geometry_nodes,1.14011175,teal,#025196

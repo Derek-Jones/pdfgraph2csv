@@ -7,6 +7,6 @@ page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_t
 1,6,,11,"(a) Interface size and (b,c) interface usage in Linux 2.4.0 and Linux 2.6.13",,,23,0,90,0,80
 1,7,2.4.0,10,(a) Library function references and (b) library references in Linux 2.4.0 and Linux 2.6.13,,,32,0,40,0,150
 1,8,,10,(a) Library function references and (b) library references in Linux 2.4.0 and Linux 2.6.13,,,54,0,60,0,150
-1,9,2.4.0,10,(a) Library function references and (b) library references in Linux 2.4.0 and Linux 2.6.13,,,5,1,5,0,800
-1,10,,10,(a) Library function references and (b) library references in Linux 2.4.0 and Linux 2.6.13,,,7,1,6,0,800
+1,9,2.4.0,10,(a) Library function references and (b) library references in Linux 2.4.0 and Linux 2.6.13,,,6,1,5,0,800
+1,10,,10,(a) Library function references and (b) library references in Linux 2.4.0 and Linux 2.6.13,,,8,1,6,0,800
 1,11,,12,References to the USB driver support library,,,10,drivers/block,sound/usb,1,100

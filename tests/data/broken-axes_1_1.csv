@@ -88,6 +88,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-triangle,"SPLConqueror,c) BerkeleyDBC",1,321.6887,-65.81522,black,#000000
 1,1,filled-triangle,"SPLConqueror,c) BerkeleyDBC",0,343.0079,30.86957,black,#000000
 1,1,filled-triangle,"SPLConqueror,c) BerkeleyDBC",0,351.029,30.86957,black,#000000
+1,1,filled-diamond,"ROpt,c) BerkeleyDBC",1,531.1873,-65.57065,steelblue,#4472c4
 1,1,filled-square,"DECART,d) Apache",0,9.0007,21.6727,black,#000000
 1,1,filled-triangle,"SPLConqueror,d) Apache",0,9.0007,3.57489,black,#000000
 1,1,filled-diamond,"ROpt,d) Apache",0,9.14643,11.60024,steelblue,#4472c4
@@ -103,7 +104,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-square,"DECART,d) Apache",0,36.00972,11.65459,black,#000000
 1,1,filled-triangle,"SPLConqueror,d) Apache",0,36.00972,75,black,#000000
 1,1,filled-diamond,"ROpt,d) Apache",0,38.97294,1.2017,steelblue,#4472c4
-1,1,filled-diamond,"ROpt,d) Apache",1,39.7016,-21.88704,steelblue,#4472c4
 1,1,filled-square,"DECART,d) Apache",0,45.04511,11.49155,black,#000000
 1,1,filled-diamond,"ROpt,d) Apache",0,46.01666,1.00243,steelblue,#4472c4
 1,1,filled-square,"DECART,d) Apache",0,54.03192,9.51691,black,#000000

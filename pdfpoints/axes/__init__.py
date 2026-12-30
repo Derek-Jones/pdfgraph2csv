@@ -39,6 +39,7 @@ from .dot_ticks import detect_dot_tick_axes
 from .end_dates import detect_end_dates
 from .frame_panels import detect_frame_panel_axes, keep_frame_panel_axes
 from .framed_grid import detect_framed_grid_axes
+from .free_space import detect_free_space_axes
 from .inside_names import detect_inside_name_axes
 from .interval_names import detect_interval_name_axes
 from .label_rest import rest_of_labels
@@ -62,6 +63,7 @@ from .second_scales import detect_second_scales
 from .segments import background_grid, number_maps
 from .segments import page_segments as page_segments
 from .ticks import detect_tick_axes
+from .unnamed import name_unnamed
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -142,6 +144,7 @@ DETECTORS: list[Step[Callable[[AxisSearch], None]]] = [
     Step("name_rows", detect_name_row_axes, detect_name_row_axes.__doc__),
     Step("line_ends", detect_line_end_axes, detect_line_end_axes.__doc__),
     Step("lone_names", detect_lone_name_axes, detect_lone_name_axes.__doc__),
+    Step("free_space", detect_free_space_axes, detect_free_space_axes.__doc__),
     Step("paired_rows", detect_paired_row_axes, detect_paired_row_axes.__doc__),
     Step("bare_labels", detect_bare_label_axes, detect_bare_label_axes.__doc__),
     Step("ground_labels", detect_ground_label_axes, detect_ground_label_axes.__doc__),
@@ -175,7 +178,7 @@ def find_axes(paths: list[Path], texts: list[Text], debug: bool = False, *, page
     run_steps(DETECTORS, lambda d: d.run(s), where="axis detector", before=held, after=noted,
               check=lambda where, _held: check_step(where, axes=s.axes))
     before = list(s.axes)
-    out = finish_axes(s)
+    out = name_unnamed(finish_axes(s), page.axis_facts.bare_axes)
     note_made_by(out, {id(a) for a in before}, "checks")
     del before
     return out

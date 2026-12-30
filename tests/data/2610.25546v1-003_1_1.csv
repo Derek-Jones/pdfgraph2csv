@@ -1,0 +1,21 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,others asleep,0,1.99981648e-02,T5,black,#000000
+1,1,line,T2 awake,0,1.99981648e-02,T2,black,#000000
+1,1,line,all awake,0,1.99981648e-02,T1,black,#000000
+1,1,line,others asleep,0,4.3778135e-02,T1,black,#000000
+1,1,line,T2 awake,0,9.6129468e-01,T1,black,#000000
+1,1,line,others asleep,0,2.24996268e+00,T2,black,#000000
+1,1,line,T2 awake,0,2.24996268e+00,T2,black,#000000
+1,1,line,all awake,0,2.24996268e+00,T2,black,#000000
+1,1,line,all awake,0,4.5039788e+00,T3,black,#000000
+1,1,line,others asleep,0,5.2679325e+00,T3,black,#000000
+1,1,line,T2 awake,0,5.2679325e+00,T3,black,#000000
+1,1,line,others asleep,0,8.8156787e+00,T4,black,#000000
+1,1,line,T2 awake,0,8.8156787e+00,T4,black,#000000
+1,1,line,all awake,0,8.8156787e+00,T4,black,#000000
+1,1,line,others asleep,0,1.28997582e+01,T5,black,#000000
+1,1,line,T2 awake,0,1.28997582e+01,T5,black,#000000
+1,1,line,all awake,0,1.28997582e+01,T5,black,#000000
+1,1,line,others asleep,0,1.64985419e+01,T5,black,#000000
+1,1,line,T2 awake,0,1.64985419e+01,T5,black,#000000
+1,1,line,all awake,0,1.64985419e+01,T5,black,#000000

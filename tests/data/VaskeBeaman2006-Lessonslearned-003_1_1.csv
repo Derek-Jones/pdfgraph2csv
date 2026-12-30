@@ -77,58 +77,58 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,
 1,1,bar,,0,21,Figure 1c. Number of Anglers - Short Recall / Remembered Each Trip,2,silver,#c6c8ca,2,,,,
 1,1,bar,,0,25,Figure 1c. Number of Anglers - Short Recall / Remembered Each Trip,2,black,#231f20,2,,,,
 1,1,bar,,0,30,Figure 1c. Number of Anglers - Short Recall / Remembered Each Trip,2,black,#231f20,2,,,,
-1,1,bar,,0,1,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,42.81332,silver,#c6c8ca,,,,41.51693,44.10971
-1,1,bar,,0,2,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,116.85884,silver,#c6c8ca,,,,115.56245,118.15523
-1,1,bar,,0,3,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,90.84561,silver,#c6c8ca,,,,89.54922,92.142
-1,1,bar,,0,4,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,91.86013,silver,#c6c8ca,,,,90.56374,93.15652
-1,1,bar,,0,5,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,102.83611,black,#231f20,,,,101.53972,104.1325
-1,1,bar,,0,6,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,60.83502,silver,#c6c8ca,,,,59.53863,62.1314
-1,1,bar,,0,7,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,49.79034,silver,#c6c8ca,,,,48.49395,51.08673
-1,1,bar,,0,8,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,49.79034,silver,#c6c8ca,,,,48.49395,51.08673
-1,1,bar,,0,9,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,17.81621,silver,#c6c8ca,,,,16.51982,19.1126
-1,1,bar,,0,10,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,117.87496,black,#231f20,,,,116.57857,119.17135
-1,1,bar,,0,11,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,11.78709,silver,#c6c8ca,,,,10.4907,13.08348
-1,1,bar,,0,12,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,38.81755,silver,#c6c8ca,,,,37.52116,40.11394
-1,1,bar,,0,13,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,5.82443,silver,#c6c8ca,,,,4.52804,7.12082
-1,1,bar,,0,14,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,24.79322,silver,#c6c8ca,,,,23.49683,26.08961
-1,1,bar,,0,15,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,49.79034,black,#231f20,,,,48.49395,51.08673
-1,1,bar,,0,16,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.77185,silver,#c6c8ca,,,,5.47546,8.06824
-1,1,bar,,0,17,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,3.79204,silver,#c6c8ca,,,,2.49565,5.08843
-1,1,bar,,0,18,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,3.79204,silver,#c6c8ca,,,,2.49565,5.08843
-1,1,bar,,0,19,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,20,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,84.81601,black,#231f20,,,,83.51962,86.1124
-1,1,bar,,0,21,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,7.78796,silver,#c6c8ca,,,,6.49157,9.08435
-1,1,bar,,0,22,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,2.77432,silver,#c6c8ca,,,,1.47793,4.07071
-1,1,bar,,0,23,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,24,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,4.80815,silver,#c6c8ca,,,,3.51176,6.10454
-1,1,bar,,0,25,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,37.80144,black,#231f20,,,,36.50505,39.09782
-1,1,bar,,0,26,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,28,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.8269,silver,#c6c8ca,,,,0.530515,3.12329
-1,1,bar,,0,29,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.8269,silver,#c6c8ca,,,,0.530515,3.12329
-1,1,bar,,0,30,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,38.81755,black,#231f20,,,,37.52116,40.11394
-1,1,bar,,0,31,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,32,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,34,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.8269,silver,#c6c8ca,,,,0.530515,3.12329
-1,1,bar,,0,35,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.77185,black,#231f20,,,,5.47546,8.06824
-1,1,bar,,0,38,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,39,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,40,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,9.75485,black,#231f20,,,,8.45846,11.0512
-1,1,bar,,0,45,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.77185,black,#231f20,,,,5.47546,8.06824
-1,1,bar,,0,46,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,48,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,50,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.77185,black,#231f20,,,,5.47546,8.06824
-1,1,bar,,0,55,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.8269,black,#231f20,,,,0.530515,3.12329
-1,1,bar,,0,60,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,11.78709,black,#231f20,,,,10.4907,13.08348
-1,1,bar,,0,61,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,silver,#c6c8ca,,,,-0.484132,2.10865
-1,1,bar,,0,65,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,black,#231f20,,,,-0.484132,2.10865
-1,1,bar,,0,70,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,2.77432,black,#231f20,,,,1.47793,4.07071
-1,1,bar,,0,80,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.8269,black,#231f20,,,,0.530515,3.12329
-1,1,bar,,0,90,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,5.82443,black,#231f20,,,,4.52804,7.12082
-1,1,bar,,0,95,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.8269,black,#231f20,,,,0.530515,3.12329
-1,1,bar,,0,100,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,4.80815,black,#231f20,,,,3.51176,6.10454
-1,1,bar,,0,120,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,2.77432,black,#231f20,,,,1.47793,4.07071
-1,1,bar,,0,150,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.812257,black,#231f20,,,,-0.484132,2.10865
-1,1,bar,,0,200,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.8269,black,#231f20,,,,0.530515,3.12329
+1,1,bar,,0,1,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,42.96202,silver,#c6c8ca,,,,41.66563,44.25841
+1,1,bar,,0,2,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,117.00755,silver,#c6c8ca,,,,115.71116,118.30393
+1,1,bar,,0,3,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,90.99431,silver,#c6c8ca,,,,89.69793,92.2907
+1,1,bar,,0,4,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,92.00883,silver,#c6c8ca,,,,90.71244,93.30522
+1,1,bar,,0,5,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,102.98481,black,#231f20,,,,101.68842,104.2812
+1,1,bar,,0,6,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,60.98372,silver,#c6c8ca,,,,59.68733,62.28011
+1,1,bar,,0,7,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,49.93904,silver,#c6c8ca,,,,48.64265,51.23543
+1,1,bar,,0,8,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,49.93904,silver,#c6c8ca,,,,48.64265,51.23543
+1,1,bar,,0,9,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,17.96491,silver,#c6c8ca,,,,16.66852,19.2613
+1,1,bar,,0,10,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,118.02366,black,#231f20,,,,116.72727,119.32005
+1,1,bar,,0,11,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,11.93579,silver,#c6c8ca,,,,10.6394,13.23218
+1,1,bar,,0,12,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,38.96626,silver,#c6c8ca,,,,37.66987,40.26264
+1,1,bar,,0,13,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,5.97313,silver,#c6c8ca,,,,4.67674,7.26952
+1,1,bar,,0,14,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,24.94193,silver,#c6c8ca,,,,23.64554,26.23831
+1,1,bar,,0,15,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,49.93904,black,#231f20,,,,48.64265,51.23543
+1,1,bar,,0,16,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.92055,silver,#c6c8ca,,,,5.62416,8.21694
+1,1,bar,,0,17,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,3.94074,silver,#c6c8ca,,,,2.64435,5.23713
+1,1,bar,,0,18,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,3.94074,silver,#c6c8ca,,,,2.64435,5.23713
+1,1,bar,,0,19,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,20,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,84.96472,black,#231f20,,,,83.66833,86.2611
+1,1,bar,,0,21,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,7.93667,silver,#c6c8ca,,,,6.64028,9.23306
+1,1,bar,,0,22,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,2.92302,silver,#c6c8ca,,,,1.62663,4.21941
+1,1,bar,,0,23,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,24,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,4.95686,silver,#c6c8ca,,,,3.66047,6.25324
+1,1,bar,,0,25,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,37.95014,black,#231f20,,,,36.65375,39.24653
+1,1,bar,,0,26,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,28,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.97561,silver,#c6c8ca,,,,0.679218,3.272
+1,1,bar,,0,29,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.97561,silver,#c6c8ca,,,,0.679218,3.272
+1,1,bar,,0,30,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,38.96626,black,#231f20,,,,37.66987,40.26264
+1,1,bar,,0,31,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,32,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,34,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.97561,silver,#c6c8ca,,,,0.679218,3.272
+1,1,bar,,0,35,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.92055,black,#231f20,,,,5.62416,8.21694
+1,1,bar,,0,38,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,39,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,40,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,9.90356,black,#231f20,,,,8.60717,11.1999
+1,1,bar,,0,45,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.92055,black,#231f20,,,,5.62416,8.21694
+1,1,bar,,0,46,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,48,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,50,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,6.92055,black,#231f20,,,,5.62416,8.21694
+1,1,bar,,0,55,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.97561,black,#231f20,,,,0.679218,3.272
+1,1,bar,,0,60,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,11.93579,black,#231f20,,,,10.6394,13.23218
+1,1,bar,,0,61,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,silver,#c6c8ca,,,,-0.335429,2.25735
+1,1,bar,,0,65,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,black,#231f20,,,,-0.335429,2.25735
+1,1,bar,,0,70,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,2.92302,black,#231f20,,,,1.62663,4.21941
+1,1,bar,,0,80,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.97561,black,#231f20,,,,0.679218,3.272
+1,1,bar,,0,90,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,5.97313,black,#231f20,,,,4.67674,7.26952
+1,1,bar,,0,95,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.97561,black,#231f20,,,,0.679218,3.272
+1,1,bar,,0,100,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,4.95686,black,#231f20,,,,3.66047,6.25324
+1,1,bar,,0,120,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,2.92302,black,#231f20,,,,1.62663,4.21941
+1,1,bar,,0,150,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,0.96096,black,#231f20,,,,-0.335429,2.25735
+1,1,bar,,0,200,Figure 1d. Number of Anglers - Long Recall / Remembered Each Trip,1.97561,black,#231f20,,,,0.679218,3.272
 1,1,bar,,0,1,Figure 1e. Number of Anglers - Short Recall / Guessed,16,silver,#c6c8ca,16,,,,
 1,1,bar,,0,2,Figure 1e. Number of Anglers - Short Recall / Guessed,20,silver,#c6c8ca,20,,,,
 1,1,bar,,0,3,Figure 1e. Number of Anglers - Short Recall / Guessed,29,silver,#c6c8ca,29,,,,
@@ -148,64 +148,64 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex,
 1,1,bar,,0,20,Figure 1e. Number of Anglers - Short Recall / Guessed,6,black,#231f20,6,,,,
 1,1,bar,,0,25,Figure 1e. Number of Anglers - Short Recall / Guessed,1,black,#231f20,1,,,,
 1,1,bar,,0,30,Figure 1e. Number of Anglers - Short Recall / Guessed,5,black,#231f20,5,,,,
-1,1,bar,,0,1,Figure 1f. Number of Anglers - Long Recall / Guessed,3.80325,silver,#c6c8ca,,,,2.50043,5.10606
-1,1,bar,,0,2,Figure 1f. Number of Anglers - Long Recall / Guessed,8.7961,silver,#c6c8ca,,,,7.49329,10.0989
-1,1,bar,,0,3,Figure 1f. Number of Anglers - Long Recall / Guessed,20.81041,silver,#c6c8ca,,,,19.50759,22.11322
-1,1,bar,,0,4,Figure 1f. Number of Anglers - Long Recall / Guessed,25.80469,silver,#c6c8ca,,,,24.50188,27.10751
-1,1,bar,,0,5,Figure 1f. Number of Anglers - Long Recall / Guessed,49.82916,black,#231f20,,,,48.52635,51.13198
-1,1,bar,,0,6,Figure 1f. Number of Anglers - Long Recall / Guessed,22.83486,silver,#c6c8ca,,,,21.53205,24.13767
-1,1,bar,,0,7,Figure 1f. Number of Anglers - Long Recall / Guessed,15.81453,silver,#c6c8ca,,,,14.51171,17.11734
-1,1,bar,,0,8,Figure 1f. Number of Anglers - Long Recall / Guessed,17.77373,silver,#c6c8ca,,,,16.47091,19.07654
-1,1,bar,,0,9,Figure 1f. Number of Anglers - Long Recall / Guessed,8.7961,silver,#c6c8ca,,,,7.49329,10.0989
-1,1,bar,,0,10,Figure 1f. Number of Anglers - Long Recall / Guessed,118.86589,black,#231f20,,,,117.56308,120.16871
-1,1,bar,,0,11,Figure 1f. Number of Anglers - Long Recall / Guessed,4.81563,silver,#c6c8ca,,,,3.51282,6.11844
-1,1,bar,,0,12,Figure 1f. Number of Anglers - Long Recall / Guessed,23.78024,silver,#c6c8ca,,,,22.47743,25.08305
-1,1,bar,,0,13,Figure 1f. Number of Anglers - Long Recall / Guessed,2.79245,silver,#c6c8ca,,,,1.48964,4.09526
-1,1,bar,,0,14,Figure 1f. Number of Anglers - Long Recall / Guessed,14.80453,silver,#c6c8ca,,,,13.50172,16.10734
-1,1,bar,,0,15,Figure 1f. Number of Anglers - Long Recall / Guessed,52.799,black,#231f20,,,,51.49619,54.10181
-1,1,bar,,0,16,Figure 1f. Number of Anglers - Long Recall / Guessed,5.8277,silver,#c6c8ca,,,,4.52489,7.13051
-1,1,bar,,0,17,Figure 1f. Number of Anglers - Long Recall / Guessed,3.80325,silver,#c6c8ca,,,,2.50043,5.10606
-1,1,bar,,0,18,Figure 1f. Number of Anglers - Long Recall / Guessed,6.84152,silver,#c6c8ca,,,,5.53871,8.14433
-1,1,bar,,0,20,Figure 1f. Number of Anglers - Long Recall / Guessed,124.87241,black,#231f20,,,,123.5696,126.17522
-1,1,bar,,0,21,Figure 1f. Number of Anglers - Long Recall / Guessed,3.80325,silver,#c6c8ca,,,,2.50043,5.10606
-1,1,bar,,0,22,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,23,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,24,Figure 1f. Number of Anglers - Long Recall / Guessed,6.84152,silver,#c6c8ca,,,,5.53871,8.14433
-1,1,bar,,0,25,Figure 1f. Number of Anglers - Long Recall / Guessed,29.78517,black,#231f20,,,,28.48235,31.08798
-1,1,bar,,0,26,Figure 1f. Number of Anglers - Long Recall / Guessed,3.80325,silver,#c6c8ca,,,,2.50043,5.10606
-1,1,bar,,0,27,Figure 1f. Number of Anglers - Long Recall / Guessed,2.79245,silver,#c6c8ca,,,,1.48964,4.09526
-1,1,bar,,0,28,Figure 1f. Number of Anglers - Long Recall / Guessed,2.79245,silver,#c6c8ca,,,,1.48964,4.09526
-1,1,bar,,0,29,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,30,Figure 1f. Number of Anglers - Long Recall / Guessed,85.79823,black,#231f20,,,,84.49542,87.10104
-1,1,bar,,0,32,Figure 1f. Number of Anglers - Long Recall / Guessed,1.84707,silver,#c6c8ca,,,,0.544259,3.14988
-1,1,bar,,0,35,Figure 1f. Number of Anglers - Long Recall / Guessed,11.83294,black,#231f20,,,,10.53013,13.13575
-1,1,bar,,0,36,Figure 1f. Number of Anglers - Long Recall / Guessed,1.84707,silver,#c6c8ca,,,,0.544259,3.14988
-1,1,bar,,0,40,Figure 1f. Number of Anglers - Long Recall / Guessed,21.82263,black,#231f20,,,,20.51982,23.12544
-1,1,bar,,0,42,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,45,Figure 1f. Number of Anglers - Long Recall / Guessed,8.7961,black,#231f20,,,,7.49329,10.0989
-1,1,bar,,0,46,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,48,Figure 1f. Number of Anglers - Long Recall / Guessed,1.84707,silver,#c6c8ca,,,,0.544259,3.14988
-1,1,bar,,0,50,Figure 1f. Number of Anglers - Long Recall / Guessed,25.80469,black,#231f20,,,,24.50188,27.10751
-1,1,bar,,0,52,Figure 1f. Number of Anglers - Long Recall / Guessed,2.79245,silver,#c6c8ca,,,,1.48964,4.09526
-1,1,bar,,0,53,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,54,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,55,Figure 1f. Number of Anglers - Long Recall / Guessed,1.84707,black,#231f20,,,,0.544259,3.14988
-1,1,bar,,0,57,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,59,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,60,Figure 1f. Number of Anglers - Long Recall / Guessed,11.83294,black,#231f20,,,,10.53013,13.13575
-1,1,bar,,0,65,Figure 1f. Number of Anglers - Long Recall / Guessed,2.79245,black,#231f20,,,,1.48964,4.09526
-1,1,bar,,0,70,Figure 1f. Number of Anglers - Long Recall / Guessed,3.80325,black,#231f20,,,,2.50043,5.10606
-1,1,bar,,0,72,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,75,Figure 1f. Number of Anglers - Long Recall / Guessed,5.8277,black,#231f20,,,,4.52489,7.13051
-1,1,bar,,0,80,Figure 1f. Number of Anglers - Long Recall / Guessed,3.80325,black,#231f20,,,,2.50043,5.10606
-1,1,bar,,0,90,Figure 1f. Number of Anglers - Long Recall / Guessed,6.84152,black,#231f20,,,,5.53871,8.14433
-1,1,bar,,0,100,Figure 1f. Number of Anglers - Long Recall / Guessed,18.85121,black,#231f20,,,,17.5484,20.15402
-1,1,bar,,0,120,Figure 1f. Number of Anglers - Long Recall / Guessed,1.84707,black,#231f20,,,,0.544259,3.14988
-1,1,bar,,0,130,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,black,#231f20,,,,-0.467984,2.13764
-1,1,bar,,0,143,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,150,Figure 1f. Number of Anglers - Long Recall / Guessed,2.79245,black,#231f20,,,,1.48964,4.09526
-1,1,bar,,0,160,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,black,#231f20,,,,-0.467984,2.13764
-1,1,bar,,0,180,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,black,#231f20,,,,-0.467984,2.13764
-1,1,bar,,0,200,Figure 1f. Number of Anglers - Long Recall / Guessed,1.84707,black,#231f20,,,,0.544259,3.14988
-1,1,bar,,0,208,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,silver,#c6c8ca,,,,-0.467984,2.13764
-1,1,bar,,0,250,Figure 1f. Number of Anglers - Long Recall / Guessed,0.834827,black,#231f20,,,,-0.467984,2.13764
+1,1,bar,,0,1,Figure 1f. Number of Anglers - Long Recall / Guessed,3.94851,silver,#c6c8ca,,,,2.6457,5.25133
+1,1,bar,,0,2,Figure 1f. Number of Anglers - Long Recall / Guessed,8.94137,silver,#c6c8ca,,,,7.63856,10.2442
+1,1,bar,,0,3,Figure 1f. Number of Anglers - Long Recall / Guessed,20.95568,silver,#c6c8ca,,,,19.65286,22.25849
+1,1,bar,,0,4,Figure 1f. Number of Anglers - Long Recall / Guessed,25.94996,silver,#c6c8ca,,,,24.64715,27.25278
+1,1,bar,,0,5,Figure 1f. Number of Anglers - Long Recall / Guessed,49.97443,black,#231f20,,,,48.67162,51.27724
+1,1,bar,,0,6,Figure 1f. Number of Anglers - Long Recall / Guessed,22.98013,silver,#c6c8ca,,,,21.67732,24.28294
+1,1,bar,,0,7,Figure 1f. Number of Anglers - Long Recall / Guessed,15.95979,silver,#c6c8ca,,,,14.65698,17.26261
+1,1,bar,,0,8,Figure 1f. Number of Anglers - Long Recall / Guessed,17.91899,silver,#c6c8ca,,,,16.61618,19.22181
+1,1,bar,,0,9,Figure 1f. Number of Anglers - Long Recall / Guessed,8.94137,silver,#c6c8ca,,,,7.63856,10.2442
+1,1,bar,,0,10,Figure 1f. Number of Anglers - Long Recall / Guessed,119.01116,black,#231f20,,,,117.70835,120.31397
+1,1,bar,,0,11,Figure 1f. Number of Anglers - Long Recall / Guessed,4.9609,silver,#c6c8ca,,,,3.65809,6.26371
+1,1,bar,,0,12,Figure 1f. Number of Anglers - Long Recall / Guessed,23.92551,silver,#c6c8ca,,,,22.6227,25.22832
+1,1,bar,,0,13,Figure 1f. Number of Anglers - Long Recall / Guessed,2.93772,silver,#c6c8ca,,,,1.63491,4.24053
+1,1,bar,,0,14,Figure 1f. Number of Anglers - Long Recall / Guessed,14.9498,silver,#c6c8ca,,,,13.64699,16.25261
+1,1,bar,,0,15,Figure 1f. Number of Anglers - Long Recall / Guessed,52.94427,black,#231f20,,,,51.64146,54.24708
+1,1,bar,,0,16,Figure 1f. Number of Anglers - Long Recall / Guessed,5.97297,silver,#c6c8ca,,,,4.67016,7.27578
+1,1,bar,,0,17,Figure 1f. Number of Anglers - Long Recall / Guessed,3.94851,silver,#c6c8ca,,,,2.6457,5.25133
+1,1,bar,,0,18,Figure 1f. Number of Anglers - Long Recall / Guessed,6.98679,silver,#c6c8ca,,,,5.68398,8.2896
+1,1,bar,,0,20,Figure 1f. Number of Anglers - Long Recall / Guessed,125.01768,black,#231f20,,,,123.71487,126.32049
+1,1,bar,,0,21,Figure 1f. Number of Anglers - Long Recall / Guessed,3.94851,silver,#c6c8ca,,,,2.6457,5.25133
+1,1,bar,,0,22,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,23,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,24,Figure 1f. Number of Anglers - Long Recall / Guessed,6.98679,silver,#c6c8ca,,,,5.68398,8.2896
+1,1,bar,,0,25,Figure 1f. Number of Anglers - Long Recall / Guessed,29.93043,black,#231f20,,,,28.62762,31.23325
+1,1,bar,,0,26,Figure 1f. Number of Anglers - Long Recall / Guessed,3.94851,silver,#c6c8ca,,,,2.6457,5.25133
+1,1,bar,,0,27,Figure 1f. Number of Anglers - Long Recall / Guessed,2.93772,silver,#c6c8ca,,,,1.63491,4.24053
+1,1,bar,,0,28,Figure 1f. Number of Anglers - Long Recall / Guessed,2.93772,silver,#c6c8ca,,,,1.63491,4.24053
+1,1,bar,,0,29,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,30,Figure 1f. Number of Anglers - Long Recall / Guessed,85.9435,black,#231f20,,,,84.64069,87.24631
+1,1,bar,,0,32,Figure 1f. Number of Anglers - Long Recall / Guessed,1.99234,silver,#c6c8ca,,,,0.689528,3.29515
+1,1,bar,,0,35,Figure 1f. Number of Anglers - Long Recall / Guessed,11.97821,black,#231f20,,,,10.6754,13.28102
+1,1,bar,,0,36,Figure 1f. Number of Anglers - Long Recall / Guessed,1.99234,silver,#c6c8ca,,,,0.689528,3.29515
+1,1,bar,,0,40,Figure 1f. Number of Anglers - Long Recall / Guessed,21.9679,black,#231f20,,,,20.66509,23.27071
+1,1,bar,,0,42,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,45,Figure 1f. Number of Anglers - Long Recall / Guessed,8.94137,black,#231f20,,,,7.63856,10.2442
+1,1,bar,,0,46,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,48,Figure 1f. Number of Anglers - Long Recall / Guessed,1.99234,silver,#c6c8ca,,,,0.689528,3.29515
+1,1,bar,,0,50,Figure 1f. Number of Anglers - Long Recall / Guessed,25.94996,black,#231f20,,,,24.64715,27.25278
+1,1,bar,,0,52,Figure 1f. Number of Anglers - Long Recall / Guessed,2.93772,silver,#c6c8ca,,,,1.63491,4.24053
+1,1,bar,,0,53,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,54,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,55,Figure 1f. Number of Anglers - Long Recall / Guessed,1.99234,black,#231f20,,,,0.689528,3.29515
+1,1,bar,,0,57,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,59,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,60,Figure 1f. Number of Anglers - Long Recall / Guessed,11.97821,black,#231f20,,,,10.6754,13.28102
+1,1,bar,,0,65,Figure 1f. Number of Anglers - Long Recall / Guessed,2.93772,black,#231f20,,,,1.63491,4.24053
+1,1,bar,,0,70,Figure 1f. Number of Anglers - Long Recall / Guessed,3.94851,black,#231f20,,,,2.6457,5.25133
+1,1,bar,,0,72,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,75,Figure 1f. Number of Anglers - Long Recall / Guessed,5.97297,black,#231f20,,,,4.67016,7.27578
+1,1,bar,,0,80,Figure 1f. Number of Anglers - Long Recall / Guessed,3.94851,black,#231f20,,,,2.6457,5.25133
+1,1,bar,,0,90,Figure 1f. Number of Anglers - Long Recall / Guessed,6.98679,black,#231f20,,,,5.68398,8.2896
+1,1,bar,,0,100,Figure 1f. Number of Anglers - Long Recall / Guessed,18.99648,black,#231f20,,,,17.69366,20.29929
+1,1,bar,,0,120,Figure 1f. Number of Anglers - Long Recall / Guessed,1.99234,black,#231f20,,,,0.689528,3.29515
+1,1,bar,,0,130,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,black,#231f20,,,,-0.322715,2.28291
+1,1,bar,,0,143,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,150,Figure 1f. Number of Anglers - Long Recall / Guessed,2.93772,black,#231f20,,,,1.63491,4.24053
+1,1,bar,,0,160,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,black,#231f20,,,,-0.322715,2.28291
+1,1,bar,,0,180,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,black,#231f20,,,,-0.322715,2.28291
+1,1,bar,,0,200,Figure 1f. Number of Anglers - Long Recall / Guessed,1.99234,black,#231f20,,,,0.689528,3.29515
+1,1,bar,,0,208,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,silver,#c6c8ca,,,,-0.322715,2.28291
+1,1,bar,,0,250,Figure 1f. Number of Anglers - Long Recall / Guessed,0.980096,black,#231f20,,,,-0.322715,2.28291

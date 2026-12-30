@@ -128,10 +128,21 @@ def _pairs_of(a: Assign, fs: list[str]) -> set[Pair]:
     return out
 
 
-def pairwise(space: Space, seed: int, limit: int | None = None) -> list[Assign]:
+MAX_CHANGED = 6         # settings off their defaults in a pairwise or random case (--max-changed)
+
+
+def changed(a: Assign) -> int:
+    """How many settings of a drawing are off their defaults (its kind and
+    route aside)."""
+    return sum(1 for f, v in a.items() if f not in ("kind", "route") and v != dims.DEFAULT.get(f) and dims.relevant(a["kind"], f))
+
+
+def pairwise(space: Space, seed: int, limit: int | None = None, most: int = MAX_CHANGED) -> list[Assign]:
     """Greedy covering array (AETG style): each new case starts from an
     uncovered pair and fills the other factors with the value covering the
-    most uncovered pairs that keeps the case drawable."""
+    most uncovered pairs that keeps the case drawable, up to `most` of them
+    off their defaults (0: any number).  In seed 24, cases of 7 to 12
+    changes failed 53 %, of 4 to 6 2 %: drawings nobody publishes."""
     rnd = random.Random(seed)
     fs = space.factors
     todo = required_pairs(space)
@@ -155,7 +166,8 @@ def pairwise(space: Space, seed: int, limit: int | None = None) -> list[Assign]:
             rnd.shuffle(rest)
             rest.sort(key=lambda f: 0 if f == "route" else 1)
             for f in rest:
-                cand = list(space.values[f])
+                full = most and f != "route" and changed(a) >= most
+                cand = [space.default(f)] if full else list(space.values[f])
                 rnd.shuffle(cand)
                 bv, bg = None, -1
                 for v in cand:
@@ -192,15 +204,27 @@ def pairwise(space: Space, seed: int, limit: int | None = None) -> list[Assign]:
 
 
 # ----------------------------------------------------------------- random
-def random_cases(space: Space, seed: int, n: int) -> list[Assign]:
+def random_cases(space: Space, seed: int, n: int, most: int = MAX_CHANGED) -> list[Assign]:
+    """Drawings of a kind, a route and one to `most` settings off their
+    defaults, all drawn at random (0: every setting at random)."""
     rnd = random.Random(seed * 7919 + 1)
     out: list[Assign] = []
     tries = 0
     while len(out) < n and tries < n * 200:
         tries += 1
-        a = {f: rnd.choice(space.values[f]) for f in space.factors}
-        if _ok(a):
-            out.append(a)
+        a = {f: rnd.choice(space.values[f]) for f in (space.factors if not most else ("kind", "route"))}
+        if not _ok(a):
+            continue
+        if most:
+            usable = [f for f in space.factors if f not in a and dims.relevant(a["kind"], f) and len(space.values[f]) > 1]
+            for f in rnd.sample(usable, min(rnd.randint(1, most), len(usable))):
+                a[f] = rnd.choice([v for v in space.values[f] if v != space.default(f)])
+            if not _ok(a):
+                continue
+            a = complete(space, a)
+            if not _ok(a) or changed(a) > most:
+                continue
+        out.append(a)
     return out
 
 
@@ -254,7 +278,7 @@ def smoke(space: Space) -> list[Assign]:
 # Routes for the one-setting set: one of each common family, those found
 # (the first found if none is).
 ONEFACTOR_ROUTES = ["matplotlib/pdf", "ggplot2/cairo_pdf", "base-r/pdf", "gnuplot/pdfcairo",
-                    "pgfplots/pdflatex", "excel/libreoffice"]
+                    "pgfplots/pdflatex", "excel/libreoffice", "page/pdf"]
 
 
 def onefactor(space: Space) -> list[Assign]:

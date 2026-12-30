@@ -11,6 +11,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-circle,,0,2.33200001e+01,2.15099999e+03,steelblue,#1f77b4
 1,1,filled-circle,,0,2.58000001e+01,2.29499999e+03,steelblue,#1f77b4
 1,1,filled-circle,,0,2.82800001e+01,1.541e+03,steelblue,#1f77b4
+1,1,line,1 month,0,3.00000003e+01,1.00000001e+00,green,#008000
+1,1,line,1 month,0,3.00000003e+01,3e+00,green,#008000
 1,1,filled-circle,,0,3.07600001e+01,2.03699999e+03,steelblue,#1f77b4
 1,1,filled-circle,,0,3.32400001e+01,1.33e+03,steelblue,#1f77b4
 1,1,filled-circle,,0,3.57200002e+01,1.737e+03,steelblue,#1f77b4
@@ -146,6 +148,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-circle,,0,3.58120001e+02,4.4e+01,steelblue,#1f77b4
 1,1,filled-circle,,0,3.60600001e+02,5e+01,steelblue,#1f77b4
 1,1,filled-circle,,0,3.63080001e+02,2.9e+01,steelblue,#1f77b4
+1,1,line,1 year,0,3.64999998e+02,1.00000001e+00,red,#ff0000
+1,1,line,1 year,0,3.64999998e+02,3e+00,red,#ff0000
 1,1,filled-circle,,0,3.65560001e+02,5.1e+01,steelblue,#1f77b4
 1,1,filled-circle,,0,3.68040001e+02,2.40000001e+01,steelblue,#1f77b4
 1,1,filled-circle,,0,3.70520001e+02,2.7e+01,steelblue,#1f77b4

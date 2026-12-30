@@ -62,7 +62,31 @@ def _size_key(r: dict[str, Any]) -> tuple[int, ...]:
 
 
 def _off_defaults(r: dict[str, Any]) -> int:
+    """How many settings the drawing has off their defaults (its kind and
+    route aside)."""
     return sum(1 for k, v in r["factors"].items() if k != "kind" and v != dims.DEFAULT.get(k))
+
+
+CHANGED_BANDS = ((0, 0), (1, 3), (4, 6), (7, 12), (13, 99))
+SIMPLEST_LISTED = 30     # failures listed by number of settings changed
+
+
+def by_changed(ran: list[dict[str, Any]]) -> dict[str, Any]:
+    """The failures by how many settings the drawing changes from the
+    defaults: a failure of one to three is one of a drawing people make
+    (seed 24: 3 % of those with one to three failed, 77 % of those with 13
+    or more)."""
+    bands = []
+    for lo, hi in CHANGED_BANDS:
+        rs = [r for r in ran if lo <= _off_defaults(r) <= hi]
+        if rs:
+            failed = sum(1 for r in rs if r["status"] == "fail")
+            bands.append({"from": lo, "to": hi, "cases": len(rs), "failed": failed, "fail_rate": round(failed / len(rs), 3)})
+    failing = sorted((r for r in ran if r["status"] == "fail"), key=lambda r: (_off_defaults(r), _size_key(r), r["id"]))
+    return {"bands": bands, "failures": [
+        {"id": r["id"], "changed": _off_defaults(r), "route": r["route"], "kind": r["factors"]["kind"],
+         "settings": {k: v for k, v in r["factors"].items() if k != "kind" and v != dims.DEFAULT.get(k)},
+         "classes": sorted({d["class"] for d in r.get("diffs", []) if d["severity"] == "error"})} for r in failing]}
 
 
 def _value(r: dict[str, Any], f: str) -> Any:
@@ -176,7 +200,8 @@ def signatures(rs: list[dict[str, Any]]) -> list[dict[str, Any]]:
         s["all_cases"] = [r["id"] for r in cs]
         # (the failing case with fewest settings off their defaults: the
         # first to look at when the signature is not shrunk)
-        s["simplest_case"] = min(cs, key=lambda r: (_off_defaults(r), _size_key(r)))["id"]
+        simplest = min(cs, key=lambda r: (_off_defaults(r), _size_key(r)))
+        s["simplest_case"], s["changed"] = simplest["id"], _off_defaults(simplest)
         ex = [d for d in cs[0].get("diffs", []) if d["class"] == s["class"]
               and ("step" not in s or d.get("step") == s["step"])]
         s["example_diffs"] = ex[:3]
@@ -187,7 +212,8 @@ def signatures(rs: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 s["median_excess"] = statistics.median(exc)
         s["scenarios"] = sorted({r.get("scenario", "") for r in cs if r.get("scenario")})
         out.append(s)
-    out.sort(key=lambda s: (0 if s["severity"] == "error" else 1, -s["count"], s["signature"]))
+    # (errors before warnings; those met in the plainest drawings first)
+    out.sort(key=lambda s: (0 if s["severity"] == "error" else 1, s["changed"], -s["count"], s["signature"]))
     return out
 
 
@@ -495,10 +521,10 @@ def build(out: str, args: Any) -> dict[str, Any]:
     # results.tsv
     with open(os.path.join(out, "results.tsv"), "w", encoding="utf-8") as f:
         f.write("\t".join(["id", "set", "route"] + dims.FACTOR_NAMES +
-                          ["status", "errors", "warnings", "classes", "render_s", "p2c_s", "memory_mb", "reason"]) + "\n")
+                          ["changed", "status", "errors", "warnings", "classes", "render_s", "p2c_s", "memory_mb", "reason"]) + "\n")
         f.writelines("\t".join(str(x) for x in [r["id"], r.get("set", ""), r["route"]] +
                               [r["factors"][k] for k in dims.FACTOR_NAMES] +
-                              [r["status"], r.get("errors", ""), r.get("warnings", ""), ",".join(r.get("classes", [])),
+                              [_off_defaults(r), r["status"], r.get("errors", ""), r.get("warnings", ""), ",".join(r.get("classes", [])),
                                r.get("render_s", ""), r.get("p2c_s", ""), r.get("memory_mb", "") or "",
                                (r.get("reason") or "").replace("\t", " ")[:200]]) + "\n" for r in rs)
     cov = coverage(rs, here)
@@ -534,6 +560,17 @@ def build(out: str, args: Any) -> dict[str, Any]:
     errors = sum(1 for s in sigs if s["severity"] == "error")
     lines.append("signatures: %d errors, %d warnings" % (errors, len(sigs) - errors))
     lines.append("")
+    changed = by_changed(ran)
+    if changed["bands"]:
+        lines.append("failures by settings changed from the defaults:")
+        for b in changed["bands"]:
+            span = f"{b['from']}" if b["from"] == b["to"] else f"{b['from']} or more" if b["to"] == CHANGED_BANDS[-1][1] else f"{b['from']}-{b['to']}"
+            lines.append("  %-11s %5d of %5d failed, %5.1f%%" % (span, b["failed"], b["cases"], 100 * b["fail_rate"]))
+        lines += [("  %s  %d  %s %s: %s  [%s]" % (f["id"], f["changed"], f["route"], f["kind"], ";".join(f"{k}={v}" for k, v in f["settings"].items()) or "-",
+                                                 ",".join(f["classes"]))) for f in changed["failures"][:SIMPLEST_LISTED]]
+        if len(changed["failures"]) > SIMPLEST_LISTED:
+            lines.append("  ... %d more (results.tsv, column changed)" % (len(changed["failures"]) - SIMPLEST_LISTED))
+        lines.append("")
     lines.append("pass rate by factor value (worst first; values with 3 cases or more):")
     rates = []
     for fac in dims.FACTOR_NAMES + ["route"]:
@@ -558,7 +595,7 @@ def build(out: str, args: Any) -> dict[str, Any]:
     lines.append("top signatures:")
     for s in sigs[:30]:
         ex = s["examples"][0]
-        lines.append("  [%s] %d  %s" % (s["severity"], s["count"], s["signature"]))
+        lines.append("  [%s] %d  %s  (from %d changed)" % (s["severity"], s["count"], s["signature"], s["changed"]))
         lines.append("        routes: {}".format(", ".join("%s %d" % kv for kv in list(s["routes"].items())[:4])))
         if s.get("kinds"):
             lines.append("        kinds: {}".format(", ".join("%s %d" % kv for kv in list(s["kinds"].items())[:6])))
@@ -638,7 +675,7 @@ def build(out: str, args: Any) -> dict[str, Any]:
         f.write(text)
     rep = {"totals": dict(st), "signatures": [{k: v for k, v in s.items() if k != "all_cases"} for s in sigs],
            "pass_rates": [{"factor": f, "value": v, "cases": n, "pass_rate": round(rate, 4)} for rate, n, f, v in rates],
-           "untested": ["{}={}".format(*fv) for fv in untested], "route_outliers": outliers,
+           "by_changed": changed, "untested": ["{}={}".format(*fv) for fv in untested], "route_outliers": outliers,
            "self_checks": sc, "known_limits_used": lu, "onefactor": onefactor_rates(ran)}
     with open(os.path.join(out, "report.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, indent=1, sort_keys=True, ensure_ascii=False)
@@ -659,7 +696,7 @@ def build(out: str, args: Any) -> dict[str, Any]:
     bpath, _left_out, large = bundle(out, args, sigs, {"README.txt": readme, "report.txt": _rel(text, out),
                                                        "report.json": _rel(json.dumps(rep, indent=1, sort_keys=True,
                                                                                       ensure_ascii=False), out)})
-    head = text.split("\npass rate")[0]
+    head = text.split("\nfailures by settings")[0].split("\npass rate")[0]
     head += "\nreport: {}\nbundle: {} ({:.1f} MB){}\n".format(os.path.join(out, "report.txt"), bpath,
                                                           os.path.getsize(bpath) / 1048576,
                                                           "; PDFs over 0.5 MB listed in its README" if large else "")

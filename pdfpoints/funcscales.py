@@ -37,6 +37,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
+from typing import Optional
 
 from .geometry import LineFits
 from .model import FuncMap, Point
@@ -57,7 +58,7 @@ _WIDTH_DECADES = 3     # asinh widths from 3 decades under the smallest label si
 _LINLOG_SIDE = 2       # linlog: two labels or more on either side of its threshold (2503.19548v3-004: 4 below 5, 4 over it)
 
 _NORMAL = NormalDist()
-Transform = Callable[[float, float], "float | None"]   # (p, parameter) -> t, or None outside the domain
+Transform = Callable[[float, float], Optional[float]]   # (p, parameter) -> t, or None outside the domain
 Inverse = Callable[[float, float], float]            # (t, parameter) -> p
 
 
@@ -67,10 +68,12 @@ class ScaleFits:
     __slots__ = ("cs", "lines")
 
     def __init__(self, cs: list[float]) -> None:
-        self.cs, self.lines = cs, LineFits(cs)
+        self.cs, self.lines = tuple(cs), LineFits(cs)
 
     def fit(self, ts: list[float]) -> tuple[float, float, float] | None:
         """(a, b, largest residual as a share of the range of t), or None."""
+        if len(ts) != len(self.cs):
+            raise ValueError(f"{len(ts)} values at {len(self.cs)} places")
         rng = max(ts) - min(ts)
         line = self.lines.line(ts) if rng > 0 else None
         if line is None:
@@ -282,6 +285,7 @@ _SYMLOG_GAIN = 0.5     # and only to halve the residual)
 _SYMLOG_GRID = 120     # linear-part thresholds tried between the labels
 _SYMLOG_ZERO = 1e-6    # a symlog value within 1e-6 of lt of 0 is 0
 _SYMLOG_K = 10 / 9     # its linear part as long as matplotlib draws it unless told (linscale 1): 1 / (1 - 1/10) decades (mpltest-symlog-few)
+_SYMLOG_K_SAME = 0.005  # stress-symlog-one-sided: that length within 0.5% (0.0)
 _SYMLOG_FEW = (3, 5)   # labels that leave its threshold and that length open: 0, a decade and the next, on one side or both (mpltest-symlog-few: 5)
 _SYMLOG_NICE = 0.005   # of three labels only when its threshold is 1, 2 or 5 times a power of ten within 0.5%
 
@@ -536,6 +540,25 @@ def _same_reading(m1: FuncMap, m2: FuncMap, cs: list[float]) -> bool:
     return True
 
 
+_PSEUDO = ParamScale("asinh", lambda p, w: math.asinh(p / w), lambda t, w: w * math.sinh(t), 3, params=lambda _ps: [2.0])
+_PSEUDO_MIN = 5         # 0 and four decades or more (Maj-Petr_PhD-154: 7)
+_PSEUDO_RESID = 1e-4    # every label within 0.0001 of the range (0.000009)
+_PSEUDO_BETTER = 5      # five times nearer than on a log scale with its 1 called 0 (71)
+
+
+def _pseudo_log(pairs: list[Point]) -> FuncMap | None:
+    """ggplot2's pseudo-log scale as it comes (sigma 1), labelled 0 and
+    decades: 10 stands 1.0043 decades over the 0 and 100 2.00004 - a hair
+    off the log scale whose 1 is called 0 (the user's Maj-Petr_PhD-154: 18.63
+    and 37.10 pt, a decade 18.55; its bars are then whole numbers, 1, 4, 5)."""
+    vals = [v for _c, v in pairs]
+    if len(pairs) < _PSEUDO_MIN or 0 not in vals or any(v < 0 or v > 0 and (v < 1 or abs(math.log10(v) - round(math.log10(v))) > _SYMLOG_ZERO) for v in vals):
+        return None
+    m = _PSEUDO.fit(pairs)
+    plain = _PLAIN[1].fit([(c, v or 1.0) for c, v in pairs]) if 1 not in vals else None
+    return m if m is not None and m["resid"] <= _PSEUDO_RESID and (plain is None or _PSEUDO_BETTER * m["resid"] < plain["resid"]) else None
+
+
 def func_fit(pairs: Sequence[Point]) -> FuncMap | None:
     """The function scale fitting every label: the best fit of every kind
     (FUNC_SCALES), accepted when it fits each label within 0.3% of the
@@ -549,6 +572,8 @@ alike: scales.fit_axis's, or all labels but one do).  Made for mpl-scale-symlog,
     pairs = list(pairs)
     if len(pairs) < FUNC_MIN or len({v for _, v in pairs}) < len(pairs):
         return None
+    if (pseudo := _pseudo_log(pairs)) is not None:
+        return pseudo
     fits: list[tuple[float, int, FuncMap]] = []
     for fs in (*FUNC_SCALES, *_PLAIN):
         m = fs.fit(pairs)
@@ -566,9 +591,18 @@ alike: scales.fit_axis's, or all labels but one do).  Made for mpl-scale-symlog,
         return _asinh_or_symlog([best, *(m for _r, _k, m in near)])
     alike = [f for f in [fits[0], *near] if f[0] <= _FUNC_RESID]
     m = min(alike, key=lambda f: (f[1], f[0]))[2]
-    if any(f[2]["fn"] in ("linear", "log") for f in alike) or _one_label_off(pairs):
+    if any(f[2]["fn"] in ("linear", "log") for f in alike) or _one_label_off(pairs) and not _zero_as_drawn(m, pairs):
         return None
     return m
+
+
+def _zero_as_drawn(m: FuncMap, pairs: list[Point]) -> bool:
+    """Is it the label 0 that leaves the logarithmic scale of the others,
+    as far below the first of them as matplotlib's symlog puts it unless
+    told?  Then it is no stray (labels 0, 1, 10, 100, 1000 of an axis from
+    0 up, stress-symlog-one-sided: 1.1111 decades)."""
+    return m["fn"] == "symlog" and abs(m["params"][1] - _SYMLOG_K) <= _SYMLOG_K_SAME * _SYMLOG_K and \
+        any(v == 0 for _c, v in pairs) and all(v >= 0 for _c, v in pairs)
 
 
 def _asinh_or_symlog(fits: list[FuncMap]) -> FuncMap | None:

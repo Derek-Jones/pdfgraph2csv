@@ -394,6 +394,7 @@ shares stays at the top of the package:
 
 | File | What it does |
 |---|---|
+| `output/legend_check.py` | `legend_differs` (`--debug`): the points written that no entry of their graph's legend names, and the entries with no data. |
 | `output/rows.py` | `make_rows`: each reported symbol mapped through its graph's axes into a row, with the digits its position justifies, in order along x. |
 | `output/row_record.py` | The output row (`Row`: slots, read like a dict) and a symbol's reported size. |
 | `output/row_values.py` | A row's values worked out from its point and graph: exponent form, ranges written min,max, offsets, uncertainties, category values between numeric labels, error bar ends, the sort key along x. |

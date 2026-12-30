@@ -124,9 +124,18 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
         own = spans.get((s["rgb"], s["dashed"], s["width"]))
         if own and all(lo > b or hi < a for a, b in own):
             out.append(s)
+    # (or from one side of the plot to the other, three or more in colours
+    # of their own: functions that are straight lines, 2023-78840-001-010's
+    # probabilities of five sample sizes)
+    across = [s for s in pieces if not any(s is o for o in out) and
+              abs(s["points"][1][0] - s["points"][0][0]) >= _ACROSS_SPAN * (rect[2] - rect[0])]
+    if len({s["rgb"] for s in across}) >= _ACROSS_MIN and len({s["rgb"] for s in across}) == len(across):
+        out += across
     return drop_arrowheads(out, rect, paths)
 
 
+_ACROSS_SPAN = 0.98   # straight lines from side to side of the plot (2023-78840-001-010: 1.0)
+_ACROSS_MIN = 3       # three or more (4)
 _STEP_SLANTED_FRAC = 0.1  # a step plot: a tenth of its pieces slanted at most (12-BA715-028's trace: 0.53)
 _SIDE_LINE_PT = 2.0   # a line wholly within 2 pt of the plot's left or right side is its axis (ssrn-282172-031)
 _SIDE_LINE_CORNERS = 3  # of 3 corners at most (ssrn-282172-031: 3; 2308.00088v1-005's spectrum rises along its side)

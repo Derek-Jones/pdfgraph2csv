@@ -18,7 +18,7 @@ from ..axes.tick_reading import read_tick_labels
 from ..geometry import fmt_rect, height, median, transform_box, width
 from ..graphs import build_page_graphs, set_graph_backgrounds
 from ..graphs.invariants import record_soft_problems
-from ..graphs.nongraphs import axis_labels
+from ..graphs.nongraphs import axis_labels, labelled_box
 from ..graphs.timeline import event_timelines
 from ..model import Axis, Box, ColourStrip, GraphGeometry, Path, Point, Text
 from ..page import Page
@@ -115,6 +115,7 @@ def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: 
             print(f'[debug] page {pno} graph rect {fmt_rect(g["rect"])}  x:{g["x"]["map"]}  y:{g["y"]["map"]}', file=sys.stderr)
     if graphs:
         page.graph_facts.graph_rects = [g["rect"] for g in graphs]
+        page.graph_facts.labelled = {tuple(g["rect"]): labelled_box(g) for g in graphs}
         # where each graph's x tick labels end: text just below them is its
         # axis title, not the title of a graph further down
         page.graph_facts.xlabel_zones = [(g["rect"][0], g["rect"][2],

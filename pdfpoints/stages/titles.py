@@ -57,6 +57,12 @@ def share_pair_titles(graphs: list[GraphText], texts: list[Text], symbols: list[
             fig = g.get("figure") or o.get("figure")
             if title and fig and re.match(rf"(?i)\s*fig(ure|\.)?\s*{re.escape(fig)}\b", title):
                 continue
+            # (or each has its own, set flush left over it: pdf-stress seed
+            # 2612's 760976f6db85, matplotlib's loc="left", "Panel A" and
+            # "Panel B", the second near enough the middle of the pair)
+            if title and (own := _flush_pair(g["rect"], o["rect"], title, texts)) is not None:
+                g["title"], o["title"] = own
+                break
             if title:
                 g["title"] = o["title"] = title
                 break
@@ -74,6 +80,26 @@ def share_pair_titles(graphs: list[GraphText], texts: list[Text], symbols: list[
                 continue
             if find_title((x0, min(y0, oy0), ox1, max(y1, oy1)), texts, symbols, page=page) == g["title"]:
                 o["title"] = g["title"]
+
+
+_FLUSH_OVER_EMS = 1.5    # a title over its plot: its foot within 1.5 of its size (0.67)
+_FLUSH_SAME_PT = 0.5     # the titles of two plots stand at one place over each, within 0.5 pt (0.02)
+_FLUSH_LEFT_FRAC = 0.1   # and start in the first tenth of its width (0.01)
+
+
+def _flush_pair(a: Box, b: Box, title: str, texts: list[Text]) -> tuple[str, str] | None:
+    """The titles of two plots side by side, each set at the left over its
+    own at the same place, one of them `title`; else None."""
+    def over(r: Box) -> list[tuple[Text, float, float]]:
+        return [(t, t.bbox[0] - r[0], t.bbox[1] - r[3]) for t in texts if not t.rotated and any(c.isalpha() for c in t.text) and
+                0 <= t.bbox[1] - r[3] <= _FLUSH_OVER_EMS * t.size and abs(t.bbox[0] - r[0]) <= _FLUSH_LEFT_FRAC * (r[2] - r[0]) and t.bbox[2] <= r[2]]
+    left, right = over(a), over(b)
+    if len(left) != 1 or len(right) != 1:
+        return None
+    (t, x, y), (u, v, w) = left[0], right[0]
+    names = t.text.strip(), u.text.strip()
+    return names if title in names and names[0] != names[1] and t.size == u.size and max(abs(x - v), abs(y - w)) <= _FLUSH_SAME_PT else None
+
 
 _ROW_LEVEL_PT = 2.0    # panels of a row: their feet and tops level within 2 pt (0.0)
 
@@ -187,8 +213,8 @@ def _inner_title(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *, 
     # (and on the plot, not in a filled box: a facet strip inside the box
     # of a grid's top right panel - Liyanage_PhD-051's "zlib")
     if any(
-            r["fill"] is not None and r["box"][0] <= cand[0].center[0] <= r["box"][2] and
-            r["box"][1] <= cand[0].center[1] <= r["box"][3] and height(r["box"]) < 0.5 * (y1 - y0)
+            r.fill is not None and r.box[0] <= cand[0].center[0] <= r.box[2] and
+            r.box[1] <= cand[0].center[1] <= r.box[3] and height(r.box) < 0.5 * (y1 - y0)
             for r in parts_of(page).rects):
         return ""
     t = cand[0]
@@ -201,9 +227,9 @@ def _inner_title(g: GraphGeometry, texts: list[Text], symbols: list[Symbol], *, 
     # (nor a filled patch: a legend's key that no symbol stands for -
     # 3650212.3652114-010's "Doop", the last entry of a legend reaching
     # down into the panel)
-    if any(r["fill"] is not None and b[0] - _INNER_KEY_EMS * size <= r["box"][2] <= b[0] and
-           height(r["box"]) <= _PATCH_TALL_EMS * size and width(r["box"]) <= _INNER_KEY_EMS * size and
-           abs(mid_y(r["box"]) - mid) <= _INNER_LEVEL_EMS * size
+    if any(r.fill is not None and b[0] - _INNER_KEY_EMS * size <= r.box[2] <= b[0] and
+           height(r.box) <= _PATCH_TALL_EMS * size and width(r.box) <= _INNER_KEY_EMS * size and
+           abs(mid_y(r.box) - mid) <= _INNER_LEVEL_EMS * size
            for r in parts_of(page).rects):
         return ""
     if any(u is not t and u.text.strip() and b[1] - _INNER_LINE_EMS * size <= u.bbox[3] < b[1] and
@@ -276,15 +302,15 @@ def _strip_spans(g: GraphGeometry, texts: list[Text], rects: Sequence[RectPart])
     x0, y0, x1, y1 = g["rect"]
     if xm["kind"] != "nominal" or g["x"]["pos"] > (y0 + y1) / 2 or len(xm["ticks"]) < _STRIP_MIN:
         return [], set()
-    row = sorted((r for r in rects if r["filled"] and abs(r["box"][1] - y1) <= _STRIP_FOOT_PT and
-                  x0 - _STRIP_FOOT_PT <= r["box"][0] and r["box"][2] <= x1 + _STRIP_FOOT_PT), key=lambda r: r["box"][0])
+    row = sorted((r for r in rects if r.filled and abs(r.box[1] - y1) <= _STRIP_FOOT_PT and
+                  x0 - _STRIP_FOOT_PT <= r.box[0] and r.box[2] <= x1 + _STRIP_FOOT_PT), key=lambda r: r.box[0])
     cols = sorted(c for c, _ in xm["ticks"])
-    if len(row) != len(cols) or len({(r["path"].fill_rgb, round(r["box"][3], 1)) for r in row}) != 1:
+    if len(row) != len(cols) or len({(r.path.fill_rgb, round(r.box[3], 1)) for r in row}) != 1:
         return [], set()
     out: list[tuple[float, float, str]] = []
     used: set[int] = set()
     for r, c in zip(row, cols):
-        b = r["box"]
+        b = r.box
         names = [t for t in texts if t.text.strip() and b[0] <= t.center[0] <= b[2] and b[1] <= t.center[1] <= b[3]]
         if not b[0] <= c <= b[2] or len(names) != 1 or names[0].rotated:
             return [], set()
@@ -407,6 +433,22 @@ def _cut_joined_titles(graphs: list[GraphText]) -> None:
                 g["title"] = g["title"][:at].rstrip()
 
 
+def _figure_from_above(graphs: list[GraphText]) -> None:
+    """A figure whose caption stands over it: the plots under its first row,
+    no caption of their own, are its too (AER-2022-0522_app-094's three
+    rows under "Figure OA.11: ...")."""
+    for g in sorted(graphs, key=lambda g: -g["rect"][3]):
+        if g["figure"]:
+            continue
+        x0, _y0, x1, y1 = g["rect"]
+        over = [o for o in graphs if o["figure"] and (b := o.get("caption_box")) is not None and b[1] >= o["rect"][3] and
+                o["rect"][1] >= y1 and o["rect"][0] < x1 and o["rect"][2] > x0]
+        if over:
+            o = min(over, key=lambda o: o["rect"][1])
+            g["figure"], g["caption"] = o["figure"], o["caption"]
+            g["caption_box"] = o["caption_box"]
+
+
 def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: list[Symbol], first_no: int, debug: bool, *,
                     page: Page) -> list[GraphText]:
     """Number, title, figure number and caption, and orientation of each
@@ -472,6 +514,7 @@ def describe_graphs(geometry: list[GraphGeometry], texts: list[Text], symbols: l
                 print(f'[debug] graph {no} figure {g["figure"]}: {g["caption"]!r}',
                       file=sys.stderr)
     _lettered_like_the_row(graphs, texts)
+    _figure_from_above(graphs)
     _share_row_captions(graphs)
     _share_grid_captions(graphs)
     _cut_joined_titles(graphs)

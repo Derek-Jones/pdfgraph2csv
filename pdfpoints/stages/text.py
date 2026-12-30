@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import sys
 
+from ..charts.early_legends import legend_words
 from ..model import Blob, PartKey, Text
-from ..normalise.copies import collapse_copies, drawn_once
+from ..normalise.copies import collapse_copies, drawn_once, keys_drawn_once
 from ..normalise.stage import normalise_page
 from ..normalise.words import (
     capital_runs,
@@ -47,7 +48,7 @@ def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None)
     returned so that the letters 'o' and full stops of outlined text are
     not taken for markers; the unreadable words still serve as category and
     legend labels (numbered #1, #2, ...)."""
-    it.paths = drawn_once(it.paths)
+    it.paths = keys_drawn_once(drawn_once(it.paths))
     d = normalise_page(it, page, tracer)
     # (paths drawn again exactly alike kept once, the drawing steps of the
     # copies kept: normalise.copies - ThomasBockPhD-073's 306 743 strokes,
@@ -74,6 +75,10 @@ def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None)
                         for v in split_wide_gaps(t) for u in split_numbers(v)]
     tf.nominal_blobs = list(d.blobs)
     tf.outlined_parts = d.text_parts
+    # (nor the names of the page's legends, found first: charts.early_legends)
+    tf.legend_words = legend_words(it.paths, it.glyph_symbols, texts, d.text_parts, page=page)
+    if tf.legend_words:
+        tf.nominal_texts = [t for t in tf.nominal_texts if (t.text, t.bbox) not in tf.legend_words]
     tf.nominal_labels = [*tf.nominal_texts, *tf.nominal_blobs]
     # (and names run together with no space, each capitalised:
     # "AntBeeCatDog..." - normalise.words.capital_runs)

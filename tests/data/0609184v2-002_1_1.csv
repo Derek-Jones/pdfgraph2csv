@@ -27,9 +27,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,1 week,0,6.55030089e-02,1.55635005e-05,black,#000000
 1,1,open-square,4 weeks,0,6.55030089e-02,1.55983497e-05,red,#ff0000
 1,1,open-triangle,20 weeks,0,6.55042181e-02,1.60804327e-05,blue,#0000ff
-1,1,open-square,4 weeks,1,6.79565001e-02,1.45316865e-09,red,#ff0000
-1,1,open-circle,1 week,1,6.80393447e-02,6.4491393e-09,black,#000000
-1,1,open-triangle,20 weeks,1,6.80406006e-02,3.26516786e-10,blue,#0000ff
 1,1,open-circle,1 week,0,8.24868789e-02,1.13992349e-05,black,#000000
 1,1,open-square,4 weeks,0,8.24868789e-02,1.29984298e-05,red,#ff0000
 1,1,open-triangle,20 weeks,0,8.24868789e-02,1.32795163e-05,blue,#0000ff

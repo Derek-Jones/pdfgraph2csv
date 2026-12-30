@@ -10,7 +10,15 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 
 from ..colours import is_coloured
-from ..geometry import exact_sum, least_squares, median, mid_x, mid_y, path_bbox
+from ..geometry import (
+    encloses,
+    exact_sum,
+    least_squares,
+    median,
+    mid_x,
+    mid_y,
+    path_bbox,
+)
 from ..model import (
     Axis,
     Box,
@@ -128,6 +136,8 @@ def detect_tickless_axes(s: AxisSearch) -> None:
                 elif orient == "x" and len(axes) == n0 + 1 and len(axes[n0]["labels"]) == 1 and \
                         _ruled_for_below(axes[n0], axes[:n0], vs_lines):
                     del axes[n0]
+                elif _names_of_scale(axes[n0:], axes[:n0], orient):
+                    del axes[n0:]
                 elif (rival := _rival_line(orient, Line(lo, hi, pos), axes[n0:], lines, s.texts, s.paths)) is not None:
                     trial = axes[:n0]
                     if category_label_ticks_axis(orient, rival, trial, debug, page=page,
@@ -150,6 +160,15 @@ def detect_tickless_axes(s: AxisSearch) -> None:
             if category_label_ticks_axis("x", line, axes, debug, page=page, least=_CORNER_CATS) and len(axes) == n0 + 1 and \
                     len(axes[n0]["labels"]) == 1 and _ruled_for_below(axes[n0], axes[:n0], vs_lines):
                 del axes[n0]
+
+
+def _names_of_scale(made: list[Axis], axes: list[Axis], orient: Orient) -> bool:
+    """Are the names of the axes made the numbers of a scale already found,
+    on another line (pdf-stress seed 25's 61c015ab5dc4: a histogram's 26
+    slanted numbers, "-2 -1.5" and the rest in twos along the bars' feet)?"""
+    used = [t.bbox for a in axes if a["orient"] == orient and not is_nominal(a) and a["map"].get("n", 0) >= RUN_MIN_TICKS for _v, t in a["labels"]]
+    mine = [t.bbox for a in made for _v, t in a["labels"]]
+    return len([m for m in mine if any(encloses(m, u, _SAME_BOX_PT) for u in used)]) > len(mine) / 2     # whole numbers
 
 
 _PAST_PT = 1.0         # n9qCEP9fd2QoJRYZr-010: grid lines run on past a bar's side by over 1 pt (5.3), ending before the numbers
@@ -290,6 +309,8 @@ def _page_border(orient: Orient, line: Line, pb: Box | None) -> bool:
         (abs(pos - b0) <= _BORDER_PT or abs(pos - b1) <= _BORDER_PT)
 
 
+_SAME_BOX_PT = 0.5    # a number within a name's box, by 0.5 pt (0.0)
+_NEARER_FRAC = 0.5    # much nearer: at under half the distance (0.1; between columns 0.4)
 _RIVAL_GAP_EMS = 0.5  # a rival line: as near the labels as the axis line, within half a label size
 
 
@@ -313,6 +334,14 @@ def _rival_line(orient: Orient, line: Line, made: list[Axis],
     cs = [c for (c, _), _ in made[0]["labels"]]
     side = 1 if near >= pos else -1
     gap = near - pos if side > 0 else pos - far
+    # (names between two panels are those of the panel over them, or right
+    # of them, where they stand much nearer to its side, as long: ggplot2's
+    # facets without ticks - pdf-stress seed 25's 5687db7c3c6f, 1.7 pt under
+    # one row of panels and 18 over the next)
+    for rlo, rhi, rpos in lines:
+        rgap = rpos - far if side > 0 else near - rpos
+        if side > 0 and 0 <= rgap < _NEARER_FRAC * gap and rlo <= min(cs) and max(cs) <= rhi and rhi - rlo >= hi - lo - 1.0:
+            return Line(rlo, rhi, rpos)
     # (only the side of a box with words in it, away from the labels: a
     # legend's frame - not 2411.16433v1-066's zero lines above the plots'
     # feet, the labels under them)
@@ -752,8 +781,8 @@ def _on_bar_sides(labels: list[Text], line: Line, *, page: Page) -> list[float]:
     "center": pdf-stress seed 13's 7be5f26fd738, where their ends point
     0.4 pt off).  Empty unless every label has a side of its own."""
     lo, hi, pos = line
-    sides = {v for r in filled_rects(page) for b in (r["box"],) if abs(b[1] - pos) <= _BIN_FOOT_PT < b[3] - b[1] and
-             lo - 1.0 <= b[0] and b[2] <= hi + 1.0 and r["w"] < _BIN_WIDE_FRAC * (hi - lo) for v in (b[0], b[2])}
+    sides = {v for r in filled_rects(page) for b in (r.box,) if abs(b[1] - pos) <= _BIN_FOOT_PT < b[3] - b[1] and
+             lo - 1.0 <= b[0] and b[2] <= hi + 1.0 and r.w < _BIN_WIDE_FRAC * (hi - lo) for v in (b[0], b[2])}
     out: list[float] = []
     for t in labels:
         c = mid_x(t.bbox)

@@ -176,7 +176,7 @@ def _named_rows(rows: list[_SampleRow], texts: list[Text], numbers: bool, sample
             gap = t.bbox[0] - r.box[2]
             if -_LINE_LABEL_AFTER_EMS * t.size <= gap <= 2 * t.size and abs(t.center[1] - cy) < _LINE_LABEL_LEVEL_EMS * t.size and \
                     (best is None or gap < best[0]):
-                best = (gap, _with_rest(t, texts))
+                best = (gap, with_rest(t, texts))
         if not best:
             # (or, with none to its right, a label ending just before it:
             # gnuplot sets the names flush right, left of their samples -
@@ -431,26 +431,38 @@ _MARKED_PT = 1.0       # a marker on a sample: on its middle, within 1 pt each w
 _NUMBER_NAMES_MIN = 3  # numbers name lines beside three samples or more (HasanHassan-PhDMarch2023-054: 4; 1209.1411v2-012 two tick numbers)
 
 
-_REST_GAP_EMS = 0.6     # a label's next word: within 0.6 of a font size after it
+_REST_GAP_EMS = 0.52    # a label's next word: within 0.52 of a font size after it (Generalized_Linear_Models_in_R-book-245, past a bracket: 0.508)
 _REST_LEVEL_EMS = 0.2   # on its baseline within 0.2 of a font size
 _REST_SIZE_FRAC = 0.15  # in its size within 15%
+_SPACE_EMS = 0.25       # a space is a quarter of the size wide
+_REST_JOIN_EMS = 0.1    # pieces under a tenth of a font size apart are one word (2607.25361v1-005: 0.03)
+_SCRIPT_MAX = 0.85      # a subscript: 0.5 to 0.85 of the label's size (0.70)
+_SCRIPT_MIN = 0.5
+_SCRIPT_LEVEL_EMS = 0.5  # its middle within half a font size of the label's (0.27)
 
 
-def _with_rest(t: Text, texts: list[Text]) -> str:
+def with_rest(t: Text, texts: list[Text], hole: float = 0.0) -> str:
     """A legend label with the words that follow it on its baseline, each
     within 0.6 of a font size of the last, in its size: words set in
     another font are items of their own (BanditAlgorithms_book-102's "ETC
-    with", then an italic "m", then "in (6.5)")."""
+    with", then an italic "m", then "in (6.5)"); a smaller one right after
+    a word is its subscript (2607.25361v1-005: "M", a low 1, "-directed
+    surrogate").  `hole`: words as far as this many font sizes on, past a
+    letter that has no text."""
     s = t.size
     label, end, used = t.text.strip(), t.bbox[2], {id(t)}
     while True:
-        nxt = [o for o in texts if id(o) not in used and not o.rotated and o.text.strip() and
+        nxt = [o for o in texts if id(o) not in used and not o.rotated and o.text.strip() and (
                abs(o.size - s) <= _REST_SIZE_FRAC * s and abs(o.p0[1] - t.p0[1]) <= _REST_LEVEL_EMS * s and
-               0 <= o.bbox[0] - end <= _REST_GAP_EMS * s]
+               0 <= o.bbox[0] - end <= max(_REST_GAP_EMS, hole) * s or
+               _SCRIPT_MIN * s <= o.size < _SCRIPT_MAX * s and abs(o.center[1] - t.center[1]) < _SCRIPT_LEVEL_EMS * s and
+               abs(o.bbox[0] - end) <= _REST_JOIN_EMS * s)]
         if not nxt:
             return label
         o = min(nxt, key=lambda u: u.bbox[0])
-        label += " " + o.text.strip()
+        # (of texts one over the other, the one a space on: stress-wk-split-text-turned's two legends)
+        o = min((u for u in nxt if u is o or u.size == o.size and abs(u.p0[1] - o.p0[1]) < _REST_JOIN_EMS * s and u.bbox[0] < o.bbox[2] - _REST_JOIN_EMS * s), key=lambda u: abs(u.bbox[0] - end - _SPACE_EMS * s))
+        label += (" " if o.bbox[0] - end > _REST_JOIN_EMS * s else "") + o.text.strip()
         end = o.bbox[2]
         used.add(id(o))
 

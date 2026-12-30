@@ -51,7 +51,15 @@ KINDS: dict[str, tuple[str, str, str, str]] = {
     # (R's plot(type = "h"): a thin upright line from 0 to each value at its
     # x - BehavioralNetworkScience-059, the user's PDFs of 2026-12-20)
     "spike": ("spikes (R's type h)", "xy", "bar rows at x", "BehavioralNetworkScience-059"),
+    # (pages with no graph on them: the right answer is "No vector graphics
+    # found", within the time and memory limits - the user's four PDFs of
+    # 2026-12-28; n is the page's size, render_page.py)
+    "pflow": ("page: a flow chart", "page", "nothing", "fmcad-2016-proceedings-023"),
+    "pclip": ("page: clip art cut into slices", "page", "nothing", "-"),
+    "pscan": ("page: a scanned table, its text outlined", "page", "nothing", "WorkFragDev-015"),
+    "pfont": ("page: text in a font that names 65,536 codes", "page", "nothing", "-"),
 }
+PAGE_KINDS = ("pflow", "pclip", "pscan", "pfont")
 MARKER_KINDS = ("sc", "lm", "eb", "dumbbell")
 LINE_KINDS = ("ln", "lm", "step", "band", "area")
 SERIES_KINDS = ("sc", "ln", "lm", "step", "gbar", "sbar", "area", "eb")
@@ -71,8 +79,8 @@ FACTORS: list[tuple[str, str, list[str]]] = [
     ("values", "data", ["dec2", "int", "dec4", "signed", "tiny", "huge", "const", "zeros"]),
     ("special", "data", ["none", "nan", "dup", "onlim", "clip"]),
     ("names", "data", ["short", "long", "multi", "numeric", "nonascii", "range"]),
-    ("scale", "ax", ["lin", "log", "date", "pct", "mult", "sci"]),
-    ("ticks", "ax", ["out", "in", "none", "minor", "data"]),
+    ("scale", "ax", ["lin", "log", "date", "pct", "mult", "sci", "symlog"]),
+    ("ticks", "ax", ["out", "in", "none", "minor", "data", "two-labels"]),
     ("axline", "ax", ["frame", "open", "gridonly", "none"]),
     ("angle", "ax", ["0", "25", "45", "60", "90"]),
     # (where a turned label hangs from its tick - SPEC 3.3, "rotated about
@@ -95,7 +103,7 @@ FACTORS: list[tuple[str, str, list[str]]] = [
     ("lglabels", "lg", ["words", "numbers", "long"]),
     ("panel", "bg", ["white", "grey"]),
     ("grid", "bg", ["none", "major", "minor", "dotted"]),
-    ("overlay", "bg", ["none", "shade", "annot", "title-in", "values", "title-left", "fit", "highlight", "title-above"]),
+    ("overlay", "bg", ["none", "shade", "annot", "title-in", "values", "title-left", "fit", "highlight", "title-above", "title-same"]),
     ("layout", "pn", ["single", "side2", "stack2", "grid2x2", "grid3x3", "inset", "grid2x6", "row-headings",
                       "facet-free"]),
     # (panels on their own scales, or on scales they share: SPEC 3.7, facet
@@ -108,7 +116,7 @@ FACTORS: list[tuple[str, str, list[str]]] = [
     ("pp", "pp", ["none", "pdftocairo", "qpdf", "objstm", "gs", "mutool"]),
     ("habit", "pp", ["none", "split-paths", "split-dashes", "fill-stroke", "outline-strokes", "round-coords",
                      "repeat-text", "glyph-tj", "no-tounicode", "marker-forms", "polygonise", "split-at-vertex",
-                     "split-runs"]),
+                     "split-runs", "split-words"]),
 ]
 FACTOR_NAMES = [f for f, _, _ in FACTORS]
 FAMILY = {f: fam for f, fam, _ in FACTORS}
@@ -191,6 +199,7 @@ ROUTES: dict[str, tuple[str, list[str], list[str], list[str], list[str]]] = {
     "pstricks/dvips": ("pstricks", ["latex", "dvips", "gs"], [], [], ["sc", "ln", "lm"]),
     "veusz/pdf": ("veusz", ["veusz"], [], [], ["sc", "ln", "lm", "bar", "hbar"]),
     "grap/groff": ("grap", ["grap", "groff", "gs"], [], [], ["sc", "ln", "lm"]),
+    "page/pdf": ("page", [], ["pikepdf"], [], list(PAGE_KINDS)),
     "pygal/svg": ("pygal", ["rsvg-convert"], ["pygal"], [], ["sc", "ln", "lm", "bar", "hbar"]),
 }
 
@@ -306,8 +315,16 @@ VALUE_FAMILIES: dict[tuple[str, str], tuple[str, ...]] = {
     ("overlay", "title-above"): ("matplotlib", "seaborn", "base-r"),
     ("titles", "shared"): ("matplotlib", "seaborn"),
     ("hatch", "hatched"): ("matplotlib",),
+    # (pdf-stress's own findings, seed 24: a scale from 0 up, linear to 1
+    # and in powers of ten beyond; a log axis that labels two powers of ten
+    # and shows by its minor ticks alone that it is one; one title on every
+    # panel, naming none)
+    ("scale", "symlog"): ("matplotlib",),
+    ("ticks", "two-labels"): ("matplotlib", "seaborn", "base-r"),
+    ("overlay", "title-same"): ("matplotlib", "seaborn", "base-r"),
 }
 DATA_TICK_KINDS = ("sc", "ln", "lm", "step", "eb", "spike")
+SYMLOG_KINDS = ("sc", "ln", "lm", "bar")
 VALUE_KINDS = ("bar", "hbar", "gbar", "sbar", "heat", "heatp")
 
 # route families that draw panels on shared scales (scales=fixed):
@@ -319,7 +336,7 @@ ROUTE_LAYOUTS: dict[str, list[str]] = {
     "metapost": ["single"], "reportlab": ["single", "side2"], "excel": ["single"],
     "powerpoint": ["single"], "raw-svg": ["single"], "bokeh": ["single"],
     "lattice": ["single"], "asymptote": ["single"], "plotutils": ["single"], "grace": ["single"],
-    "pyx": ["single"], "pstricks": ["single"], "veusz": ["single"], "grap": ["single"], "pygal": ["single"],
+    "page": ["single"], "pyx": ["single"], "pstricks": ["single"], "veusz": ["single"], "grap": ["single"], "pygal": ["single"],
 }
 
 # factor values needing a program (any one of the alternatives)
@@ -336,6 +353,8 @@ def relevant(kind: str, factor: str, series: str = "1") -> bool:
     """Does FACTOR change what a case of KIND draws?  Irrelevant factors are
     kept at their default value and their pairs are not counted covered."""
     lay = KINDS[kind][1]
+    if lay == "page":
+        return factor in ("kind", "n", "rot", "pscale", "pp")
     if factor in ("kind", "n", "values", "ticks", "axline", "font", "titles", "colour",
                   "panel", "grid", "overlay", "layout", "tx", "ctx", "rot", "pscale", "pp", "habit"):
         return True
@@ -387,6 +406,13 @@ def conflict(a: dict[str, str]) -> str | None:
         lays = ROUTE_LAYOUTS.get(fam)
         if lays and g("layout") and g("layout") not in lays:
             return f"{fam} draws one plot a page"
+        # (what comes out on the page is something else: seed 25)
+        if g("names") == "nonascii" and route in ("gnuplot/postscript", "reportlab/pdf"):
+            return f"{route}'s fonts lack letters of these names"           # 159dc3734a3f, 4c9512e8e5a2
+        if g("special") == "nan" and fam == "pstricks" and kind in ("ln", "lm"):
+            return "pstricks draws a missing value as a point at the origin"  # 51d9253090ed
+        if g("scale") == "log" and fam == "octave" and kind == "hbar":
+            return "Octave draws no lying bars on a log scale"              # 9286f24d1e4c
         if g("tx") == "type42" and fam not in ("matplotlib", "seaborn"):
             return "Type 42 fonts are a matplotlib setting"
         if g("tx") == "type42" and route and "/pgf" in route:
@@ -405,7 +431,7 @@ def conflict(a: dict[str, str]) -> str | None:
     n, series = g("n"), g("series")
     if kind and n:
         cats = KINDS[kind][1] in ("cat", "hcat", "grid")
-        if n == "5000" and kind not in ("sc", "ln", "rast"):
+        if n == "5000" and kind not in ("sc", "ln", "rast", *PAGE_KINDS):
             return "5000 points only for scatter and line plots"
         # (one black mass: seed 21's 752f73689521, eight dashed lines)
         if n == "5000" and kind == "ln" and series in ("5", "8"):
@@ -414,6 +440,8 @@ def conflict(a: dict[str, str]) -> str | None:
             return "200 categories is no test"
         if n == "25" and kind in BOX_KINDS + ("ridge",):
             return "25 boxes is no test"
+        if n == "1" and kind in PAGE_KINDS:
+            return "a page of one thing is no test"
         if n == "1" and kind not in ("sc", "bar", "hbar", "box", "nbox", "vio", "vioo", "boxen",
                                       "gbar", "sbar"):
             return "one point only for scatter, bars and boxes"
@@ -438,6 +466,14 @@ def conflict(a: dict[str, str]) -> str | None:
         return "values of 0 on a linear scale, for points, lines and bars"
     if g("titles") == "shared" and g("layout") in ("single", "inset", "row-headings"):
         return "one description shared by panels"
+    if scale == "symlog":
+        if kind and kind not in SYMLOG_KINDS:
+            return "a symlog scale for points, lines and bars"
+        if values not in (None, "dec2") or g("decimal") == "comma" or g("side") == "twin" or g("special") in ("onlim", "clip"):
+            return "a symlog scale has its own values and labels"
+    if g("ticks") == "two-labels" and (scale not in (None, "log") or values == "const" or g("special") in ("onlim", "clip") or
+                                       g("side") == "twin" or g("scales") == "fixed" or g("axline") in ("gridonly", "none")):
+        return "two labels and minor ticks along a log axis of its own"
     if scale == "date" and kind and kind not in ("sc", "ln", "lm", "step", "eb"):
         return "dates along x need a numeric x"
     if scale == "log" and kind in ("sbar", "fbar", "area", "hist", "band", "spike"):

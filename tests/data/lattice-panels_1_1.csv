@@ -49,8 +49,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"white males,3",0,13.2790343344,152.212136751,limegreen,#3abb3f
 1,1,open-circle,"white males,3",0,13.7747047623,157.947314952,limegreen,#3abb3f
 1,1,open-circle,"white males,3",0,14.221329871,160.539416603,limegreen,#3abb3f
-1,1,filled-circle,"white females,3",1,14.4076681847,402.337458763,darkslateblue,#3045a1
-1,1,filled-circle,"black females,3",1,14.4076681847,350.439766703,crimson,#df3224
 1,1,open-circle,"white males,3",0,14.8026787693,160.224023898,limegreen,#3abb3f
 1,1,open-circle,"white males,3",0,16.2501856545,164.542559861,limegreen,#3abb3f
 1,1,open-circle,"white males,3",0,16.7714847825,163.131868386,limegreen,#3abb3f
@@ -58,6 +56,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"white males,3",0,17.7137914847,165.523392961,limegreen,#3abb3f
 1,1,open-circle,"white males,3",0,18.2307111502,164.812096375,limegreen,#3abb3f
 1,1,open-circle,"white males,3",0,18.9328582971,165.007072819,limegreen,#3abb3f
+1,1,filled-circle,"white females,4",1,-2.4003363979,402.337458763,darkslateblue,#3045a1
+1,1,filled-circle,"black females,4",1,-2.4003363979,350.439766703,crimson,#df3224
 1,1,open-circle,"white males,4",0,9.5222622599,135.918475868,limegreen,#3abb3f
 1,1,open-circle,"white males,4",0,9.9928901111,139.141713233,limegreen,#3abb3f
 1,1,open-circle,"white males,4",0,10.4393611439,141.338261307,limegreen,#3abb3f
@@ -74,6 +74,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"white males,4",0,16.7521625699,173.60984012,limegreen,#3abb3f
 1,1,open-circle,"white males,4",0,17.2476680297,173.60984012,limegreen,#3abb3f
 1,1,open-circle,"white males,4",0,17.8192950277,175.020881613,limegreen,#3abb3f
+1,1,filled-circle,"white males,4",1,66.8871425568,402.337458763,limegreen,#3cbc3f
+1,1,filled-circle,"black males,4",1,66.8871425568,350.439766703,goldenrod,#f6a120
 1,1,open-circle,"black males,5",0,7.1479164155,123.048629541,goldenrod,#f6a11e
 1,1,open-circle,"black males,5",0,7.6434209751,125.715641451,goldenrod,#f6a11e
 1,1,open-circle,"black males,5",0,8.1938232551,128.81811248,goldenrod,#f6a11e
@@ -122,8 +124,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"white females,7",0,14.0594541218,159.04821441,darkslateblue,#2f44a1
 1,1,open-circle,"white females,7",0,14.4694984524,162.025018279,darkslateblue,#2f44a1
 1,1,open-circle,"white females,7",0,15.111659186,163.911774221,darkslateblue,#2f44a1
-1,1,filled-circle,"white males,7",1,16.4655452136,402.337458763,limegreen,#3cbc3f
-1,1,filled-circle,"black males,7",1,16.4655452136,350.439766703,goldenrod,#f6a120
 1,1,open-circle,"white females,7",0,16.7049887235,166.544131432,darkslateblue,#2f44a1
 1,1,open-circle,"white females,7",0,17.1267422363,166.423715057,darkslateblue,#2f44a1
 1,1,open-circle,"white females,7",0,17.7176529953,165.007072819,darkslateblue,#2f44a1

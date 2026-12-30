@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,1,bar,,0,4,Rarely followed,dimgray,#747474,4
+1,1,bar,,0,21,Somewhat followed,dimgray,#747474,21
+1,1,bar,,0,37,Mostly followed,dimgray,#747474,37

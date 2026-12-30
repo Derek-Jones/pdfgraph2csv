@@ -1,36 +1,36 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-4,2,filled-circle,Magnetic,0,#1,6.77766e+04,steelblue,#2476b6
-4,2,filled-circle,Cathode-ray tube,0,#2,1.08692e+03,palevioletred,#cd7da9
-4,2,filled-circle,Magnetic,0,#3,1.08475e+05,steelblue,#2476b6
-4,2,filled-circle,Magnetic,0,#4,3.54176e+14,steelblue,#2476b6
-4,2,filled-circle,Magnetic,0,#5,2.15313e+12,steelblue,#2476b6
-4,2,filled-circle,Magnetic,0,#6,2.17641e+02,steelblue,#2476b6
-4,2,filled-circle,Magnetic,0,#7,1.55932e+06,steelblue,#2476b6
-4,2,filled-circle,Magnetic,0,#8,1.35569e+05,steelblue,#2476b6
-4,2,filled-circle,Magnetic,1,#8,3.37855e-11,steelblue,#2476b6
-4,2,filled-circle,Optical,1,#8,2.1369e-12,silver,#bcbcbc
-4,2,filled-circle,Magneto-Optical,1,#8,1.35058e-13,silver,#bcbcbc
-4,2,open-circle,Atomic,1,#8,8.54018e-15,white,#ffffff
-4,2,filled-circle,,0,#9,3.50038e+08,silver,#bcbcbc
-4,2,filled-circle,Electronic,0,#10,1.07403e+14,goldenrod,#e6a02e
-4,2,filled-circle,,0,#11,7.55777e+08,silver,#bcbcbc
-4,2,filled-circle,Electro-mechanical,0,#12,2.77486e+05,indianred,#d73f47
-4,2,filled-circle,,0,#13,1.51315e+08,silver,#bcbcbc
-4,2,filled-circle,Electronic,1,#13,3.37855e-11,goldenrod,#e6a02e
-4,2,filled-circle,Electro-mechanical,1,#13,2.1369e-12,indianred,#d73f47
-4,2,filled-circle,Cathode-ray tube,1,#13,1.35058e-13,palevioletred,#cd7da9
-4,2,open-circle,Molecular,1,#13,8.54018e-15,white,#ffffff
-4,2,filled-circle,Magnetic,0,#14,1.03072e+08,steelblue,#2476b6
-4,2,filled-circle,Electronic,0,#15,2.75723e+11,goldenrod,#e6a02e
-4,2,filled-circle,Magnetic,0,#16,2.70239e+08,steelblue,#2476b6
-4,2,filled-circle,,0,#17,4.85556e+09,silver,#bcbcbc
-4,2,filled-circle,Electronic,0,#18,2.15313e+12,goldenrod,#e6a02e
-4,2,filled-circle,Electronic,0,#19,2.15313e+12,goldenrod,#e6a02e
-4,2,filled-circle,,0,#20,1.37845e+11,silver,#bcbcbc
-4,2,filled-circle,,0,#21,2.15516e+11,silver,#bcbcbc
-4,2,filled-circle,,0,#22,1.07746e+11,silver,#bcbcbc
-4,2,open-circle,,0,#23,4.82278e+05,black,#000000
-4,2,open-circle,,0,#24,1.09053e+00,silver,#bcbcbc
-4,2,open-circle,,0,#25,1.08706e+03,silver,#bcbcbc
-4,2,open-circle,,0,#26,2.16098e+08,black,#000000
-4,2,open-circle,,0,#27,7.59462e+04,black,#000000
+4,2,filled-circle,Magnetic,0,Drum memory,6.77766e+04,steelblue,#2476b6
+4,2,filled-circle,Cathode-ray tube,0,Williams-Kilburn Tube,1.08692e+03,palevioletred,#cd7da9
+4,2,filled-circle,Magnetic,0,Magnetic-core memory,1.08475e+05,steelblue,#2476b6
+4,2,filled-circle,Magnetic,0,Magnetic Band (Tape),3.54176e+14,steelblue,#2476b6
+4,2,filled-circle,Magnetic,0,Hard Disk Drive (HDD),2.15313e+12,steelblue,#2476b6
+4,2,filled-circle,Magnetic,0,Magnetic stripe card,2.17641e+02,steelblue,#2476b6
+4,2,filled-circle,Magnetic,0,Floppy Disk,1.55932e+06,steelblue,#2476b6
+4,2,filled-circle,Magnetic,0,Bubble Memory,1.35569e+05,steelblue,#2476b6
+4,2,filled-circle,Magnetic,1,Bubble Memory,3.37855e-11,steelblue,#2476b6
+4,2,filled-circle,Optical,1,Bubble Memory,2.1369e-12,silver,#bcbcbc
+4,2,filled-circle,Magneto-Optical,1,Bubble Memory,1.35058e-13,silver,#bcbcbc
+4,2,open-circle,Atomic,1,Bubble Memory,8.54018e-15,silver,#bcbcbc
+4,2,filled-circle,Optical,0,LaserDisc (LD)/Discovision (DV),3.50038e+08,silver,#bcbcbc
+4,2,filled-circle,Electronic,0,Solid-State-Drive (SSD),1.07403e+14,goldenrod,#e6a02e
+4,2,filled-circle,Optical,0,Compact Disc (CD),7.55777e+08,silver,#bcbcbc
+4,2,filled-circle,Electro-mechanical,0,Digital Audio Tape (DAT),2.77486e+05,indianred,#d73f47
+4,2,filled-circle,Magneto-Optical,0,Mini-Disc,1.51315e+08,silver,#bcbcbc
+4,2,filled-circle,Electronic,1,Mini-Disc,3.37855e-11,goldenrod,#e6a02e
+4,2,filled-circle,Electro-mechanical,1,Mini-Disc,2.1369e-12,indianred,#d73f47
+4,2,filled-circle,Cathode-ray tube,1,Mini-Disc,1.35058e-13,palevioletred,#cd7da9
+4,2,open-circle,Molecular,1,Mini-Disc,8.54018e-15,black,#000000
+4,2,filled-circle,Magnetic,0,Zip Drive,1.03072e+08,steelblue,#2476b6
+4,2,filled-circle,Electronic,0,CompactFlash (CF),2.75723e+11,goldenrod,#e6a02e
+4,2,filled-circle,Magnetic,0,Digital Compact Cassette (DCC),2.70239e+08,steelblue,#2476b6
+4,2,filled-circle,Optical,0,Digital Versatile Disc (DVD),4.85556e+09,silver,#bcbcbc
+4,2,filled-circle,Electronic,0,USB Flash Disk,2.15313e+12,goldenrod,#e6a02e
+4,2,filled-circle,Electronic,0,Secure Digital (SD) card,2.15313e+12,goldenrod,#e6a02e
+4,2,filled-circle,Optical,0,Blu-ray Disc (BD),1.37845e+11,silver,#bcbcbc
+4,2,filled-circle,Optical,0,Holographic Versatile Disc (HVD),2.15516e+11,silver,#bcbcbc
+4,2,filled-circle,Optical,0,Millennial Disc (M-DISC),1.07746e+11,silver,#bcbcbc
+4,2,open-circle,Molecular,0,Cell cultures,4.82278e+05,black,#000000
+4,2,open-circle,Atomic,0,Colloidal particle clusters,1.09053e+00,silver,#bcbcbc
+4,2,open-circle,Atomic,0,Chlorine Atomic memory,1.08706e+03,silver,#bcbcbc
+4,2,open-circle,Molecular,0,Synthetic DNA,2.16098e+08,black,#000000
+4,2,open-circle,Molecular,0,Synthetic Metabolomes,7.59462e+04,black,#000000

@@ -1,0 +1,25 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,Custom - Adv0,0,glibc malloc,1.000000002,navajowhite,#fed99b
+1,1,bar,Custom - Adv3,0,glibc malloc,1.031790973,sandybrown,#fdb338
+1,1,bar,Malloc - Adv0,0,glibc malloc,1.045951906,lightblue,#c0d3e5
+1,1,bar,Malloc - Adv1,0,glibc malloc,1.070198946,cornflowerblue,#80a8ca
+1,1,bar,Malloc - Adv3,0,glibc malloc,1.082969483,steelblue,#417cb0
+1,1,bar,Malloc - Adv10,0,glibc malloc,1.101560875,teal,#025196
+1,1,filled-square,Custom - Adv0,1,glibc malloc,1.40641,navajowhite,#fed99b
+1,1,filled-square,Custom - Adv3,1,glibc malloc,1.40641,sandybrown,#fdb338
+1,1,filled-square,Malloc - Adv0,1,glibc malloc,1.40641,lightblue,#c0d3e5
+1,1,bar,Custom - Adv0,0,jemalloc,0.990191515,navajowhite,#fed99b
+1,1,bar,Custom - Adv3,0,jemalloc,0.999729268,sandybrown,#fdb338
+1,1,bar,Malloc - Adv0,0,jemalloc,1.038061519,lightblue,#c0d3e5
+1,1,bar,Malloc - Adv1,0,jemalloc,1.032203961,cornflowerblue,#80a8ca
+1,1,bar,Malloc - Adv3,0,jemalloc,1.04105569,steelblue,#417cb0
+1,1,bar,Malloc - Adv10,0,jemalloc,1.05515009,teal,#025196
+1,1,filled-square,Malloc - Adv1,1,jemalloc,1.40641,cornflowerblue,#80a8ca
+1,1,filled-square,Malloc - Adv3,1,jemalloc,1.40641,steelblue,#417cb0
+1,1,bar,Custom - Adv0,0,mimalloc,0.976280667,navajowhite,#fed99b
+1,1,bar,Custom - Adv3,0,mimalloc,0.975438627,sandybrown,#fdb338
+1,1,bar,Malloc - Adv0,0,mimalloc,0.998549951,lightblue,#c0d3e5
+1,1,bar,Malloc - Adv1,0,mimalloc,1.006536698,cornflowerblue,#80a8ca
+1,1,bar,Malloc - Adv3,0,mimalloc,0.998088778,steelblue,#417cb0
+1,1,bar,Malloc - Adv10,0,mimalloc,1.001725382,teal,#025196
+1,1,filled-square,Malloc - Adv10,1,mimalloc,1.40641,teal,#025196

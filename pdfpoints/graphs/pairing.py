@@ -8,9 +8,10 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Callable
 
-from ..geometry import exact_sum, mid_x, same_box, tolerance, width
+from ..geometry import exact_sum, line_strokes, mid_x, same_box, tolerance, width
 from ..model import Axis, BareAxis, Box, GraphGeometry, Point, is_nominal
 from ..parts import filled_boxes, parts_of
+from ..spatial import SortedIndex
 from .common import BARE_MIN_TICKS, END_TOL_FRAC, TICK_TOL_FRAC, TICK_TOL_PT, own_number
 
 if TYPE_CHECKING:
@@ -353,7 +354,7 @@ def pair_graphs(s: GraphSearch) -> None:
                             x0 <= r[0] and r[2] <= xa["hi"] and r[3] <= y1 + step)])
         if (side := _side_opposite(xa, ya, x0, s.page)) is not None:
             y0, y1 = side
-        rect = on_grid_lines((x0, y0, xa["hi"], y1), xa, ya, s.page)
+        rect = _on_ground(on_grid_lines((x0, y0, xa["hi"], y1), xa, ya, s.page), xa, ya, s.page)
         g: GraphGeometry = {"x": xa, "y": ya, "rect": rect,
                     "made_by": s.pair_by.get((i, j), "pair_graphs")}
         s.graphs.append(g)
@@ -394,6 +395,7 @@ def _lines_across(k: int, ax: Axis, lo: float, hi: float, page: Page) -> tuple[f
 
 _BAR_PAST_PT = 1.0      # aacbac3cec70 (pdf-stress seed 1): bars run past the lowest or highest labelled grid line by over 1 pt (20)
 _BAR_OF_STEP = 0.95     # each narrower than its category's stretch (0.8; a heat map's tiles fill theirs)
+_NAMES_ON_LINES = 3     # names on grid lines of their own: three or more (586f51c7e52d: 3)
 _BARS_PAST_MIN = 2      # two bars or more
 
 
@@ -419,22 +421,39 @@ def on_grid_lines(rect: Box, xa: Axis, ya: Axis, page: Page) -> Box:
     lx, ly = xa["tick_len"], ya["tick_len"]
     # (category axes end where their categories do: 2401.16228v1-005's heat
     # maps, their tiles' sides for grid lines)
-    if lx < _GRID_AS_TICKS * (y1 - y0) or ly < _GRID_AS_TICKS * (x1 - x0) or is_nominal(ya):
+    # (names placed by themselves on grid lines, ggplot2's, no ticks:
+    # pdf-stress seed 25's 6e2e0a90dec6, and lying, 586f51c7e52d, a point
+    # past the last upright line lost)
+    def own(k: int, ax: Axis, lo: float, hi: float) -> tuple[float, float] | None:
+        """The ends of the lines drawn across the plot at every name (strokes,
+        not the sides of a heat map's tiles)."""
+        if not is_nominal(ax) or len(ax["tick_pos"]) < _NAMES_ON_LINES or (ends := _lines_across(k, ax, lo, hi, page)) is None:
+            return None
+        drawn = page.index.get(f"straight strokes {k}", page.drawn.paths, lambda: SortedIndex(
+            [(a[1 - k], *sorted((a[k], b[k]))) for _p, (a, b) in line_strokes(page.drawn.paths) if a[1 - k] == b[1 - k]], key=lambda q: q[0]))
+        return ends if all(any(abs(u - ends[0]) <= _GRID_END_PT and abs(v - ends[1]) <= _GRID_END_PT
+                               for _at, u, v in drawn.between(t - _GRID_FOOT_PT, t + _GRID_FOOT_PT)) for t in ax["tick_pos"]) else None
+    own_x, own_y = own(1, xa, y0, y1), own(0, ya, x0, x1)
+    if own_x is None and lx < _GRID_AS_TICKS * (y1 - y0) or own_y is None and (ly < _GRID_AS_TICKS * (x1 - x0) or is_nominal(ya)):
         return rect
 
     bars = filled_boxes(page)
     # (names read, not the squares of BehavioralNetworkScience-319)
-    if is_nominal(xa) and (any(str(n).startswith("#") for _c, n in xa["map"]["ticks"]) or not _bars_past(rect, xa, bars)):
+    if own_x is None and is_nominal(xa) and (any(str(n).startswith("#") for _c, n in xa["map"]["ticks"]) or not _bars_past(rect, xa, bars)):
         return rect
 
-    def run(pos: float, length: float, lo: float, hi: float, k: int) -> tuple[float, float]:
+    def reach(pos: float, length: float, lo: float, hi: float, k: int) -> tuple[float, float] | None:
         a, b = (pos, pos + length) if pos <= lo + _GRID_END_PT else (pos - length, pos)
         if (a > lo + _GRID_END_PT or b < hi - _GRID_END_PT) and (own := _lines_across(k, ya if k == 0 else xa, lo, hi, page)):
             # (an axis shared with the panel beside: this panel's own grid
             # lines - pdf-stress seed 21's f19a2b41ca5d)
             a, b = own
-        if a > lo + _GRID_END_PT or b < hi - _GRID_END_PT:
+        return None if a > lo + _GRID_END_PT or b < hi - _GRID_END_PT else (a, b)
+
+    def run(ends: tuple[float, float] | None, lo: float, hi: float, k: int) -> tuple[float, float]:
+        if ends is None:
             return lo, hi
+        a, b = ends
         # (the near end stays at the first grid line where bars stand on it:
         # 3759548.3763370-007, run on by 0.11; otherwise the plot is as big
         # as its grid, points and cut error bars between the last grid line
@@ -445,9 +464,32 @@ def on_grid_lines(rect: Box, xa: Axis, ya: Axis, page: Page) -> Box:
                 rect[1] - _GRID_END_PT <= r[1] and r[3] <= rect[3] + _GRID_END_PT for r in bars):
             a = lo
         return min(a, lo), max(b, hi)
-    y0, y1 = run(xa["pos"], lx, y0, y1, 1)
-    x0, x1 = run(ya["pos"], ly, x0, x1, 0)
+    y0, y1 = run(own_x or reach(xa["pos"], lx, y0, y1, 1), y0, y1, 1)
+    x0, x1 = run(own_y or reach(ya["pos"], ly, x0, x1, 0), x0, x1, 0)
     return x0, y0, x1, y1
+
+
+_GROUND_PT = 0.5         # a plot's ground: its ticks end on its sides within half a point (Maj-Petr_PhD-154: 0.02)
+_GROUND_BAR = 0.25       # a bar: up to a quarter of it wide (0.03)
+
+
+def _on_ground(rect: Box, xa: Axis, ya: Axis, page: Page) -> Box:
+    """The plot box of number axes with no lines, as wide as the ground
+    their ticks stand at, where bars stand on it past the first or last
+    tick (the user's Maj-Petr_PhD-154: ggplot2's histogram of dates, its
+    last bin half a year after the last tick, 2021)."""
+    if xa["has_line"] or ya["has_line"] or is_nominal(xa) or is_nominal(ya):
+        return rect
+    x0, y0, x1, y1 = rect
+    boxes = filled_boxes(page)
+    left, foot = ya["pos"] + ya["tick_len"], xa["pos"] + xa["tick_len"]
+    ground = next((b for b in boxes if abs(b[0] - left) <= _GROUND_PT and abs(b[1] - foot) <= _GROUND_PT and
+                   b[0] <= x0 + _GROUND_PT and b[2] >= x1 - _GROUND_PT and b[3] >= y1 - _GROUND_PT), None)
+    if ground is None or not any(
+            abs(b[1] - y0) <= _GRID_FOOT_PT and 0 < width(b) <= _GROUND_BAR * width(ground) and y0 < b[3] <= ground[3] and
+            (ground[0] <= mid_x(b) < x0 or x1 < mid_x(b) <= ground[2]) for b in boxes):
+        return rect
+    return ground[0], y0, ground[2], y1
 
 
 _FOOT_FRAC = 0.5  # a y axis standing at the foot within half the x axis's length

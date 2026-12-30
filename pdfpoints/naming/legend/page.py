@@ -15,7 +15,6 @@ from ...graphs.nongraphs import labelled_box
 from ...marks.symbols import symbol_signature
 from ...model import BAND_SHAPES, Blob, Box, GraphOut, Line, Path, Symbol, Text
 from ...parse import parse_number
-from ...parts import parts_of
 from ...spatial import SortedIndex
 from ...text.boxed_legends import boxed_number_legends, row_number_legends
 from .keys import (
@@ -32,10 +31,7 @@ from .keys import (
 from .repeated import (
     beside,
     corner_keys,
-    flush_right_legend,
-    framed_legends,
     names_first,
-    repeated_legend,
 )
 
 if TYPE_CHECKING:
@@ -65,16 +61,22 @@ def find_page_legend(symbols: list[Symbol], texts: list[Text], blobs: list[Blob]
 _CAPTION_START = re.compile(r"(?i)(?:supplement(?:ary|al)\s+)?(fig(ure|\.)|table)\s*(?:[a-z]\.?)?[0-9]")
 
 
-def _caption_between(s: Symbol, rect: Box, caps: list[Box]) -> bool:
-    """Does a caption line lie between symbol s and graph rect (across
-    s's x, between them up or down)?"""
+def caption_between(cx: float, cy: float, rect: Box, caps: list[Box]) -> bool:
+    """Does a caption line lie between a point and graph rect (across
+    its x, between them up or down)?"""
     x0, y0, x1, y1 = rect
     for bx0, by0, bx1, by1 in caps:
-        if not (bx0 <= s.cx <= bx1 or bx0 <= (x0 + x1) / 2 <= bx1):
+        if not (bx0 <= cx <= bx1 or bx0 <= (x0 + x1) / 2 <= bx1):
             continue
-        if (s.cy < by0 and by1 < y0) or (s.cy > by1 and by0 > y1):
+        if (cy < by0 and by1 < y0) or (cy > by1 and by0 > y1):
             return True
     return False
+
+
+def caption_lines(texts: list[Text]) -> list[Box]:
+    """The first line of each figure's or table's caption, whole."""
+    return [union_box(o.bbox for o in texts if not o.rotated and abs(o.p0[1] - t.p0[1]) < _PAGE_LINE_EMS * t.size)
+            for t in texts if not t.rotated and _CAPTION_START.match(t.text.strip())]
 
 
 _PAGE_LINE_EMS = 0.3  # texts of one line within 0.3 of a font size
@@ -90,7 +92,6 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
                                       set(t.text.strip()) <= set(DINGBAT_BY_UNICODE))]
     hlines = legend_line_samples(paths)
     legend = find_legend(symbols, texts, hlines, page=page)
-    _drop_out_of_column(legend, symbols)
     _drop_labelled_points(legend, symbols, [g["rect"] for g in graphs])
     legend.update(sample_runs(symbols, texts, blobs))
     for i, label in numbered_legend(symbols, texts).items():
@@ -104,28 +105,18 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
     _take_boxed(legend, symbols, boxed_number_legends(texts, paths, page=page) + row_number_legends(texts, paths, page=page))
     for i in [i for i, label in legend.items() if label in heads and i not in keys]:
         del legend[i]                     # (the heading over a numeric legend)
-    frames = [r["box"] for r in parts_of(page).frames]
-    _take_repeated(legend, symbols, *flush_right_legend(symbols, texts, frames))
-    _take_repeated(legend, symbols, *repeated_legend(symbols, texts))
     if not legend:
         _take_repeated(legend, symbols, *names_first(symbols, texts, graphs))
     elif graphs and not any(g["rot"] for g in graphs):
         _take_corner_keys(legend, symbols, texts, graphs)
-    _take_repeated(legend, symbols, *framed_legends(symbols, texts, frames))
     # a key with a figure caption between it and every graph belongs to
     # another figure (10.5445IR1000121285-038: a grey square of Figure
     # 2.11's diagram, under Figure 2.10's caption, keyed "ITO")
-    caps = []
-    for t in texts:
-        if not t.rotated and _CAPTION_START.match(t.text.strip()):
-            # (the caption's whole first line)
-            s = t.size
-            line = [o for o in texts if not o.rotated and abs(o.p0[1] - t.p0[1]) < _PAGE_LINE_EMS * s]
-            caps.append(union_box(o.bbox for o in line))
+    caps = caption_lines(texts)
     if caps and graphs:
         for i in list(legend):
             key = symbols[i]
-            if all(_caption_between(key, g["rect"], caps) for g in graphs):
+            if all(caption_between(key.cx, key.cy, g["rect"], caps) for g in graphs):
                 del legend[i]
     for i in _unreadable_legend_keys(symbols, texts, blobs, graphs, hlines, legend, page=page):
         legend[i] = ""
@@ -139,8 +130,6 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
         nkeys, _heads = numeric_legend(fs, ft, legend)
         for i, label in {**numbered_legend(fs, ft), **numbered_row(fs, ft), **nkeys}.items():
             legend.setdefault(i, label)
-        _take_repeated(legend, fs, *flush_right_legend(fs, ft))
-        _take_repeated(legend, fs, *repeated_legend(fs, ft))
         if all(g["rot"] == rot for g in graphs):
             _take_corner_keys(legend, fs, ft, graphs)
     for i in _keys_at_page_edge(symbols, legend, page.media):
@@ -218,23 +207,6 @@ _BOXED_AT_PT = 0.3    # pdf-stress seed 13, cbfaa62c9902: a symbol is a key with
 
 
 _COLUMN_SAME_PT = 0.5     # 2605.22535v1-018: keys of one column, their middles within 0.5 pt (0.0)
-_COLUMN_BESIDE_SIZES = 3.0  # a point beside the key it is taken for: within three of its sizes (2.4)
-
-
-def _drop_out_of_column(legend: dict[int, str], symbols: list[Symbol]) -> None:
-    """Of two marks like each other given one name, side by side, one in a
-    column with the key of another name and the other not, the other is a
-    data point lying between key and name (2605.22535v1-018: a failed
-    run's point behind the legend's frame, right of the key "Failed")."""
-    for i, name in list(legend.items()):
-        s = symbols[i]
-        def in_column(o: Symbol, name: str = name) -> bool:
-            return any(other != name and abs(symbols[j].cx - o.cx) <= _COLUMN_SAME_PT for j, other in legend.items())
-        if not in_column(s) and any(
-                other == name and j != i and symbol_signature(symbols[j]) == symbol_signature(s) and
-                math.dist((symbols[j].cx, symbols[j].cy), (s.cx, s.cy)) <= _COLUMN_BESIDE_SIZES * s.size and
-                in_column(symbols[j]) for j, other in legend.items()):
-            del legend[i]
 
 
 _POINT_NAMES = 3           # 2507.19457v2-030: a column of three names or more in the plot (4)

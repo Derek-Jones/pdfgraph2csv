@@ -201,7 +201,7 @@ def facet_side(orient: Orient, apos: float, ticks: list[float], *, page: Page) -
     across = 1 if orient == "x" else 0          # (the axis's position: y for an x axis)
     along = 1 - across
     pt = parts_of(page)
-    for rects in [*pt.light_rects.values(), [r["box"] for r in pt.frames]]:
+    for rects in [*pt.light_rects.values(), [r.box for r in pt.frames]]:
         if len(rects) < _FACET_PANELS:
             continue
         for r in rects:
@@ -350,7 +350,7 @@ def _place_candidates(ns: _NominalSearch, places: list[float], labels: list[Labe
     # (plot frames: names beyond one, across from the axis, are not its
     # own - ESEUR-333's code listing right of the lower figure, read as
     # names of the ticks on the right panel's left side)
-    frames = [r["box"] for r in parts_of(page).frames if min(r["w"], r["h"]) >= _NAME_FRAME_MIN_PT] \
+    frames = [r.box for r in parts_of(page).frames if min(r.w, r.h) >= _NAME_FRAME_MIN_PT] \
         if orient == "y" else []
     for j, tx in enumerate(labels):
         b = tx.bbox

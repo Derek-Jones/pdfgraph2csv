@@ -111,9 +111,8 @@ def turned_figures(graphs: Sequence[GraphGeometry], texts: Sequence[Text], *, pa
     level text of its own, or its upright scale's labels left of it; a
     figure turned 90 degrees has its x scale's right of it, or the title
     of its y axis upside down.  No axis's labels read down the page but a
-    turned figure's.  Not a figure whose every graph is read turned as the
-    page stands (graphs.graph_rotation), none on another's scale:
-    ArianeWuerbach-Phd-219's nineteen."""
+    turned figure's.  Not a graph alone that is read turned as the page
+    stands (graphs.graph_rotation), on no other's scale."""
     out: list[TurnedPart] = []
     turn: Turn
     for turn in (90, -90, 180):
@@ -137,7 +136,7 @@ def turned_figures(graphs: Sequence[GraphGeometry], texts: Sequence[Text], *, pa
                 continue
             if turn == -90 and len(level) > len(mine):
                 continue                    # (the title of each graph's y axis alone reads level)
-            if any(graph_rotation(g, list(texts), [], page=page)[0] != turn or g["x"].get("shared") or g["y"].get("shared") for g in mine):
+            if len(mine) > 1 or any(graph_rotation(g, list(texts), [], page=page)[0] != turn or g["x"].get("shared") or g["y"].get("shared") for g in mine):
                 out.append(TurnedPart(box, turn))
     return out
 

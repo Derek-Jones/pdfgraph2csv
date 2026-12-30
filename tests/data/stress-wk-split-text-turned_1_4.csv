@@ -2,7 +2,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,4,cross,,0,1.00098952,6.775109e+09,black,#000000
 1,4,cross,,0,1.00098952,2.44015405e+10,dimgray,#555555
 1,4,cross,Treatment arm gamma (long name),0,1.00098952,2.050572618e+10,gray,#888888
-1,4,cross,,0,1.00098952,1.42018851e+10,darkgray,#aaaaaa
+1,4,cross,Treatment arm delta (long name),0,1.00098952,1.42018851e+10,darkgray,#aaaaaa
 1,4,cross,name),0,1.00098952,5.390189516e+10,darkslategray,#333333
 1,4,cross,,0,1.00098952,1.149386849e+10,gray,#777777
 1,4,cross,,0,1.00098952,2.48403776e+09,darkgray,#999999
@@ -10,20 +10,20 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,4,cross,,0,11.00278778,6.6332219e+09,black,#000000
 1,4,cross,,0,11.00278778,6.800344575e+10,dimgray,#555555
 1,4,cross,Treatment arm gamma (long name),0,11.00278778,6.66028174e+10,gray,#888888
-1,4,cross,,0,11.00278778,7.020472273e+10,darkgray,#aaaaaa
+1,4,cross,Treatment arm delta (long name),0,11.00278778,7.020472273e+10,darkgray,#aaaaaa
 1,4,cross,name),0,11.00278778,8.159825671e+10,darkslategray,#333333
 1,4,cross,,0,11.00278778,7.040336467e+10,gray,#777777
 1,4,cross,,0,11.00278778,6.440154042e+10,darkgray,#999999
 1,4,cross,,0,11.00278778,3.500253369e+10,silver,#bbbbbb
 1,4,cross,,0,20.99955053,1.93017128e+10,black,#000000
 1,4,cross,,0,20.99955053,8.62774911e+09,dimgray,#555555
-1,4,cross,,0,20.99955053,6.140974961e+10,darkgray,#aaaaaa
+1,4,cross,Treatment arm delta (long name),0,20.99955053,6.140974961e+10,darkgray,#aaaaaa
 1,4,cross,name),0,20.99955053,6.55417052e+09,darkslategray,#333333
 1,4,cross,,0,20.99955053,2.949934124e+10,darkgray,#999999
 1,4,cross,,0,20.99955053,4.11573939e+09,silver,#bbbbbb
 1,4,cross,,0,30.99757215,4.680754025e+10,dimgray,#555555
 1,4,cross,Treatment arm gamma (long name),0,30.99757215,2.820208777e+10,gray,#888888
-1,4,cross,,0,30.99757215,2.930272626e+10,darkgray,#aaaaaa
+1,4,cross,Treatment arm delta (long name),0,30.99757215,2.930272626e+10,darkgray,#aaaaaa
 1,4,cross,name),0,30.99757215,6.780683077e+10,darkslategray,#333333
 1,4,cross,,0,30.99757215,4.520016213e+10,gray,#777777
 1,4,cross,,0,30.99757215,4.630080062e+10,darkgray,#999999
@@ -31,13 +31,13 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,4,cross,,0,40.99937041,3.429917907e+10,black,#000000
 1,4,cross,,0,40.99937041,3.749771966e+10,dimgray,#555555
 1,4,cross,Treatment arm gamma (long name),0,40.99937041,5.500253365e+10,gray,#888888
-1,4,cross,,0,40.99937041,4.669808449e+10,darkgray,#aaaaaa
+1,4,cross,Treatment arm delta (long name),0,40.99937041,4.669808449e+10,darkgray,#aaaaaa
 1,4,cross,name),0,40.99937041,3.960372958e+10,darkslategray,#333333
 1,4,cross,,0,40.99937041,4.09962501e+10,darkgray,#999999
 1,4,cross,,0,40.99937041,3.790108441e+10,silver,#bbbbbb
 1,4,cross,,0,51.00116867,7.969899655e+10,black,#000000
 1,4,cross,Treatment arm gamma (long name),0,51.00116867,3.790108441e+10,gray,#888888
-1,4,cross,,0,51.00116867,3.459916894e+10,darkgray,#aaaaaa
+1,4,cross,Treatment arm delta (long name),0,51.00116867,3.459916894e+10,darkgray,#aaaaaa
 1,4,cross,,0,51.00116867,3.4894092e+09,gray,#777777
 1,4,cross,,0,51.00116867,7.480591863e+10,darkgray,#999999
 1,4,cross,,0,51.00116867,7.049863172e+10,silver,#bbbbbb

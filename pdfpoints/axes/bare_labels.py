@@ -135,8 +135,8 @@ def detect_ground_label_axes(s: AxisSearch) -> None:
     four panels with no axis lines, ticks or grid).  Both scales must be
     read, each from three labels or more or from the panel labelled in its
     row or column, and the ground have no axis yet."""
-    grounds = sorted({r["box"] for r in parts_of(s.page).rects if r["fill"] is not None and min(r["fill"]) >= _GROUND_WHITE and
-                      not r["stroked"] and min(r["w"], r["h"]) >= FRAME_MIN_PT})
+    grounds = sorted({r.box for r in parts_of(s.page).rects if r.fill is not None and min(r.fill) >= _GROUND_WHITE and
+                      not r.stroked and min(r.w, r.h) >= FRAME_MIN_PT})
     if not grounds:
         return
     clips = {p.clip for p in s.paths if p.clip}

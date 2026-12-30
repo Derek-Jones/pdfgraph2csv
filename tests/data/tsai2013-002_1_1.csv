@@ -83,6 +83,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-circle,32-inch,0,2007.241462,3.32517e+04,white,#ffffff
 1,1,filled-triangle,42-inch,0,2007.250535,3.7122e+03,black,#000000
 1,1,filled-triangle,46-inch,0,2007.251208,1.99087e+03,white,#ffffff
+1,1,filled-circle,26-inch,1,2007.375941,2.656478e+05,black,#000000
+1,1,filled-circle,32-inch,1,2007.375941,2.454459e+05,white,#ffffff
+1,1,filled-triangle,42-inch,1,2007.384341,2.247506e+05,black,#000000
+1,1,filled-triangle,46-inch,1,2007.385014,2.047089e+05,white,#ffffff
 1,1,filled-circle,26-inch,0,2007.491306,1.61084e+04,black,#000000
 1,1,filled-circle,32-inch,0,2007.491306,4.06897e+04,white,#ffffff
 1,1,filled-triangle,42-inch,0,2007.499293,5.26183e+03,black,#000000

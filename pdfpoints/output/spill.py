@@ -34,13 +34,11 @@ class ColumnUse:
     """What a set of rows uses of the optional columns (cli._columns),
     gathered page by page."""
 
-    __slots__ = ("columns", "count", "first_keys", "valued")
+    __slots__ = ("columns", "count")
 
     def __init__(self) -> None:
         self.count = 0
         self.columns: set[str] = set()          # the optional columns some row has
-        self.valued: set[tuple[int, int]] = set()  # (page, graph) of the rows with a colour-bar value
-        self.first_keys: frozenset[str] = frozenset()  # the keys of the first row
 
     @classmethod
     def of(cls, rows: Sequence[Row]) -> ColumnUse:
@@ -52,16 +50,12 @@ class ColumnUse:
         return column in self.columns
 
     def add(self, rows: Sequence[Row]) -> None:
-        if rows and not self.count:
-            self.first_keys = frozenset(rows[0].keys())
         self.count += len(rows)
         for r in rows:
             extra = r.optional
             if not extra:
                 continue
             self.columns.update(extra)
-            if "value" in extra:
-                self.valued.add((r.page, r.graph))
             # (a series read on the right or top scale: its values in that
             # axis's column - cli._cell_writer)
             side = extra.get("axis")

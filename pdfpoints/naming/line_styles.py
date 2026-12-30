@@ -7,6 +7,7 @@ blue dots, solid and dashed, in five plots).
 from __future__ import annotations
 
 import math
+from typing import Optional
 
 from ..geometry import path_bbox, vertices
 from ..marks.symbols import symbol_signature
@@ -19,7 +20,7 @@ _SAMPLE_MAX_SIZES = 20.0   # as long as twenty keys at most (8)
 _ON_VERTEX_PT = 0.1        # a marker on a corner of its line within 0.1 pt (0.0)
 _ON_LINE_MIN = 2           # a series' line meets two markers or more (12)
 
-_Look = tuple["RGB | None", object]      # a line's colour and dashes
+_Look = tuple[Optional[RGB], object]      # a line's colour and dashes
 
 
 def _looks_of_keys(keys: list[tuple[Symbol, str]], strokes: SortedIndex[tuple[Path, float, float, float]]) -> dict[_Look, str] | None:

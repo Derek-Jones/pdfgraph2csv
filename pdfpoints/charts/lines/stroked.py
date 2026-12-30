@@ -231,19 +231,19 @@ def drop_arrowheads(series: list[LineSeries], rect: Box, paths: Sequence[Path] =
 _MOSTLY_STRAIGHT_MIN = 20    # a line of 20 segments or more
 
 
-_MOSTLY_STRAIGHT_RATIO = 20  # may have one true curve in 20
+_MOSTLY_STRAIGHT_RATIO = 9  # may have one true curve in 9 (cellBiologyByTheNumbersJuly2015-174: 3 of 28)
 
 
-_STRAIGHT_PT = 0.02  # a vertex this far (pt) from the chord makes a bend
+_STRAIGHT_PT = 0.03  # a vertex this far (pt) from the chord makes a bend (460-282: 0.022, a straight line's middle piece)
 
 
 def _straight_segs(sp: Subpath) -> bool:
     """Are all the subpath's segments straight?  A curve whose control
-    points lie on its chord (within 0.02 pt) is a straight segment written
+    points lie on its chord (within 0.03 pt) is a straight segment written
     as a curve (ArianeWuerbach-Phd-219: about 400 of each trace plot's 5 254
     segments).  A long polyline with a few true curves among its straight
     segments passes too, its curves' ends taken as vertices: one curve in
-    20 or fewer, in a line of 20 segments or more (2308.00088v1-005's
+    nine or fewer, in a line of 20 segments or more (2308.00088v1-005's
     spectrum, 3 curves among 468 segments, was lost from 600 to 1300 nm)."""
     q = sp.start
     bent = 0
@@ -677,7 +677,7 @@ def _ends_out(pts: list[Point], inside: Callable[[Point], bool]) -> bool:
     return all(flags[i:j + 1])
 
 
-_BEHIND_MIN = 3        # pdf-stress seed 23, bae8c3ef4dc7: a line behind a legend: three vertices or more beside it (6)
+_BEHIND_MIN = 2        # 460-282: a line behind a box: two vertices or more beside it (2)
 _BEHIND_FRAC = 0.5     # and half of all or more (0.86)
 
 

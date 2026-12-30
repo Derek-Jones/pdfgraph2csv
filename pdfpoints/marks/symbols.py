@@ -164,7 +164,8 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
                     filled = False          # only the outline is painted
                     c.rgb = p.fill_rgb if p.fill else p.stroke_rgb
                 else:
-                    c.rgb = p.fill_rgb if filled else p.stroke_rgb
+                    # (a ring painted, not stroked, is not of a pen's white: 1-s2.0-S2001037021003627-main page 4)
+                    c.rgb = p.fill_rgb if filled or not p.stroke and p.stroke_rgb == (1.0, 1.0, 1.0) else p.stroke_rgb
                 c.filled = filled
                 c.idx = p.idx
                 if filled and p.stroke and p.stroke_rgb is not None:
@@ -432,8 +433,11 @@ def match_crossing_strokes(lines: list[OpenLine]) -> list[Symbol]:
             buckets, shape = diag, "cross"
         else:
             shape = "asterisk"
-        for k in range(min(len(bk) for bk in buckets)):
-            parts = [bk[k] for bk in buckets]
+        few = min(buckets, key=len)
+        for k in range(len(few)):
+            # (more strokes one way than another, an error bar as long as its
+            # plus: those drawn next to each other - pdf-stress seed 25, 696784c21619)
+            parts = [bk[k] if len(bk) == len(few) else min(bk, key=lambda s: abs(s.idx - few[k].idx)) for bk in buckets]
             pts = [p for s in parts for p in (s.a, s.b)]
             x0, y0, x1, y1 = bbox_of(pts)
             out.append(Symbol(shape=shape, cx=(x0 + x1) / 2, cy=(y0 + y1) / 2,

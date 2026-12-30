@@ -244,7 +244,6 @@ ORDERINGS: tuple[tuple[str, str, str], ...] = (
     ("shapes._RECT_ASPECT", "shapes._SQUARE_ASPECT",
      "rectangles have aspects from _RECT_ASPECT up to square ones"),
     ("outlined_strokes._OUTLINED_MIN_CORNERS", "outlined_strokes._OUTLINED_MAX_CORNERS", "outlined strokes: a corner band"),
-    ("charts.reflines._REF_SAMPLE_MIN", "charts.reflines._REF_SAMPLE_MAX", "legend samples: a length band"),
     ("charts.assemble._TICK_LEN_LO", "charts.assemble._TICK_LEN_HI", "row ticks: a length band"),
 )
 

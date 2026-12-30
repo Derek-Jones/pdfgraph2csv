@@ -17,7 +17,7 @@ from typing import (
 from .axes import AnyAxis, Axis, FuncMap, LinearMap, LogMap, NominalMap, PiecewiseMap
 from .basic import CHECKING, QUARTERS, SHAPES, DrawStyle, Orient, Side
 from .drawing import Drawn, Path, Poly, Segs, Subpath
-from .graphs import GRAPH_RECORDS, GraphGeometry, GraphOut
+from .graphs import GRAPH_RECORDS, GraphGeometry, GraphOut, LegendParts, RectPart
 from .labels import Blob, LabelRecord, NameTicks, ScaleTicks, Text
 from .marks import VARIANTS, Symbol
 
@@ -230,8 +230,12 @@ def _named_check(name: str, args: list[Callable[[Any], bool] | None], text: str)
         return lambda v: isinstance(v, (Text, Blob))
     if name == "Symbol":
         return lambda v: isinstance(v, Symbol)
+    if name == "RectPart":
+        return lambda v: isinstance(v, RectPart)
+    if name == "LegendParts":
+        return lambda v: isinstance(v, LegendParts)
     if name in ("Axis", "AnyAxis", "ScaleAxis", "CategoryAxis", "GraphGeometry", "GraphText", "GraphOut", "TickGroup", "TwinInfo", "FacetInfo",
-                "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "RectPart", "BareAxis", "ProducerNote"):
+                "LinePiece", "LineSeries", "ColourStrip", "ColourBar", "BareAxis", "ProducerNote"):
         return lambda v: isinstance(v, dict)   # (checked as records of their own)
     raise ValueError(f"model/checks.py: cannot check the type {name!r} in {text!r}")
 

@@ -53,7 +53,14 @@ from pdfminer.psparser import (
 from pdfminer.utils import apply_matrix_pt, mult_matrix
 
 from ..context import SETTINGS
-from ..geometry import bbox_of, control_points, exact_sum, rect_of, transform_box
+from ..geometry import (
+    bbox_of,
+    control_points,
+    exact_sum,
+    median,
+    rect_of,
+    transform_box,
+)
 from ..model import (
     RGB,
     Box,
@@ -254,6 +261,46 @@ _CELLS_MIN_PX = 3          # three pixels or more each way (6)
 _IMAGE_MARK_MAX_PT = 30.0  # an image marker is 1 to 30 pt
 
 
+_SPACED_MIN = 4            # a word set letter-spaced: four strings or more (embeddedsystems-study-181105_en-136's "Automotive": 9)
+_SPACED_EMS = 0.03         # its letters 0.03 em apart or more (0.05 to 0.08)
+
+_SPACED_MOST_EMS = 0.2     # but a gap of 0.2 em is a space all the same (0.17; 2406.11717v3-011's words, set in small capitals)
+
+
+def _letter_spacing(items: Sequence[object], tc: float, font: Any) -> float:
+    """How far apart (em) the letters of a TJ's words are set, by the median
+    of the gaps between two letters, or 0.0 for words set as usual (Excel's
+    chart text spread to its width on screen, embeddedsystems-study-
+    181105_en-136: "Autom otive", 0.17 em after the m).  tc: Tc in em."""
+    gaps: list[float] = []
+    move, last = 0.0, ""
+    for item in items:
+        if isinstance(item, (int, float)):
+            move -= item / 1000.0
+        elif isinstance(item, bytes):
+            for _code, u in font.decode(item):
+                if last.isalpha() and u.isalpha():
+                    gaps.append(tc + move)
+                move, last = 0.0, u
+    typical = median(gaps) if gaps else 0.0
+    return typical if typical >= _SPACED_EMS else 0.0
+
+
+_LET_GO_BYTES = 1_000_000     # a stream of a megabyte or more is not kept decoded (speed only: read again, it is decoded again)
+
+
+def _content(stream: PDFStream) -> bytes:
+    """A stream's content, decoded.  A big one is not kept in the stream as
+    well, while its raw bytes are there to decode it from again (a page
+    drawn again turned): Estimating_ANS_Acuity page 9's 24 MB stayed until
+    the page's end."""
+    raw = stream.rawdata
+    data: bytes = stream.get_data()
+    if raw is not None and len(data) >= _LET_GO_BYTES:
+        stream.rawdata, stream.data = raw, None
+    return data
+
+
 class ContentInterpreter(PDFPageInterpreter):
     """pdfminer's interpreter, extended to record paths, colours, clipping,
     opacity, text, markers and images (see the module description)."""
@@ -317,7 +364,7 @@ class ContentInterpreter(PDFPageInterpreter):
             if stream.objid is not None:
                 self.stream_ids.add(stream.objid)
         try:
-            data = b"\n".join(s.get_data() for s in valid)
+            data = b"\n".join(_content(s) for s in valid)
         except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
             tolerate(fault, "read.interpreter.ContentInterpreter.execute")
             self._execute_pdfminer(valid)
@@ -657,7 +704,7 @@ class ContentInterpreter(PDFPageInterpreter):
     def _style(self) -> DrawStyle:
         """How the current path is drawn, for guessing the program that drew
         it (styles.py): (line width in page units, line cap, line join,
-        decimals of the numbers, Form XObject name, ExtGState name).  Equal
+        decimals of the numbers, Form XObject name, ExtGState name, fill opacity).  Equal
         tuples are shared."""
         gs = self.graphicstate
         try:
@@ -666,7 +713,8 @@ class ContentInterpreter(PDFPageInterpreter):
         except (TypeError, ValueError):
             lw = None
         cap, join = (int(v) if isinstance(v, (int, float)) else None for v in (gs.linecap, gs.linejoin))
-        t = DrawStyle(lw, cap, join, self.decimals, self.form_name, self.extra.gs_name)
+        t = DrawStyle(lw, cap, join, self.decimals, self.form_name, self.extra.gs_name,
+                      round(self.extra.ca * self.extra.group_ca, 3))
         return _STYLES.setdefault(t, t)
 
     def do_S(self) -> None:
@@ -865,6 +913,9 @@ class ContentInterpreter(PDFPageInterpreter):
             if glyph_by_glyph else 0.0
         # (tick labels in one run, a space apart or set back over each other:
         # "[(13.2k)145 (13.4k)145 (13.6k)...]", 3510003.3510230-006)
+        space = max(_SPACE_EMS * em, hint)
+        if len(strings) >= _SPACED_MIN and min((it for it in items if isinstance(it, (int, float))), default=0) < 1000 * (tc / (efs or 1.0) - _SPACE_EMS):
+            space = max(space, min(_SPACE_EMS + _letter_spacing(items, tc / (efs or 1.0), font), _SPACED_MOST_EMS) * em)
         scaled_run = len(strings) >= _SCALED_RUN_MIN and \
             all(_SCALED_NUMBER.fullmatch("".join(u for _, u in font.decode(it))) for it in strings)
         for item in items:
@@ -931,7 +982,7 @@ class ContentInterpreter(PDFPageInterpreter):
                     if last_end is None or not pieces or abs(pen - last_end) > em or numgap or split_tj:
                         pieces.append([u, pen, gend, [(u, pen, gend)], split_tj])
                     else:
-                        if saw_space or pen - last_end > max(_SPACE_EMS * em, hint):
+                        if saw_space or pen - last_end > space:
                             pieces[-1][0] += " "
                         pieces[-1][0] += u
                         pieces[-1][2] = gend
@@ -1058,7 +1109,7 @@ class ContentInterpreter(PDFPageInterpreter):
         w, h = resolve1(img.get("Width")), resolve1(img.get("Height"))
         if not isinstance(w, int) or not isinstance(h, int) or w * h > _TILE_MAX_PIXELS:
             return None
-        image = read_image(img, tile=True)
+        image = read_image(img)
         # (a tile of level stripes in two colours is a hatch, no strip:
         # 3297663.3310314-007's yellow "Store Bound")
         if image is None or len(set(image[2])) > _HATCH_COLOURS and colour_strip(image, IDENTITY):

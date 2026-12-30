@@ -108,7 +108,7 @@ class Symbol:
     label: str              # its data label (datalabels.py)
     value: float | None     # its colour-bar value (colourbar.py); a key's range is key_value
     x_group: str            # the group label of a bar (grouplabels.py)
-    key_of: int | None      # a legend key's graph where a caption parts it from a nearer one (naming.legend.namer)
+    key_of: int | None      # a legend key's graph (naming.legend.homes)
     slot: tuple[str, int] | None  # its category in a group of categories ("" unnamed) and its place in that group (text.grouplabels)
     series_name: str        # its value column's series (--value-name or its heading); a joined line's name (stages.naming)
 

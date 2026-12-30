@@ -138,6 +138,8 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
     second scale's too, along the top or at the right: the name of its
     column (info.twin_names: (top name, right name, a third scale's))."""
     names = info.axis_names
+    if page is not None and (words := page.text_facts.legend_words):
+        texts = [t for t in texts if (t.text, t.bbox) not in words]
     grids: dict[str | None, list[GraphOut]] = {}
     for g in graphs:
         if g["no"] and g.get("facet"):
@@ -152,6 +154,8 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
         y0 = min(c["rect"][1] for c in cells)
         x1 = max(c["rect"][2] for c in cells)
         y1 = max(c["rect"][3] for c in cells)
+        if (parts := g.get("legend_parts")) is not None:
+            info.part_names[(pno, g["no"])] = parts.heads
         own = {id(c) for c in cells}
         # (each with the sides that carry no axis title of its own: a graph
         # takes a title beyond its right or top side only with a second

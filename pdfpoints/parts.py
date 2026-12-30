@@ -45,11 +45,13 @@ import math
 import sys
 from collections.abc import Iterable, Sequence
 from collections.abc import Set as AbstractSet
-from typing import TYPE_CHECKING, TypeVar, cast
+from typing import TYPE_CHECKING, TypeVar
 
 from .geometry import (
+    as_box,
     bbox_of,
     median,
+    path_bbox,
     rect_of,
     union_box,
     vertices,
@@ -120,29 +122,29 @@ class Parts:
         # or black only in a full grid - 2510.06844v1-039's correlation
         # matrix; outlined squares crowding a scatter plot are markers,
         # horowitz2014-004's)
-        plain = [r for r in self.rects if r["filled"] and _shown(r) and (not r["stroked"] or white_edge(r))]
-        edged = [r for r in self.rects if r["filled"] and _shown(r) and r["stroked"] and not white_edge(r)]
+        plain = [r for r in self.rects if r.filled and _shown(r) and (not r.stroked or white_edge(r))]
+        edged = [r for r in self.rects if r.filled and _shown(r) and r.stroked and not white_edge(r)]
         self.tiles = _tile_blocks(plain) + [
             b for b in _tile_blocks(edged)
-            if _full_grid(b, median(r["w"] for r in b), median(r["h"] for r in b))]
-        self.tile_paths = {r["path"].idx for block in self.tiles for r in block}
+            if _full_grid(b, median(r.w for r in b), median(r.h for r in b))]
+        self.tile_paths = {r.path.idx for block in self.tiles for r in block}
         # each heat map's outline: the box of its tiles (its frame's sides)
-        self.tile_boxes = [union_box(r["box"] for r in b) for b in self.tiles]
+        self.tile_boxes = [union_box(r.box for r in b) for b in self.tiles]
         self.light_rects: dict[tuple[float, ...], list[Box]] = {}
         light = set()
         for r in self.rects:
-            rgb = r["fill"]
-            if rgb is not None and not r["stroked"] and _LIGHT_MIN <= min(rgb) <= _LIGHT_MAX and \
-                    r["path"].idx not in self.tile_paths:
-                light.add(r["path"].idx)
+            rgb = r.fill
+            if rgb is not None and not r.stroked and _LIGHT_MIN <= min(rgb) <= _LIGHT_MAX and \
+                    r.path.idx not in self.tile_paths:
+                light.add(r.path.idx)
                 b2 = _corners_box(r)
                 if b2 is not None:
                     self.light_rects.setdefault(tuple(round(c, 2) for c in rgb), []).append(b2)
-        self.frames = [r for r in self.rects if r["stroked"] and len(r["path"].subpaths) == 1 and
-                       r["path"].idx not in self.tile_paths]
-        shapes = [(r["box"], fill) for r in self.rects
-                  if (fill := r["fill"]) is not None and r["path"].idx not in light and
-                  r["path"].idx not in self.tile_paths and min(fill) < _WHITE_MIN]
+        self.frames = [r for r in self.rects if r.stroked and len(r.path.subpaths) == 1 and
+                       r.path.idx not in self.tile_paths]
+        shapes = [(r.box, fill) for r in self.rects
+                  if (fill := r.fill) is not None and r.path.idx not in light and
+                  r.path.idx not in self.tile_paths and min(fill) < _WHITE_MIN]
         self.pattern_paths = _pattern_crosses(paths, shapes) | _swatch_patterns(self.rects, paths)
 
     def same_paths(self, paths: list[Path]) -> bool:
@@ -190,8 +192,8 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set[int]:
     pt apart over a 5.5 x 6.8 pt swatch, were nine markers in the plot,
     and markers in a graph keep its bars from being read.  Returns the
     paths' idx."""
-    swatches = [r["box"] for r in rects if r["stroked"] and _SWATCH_MIN_PT <= r["w"] <= _SWATCH_MAX_PT and
-                _SWATCH_MIN_PT <= r["h"] <= _SWATCH_MAX_PT]
+    swatches = [r.box for r in rects if r.stroked and _SWATCH_MIN_PT <= r.w <= _SWATCH_MAX_PT and
+                _SWATCH_MIN_PT <= r.h <= _SWATCH_MAX_PT]
     if not swatches:
         return set()
     grid: BoxGrid[Box] = BoxGrid(_SWATCH_MAX_PT)
@@ -388,7 +390,7 @@ _NEIGHBOUR_STEPS = ((4, 0), (-4, 0), (0, 4), (0, -4), (3, 0), (5, 0), (-3, 0), (
 
 def tile_place(r: RectPart, tw: float, th: float) -> Point:
     """A tile's place on the grid of quarter tiles (tw x th tiles)."""
-    return round(r["cx"] / (_TILE_GRID * tw)), round(r["cy"] / (_TILE_GRID * th))
+    return round(r.cx / (_TILE_GRID * tw)), round(r.cy / (_TILE_GRID * th))
 
 
 def beside_tile(place: Point, places: set[Point]) -> bool:
@@ -398,7 +400,8 @@ def beside_tile(place: Point, places: set[Point]) -> bool:
 
 def tile_sized(r: RectPart, tw: float, th: float) -> bool:
     """Whether rectangle r has the tiles' size (within 5%)."""
-    return abs(r["w"] - tw) <= _TILE_SAME * tw and abs(r["h"] - th) <= _TILE_SAME * th
+    x0, y0, x1, y1 = r.box
+    return abs(x1 - x0 - tw) <= _TILE_SAME * tw and abs(y1 - y0 - th) <= _TILE_SAME * th
 
 
 _RUN_MAX = 50   # a run of one colour holds 50 tiles at most (460-022's 50 x 50 mesh)
@@ -413,9 +416,9 @@ def split_runs(rects: list[RectPart], tw: float, th: float, tiles: Sequence[Rect
     rectangles).  Given the map's single `tiles`, a run is cut only when it
     starts on their lattice: a column (or row) of theirs within 5% of a
     tile, and a whole number of tiles from one of them along the run."""
-    cols = {round(t["box"][0] / (_TILE_SAME * tw)) for t in tiles}
-    rows = {round(t["box"][1] / (_TILE_SAME * th)) for t in tiles}
-    ref = tiles[0]["box"] if tiles else (0.0, 0.0, 0.0, 0.0)
+    cols = {round(t.box[0] / (_TILE_SAME * tw)) for t in tiles}
+    rows = {round(t.box[1] / (_TILE_SAME * th)) for t in tiles}
+    ref = tiles[0].box if tiles else (0.0, 0.0, 0.0, 0.0)
 
     def on_side(v: float, step: float, have: set[int]) -> bool:
         return any(round(v / (_TILE_SAME * step)) + d in have for d in (-1, 0, 1))
@@ -426,34 +429,32 @@ def split_runs(rects: list[RectPart], tw: float, th: float, tiles: Sequence[Rect
 
     out: list[RectPart] = []
     for r in rects:
-        x0, y0 = r["box"][0], r["box"][1]
+        x0, y0 = r.box[0], r.box[1]
         if tiles and not ((on_side(x0, tw, cols) and whole(y0, ref[1], th)) or
                           (on_side(y0, th, rows) and whole(x0, ref[0], tw))):
             continue
         for along_w in (False, True):
-            ln, tl, across, ta = (r["w"], tw, r["h"], th) if along_w else (r["h"], th, r["w"], tw)
+            ln, tl, across, ta = (r.w, tw, r.h, th) if along_w else (r.h, th, r.w, tw)
             if abs(across - ta) > _TILE_SAME * ta:
                 continue
             k = round(ln / tl)
             if not 2 <= k <= _RUN_MAX or abs(ln - k * tl) > _TILE_SAME * tl:
                 continue
-            x0, y0, x1, y1 = r["box"]
+            x0, y0, x1, y1 = r.box
             for j in range(k):
                 if along_w:
                     b = (x0 + j * (x1 - x0) / k, y0, x0 + (j + 1) * (x1 - x0) / k, y1)
                 else:
                     b = (x0, y0 + j * (y1 - y0) / k, x1, y0 + (j + 1) * (y1 - y0) / k)
-                q = dict(r)
-                q.update(box=b, w=b[2] - b[0], h=b[3] - b[1], cx=(b[0] + b[2]) / 2, cy=(b[1] + b[3]) / 2)
-                out.append(cast(RectPart, q))
+                out.append(RectPart(b, r.sp, r.path, r.filled, r.fill, r.stroked))
             break
     return out
 
 
 def tile_symbol(r: RectPart) -> Symbol:
     """The point of a heat map tile (rectangle record r)."""
-    p = r["path"]
-    return Tile(shape="tile", cx=r["cx"], cy=r["cy"], size=r["w"], w=r["w"], h=r["h"],
+    p = r.path
+    return Tile(shape="tile", cx=r.cx, cy=r.cy, size=r.w, w=r.w, h=r.h,
             filled=True, rgb=p.fill_rgb, idx=p.idx, res=p.draw.res,
             tool=p.draw.tool, clip=p.clip)
 
@@ -462,8 +463,8 @@ def _shown(r: RectPart) -> bool:
     """Is the rectangle's middle inside its clipping box?  (The bars of a
     log chart reach far below the plot, their feet at 0, clipped at its
     foot: 2401.16279-023's 74 bars, nearly of one size, are no tiles.)"""
-    c = r["path"].clip
-    return not c or (c[0] <= r["cx"] <= c[2] and c[1] <= r["cy"] <= c[3])
+    c = r.path.clip
+    return not c or (c[0] <= r.cx <= c[2] and c[1] <= r.cy <= c[3])
 
 
 _TILE_APART = 0.5   # tiles more than half a tile apart are in two maps
@@ -474,7 +475,7 @@ _WHITE_EDGE = 0.97    # a white edge: every channel 0.97 or more
 
 def white_edge(r: RectPart) -> bool:
     """Is a filled rectangle's outline white (a heat map's cell separator)?"""
-    rgb = r["path"].stroke_rgb
+    rgb = r.path.stroke_rgb
     return rgb is not None and min(rgb) >= _WHITE_EDGE
 
 
@@ -492,8 +493,8 @@ def on_lattice(g: list[RectPart], tw: float, th: float) -> bool:
     1897c3b50559).  `tw`, `th`: the tile's size (unused: the edges alone
     decide)."""
     del tw, th
-    xs = {round(r["box"][0] / _LATTICE_PT) for r in g}
-    ys = {round(r["box"][1] / _LATTICE_PT) for r in g}
+    xs = {round(r.box[0] / _LATTICE_PT) for r in g}
+    ys = {round(r.box[1] / _LATTICE_PT) for r in g}
     return len(xs) * len(ys) <= _LATTICE_FILL * len(g)
 
 
@@ -511,20 +512,22 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
     # LogicProbPragSyllogistic_Reasoning-013's 31 000 slivers of many
     # sizes, each against every group, took 65 s)
     w0s: list[float] = []
-    for r in sorted(rects, key=lambda r: (r["w"], r["h"])):
-        for g in groups[bisect.bisect_left(w0s, r["w"] / (1 + _TILE_SAME) - 1e-9):]:
-            w0, h0 = g[0]["w"], g[0]["h"]
-            if tile_sized(r, w0, h0):
-                g.append(r)
+    h0s: list[float] = []
+    for w, h, k in sorted((r.w, r.h, k) for k, r in enumerate(rects)):
+        for i in range(bisect.bisect_left(w0s, w / (1 + _TILE_SAME) - 1e-9), len(groups)):
+            # (tile_sized, the sizes at hand)
+            if abs(w - w0s[i]) <= _TILE_SAME * w0s[i] and abs(h - h0s[i]) <= _TILE_SAME * h0s[i]:
+                groups[i].append(rects[k])
                 break
         else:
-            groups.append([r])
-            w0s.append(r["w"])
+            groups.append([rects[k]])
+            w0s.append(w)
+            h0s.append(h)
     out = []
     for g in groups:
-        if len(g) < _GRID_SIDE_MIN ** 2 or len({r["path"].fill_rgb for r in g}) < _TILE_COLOURS_MIN:
+        if len(g) < _GRID_SIDE_MIN ** 2 or len({r.path.fill_rgb for r in g}) < _TILE_COLOURS_MIN:
             continue
-        tw, th = median(r["w"] for r in g), median(r["h"] for r in g)
+        tw, th = median(r.w for r in g), median(r.h for r in g)
         if tw <= 0 or th <= 0:
             continue
         at = {tile_place(r, tw, th) for r in g}
@@ -539,7 +542,7 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
         # stress case 32638aae217e's 3 x 3 map, nine blocks of one)
         blocks: dict[tuple[float, ...] | None, list[RectPart]] = {}
         for r in g:
-            c = r["path"].clip
+            c = r.path.clip
             if c and c[2] - c[0] <= _OWN_CLIP * tw and c[3] - c[1] <= _OWN_CLIP * th:
                 c = None
             blocks.setdefault(tuple(round(v, 1) for v in c) if c else None, []).append(r)
@@ -547,7 +550,7 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
         # rationality-handbook-244's tables side by side, not clipped)
         split = []
         for b in blocks.values():
-            for grp in touching_groups([r["box"] + (k,) for k, r in enumerate(b)], _TILE_APART * min(tw, th)):
+            for grp in touching_groups([r.box + (k,) for k, r in enumerate(b)], _TILE_APART * min(tw, th)):
                 split.append([b[q[4]] for q in grp])
         out += [_uneven_columns(b, rects, tw, th) for b in split if len(b) >= _TILES_MIN or _full_grid(b, tw, th, coloured=True)]
     return out
@@ -565,13 +568,13 @@ def _uneven_columns(block: list[RectPart], rects: list[RectPart], tw: float, th:
     with a tile of the block on its row (within 0.5 pt), added until none
     is left - and the cells of the tiles' own size beyond them, cut off
     from the block by the odd column (its "copy" columns)."""
-    y0 = min(r["box"][1] for r in block) - ABUT_PT
-    y1 = max(r["box"][3] for r in block) + ABUT_PT
+    y0 = min(r.box[1] for r in block) - ABUT_PT
+    y1 = max(r.box[3] for r in block) + ABUT_PT
     have = {id(r) for r in block}
     # (on the block's rows, anywhere along them: each joins only beside a
     # cell already in)
-    odd = [r for r in rects if id(r) not in have and y0 <= r["cy"] <= y1 and
-           abs(r["h"] - th) <= _TILE_SAME * th and abs(r["w"] - tw) <= _COLUMN_FRAC * tw]
+    odd = [r for r in rects if id(r) not in have and y0 <= r.cy <= y1 and
+           abs(r.h - th) <= _TILE_SAME * th and abs(r.w - tw) <= _COLUMN_FRAC * tw]
     if not odd:
         return block
     # (from each cell in, the odd ones beside it, looked up by their row
@@ -580,22 +583,22 @@ def _uneven_columns(block: list[RectPart], rects: list[RectPart], tw: float, th:
     # every cell of its row pass after pass - 357 million tries, 400 s)
     by_edge: dict[tuple[int, int], list[int]] = {}
     for i, r in enumerate(odd):
-        k = round(r["cy"] / th)
-        for e in (r["box"][0], r["box"][2]):
+        k = round(r.cy / th)
+        for e in (r.box[0], r.box[2]):
             by_edge.setdefault((k, round(e / ABUT_PT)), []).append(i)
     out = list(block)
     taken: set[int] = set()
     queue = list(block)
     while queue:
         t = queue.pop()
-        k = round(t["cy"] / th)
-        for e in (t["box"][0], t["box"][2]):
+        k = round(t.cy / th)
+        for e in (t.box[0], t.box[2]):
             q = round(e / ABUT_PT)
             for j in (q - 1, q, q + 1):
                 for i in by_edge.get((k, j), ()):
                     r = odd[i]
-                    if i in taken or abs(t["cy"] - r["cy"]) > ABUT_PT or \
-                            min(abs(t["box"][0] - r["box"][2]), abs(t["box"][2] - r["box"][0])) > ABUT_PT:
+                    if i in taken or abs(t.cy - r.cy) > ABUT_PT or \
+                            min(abs(t.box[0] - r.box[2]), abs(t.box[2] - r.box[0])) > ABUT_PT:
                         continue
                     taken.add(i)
                     out.append(r)
@@ -617,7 +620,7 @@ def touching_groups(boxes: Sequence[_B], gap: Pt) -> list[list[_B]]:
         return [list(boxes)]
     sets = DisjointSets(len(boxes))
 
-    def near(a: _B, c: _B) -> bool:
+    def near(a: tuple[float, ...], c: tuple[float, ...]) -> bool:
         return c[0] - a[2] <= gap and a[0] - c[2] <= gap and c[1] - a[3] <= gap and a[1] - c[3] <= gap
 
     # (a grid of cells as large as the middle box: sized by the largest
@@ -643,6 +646,14 @@ def touching_groups(boxes: Sequence[_B], gap: Pt) -> list[list[_B]]:
                 k = first.setdefault((px, py), i)
                 if k != i:
                     sets.union(min(i, k), max(i, k))
+    # (and each box with the next one up and the next one along: a shape cut
+    # into thin slices is one group before any cell is looked at - pdf-stress's
+    # clip art of 100 000 slices, 35 million comparisons)
+    for side in (0, 1):
+        order = sorted(range(len(boxes)), key=lambda i: boxes[i][side])
+        for i, j in zip(order, order[1:]):
+            if near(boxes[i], boxes[j]) and sets.find(i) != sets.find(j):
+                sets.union(min(i, j), max(i, j))
     cells: dict[tuple[int, int], list[int]] = {}
     big: list[int] = []
     for i, b in enumerate(boxes):
@@ -661,10 +672,12 @@ def touching_groups(boxes: Sequence[_B], gap: Pt) -> list[list[_B]]:
         for i in members:
             by_set.setdefault(sets.find(i), []).append(i)
         groups = list(by_set.values())
+        # (sets whose own boxes lie apart have no pair that touch)
+        whole = [union_box(as_box(boxes[i][:4]) for i in g) for g in groups] if len(groups) > 1 else []
         for x in range(len(groups)):
             for y in range(x + 1, len(groups)):
                 gx, gy = groups[x], groups[y]
-                if sets.find(gx[0]) == sets.find(gy[0]):
+                if not near(whole[x], whole[y]) or sets.find(gx[0]) == sets.find(gy[0]):
                     continue
                 if any(near(boxes[i], boxes[j]) for i in gx for j in gy):
                     sets.union(min(gx[0], gy[0]), max(gx[0], gy[0]))
@@ -689,18 +702,18 @@ def _full_grid(block: list[RectPart], tw: float, th: float, coloured: bool = Fal
     # (places counted from its own corner: on the page's, a column's middles
     # may fall either side of a quarter tile's edge -
     # ICSE24_Extrapolation-007's readelf map)
-    x0, y0 = min(r["cx"] for r in block), min(r["cy"] for r in block)
-    places = {(float(round((r["cx"] - x0) / tw / _TILE_GRID)), float(round((r["cy"] - y0) / th / _TILE_GRID))) for r in block}
+    x0, y0 = min(r.cx for r in block), min(r.cy for r in block)
+    places = {(float(round((r.cx - x0) / tw / _TILE_GRID)), float(round((r.cy - y0) / th / _TILE_GRID))) for r in block}
     xs, ys = {q[0] for q in places}, {q[1] for q in places}
     if len(xs) < _GRID_SIDE_MIN or len(ys) < _GRID_SIDE_MIN or len(places) < _GRID_FILLED * len(xs) * len(ys) or \
             len(places) != len(block):
         return False
     if len(places) < len(xs) * len(ys) and not _staircase(places):
         return False
-    if not coloured and len({r["path"].fill_rgb for r in block}) < _TILE_COLOURS_MIN:
+    if not coloured and len({r.path.fill_rgb for r in block}) < _TILE_COLOURS_MIN:
         return False
-    cx = sorted({round(r["cx"], 2) for r in block})
-    cy = sorted({round(r["cy"], 2) for r in block})
+    cx = sorted({round(r.cx, 2) for r in block})
+    cy = sorted({round(r.cy, 2) for r in block})
     return len(cx) == len(xs) and len(cy) == len(ys) and \
         all(abs((b - a) - tw) <= _TILE_SAME * tw for a, b in zip(cx, cx[1:])) and \
         all(abs((b - a) - th) <= _TILE_SAME * th for a, b in zip(cy, cy[1:]))
@@ -754,11 +767,8 @@ def _upright_rects(p: Path) -> Sequence[RectPart]:
             continue
         if rects is None:
             rects = []
-        rects.append({"box": b, "sp": sp, "w": b[2] - b[0], "h": b[3] - b[1],
-                      "cx": (b[0] + b[2]) / 2, "cy": (b[1] + b[3]) / 2, "path": p,
-                      "filled": bool(p.fill) and p.fill_rgb is not None,
-                      "fill": p.fill_rgb if p.fill else None,
-                      "stroked": bool(p.stroke)})
+        rects.append(RectPart(b, sp, p, bool(p.fill) and p.fill_rgb is not None,
+                              p.fill_rgb if p.fill else None, bool(p.stroke)))
     return rects if rects is not None else _NO_RECTS
 
 
@@ -793,7 +803,21 @@ def filled_rects(page: Page) -> list[RectPart]:
     """The page's rectangles filled with a colour: bar candidates for the
     axis steps that read an axis from bars (bar_feet, bare_bars,
     legend_categories)."""
-    return [r for r in parts_of(page).rects if r["filled"] and r["path"].fill_rgb is not None]
+    return [r for r in parts_of(page).rects if r.filled and r.path.fill_rgb is not None]
+
+
+FLAT_PT = 1e-3          # a bar of no height, drawn there and back: level within 0.001 pt
+
+
+def flat_fills(page: Page, upright: bool = False) -> list[Box]:
+    """The filled paths of no height (`upright`: of no width): bars of value
+    0 (Stated Preference Methods Using R-189, pdf-stress seed 25's
+    44e5282113b8)."""
+    def flat(b: Box) -> bool:
+        w, h = b[2] - b[0], b[3] - b[1]
+        return (w <= FLAT_PT < h) if upright else (h <= FLAT_PT < w)
+    return page.index.get(f"flat fills {upright}", page.drawn.paths, lambda: sorted(
+        b for p in page.drawn.paths if p.fill and len(p.subpaths) == 1 and not p.subpaths[0].segs.has_curves() and flat(b := path_bbox(p))))
 
 
 def filled_boxes(page: Page) -> list[Box]:
@@ -806,7 +830,7 @@ def _corners_box(r: RectPart) -> Box | None:
     """A rectangle's box from its drawn corners, to 0.01 pt (as axes reads
     them), at least 2 pt each way; None if its corners are not those of
     one upright box."""
-    pts = [r["sp"].start] + r["sp"].segs.ends()
+    pts = [r.sp.start] + r.sp.segs.ends()
     xs = sorted({round(q[0], 2) for q in pts})
     ys = sorted({round(q[1], 2) for q in pts})
     if len(xs) != 2 or len(ys) != 2:

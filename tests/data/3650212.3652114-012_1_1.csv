@@ -3,7 +3,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
 1,1,bar,OPAL,0,0,0-CFA,teal,#176d9c,0.0
 1,1,bar,WALA,0,0,0-CFA,darkgoldenrod,#c38720,0.0
 1,1,bar,Doop,0,0,0-CFA,chocolate,#ba611b,0.0
-1,1,bar,WALA,0,99.0631315,CHA,darkgoldenrod,#c38720,
-1,1,bar,OPAL,0,99.4373673,CHA,teal,#176d9c,
-1,1,bar,Soot,0,99.4373673,CHA,seagreen,#158a6a,
-1,1,bar,WALA,0,99.9993605,RTA,darkgoldenrod,#c38720,
+1,1,bar,WALA,0,99.1,CHA,darkgoldenrod,#c38720,99.1
+1,1,bar,OPAL,0,99.4,CHA,teal,#176d9c,99.4
+1,1,bar,Soot,0,99.4,CHA,seagreen,#158a6a,99.4
+1,1,bar,WALA,0,100,RTA,darkgoldenrod,#c38720,100.0

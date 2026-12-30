@@ -87,12 +87,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
 * A text of marker characters only ("\u25cf" and the other dingbat
   marker characters) is never a legend label (Seongmin-PhD-044's outliers
   drawn as glyphs).
-* A graph with no legend keys of its own takes series names from the
-  colour swatches of the page's other graphs, when the colour names one
-  series on the whole page (Seongmin-PhD-044's time panels) and the graph
-  shares two or more of those colours (Memory_systems_cacheDRAMdisk-051's
-  GCC chart shares five; the PERL chart's one light grey, that of "CPU
-  Execution", is no shared legend).
+* A graph with no legend keys of its own is named by the legend that serves
+  it (below, "Legends as wholes"): Seongmin-PhD-044's time panels, not
+  Memory_systems_cacheDRAMdisk-051's PERL chart, whose one light grey is
+  that of "CPU Execution" in the charts beside it.
 * A swatch drawn as an outline only, among filled swatches of its size, is
   white: the legend box shows through (Memory_systems_cacheDRAMdisk-051's
   "System Overhead + DRAM").
@@ -335,16 +333,6 @@ own shape (each naming one series), a point whose colour matches no key
 takes the name of the key with its shape and fill (charts that colour
 their points along a colour bar, by year say, keep only the shapes).
 
-Near colours: as a last resort, a point whose colour is close to, but not
-exactly, that of one colour swatch of its graph's legend takes the
-swatch's name: within 0.15 in every channel, and the nearest swatch at
-least twice as near as any swatch with another name.  The 1949 network of
-2204.07073-010 draws its nodes in #c90204 and #1740dc while the legend
-shows #c01025 (Physical) and #143dfa (Cognitive).  A graph whose swatches
-are themselves within 0.3 of each other gets no near matches: those
-swatches sample a continuous colour scale (symbols-on-axes, #ff0500,
-#ff0e00, ...), and its markers belong to no single key.
-
 **Series named by callouts** (Employee_Retention_and_Turnover-239: "RJP
 Nurses" and "Control Nurses" in frames, an arrow from each to its
 curve): in a graph with no legend keys whose series no description at
@@ -364,12 +352,28 @@ no single point.
   Extrapolation-009's red key's lowest point, on the edge between two
   keys, had the next key's label, and the red named nothing.
 
-* A legend key outside every graph belongs to the nearest graph measured
-  with its tick labels (`namer._nearest_graph`): an Excel legend under a
-  chart's slanted labels stands nearer the chart below
-  (electronics-11-03827-016). A key inside two plots belongs to
-  the smaller, an inset (evolution-debian-linux-software-net-005: the
-  inset's Bo, Etch and Stretch keys had named the main plot's circles).
+* **Which graph a legend belongs to is decided once** (`legend/homes.py`,
+  `LegendHomes`), for the legend as a whole, and every rule that names a
+  series asks there. It is the smallest plot that holds all of the legend,
+  names too (a main plot's legend over its inset runs past the inset:
+  stress-inset-legend-over); else the graph most of its symbols stand in or
+  next to; else, of those with as many, the one that draws most of its
+  markers (2411.16433v1-211), or the one nearest to its middle (a legend over
+  a row of panels: ipdps25-1-010). A legend found with patches at one graph
+  and markers at another is two, side by side (2612.26678v1-019). All of a
+  legend's symbols are written with that one graph.
+
+  A symbol outside every plot is next to the nearest graph measured with its
+  tick labels (an Excel legend under a chart's slanted labels stands nearer
+  the chart below: electronics-11-03827-016), unless it touches a plot, and
+  never next to one beyond a caption. One inside two plots is in the smaller
+  (evolution-debian-linux-software-net-005).
+
+  `LegendHomes.reach` says how surely a legend names another graph's series:
+  0 it stands in it, 1 it is that graph's, outside every plot, 2 the same of a
+  panel of its size, 3 in a panel of its size, 4 not at all. Panels of a size
+  are within 10% each way. A graph with a figure number takes no name from
+  beyond a caption, unless both are of one figure.
 
 * A number with a unit ("45nm") may name a series: kept as a legend name
   when three keys of different looks or more are named so (Fuchs_PhD-062).
@@ -404,6 +408,112 @@ Markers alike in shape and colour whose legend keys differ only by the line
 through them, solid or dashed, are named by the line drawn before them, a
 corner of it at the marker (`naming/line_styles.py`, NameRecall22ICPC-006).
 
+**Legends as wholes** (`charts/legend_blocks.py`, `legend/blocks.py`, 2026-12-28, the user's
+definition): a sequence of symbols, no two alike, a short text near each,
+every text at the same place beside its symbol. A symbol is a marker, a
+patch, a line sample, or a line with a marker on its middle or the same one
+at both ends. `find_blocks` looks for columns and rows of two entries or more
+on the whole page: one distance and one height over the text (0.9 pt, 0.35
+of its size), texts beginning, ending or centred in one line (three in four,
+ITRS_2011ExecSum-031), patches of one size and samples of one length. A
+symbol midway between two lines of text has a name of two lines
+(s10664-022-10192-9-033, Fuchs_PhD-046). Where a name has several symbols
+beside it, its own is of the kind most names have, that tells them apart and
+is of the common size (ICSE24_Extrapolation-007's boxes with a median across;
+plus-symbols-log-axes' crosses of the data); a symbol takes its nearest name.
+Numbers are names only three or more, rising or falling at even steps. A symbol or name seen before starts the next
+legend. Not taken: the axes' labels, names with no letter outside a frame,
+symbols among lines of prose, a symbol in a plot whose text is outside it.
+A marker on the very middle of a sample is its own,
+whatever point of the data is level with it (stress-octave-legend-wide).
+
+**A legend under each column** (`_parted`; the user, 2026-12-30): in a row of
+entries a gap over six text sizes and twice the widest gap before it (after
+a lone entry, twice the gap to come), with two entries or more after it,
+starts another legend: interaction-structure-constrains-emergence-conventions-004
+has 2 to 6 under Experiment 1, three names under Experiment 2 and four under
+Experiment 3, "6 thin" in two of them. The white ground ggplot2 paints under
+a sample is no sample. Entries left over are looked for by their row and
+column, not each against each (2610.03095v1-019: 3800 printed cells).
+
+It is used three times. *Before the axes are looked for*
+(`charts/early_legends.py`), with no graph known yet, on the small shapes just
+before short texts. Only legends sure to be so count: every name follows its
+symbol (a name before a bar or a cell is a category's: rationality-handbook-
+244), is a word, no number (ICSE24_Extrapolation-007's scale beside its
+boxes), and is not after the last cell of a row of touching cells
+(3030207.3030221-007); two entries alone are of one kind, and in a column if
+they are markers (2607.05188v1-008's two titles, a point before each). Their
+words (`page.text_facts.legend_words`) leave the list the axes take their
+category names from, and are no titles (`text/titles.py`), no descriptions of
+axes (`stages/report.axis_names`) and none under a lattice's panels. A page
+with more than 20 000 shapes just before its texts is left to the later steps.
+*When lines are read* (`charts/expected_lines.py`), after
+the chart steps, for the entries that are a line alone: a line drawn as the
+sample is (one colour, one width within 0.05 pt, one dash pattern) and not
+written yet is a series of that name. It is level or upright, dashed and 8%
+of the plot long or more, or solid across nine tenths of it, in colour or
+the only straight line in the plot drawn so (Energy-Efficient_GPU_AllocFreqMan-
+008's black "default"; axes and grids have a width of their own), fewer than
+four one way (more are grid lines), off the plot's edge; or a curve or
+slanted line over three tenths of the plot that joins no markers. The graph
+shows half of the legend's entries or more, two at least, these lines among
+them. A legend in a graph is that graph's alone, not its insets' (log-inset:
+"Unoptimized f4" is drawn like "Model (Optimized Parameters)"); one in no
+graph is for every graph that shows its entries (2607.05188v1-008's four
+panels). Several lines may have one name (log-inset's sixteen model curves), and one
+entry several samples, each looked for (1707.08356v2-018's "Analytic
+predictions", solid red over dashed blue).
+*When series are named* the legends are looked for again, every mark now
+known: a line whose entry is in none any more is taken back.
+
+It works beside the search key by key, which says what each symbol is:
+- `settle`: where half of a legend's entries or more are keys named alike,
+  a mark beside a name that is not its entry's symbol is a data point, not
+  a key (pdf-stress 52a2d44c64c8); a symbol drawn two or three times in
+  every entry is one key, written once (0609184v2-002, 1707.08356v2-018).
+  The ends of a box drawn as a key stay with it (Seongmin-PhD-044).
+- `name_from_blocks`, the second look: each series of a graph, named or not,
+  is compared with the entries of the legend that serves the graph - one in
+  it; else its own, in no graph; else that of a panel of its size; never one
+  beyond a figure's caption (`LegendHomes.reach`). It takes the name of the one entry drawn like it: a
+  marker's shape, fill and outline; a line's colour and dashes, or a colour
+  within 0.13 (greys: exactly) with the next three times as far (2204.07073-010's reds), or its dashes alone where
+  the samples are all of one colour no line has (2607.13438v1-007); a bar or
+  box by its patch, a box also by a line's or marker's colour (2610.13809v1-
+  010), or by its hatching where only that tells the entries apart
+  (2512.09742v1-059); entries of one colour by the ring round them
+  (1-s2.0-S2001037021003627-main page 4: "Optical", "Magneto-Optical"). A line
+  or a band in the very colour, no grey, of the marker of one entry alone is
+  that entry's: its fit (2505.12925v1-009). The graph shows half of the entries or more, two at least, and either
+  one has its name already or they are four in five of the unnamed marks. A
+  name from elsewhere gives way to it: another entry's (2610.13708v1-010), a
+  legend's twice as far away or more, or any where the legend is in the graph
+  and has just its series (2610.25546v1-003, named by tick labels). Not where
+  marks alike have two names already, nor for a part of the name it has.
+
+Rows and columns next to one another, their texts as far from their symbols,
+are one legend, and so is an entry left over in line with one. An entry's name
+goes on through the words and scripts after it, past a hole of up to 1.6 sizes
+where several names begin alike (2610.25798v1-013: a letter with no text). 
+Columns are joined too where the middles of their symbols are as far from
+their names (2610.12616v1-045: markers, and lines). A
+legend with the entries of one that serves a graph - an inset's over the
+plot's - gives keys too, and a key read with another entry's name takes its
+own (stress-inset-legend-over, stress-inset-legend-over-scales). A bar drawn in one path with a
+key is none (pgfplots' keys of two little bars: stress-pgf-bar-keys). A
+column that goes on at its own step with a look used before, under another
+name, names nothing (2407.03385v3 page 2: ten colours for 22 processors).
+
+A legend in one column with a part for shapes (two or more keys of one grey,
+no two alike in outline) and a part for colours (two or more keys of one
+shape), each under a heading, names every point twice (`legend/two_parts.py`,
+the user's 2411.16433v1-211): the name in each part has a column headed by
+the part's heading, and `series` is "colour, shape". Four points in five of a
+graph must have a shape and a colour of the legend's. Polygons are told apart
+by their corners' places in their box (a filled plus, a filled cross and a
+pentagon). The marks beside the headings are no keys.
+
 A legend may name its keys by ranges ("≤ 1", "> 1"); a key like them just
 before a number alone is then named by it ("0"). A number between a key and
 the next legend's heading is the key's name (`legend/keys._past_a_number`,
@@ -418,11 +528,10 @@ their colour, where such boxes stand in a pile, of one size, each of another
 colour and name, and hold every area's or bar's colour
 (`naming/boxed_names.py`, JSS2023_microservice_evolution-011).
 
-A legend in a frame of its own, one name a row, has for keys the column of
-marks of one size level with its names, before them or after them, whatever
-points of the data lie behind the frame (`legend/repeated.framed_legends`,
-pdf-stress seed 23). Names that are whole numbers, set flush right in such a
-frame with a key after each, are names (`flush_right_legend`). A single plot
+A column of three symbols or more, all alike, is a legend in a frame of its
+own (pdf-stress seed 23, stress-gnuplot-point-by-key): it says which marks are
+keys, but names no series. Of two marks beside a name, the one level with it
+is its key. A single plot
 with two names in its top right corner, a key after each, takes those keys
 rather than a point before one name (`legend/page._take_corner_keys`).
 
@@ -445,9 +554,37 @@ column in the same plot, is a point with its label, no key
 (`page._drop_labelled_points`, 2507.19457v2-030). A rectangle running out of its
 clipping window is no legend's frame.
 
-**A row's one legend** (`namer._row_names`): a panel with no keys, of the
-size of the one panel with keys in its row, all it draws (two series or
-more) drawn there too, takes the names by shape and colour (2101.10789-010:
-linear at the left, log at the right). **A lone patch** in line with a line
+**A lone patch** in line with a line
 sample of its own width, in the colour of the bars, is a key without a frame
 round it (`swatches._SAMPLE_NEAR`).
+
+**The legend as a check.** `--debug` compares what is written with the legend
+that serves each graph (`output/legend_check.py`): "legend check: graph 5:
+legend of 2: "Optional residency off" has no data", or "3 darkgray cross like
+no entry". A name in any part of the page's legends is one of them, and a graph
+with a legend of its own is not compared with its neighbour's. What acts on the
+two kinds of mismatch are the rules above: an entry with no data that is a line
+alone is looked for (`charts/expected_lines.py`), and marks like no entry are
+matched by ring, or by colour alone where that is safe
+(`legend/blocks._entry_of`). The rest is left: outliers, medians and reference
+lines are seldom in legends, a panel may lack a series the figure has, and one
+line may hide another.
+
+**Shades of one colour** (`normalise.shades`, 2605.17119v1-008): where small
+rectangles of one size, level or in a column, are painted in one colour at
+two opacities or more, they are keys of different series: every shape
+filled in that colour takes the colour it shows on white.
+
+**Keys painted more than once** (`normalise.copies.keys_drawn_once`,
+Maj-Petr_PhD-154): ggplot2 paints a patch once for each layer, in the
+key's own box; one coat is kept.
+
+**Another figure's legend** (`LegendHomes.parted`, 2017-sqj-024): a graph
+takes no name by colour from a legend beyond a caption, unless both are of
+one figure.
+
+**No titles:** the words of a legend found before the axes
+(`charts/early_legends.py`); the lines of a paragraph with line
+numbers in the margin (`captions.in_paragraph`).  A title may stand on the
+middle of the plot and its labels together, as Excel sets it
+(`titles._on_chart_middle`).

@@ -470,7 +470,9 @@ def drop_highlight_boxes(symbols: list[Symbol]) -> list[Symbol]:
     """An open square or circle drawn round a smaller marker of another
     colour highlights that point (not a white disc painted just before it
     and filling most of it: that is its face); it is not a data point
-    itself."""
+    itself.  One drawn just after a disc that fills most of it is the
+    disc's edge, and leaves it its colour (1-s2.0-S2001037021003627-main
+    page 4: grey in a blue ring, "Magneto-Optical")."""
     # grid cell -> colour -> symbols: only markers of another colour count,
     # so thousands of stacked markers of one colour are never compared
     grid: dict[tuple[int, int], dict[RGB | None, list[Symbol]]] = {}
@@ -478,7 +480,7 @@ def drop_highlight_boxes(symbols: list[Symbol]) -> list[Symbol]:
         if t.size > 0:
             cell = grid.setdefault((int(t.cx // _HIGHLIGHT_CELL_PT), int(t.cy // _HIGHLIGHT_CELL_PT)), {})
             cell.setdefault(t.rgb, []).append(t)
-    def highlights(s: Symbol) -> bool:
+    def highlights(s: Symbol) -> Symbol | None:
         gx, gy = int(s.cx // _HIGHLIGHT_CELL_PT), int(s.cy // _HIGHLIGHT_CELL_PT)
         r = int(_HIGHLIGHT_CENTRE_SIZES * s.size // _HIGHLIGHT_CELL_PT) + 1
         own, lim, cut = s.rgb, _HIGHLIGHT_INNER_MAX_SIZES * s.size, _HIGHLIGHT_CENTRE_SIZES * s.size
@@ -501,8 +503,8 @@ def drop_highlight_boxes(symbols: list[Symbol]) -> list[Symbol]:
                             continue
                         if t.size < lim and \
                                 math.hypot(t.cx - s.cx, t.cy - s.cy) < cut:
-                            return True
-        return False
+                            return t
+        return None
 
     # highlight boxes are a style of their own, each around a point; open
     # markers of a series that only sometimes surround another marker
@@ -515,17 +517,23 @@ def drop_highlight_boxes(symbols: list[Symbol]) -> list[Symbol]:
     hits: collections.Counter[tuple[str, RGB | None, float]]
     total, hits = collections.Counter(), collections.Counter()
     hl = set()
-    memo = {}                     # stacked copies of a marker share one answer
+    memo: dict[tuple[RGB | None, float, float, float], Symbol | None] = {}                     # stacked copies of a marker share one answer
     for s in cand:
         total[style(s)] += 1
         k = (s.rgb, s.cx, s.cy, s.size)
         if k not in memo:
             memo[k] = highlights(s)
-        if memo[k]:
+        if memo[k] is not None:
             hl.add(id(s))
             hits[style(s)] += 1
-    return [s for s in symbols
-            if not (id(s) in hl and hits[style(s)] == total[style(s)])]
+    out: list[Symbol] = []
+    for s in symbols:
+        if not (id(s) in hl and hits[style(s)] == total[style(s)]):
+            out.append(s)
+        elif (disc := memo[s.rgb, s.cx, s.cy, s.size]) is not None and disc.filled and disc.shape == s.shape and disc.outline_rgb is None and \
+                0 < s.idx - disc.idx <= 2 and disc.size >= _FACE_FILL * s.size:
+            disc.outline_rgb = s.rgb
+    return out
 
 
 FRAME_MIN_PT = 10    # a callout's frame: a stroked closed upright rectangle 10 pt across or more

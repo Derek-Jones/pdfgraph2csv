@@ -61,8 +61,8 @@ def legend_named_lines(a: Assembly, c: Chart, marks: list[Symbol]) -> bool:
     every = [ln for ln in a.line_series(g) if not in_band(ln, c.bands)]
     if not every:
         return False
-    by_colour = _marks_by_colour(marks)
-    own = [ln for ln in _unmarked_lines(every, marks, by_colour, g["rect"]) if not _markers_hidden(ln, marks, g["rect"], page=a.page)]
+    by_colour = marks_by_colour(marks)
+    own = [ln for ln in unmarked_lines(every, marks, by_colour, g["rect"]) if not _markers_hidden(ln, marks, g["rect"], page=a.page)]
     # (no sign alone is a name, and a sample with a marker on it is a marker
     # series': Rescaling_reliability_bounds_new_opprof-002's "1/eT", whose
     # line took the "<" of an equation beside the legend)
@@ -90,7 +90,7 @@ def legend_named_lines(a: Assembly, c: Chart, marks: list[Symbol]) -> bool:
     # vertices, polygons and triangles by the middles of their boxes:
     # ipdps25-1-010)
     if keyed & set(named.values()):
-        inked = _marks_by_colour([sy for sy in a.symbols if sy.shape not in ("line", "tick", "rectangle") and sy.size > 0])
+        inked = marks_by_colour([sy for sy in a.symbols if sy.shape not in ("line", "tick", "rectangle") and sy.size > 0])
         named = {i: n for i, n in named.items() if n not in keyed or not any(
             _runs_through({**own[i], "rgb": q}, inked, near=_OWN_INK_OFF) for q in inked if _one_ink(q, own[i]["rgb"]))}
     # (nor a dashed line in the colour of the markers its name's sample
@@ -171,7 +171,7 @@ def _runs_through(ln: LineSeries, by_colour: _MarksByColour, near: Pt = 0.5) -> 
     size of one: the line drawn through its markers, its vertices a
     little off their middles (Rescaling_reliability_bounds_new_opprof-
     002's lambda = 0.01, open squares) - not a line of its own.
-    `by_colour`: _marks_by_colour; `near`: the share of a marker's size."""
+    `by_colour`: marks_by_colour; `near`: the share of a marker's size."""
     got = by_colour.get(ln["rgb"])
     pts = ln["points"]
     if got is None or got[0] < _THROUGH_SHARE * len(pts):
@@ -202,7 +202,7 @@ def _one_ink(a: RGB | None, b: RGB | None) -> bool:
 _MarksByColour = dict[Optional[RGB], tuple[int, float, PointGrid[Symbol]]]
 
 
-def _unmarked_lines(lines: list[LineSeries], marks: list[Symbol], by_colour: _MarksByColour,
+def unmarked_lines(lines: list[LineSeries], marks: list[Symbol], by_colour: _MarksByColour,
                     rect: Box) -> list[LineSeries]:
     """The lines that join no markers, run through none of their colour and
     are no flat ring."""
@@ -224,12 +224,12 @@ def _markers_hidden(ln: LineSeries, marks: list[Symbol], rect: Box, *, page: Pag
     none)?"""
     tol = max(_JOIN_PT, PRODUCER.tolerance_pt)
     def white() -> list[RectPart]:
-        return [r for r in filled_rects(page) if r["fill"] is not None and min(r["fill"]) >= _COVER_WHITE]
+        return [r for r in filled_rects(page) if r.fill is not None and min(r.fill) >= _COVER_WHITE]
     for r in page.index.get("white covers", parts_of(page).rects, white):
-        b = r["box"]
-        if r["path"].idx <= ln["idx"] or not encloses(rect, b):
+        b = r.box
+        if r.path.idx <= ln["idx"] or not encloses(rect, b):
             continue
-        keys = [m for m in marks if m.idx > r["path"].idx and b[0] < m.cx < b[2] and b[1] < m.cy < b[3]]
+        keys = [m for m in marks if m.idx > r.path.idx and b[0] < m.cx < b[2] and b[1] < m.cy < b[3]]
         if len(keys) < _HIDDEN_KEYS_MIN or not any(m.rgb == ln["rgb"] for m in keys):
             continue
         if all(b[0] <= x <= b[2] and b[1] <= y <= b[3] or
@@ -242,7 +242,7 @@ def _markers_hidden(ln: LineSeries, marks: list[Symbol], rect: Box, *, page: Pag
 _COVER_WHITE = 0.97      # (white: every channel 0.97 or more)
 
 
-def _marks_by_colour(marks: list[Symbol]) -> _MarksByColour:
+def marks_by_colour(marks: list[Symbol]) -> _MarksByColour:
     """The markers of each colour: (how many, half the largest one's size,
     their middles in a grid of 1 pt) - made once for _runs_through."""
     out: _MarksByColour = {}
@@ -306,7 +306,7 @@ def text_tagged_lines(a: Assembly, c: Chart, marks: list[Symbol]) -> bool:
     every = [ln for ln in two_corner_lines(g, a.paths) if not in_band(ln, c.bands)]
     if not every:
         return False
-    own = _unmarked_lines(every, marks, _marks_by_colour(marks), g["rect"])
+    own = unmarked_lines(every, marks, marks_by_colour(marks), g["rect"])
     if not own:
         return False
     x0, y0, x1, y1 = g["rect"]
@@ -331,6 +331,10 @@ def text_tagged_lines(a: Assembly, c: Chart, marks: list[Symbol]) -> bool:
         # marker - Korotayev_Doomsday_preprint-005's "Abbevillian",
         # 2609.00744v2-025's "rent per step")
         if any(math.dist(q, (m.cx, m.cy)) - m.size / 2 <= d_line for m in marks):
+            continue
+        # (nor one in the ink of a marker and not the line's: 2023-78840-
+        # 001-010's red "(1/3,1/3)" by its red point)
+        if t.rgb is not None and any(_one_ink(m.rgb, t.rgb) for m in marks) and not _one_ink(own[best]["rgb"], t.rgb):
             continue
         if d_line <= _TAG_EMS * size and \
                 min(math.dist(q, pts[0]), math.dist(q, pts[-1])) > _TAG_END_EMS * size and best not in tagged:

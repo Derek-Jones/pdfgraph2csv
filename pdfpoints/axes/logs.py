@@ -15,12 +15,14 @@ from ..model import (
     Axis,
     Line,
     LogMap,
+    Path,
     ScaleTicks,
     Text,
     axis_copy,
     is_nominal,
     text_of,
 )
+from ..parts import upright_rect
 from ..scales import fit_axis, fit_log
 from .group_tools import LINE_TOL_FRAC, TICK_SAME_PT, axes_on
 from .log_patterns import POWER_LABEL, log_by_tick_pattern
@@ -37,7 +39,7 @@ def detect_log_axes(s: AxisSearch) -> None:
     hs_open, vs_open, numeric = s.hs_open, s.vs_open, s.numeric
     axes += _one_label_log_axes(axes, numeric, hs_open, vs_open, debug, page=page)
     _minor_row_logs(axes, page)
-    _two_label_log_axes(axes, debug)
+    _two_label_log_axes(axes, s.paths, debug)
     _zero_on_log_axes(axes, hs_open, vs_open, debug)
 
 
@@ -62,11 +64,37 @@ def _minor_row_logs(axes: list[Axis], page: Page) -> None:
             a["map"] = m
 
 
+_BARS_RATIO_MIN = 10      # labels ten times apart or more (Maj-Petr_PhD-084: 10 and 1000)
+_BARS_MIN = 5             # five bars or more on one level (31)
+_BARS_LEVEL_PT = 0.1      # within 0.1 pt (0.0)
+_BARS_BELOW_STEP = 0.25   # a quarter of the labels' spacing below 0 or more (0.49)
+
+
+def _bars_below_zero(a: Axis, c0: float, c1: float, c2: float, paths: Sequence[Path]) -> bool:
+    """Do bars along axis `a` stand on one level that its linear scale, 0
+    at c0, puts below zero, none reaching down from it?  Bars stand on 0,
+    or on the least value of a log scale (Maj-Petr_PhD-084: a histogram of
+    log counts, its y axis labelled 10 and 1000, its bars from 1)."""
+    k = 0 if a["orient"] == "x" else 1
+    up = 1.0 if c2 > c1 else -1.0
+    ends: dict[int, int] = {}
+    for p in paths:
+        if not p.fill or len(p.subpaths) != 1 or (b := upright_rect(p.subpaths[0])) is None:
+            continue
+        lo, hi = (b[k], b[k + 2]) if up > 0 else (b[k + 2], b[k])
+        # (within the plot, and not all of its height: a panel's background)
+        if not (a["lo"] + _BARS_LEVEL_PT < min(lo, hi) and max(lo, hi) <= a["hi"] + _BARS_LEVEL_PT and
+                (c0 - lo) * up >= _BARS_BELOW_STEP * abs(c2 - c1)):
+            continue
+        ends[round(lo / _BARS_LEVEL_PT)] = ends.get(round(lo / _BARS_LEVEL_PT), 0) + 1
+    return len(ends) == 1 and max(ends.values()) >= _BARS_MIN
+
+
 _LOG_MIN = 3            # a two-label log axis: 3 values or more
 _LOG_REACH_STEP = 0.25  # a label's reach: a quarter step
 
 
-def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
+def _two_label_log_axes(axes: list[Axis], paths: Sequence[Path], debug: bool = False) -> None:
     """An axis of two ticks, labelled v and 2v or v and 10^k v (both
     positive; more ticks mean labels left unread: jordan-teh-026), whose line runs on past where 0 would stand on a linear
     scale, by a label spacing or more, with no label there: a log scale
@@ -77,7 +105,8 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
     through the same two ticks.  Only on a page with another log axis
     whose labels step by the same ratio (histogram's small panels label
     2.5 and 5 on linear axes) - or when both labels are written as powers
-    of ten ("10^2", "10^4"), which needs neither."""
+    of ten ("10^2", "10^4"), which needs neither, or when bars stand on
+    a level that the linear scale puts below zero (_bars_below_zero)."""
     ratios = set()
     for a in axes:
         m = a["map"]
@@ -105,9 +134,10 @@ def _two_label_log_axes(axes: list[Axis], debug: bool = False) -> None:
         # axis by themselves: 2305.15675v1-015's log-log histogram, alone
         # on its page)
         powers = all(POWER_LABEL.match(text_of(tx).strip()) for _, tx in labs)
-        if not powers and not any(abs(ratio - r) <= 1e-9 * r for r in ratios):
-            continue
         c0 = -m["b"] / m["a"]                 # where 0 would stand
+        if not powers and not any(abs(ratio - r) <= 1e-9 * r for r in ratios) and \
+                not (ratio >= _BARS_RATIO_MIN and _bars_below_zero(a, c0, c1, c2, paths)):
+            continue
         step = abs(c2 - c1)
         # the line runs on below the smaller label, unlabelled, past where 0
         # would stand and by a quarter step at least (ratio 100:

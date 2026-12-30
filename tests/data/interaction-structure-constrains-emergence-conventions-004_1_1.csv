@@ -48,11 +48,11 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"3,Experiment 1",0,0.9999311,0.8407715,violet,#ff7df0
 1,1,band-upper,"4,Experiment 1",0,0.9999311,0.87887231,mediumorchid,#d24aff
 1,1,band-lower,"4,Experiment 1",0,0.9999311,0.83856915,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,0.9999311,0.8418244,mediumslateblue,#6940ff
-1,1,line,Experiment 1,0,0.9999311,0.85103644,blueviolet,#a12eff
-1,1,line,Experiment 1,0,0.9999311,0.85982269,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,0.9999311,0.8681337,violet,#ff7df0
-1,1,line,Experiment 1,0,0.9999311,0.87604363,pink,#ffbdd4
+1,1,line,"6,Experiment 1",0,0.9999311,0.8418244,mediumslateblue,#6940ff
+1,1,line,"5,Experiment 1",0,0.9999311,0.85103644,blueviolet,#a12eff
+1,1,line,"4,Experiment 1",0,0.9999311,0.85982269,mediumorchid,#d24aff
+1,1,line,"3,Experiment 1",0,0.9999311,0.8681337,violet,#ff7df0
+1,1,line,"2,Experiment 1",0,0.9999311,0.87604363,pink,#ffbdd4
 1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.91665996,mediumorchid,#d24aff
 1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.88889709,mediumorchid,#d24aff
 1,1,filled-circle,"4,Experiment 1",0,1.0000758,0.8333266,mediumorchid,#d24aff
@@ -181,11 +181,11 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"3,Experiment 1",0,2.0001243,0.88630583,violet,#ff7df0
 1,1,band-upper,"4,Experiment 1",0,2.0001243,0.91081267,mediumorchid,#d24aff
 1,1,band-lower,"4,Experiment 1",0,2.0001243,0.88119946,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,2.0001243,0.87777153,mediumslateblue,#6940ff
-1,1,line,Experiment 1,0,2.0001243,0.887584,blueviolet,#a12eff
-1,1,line,Experiment 1,0,2.0001243,0.89671951,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,2.0001243,0.90520711,violet,#ff7df0
-1,1,line,Experiment 1,0,2.0001243,0.91304249,pink,#ffbdd4
+1,1,line,"6,Experiment 1",0,2.0001243,0.87777153,mediumslateblue,#6940ff
+1,1,line,"5,Experiment 1",0,2.0001243,0.887584,blueviolet,#a12eff
+1,1,line,"4,Experiment 1",0,2.0001243,0.89671951,mediumorchid,#d24aff
+1,1,line,"3,Experiment 1",0,2.0001243,0.90520711,violet,#ff7df0
+1,1,line,"2,Experiment 1",0,2.0001243,0.91304249,pink,#ffbdd4
 1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.87500407,blueviolet,#a12eff
 1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.97916597,blueviolet,#a12eff
 1,1,filled-circle,"5,Experiment 1",0,2.0800883,0.95833744,blueviolet,#a12eff
@@ -285,11 +285,11 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"3,Experiment 1",0,2.9999906,0.91857583,violet,#ff7df0
 1,1,band-upper,"4,Experiment 1",0,2.9999906,0.93524573,mediumorchid,#d24aff
 1,1,band-lower,"4,Experiment 1",0,2.9999906,0.91324185,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,2.9999906,0.90645859,mediumslateblue,#6940ff
-1,1,line,Experiment 1,0,2.9999906,0.91607092,blueviolet,#a12eff
-1,1,line,Experiment 1,0,2.9999906,0.9247826,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,2.9999906,0.93264231,violet,#ff7df0
-1,1,line,Experiment 1,0,2.9999906,0.93975167,pink,#ffbdd4
+1,1,line,"6,Experiment 1",0,2.9999906,0.90645859,mediumslateblue,#6940ff
+1,1,line,"5,Experiment 1",0,2.9999906,0.91607092,blueviolet,#a12eff
+1,1,line,"4,Experiment 1",0,2.9999906,0.9247826,mediumorchid,#d24aff
+1,1,line,"3,Experiment 1",0,2.9999906,0.93264231,violet,#ff7df0
+1,1,line,"2,Experiment 1",0,2.9999906,0.93975167,pink,#ffbdd4
 1,1,filled-circle,"5,Experiment 1",0,3.079978,0.89583261,blueviolet,#a12eff
 1,1,filled-circle,"5,Experiment 1",0,3.079978,0.99999333,blueviolet,#a12eff
 1,1,filled-circle,"5,Experiment 1",0,3.079978,0.95833744,blueviolet,#a12eff
@@ -368,11 +368,11 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"3,Experiment 1",0,3.9999036,0.94147839,violet,#ff7df0
 1,1,band-upper,"4,Experiment 1",0,3.9999036,0.95379617,mediumorchid,#d24aff
 1,1,band-lower,"4,Experiment 1",0,3.9999036,0.93662318,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,3.9999036,0.92893732,mediumslateblue,#6940ff
-1,1,line,Experiment 1,0,3.9999036,0.93782364,blueviolet,#a12eff
-1,1,line,Experiment 1,0,3.9999036,0.94566019,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,3.9999036,0.9525702,violet,#ff7df0
-1,1,line,Experiment 1,0,3.9999036,0.95862784,pink,#ffbdd4
+1,1,line,"6,Experiment 1",0,3.9999036,0.92893732,mediumslateblue,#6940ff
+1,1,line,"5,Experiment 1",0,3.9999036,0.93782364,blueviolet,#a12eff
+1,1,line,"4,Experiment 1",0,3.9999036,0.94566019,mediumorchid,#d24aff
+1,1,line,"3,Experiment 1",0,3.9999036,0.9525702,violet,#ff7df0
+1,1,line,"2,Experiment 1",0,3.9999036,0.95862784,pink,#ffbdd4
 1,1,filled-circle,"4,Experiment 1",0,4.000044,0.9722305,mediumorchid,#d24aff
 1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.99999333,mediumorchid,#d24aff
 1,1,filled-circle,"4,Experiment 1",0,4.0000437,0.99999333,mediumorchid,#d24aff
@@ -486,11 +486,11 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"3,Experiment 1",0,5.0000968,0.95774878,violet,#ff7df0
 1,1,band-upper,"4,Experiment 1",0,5.0000968,0.96741369,mediumorchid,#d24aff
 1,1,band-lower,"4,Experiment 1",0,5.0000968,0.9537687,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,5.0000968,0.94636147,mediumslateblue,#6940ff
-1,1,line,Experiment 1,0,5.0000968,0.95421961,blueviolet,#a12eff
-1,1,line,Experiment 1,0,5.0000968,0.96100443,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,5.0000968,0.96678815,violet,#ff7df0
-1,1,line,Experiment 1,0,5.0000968,0.97176659,pink,#ffbdd4
+1,1,line,"6,Experiment 1",0,5.0000968,0.94636147,mediumslateblue,#6940ff
+1,1,line,"5,Experiment 1",0,5.0000968,0.95421961,blueviolet,#a12eff
+1,1,line,"4,Experiment 1",0,5.0000968,0.96100443,mediumorchid,#d24aff
+1,1,line,"3,Experiment 1",0,5.0000968,0.96678815,violet,#ff7df0
+1,1,line,"2,Experiment 1",0,5.0000968,0.97176659,pink,#ffbdd4
 1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.87500407,blueviolet,#a12eff
 1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.99999333,blueviolet,#a12eff
 1,1,filled-circle,"5,Experiment 1",0,5.0800515,0.99999333,blueviolet,#a12eff
@@ -563,11 +563,11 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"3,Experiment 1",0,5.9999631,0.96946692,violet,#ff7df0
 1,1,band-upper,"4,Experiment 1",0,5.9999631,0.97722459,mediumorchid,#d24aff
 1,1,band-lower,"4,Experiment 1",0,5.9999631,0.9662874,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,5.9999631,0.95967682,mediumslateblue,#6940ff
-1,1,line,Experiment 1,0,5.9999631,0.96645968,blueviolet,#a12eff
-1,1,line,Experiment 1,0,5.9999631,0.97214569,mediumorchid,#d24aff
-1,1,line,Experiment 1,0,5.9999631,0.97687375,violet,#ff7df0
-1,1,line,Experiment 1,0,5.9999631,0.98080439,pink,#ffbdd4
+1,1,line,"6,Experiment 1",0,5.9999631,0.95967682,mediumslateblue,#6940ff
+1,1,line,"5,Experiment 1",0,5.9999631,0.96645968,blueviolet,#a12eff
+1,1,line,"4,Experiment 1",0,5.9999631,0.97214569,mediumorchid,#d24aff
+1,1,line,"3,Experiment 1",0,5.9999631,0.97687375,violet,#ff7df0
+1,1,line,"2,Experiment 1",0,5.9999631,0.98080439,pink,#ffbdd4
 1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.99999333,mediumorchid,#d24aff
 1,1,filled-circle,"4,Experiment 1",0,5.9999771,0.88889709,mediumorchid,#d24aff
 1,1,filled-circle,"4,Experiment 1",0,5.999977,0.9722305,mediumorchid,#d24aff
@@ -638,9 +638,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"6 thin,Experiment 2",0,0.9999457,0.6537032,darkgoldenrod,#d47e04
 1,1,band-upper,"6 same describer,Experiment 2",0,0.9999457,0.89924876,deepskyblue,#00a2ff
 1,1,band-lower,"6 same describer,Experiment 2",0,0.9999457,0.80189719,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,0.9999457,0.855542,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,0.9999457,0.79431258,royalblue,#425df5
-1,1,line,Experiment 2,0,0.9999457,0.70582261,darkgoldenrod,#d47e04
+1,1,line,"6 same describer,Experiment 2",0,0.9999457,0.855542,deepskyblue,#00a2ff
+1,1,line,"6 full feedback,Experiment 2",0,0.9999457,0.79431258,royalblue,#425df5
+1,1,line,"6 thin,Experiment 2",0,0.9999457,0.70582261,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.88334019,deepskyblue,#00a2ff
 1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.91665996,deepskyblue,#00a2ff
 1,1,filled-circle,"6 same describer,Experiment 2",0,1.0000876,0.93333142,deepskyblue,#00a2ff
@@ -712,9 +712,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"6 thin,Experiment 2",0,2.0000041,0.70714904,darkgoldenrod,#d47e04
 1,1,band-upper,"6 same describer,Experiment 2",0,2.0000041,0.93274316,deepskyblue,#00a2ff
 1,1,band-lower,"6 same describer,Experiment 2",0,2.0000041,0.86462807,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,2.0000041,0.90300319,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,2.0000041,0.86034777,royalblue,#425df5
-1,1,line,Experiment 2,0,2.0000041,0.75195737,darkgoldenrod,#d47e04
+1,1,line,"6 same describer,Experiment 2",0,2.0000041,0.90300319,deepskyblue,#00a2ff
+1,1,line,"6 full feedback,Experiment 2",0,2.0000041,0.86034777,royalblue,#425df5
+1,1,line,"6 thin,Experiment 2",0,2.0000041,0.75195737,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.74999323,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.88334019,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,2.1332369,0.73334492,darkgoldenrod,#d47e04
@@ -764,9 +764,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"6 thin,Experiment 2",0,3.0000166,0.75248324,darkgoldenrod,#d47e04
 1,1,band-upper,"6 same describer,Experiment 2",0,3.0000166,0.95609702,deepskyblue,#00a2ff
 1,1,band-lower,"6 same describer,Experiment 2",0,3.0000166,0.90946387,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,3.0000166,0.93604629,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,3.0000166,0.90765984,royalblue,#425df5
-1,1,line,Experiment 2,0,3.0000166,0.79298654,darkgoldenrod,#d47e04
+1,1,line,"6 same describer,Experiment 2",0,3.0000166,0.93604629,deepskyblue,#00a2ff
+1,1,line,"6 full feedback,Experiment 2",0,3.0000166,0.90765984,royalblue,#425df5
+1,1,line,"6 thin,Experiment 2",0,3.0000166,0.79298654,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,3.133277,0.7000016,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.93333142,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,3.1332769,0.80000683,darkgoldenrod,#d47e04
@@ -813,9 +813,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"6 thin,Experiment 2",0,4.0000749,0.79105968,darkgoldenrod,#d47e04
 1,1,band-upper,"6 same describer,Experiment 2",0,4.0000749,0.97179446,deepskyblue,#00a2ff
 1,1,band-lower,"6 same describer,Experiment 2",0,4.0000749,0.93942634,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,4.0000749,0.95835235,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,4.0000749,0.9400515,royalblue,#425df5
-1,1,line,Experiment 2,0,4.0000749,0.82878062,darkgoldenrod,#d47e04
+1,1,line,"6 same describer,Experiment 2",0,4.0000749,0.95835235,deepskyblue,#00a2ff
+1,1,line,"6 full feedback,Experiment 2",0,4.0000749,0.9400515,royalblue,#425df5
+1,1,line,"6 thin,Experiment 2",0,4.0000749,0.82878062,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,4.133317,0.7000016,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.95000171,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,4.1333169,0.66665986,darkgoldenrod,#d47e04
@@ -861,9 +861,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"6 thin,Experiment 2",0,5.0001332,0.8247503,darkgoldenrod,#d47e04
 1,1,band-upper,"6 same describer,Experiment 2",0,5.0001332,0.9822568,deepskyblue,#00a2ff
 1,1,band-lower,"6 same describer,Experiment 2",0,5.0001332,0.95945235,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,5.0001332,0.97309617,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,5.0001332,0.96155306,royalblue,#425df5
-1,1,line,Experiment 2,0,5.0001332,0.85947303,darkgoldenrod,#d47e04
+1,1,line,"6 same describer,Experiment 2",0,5.0001332,0.97309617,deepskyblue,#00a2ff
+1,1,line,"6 full feedback,Experiment 2",0,5.0001332,0.96155306,royalblue,#425df5
+1,1,line,"6 thin,Experiment 2",0,5.0001332,0.85947303,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.88334019,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.95000171,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 thin,Experiment 2",0,5.1333615,0.84999806,darkgoldenrod,#d47e04
@@ -893,9 +893,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"6 thin,Experiment 2",0,5.9998712,0.85303708,darkgoldenrod,#d47e04
 1,1,band-upper,"6 same describer,Experiment 2",0,5.9998712,0.98896353,deepskyblue,#00a2ff
 1,1,band-lower,"6 same describer,Experiment 2",0,5.9998712,0.97319545,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,5.9998712,0.98270692,deepskyblue,#00a2ff
-1,1,line,Experiment 2,0,5.9998712,0.97554732,royalblue,#425df5
-1,1,line,Experiment 2,0,5.9998712,0.88543266,darkgoldenrod,#d47e04
+1,1,line,"6 same describer,Experiment 2",0,5.9998712,0.98270692,deepskyblue,#00a2ff
+1,1,line,"6 full feedback,Experiment 2",0,5.9998712,0.97554732,royalblue,#425df5
+1,1,line,"6 thin,Experiment 2",0,5.9998712,0.88543266,darkgoldenrod,#d47e04
 1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.98332147,deepskyblue,#00a2ff
 1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
 1,1,filled-circle,"6 same describer,Experiment 2",0,6.0000039,0.99999333,deepskyblue,#00a2ff
@@ -1008,10 +1008,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"2 thin,Experiment 3",0,1.0000286,0.73761541,gold,#ffda09
 1,1,band-upper,"2 thick,Experiment 3",0,1.0000286,0.87987381,aquamarine,#77f3db
 1,1,band-lower,"2 thick,Experiment 3",0,1.0000286,0.80109623,aquamarine,#77f3db
-1,1,line,Experiment 3,0,1.0000286,0.7398417,lightseagreen,#00bda8
-1,1,line,Experiment 3,0,1.0000286,0.84377677,aquamarine,#77f3db
-1,1,line,Experiment 3,0,1.0000286,0.73062966,darkgoldenrod,#d47e04
-1,1,line,Experiment 3,0,1.0000286,0.79063271,gold,#ffda09
+1,1,line,"6 thick,Experiment 3",0,1.0000286,0.7398417,lightseagreen,#00bda8
+1,1,line,"2 thick,Experiment 3",0,1.0000286,0.84377677,aquamarine,#77f3db
+1,1,line,"6 thin,Experiment 3",0,1.0000286,0.73062966,darkgoldenrod,#d47e04
+1,1,line,"2 thin,Experiment 3",0,1.0000286,0.79063271,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.91665996,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,1.0497948,0.66665986,gold,#ffda09
@@ -1181,10 +1181,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"2 thin,Experiment 3",0,2.0001126,0.80227315,gold,#ffda09
 1,1,band-upper,"2 thick,Experiment 3",0,2.0001126,0.91499289,aquamarine,#77f3db
 1,1,band-lower,"2 thick,Experiment 3",0,2.0001126,0.86152351,aquamarine,#77f3db
-1,1,line,Experiment 3,0,2.0001126,0.75305894,lightseagreen,#00bda8
-1,1,line,Experiment 3,0,2.0001126,0.89041385,aquamarine,#77f3db
-1,1,line,Experiment 3,0,2.0001126,0.74479659,darkgoldenrod,#d47e04
-1,1,line,Experiment 3,0,2.0001126,0.84132365,gold,#ffda09
+1,1,line,"6 thick,Experiment 3",0,2.0001126,0.75305894,lightseagreen,#00bda8
+1,1,line,"2 thick,Experiment 3",0,2.0001126,0.89041385,aquamarine,#77f3db
+1,1,line,"6 thin,Experiment 3",0,2.0001126,0.74479659,darkgoldenrod,#d47e04
+1,1,line,"2 thin,Experiment 3",0,2.0001126,0.84132365,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,2.0498606,0.74999323,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,2.049861,0.5833265,gold,#ffda09
@@ -1347,10 +1347,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"2 thin,Experiment 3",0,2.9998764,0.85241468,gold,#ffda09
 1,1,band-upper,"2 thick,Experiment 3",0,2.9998764,0.94167853,aquamarine,#77f3db
 1,1,band-lower,"2 thick,Experiment 3",0,2.9998764,0.90325514,aquamarine,#77f3db
-1,1,line,Experiment 3,0,2.9998764,0.76582488,lightseagreen,#00bda8
-1,1,line,Experiment 3,0,2.9998764,0.9243831,aquamarine,#77f3db
-1,1,line,Experiment 3,0,2.9998764,0.75846514,darkgoldenrod,#d47e04
-1,1,line,Experiment 3,0,2.9998764,0.8815758,gold,#ffda09
+1,1,line,"6 thick,Experiment 3",0,2.9998764,0.76582488,lightseagreen,#00bda8
+1,1,line,"2 thick,Experiment 3",0,2.9998764,0.9243831,aquamarine,#77f3db
+1,1,line,"6 thin,Experiment 3",0,2.9998764,0.75846514,darkgoldenrod,#d47e04
+1,1,line,"2 thin,Experiment 3",0,2.9998764,0.8815758,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,3.0499309,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,3.049931,0.5833265,gold,#ffda09
@@ -1516,10 +1516,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"2 thin,Experiment 3",0,3.9999604,0.88815774,gold,#ffda09
 1,1,band-upper,"2 thick,Experiment 3",0,3.9999604,0.96125324,aquamarine,#77f3db
 1,1,band-lower,"2 thick,Experiment 3",0,3.9999604,0.93164002,aquamarine,#77f3db
-1,1,line,Experiment 3,0,3.9999604,0.77814344,lightseagreen,#00bda8
-1,1,line,Experiment 3,0,3.9999604,0.94843942,aquamarine,#77f3db
-1,1,line,Experiment 3,0,3.9999604,0.77163136,darkgoldenrod,#d47e04
-1,1,line,Experiment 3,0,3.9999604,0.91269204,gold,#ffda09
+1,1,line,"6 thick,Experiment 3",0,3.9999604,0.77814344,lightseagreen,#00bda8
+1,1,line,"2 thick,Experiment 3",0,3.9999604,0.94843942,aquamarine,#77f3db
+1,1,line,"6 thin,Experiment 3",0,3.9999604,0.77163136,darkgoldenrod,#d47e04
+1,1,line,"2 thin,Experiment 3",0,3.9999604,0.91269204,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,4.0499967,0.91665996,gold,#ffda09
@@ -1683,10 +1683,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"2 thin,Experiment 3",0,4.9999987,0.91454513,gold,#ffda09
 1,1,band-upper,"2 thick,Experiment 3",0,4.9999987,0.97494925,aquamarine,#77f3db
 1,1,band-lower,"2 thick,Experiment 3",0,4.9999987,0.9512422,aquamarine,#77f3db
-1,1,line,Experiment 3,0,4.9999987,0.78995576,lightseagreen,#00bda8
-1,1,line,Experiment 3,0,4.9999987,0.96513364,aquamarine,#77f3db
-1,1,line,Experiment 3,0,4.9999987,0.78427564,darkgoldenrod,#d47e04
-1,1,line,Experiment 3,0,4.9999987,0.93619503,gold,#ffda09
+1,1,line,"6 thick,Experiment 3",0,4.9999987,0.78995576,lightseagreen,#00bda8
+1,1,line,"2 thick,Experiment 3",0,4.9999987,0.96513364,aquamarine,#77f3db
+1,1,line,"6 thin,Experiment 3",0,4.9999987,0.78427564,darkgoldenrod,#d47e04
+1,1,line,"2 thin,Experiment 3",0,4.9999987,0.93619503,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.8333266,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,5.0500624,0.99999333,gold,#ffda09
@@ -1851,10 +1851,10 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,band-lower,"2 thin,Experiment 3",0,6.0000828,0.93466924,gold,#ffda09
 1,1,band-upper,"2 thick,Experiment 3",0,6.0000828,0.98418326,aquamarine,#77f3db
 1,1,band-lower,"2 thick,Experiment 3",0,6.0000828,0.96528355,aquamarine,#77f3db
-1,1,line,Experiment 3,0,6.0000828,0.8013207,lightseagreen,#00bda8
-1,1,line,Experiment 3,0,6.0000828,0.9765496,aquamarine,#77f3db
-1,1,line,Experiment 3,0,6.0000828,0.79641369,darkgoldenrod,#d47e04
-1,1,line,Experiment 3,0,6.0000828,0.95372121,gold,#ffda09
+1,1,line,"6 thick,Experiment 3",0,6.0000828,0.8013207,lightseagreen,#00bda8
+1,1,line,"2 thick,Experiment 3",0,6.0000828,0.9765496,aquamarine,#77f3db
+1,1,line,"6 thin,Experiment 3",0,6.0000828,0.79641369,darkgoldenrod,#d47e04
+1,1,line,"2 thin,Experiment 3",0,6.0000828,0.95372121,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09
 1,1,filled-circle,"2 thin,Experiment 3",0,6.0501282,0.99999333,gold,#ffda09

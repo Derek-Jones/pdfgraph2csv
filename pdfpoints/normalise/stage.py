@@ -53,7 +53,7 @@ from ..parse import parse_number
 from ..rules import run_steps
 from ..scales import find_break_marks
 from ..spatial import SortedIndex
-from .brush import brush_lines
+from .brush import brush_lines, dust_lines
 from .comma_ranges import comma_ranges
 from .discs import pixel_discs_as_paths, strip_discs_as_paths
 from .dotted_rules import dotted_rules
@@ -78,6 +78,7 @@ from .occlusion import (
 from .outlined_text import exponents_of_text, outlined_text
 from .pen import pen_lines
 from .point_strokes import point_strokes
+from .shades import shade_keys
 from .skyline import split_skylines
 from .stroked_dots import stroked_dots
 from .words import (
@@ -269,7 +270,7 @@ def _drop_text_halos(d: Drawing) -> None:
 
 
 def _brush_lines(d: Drawing) -> None:
-    d.it.paths = brush_lines(d.it.paths)
+    d.it.paths = dust_lines(brush_lines(d.it.paths))
 
 
 def _pen_lines(d: Drawing) -> None:
@@ -389,6 +390,8 @@ NORMALISERS: list[Normaliser] = [
                "ten or more round-capped strokes of no length, 1.4 pt wide or more, are filled circles: a scatter plot's points"),
     Normaliser("hatched_bars", _on_paths(hatched_bars),
                "slivers of hatching drawn in outlined white bars are their fill, not marks"),
+    Normaliser("shade_keys", _on_paths(shade_keys),
+               "one colour at several opacities in a legend's keys: each shape has the shade it shows"),
     Normaliser("strip_discs", _strip_discs,
                "a fan of thin triangles, or rows of pixels, filling a disc is one filled circle"),
     Normaliser("break_marks", _break_marks,

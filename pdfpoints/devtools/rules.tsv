@@ -29,7 +29,6 @@
 1	pdfpoints/charts/heat_tiles.py:_level_bar	None
 2	pdfpoints/charts/assemble.py:_price_days	False
 2	pdfpoints/charts/finance.py:find_price_days	([], [])
-2	pdfpoints/graphs/sharing.py:strip_cell_graphs	None
 2	pdfpoints/read/fonts.py:_type3_outline	None
 2	pdfpoints/charts/bar_shapes.py:_polygon_rounded_box	None
 2	pdfpoints/letterforms.py:letters_of	{}
@@ -41,8 +40,6 @@
 2	pdfpoints/stages/naming.py:_size_legend_keys	{}
 2	pdfpoints/read/images.py:strip_pixels	None
 2	pdfpoints/read/font_shapes.py:type3_shape_char	''
-2	pdfpoints/naming/legend/repeated.py:flush_right_legend	({}, [])
-2	pdfpoints/naming/legend/repeated.py:repeated_legend	({}, [])
 2	pdfpoints/marks/stroke_markers.py:_alone	FIRST
 2	pdfpoints/normalise/skyline.py:_run_together	{}
 2	pdfpoints/scales.py:_prefix_steps	None
@@ -85,7 +82,7 @@
 4a	pdfpoints/stages/naming.py:_line_styles	None
 4a	pdfpoints/axes/bar_feet.py:detect_hung_name_axes	None
 4a	pdfpoints/graphs/lattice_names.py:_group_headings	None
-4a	pdfpoints/graphs/sharing.py:frame_twin_graphs	None
+4a	pdfpoints/graphs/sharing.py:_frames_beside	None
 4a	pdfpoints/charts/line_naming.py:name_tagged_curves	None
 4a	pdfpoints/normalise/hatching.py:hatched_bars	None
 4a	pdfpoints/axes/noted.py:detect_noted_axes	None

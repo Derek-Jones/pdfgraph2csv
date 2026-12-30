@@ -365,14 +365,14 @@ def words_on_places(labels: list[Label], places: list[float], orient: Orient, jo
 _NOM_WORD_SHIFT = 0.25  # words all off their places alike: by a quarter of the spacing at most (d96c9f635a0d)
 
 
-_RUN_SPACE_EMS = 0.35  # words of one name set apart: a word space under 0.35 of a size (wkhtmltopdf: 0.28; 2408.10327v1-008's legend entries, further)
+_RUN_SPACE_EMS = 0.4    # stress-tex-words-hbar: words of one name within 0.4 of a size (Computer Modern at 8 pt: 0.354; wkhtmltopdf: 0.28; 2408.10327v1-008's legend entries, further)
 _RUN_WORDS_MIN = 3     # a name of three words or more so set
 
 
 def joined_word_runs(labels: list[Label]) -> list[Label]:
     """The labels, with names whose words were set one by one (each word a
     text of its own: wkhtmltopdf) joined again: level words of one size,
-    each within 0.35 of a size of the next, three or more - "Configuration
+    each within 0.4 of a size of the next, three or more - "Configuration
     Ant with a rather long name" beside an hbar, read word by word as the
     name "name" at every tick (pdf-stress bundle of 2026-12-17, seed 15,
     d56514736765).  Each run takes its words' place."""

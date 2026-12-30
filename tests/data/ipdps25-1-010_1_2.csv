@@ -3,7 +3,6 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,Autophase feature,0,100,Average performance on cBench,1.071829945,lightsteelblue,#bdc9e1
 1,2,bar,Programl feature,0,100,Average performance on cBench,1.068735147,cornflowerblue,#74a9cf
 1,2,bar,Compilation statistics (ours),0,100,Average performance on cBench,1.097718511,darkcyan,#0570b0
-1,2,filled-square,IR2vec feature,1,100,Average performance on cBench,1.24772,whitesmoke,#f1eef6
 1,2,bar,IR2vec feature,0,300,Average performance on cBench,1.095231054,whitesmoke,#f1eef6
 1,2,bar,Autophase feature,0,300,Average performance on cBench,1.105978347,lightsteelblue,#bdc9e1
 1,2,bar,Programl feature,0,300,Average performance on cBench,1.101299181,cornflowerblue,#74a9cf
@@ -16,6 +15,7 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,Autophase feature,0,100,automotive_bitcount (C1),1.50001132,lightsteelblue,#bdc9e1
 1,2,bar,Programl feature,0,100,automotive_bitcount (C1),1.48000226,cornflowerblue,#74a9cf
 1,2,bar,Compilation statistics (ours),0,100,automotive_bitcount (C1),1.58001358,darkcyan,#0570b0
+1,2,filled-square,IR2vec feature,1,100,automotive_bitcount (C1),1.93086,whitesmoke,#f1eef6
 1,2,filled-square,Autophase feature,1,100,automotive_bitcount (C1),1.93086,lightsteelblue,#bdc9e1
 1,2,bar,IR2vec feature,0,300,automotive_bitcount (C1),1.53000226,whitesmoke,#f1eef6
 1,2,bar,Autophase feature,0,300,automotive_bitcount (C1),1.57000905,lightsteelblue,#bdc9e1
@@ -26,6 +26,7 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,Programl feature,0,1000,automotive_bitcount (C1),1.60001132,cornflowerblue,#74a9cf
 1,2,bar,Compilation statistics (ours),0,1000,automotive_bitcount (C1),1.65001132,darkcyan,#0570b0
 1,2,filled-square,Programl feature,1,1000,automotive_bitcount (C1),1.93086,cornflowerblue,#74a9cf
+1,2,filled-square,Compilation statistics (ours),1,1000,automotive_bitcount (C1),1.93086,darkcyan,#0570b0
 1,2,bar,IR2vec feature,0,100,security_sha (C22),1.024996542,whitesmoke,#f1eef6
 1,2,bar,Autophase feature,0,100,security_sha (C22),1.029998617,lightsteelblue,#bdc9e1
 1,2,bar,Programl feature,0,100,security_sha (C22),1.024996542,cornflowerblue,#74a9cf
@@ -38,7 +39,6 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,Autophase feature,0,1000,security_sha (C22),1.059995976,lightsteelblue,#bdc9e1
 1,2,bar,Programl feature,0,1000,security_sha (C22),1.057996655,cornflowerblue,#74a9cf
 1,2,bar,Compilation statistics (ours),0,1000,security_sha (C22),1.169996353,darkcyan,#0570b0
-1,2,filled-square,Compilation statistics (ours),1,1000,security_sha (C22),1.35389,darkcyan,#0570b0
 1,2,bar,IR2vec feature,0,100,telecom_gsm (C26),1.71001026,whitesmoke,#f1eef6
 1,2,bar,Autophase feature,0,100,telecom_gsm (C26),1.71500785,lightsteelblue,#bdc9e1
 1,2,bar,Programl feature,0,100,telecom_gsm (C26),1.70001207,cornflowerblue,#74a9cf

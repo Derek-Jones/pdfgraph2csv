@@ -15,6 +15,7 @@ from pdfminer.pdfpage import PDFPage
 
 from . import observe
 from .axes.logs import warn_not_log
+from .charts.frame import turned_paths
 from .context import PRODUCER, SETTINGS
 from .geometry import path_bbox, transform_box
 from .graphs.facets import (
@@ -27,11 +28,12 @@ from .graphs.nongraphs import text_boxes
 from .graphs.radial import drop_covered_graphs, find_radial, take_symbols
 from .graphs.radial_rows import chart_graph, radial_rows
 from .graphs.twin_axes import warn_twin_unsure
-from .model import CHECKING, Box, GraphOut, Point, Turn, check_step, label_box
+from .model import CHECKING, Bar, Box, GraphOut, Point, Turn, check_step, label_box
 from .normalise.outlined_text import outlined_text
 from .normalise.outlined_text.letters import quarter_words
 from .options import Options
 from .output.jsonout import graph_records
+from .output.legend_check import legend_differs
 from .output.meta import RunInfo, graph_meta
 from .output.row_record import Row
 from .output.rows import make_rows
@@ -52,11 +54,12 @@ from .producers.profiles import current as producers_current
 from .producers.profiles import install as install_producers
 from .producers.recorded import PathsByX, graph_tool
 from .producers.styles import score_tool
-from .producers.tick_figures import MovedScales, tick_figures
+from .producers.tick_figures import MovedScales, feet_shift, tick_figures
 from .read import memory
 from .read.document import Document, has_vector_graphics
 from .read.interpreter import Interpreter
 from .rules import run_rules, run_steps
+from .scope import let_go
 from .stages import stage_cache
 from .stages.charts import CHART_RULES
 from .stages.graphs import find_page_graphs
@@ -516,6 +519,10 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
             info.page_why[pno] = info.page_why.get(pno, []) + lines
     if not graphs and not charts:
         return []
+    # (made for the axes: a million pieces of axis lines, and each rectangle
+    # four times over, on a page of 230 000 square markers)
+    for name in ("segments", "filled boxes by left side", "coloured strokes and shapes", "filled tops", "filled right ends"):
+        page.index.drop(name)
     info.graphs += len(graphs) + len(charts)
     if pno not in info.graph_pages:
         info.graph_pages.append(pno)   # (named when no page gives points: cli)
@@ -702,7 +709,11 @@ def _graph_rows(run: PageRun) -> list[Row]:
     # bars, line vertices, heat tiles, lone capped error bars
     ctx = run.chart_context()
     run.symbols = run_rules(CHART_RULES, run.symbols, ctx, run.tracer)
+    let_go(turned_paths)                  # (a second copy of every path of straight pieces)
     run.line_names = ctx.line_names
+    for g_out in graphs_out:
+        if g_out["y"].get("label_ticks"):
+            feet_shift(g_out, [s for s in run.symbols if isinstance(s, Bar) and run.graph_of(s) is g_out])
     # the resolution of each symbol's coordinates (from the path drawing
     # it) decides how many digits its values are written with
     # (only the paths that drew a symbol, their shared Drawn: a table of
@@ -726,6 +737,9 @@ def _graph_rows(run: PageRun) -> list[Row]:
               check=lambda where, _n: check_step(where, symbols=run.symbols, described=graphs_out))
     assert run.namer is not None              # (the series_namer step always runs)
     rows = make_rows(run.pno, graphs_out, run.symbols, run.legend, run.namer, opts, run.errbars, run.drawn, page=page)
+    if opts.debug:
+        for line in legend_differs(rows, run.serving):
+            print(f"[debug] page {run.pno} legend check: {line}", file=sys.stderr)
     # (a graph with an unread axis and no rows - not a scatter plot of more
     # than four points - is no graph at all: graphs.unread)
     kept = {r.graph for r in rows}

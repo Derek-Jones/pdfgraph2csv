@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,32.001,P1,Cat,darkturquoise,#00bfc4
+1,1,filled-circle,,0,35.001,P1,Bee,darkturquoise,#00bfc4
+1,1,filled-circle,,0,52.001,P1,Ant,salmon,#f8766d
+1,1,filled-circle,,0,64,P1,Bee,salmon,#f8766d
+1,1,filled-circle,,0,88.001,P1,Ant,darkturquoise,#00bfc4
+1,1,filled-circle,,0,93,P1,Cat,salmon,#f8766d
+1,1,filled-circle,,0,49.001,P2,Bee,darkturquoise,#00bfc4
+1,1,filled-circle,,0,51,P2,Ant,darkturquoise,#00bfc4
+1,1,filled-circle,,0,58,P2,Ant,salmon,#f8766d
+1,1,filled-circle,,0,76,P2,Bee,salmon,#f8766d
+1,1,filled-circle,,0,92.999,P2,Cat,darkturquoise,#00bfc4
+1,1,filled-circle,,0,94,P2,Cat,salmon,#f8766d

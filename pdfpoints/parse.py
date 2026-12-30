@@ -144,6 +144,19 @@ _DB_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))dB[mivAcVW]?")
 _CURRENCY = "\u20ac\u00a3\u00a5\u20b9\u20a9\u20bd\u20ba\u20aa"   # euro pound yen rupee won rouble lira shekel
 
 
+# an amount of money in thousands, millions, billions or trillions, the
+# letter between the number and the currency or after both: "70 b\u20ac"
+# (embeddedsystems-study-181105_en-136), "$5B", "\u00a32bn"
+_MONEY_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))([kKmMbBtT]|[mM]n|[bB]n|[tT]n)")
+_MONEY = {"k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12}
+
+
+def _money(rest: str) -> float | None:
+    """An amount less its currency sign: "70b" -> 7e10, "300" -> 300."""
+    m = _MONEY_RE.fullmatch(rest)
+    return float(m.group(1)) * _MONEY[m.group(2)[0].lower()] if m else parse_number(rest)
+
+
 # a fraction 1/10, -3/4 (numerator and denominator of 1 to 3 digits), and the
 # vulgar-fraction characters
 _FRACTION_RE = re.compile(r"([+-]?\d{1,3})/(\d{1,3})")   # (not "2020/21", a year)
@@ -178,10 +191,12 @@ def unit_number(t: str) -> float | None:
     m = _DB_RE.fullmatch(t)
     if m:
         return float(m.group(1))
+    if "$" in t and (m := _MONEY_RE.fullmatch(t.replace("$", "", 1))):
+        return _money(m.group())
     if t and (t[0] in _CURRENCY or t[-1] in _CURRENCY or t[:2] in ("-" + c for c in _CURRENCY)):
         rest = t.replace(t[0] if t[0] in _CURRENCY else t[-1] if t[-1] in _CURRENCY else t[1], "", 1)
         if rest and not any(c in _CURRENCY for c in rest):
-            return parse_number(rest)
+            return _money(rest)
         return None
     m = _FRACTION_RE.fullmatch(t)
     if m and int(m.group(2)) > 0:

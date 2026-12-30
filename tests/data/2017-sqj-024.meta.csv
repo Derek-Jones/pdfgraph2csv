@@ -1,0 +1,5 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) How followed are the API changes?,15,"(a) How client developers follow the API changes, and (b) number of single and multiple replacements in the ecosystem.",,,3,0,40,Mostly followed,Rarely followed
+1,2,(b) Do the ecosystem adopt mul7ple replacements?,15,"(a) How client developers follow the API changes, and (b) number of single and multiple replacements in the ecosystem.",,,2,0,60,Single replacement,Mul7ple replacement
+1,3,(a) How followed are the API changes? (=me analysis),16,"Time analysis for (a) how client developers follow the API changes, and (b) number of single and multiple replacements in the ecosystem.",,,8,0,30,Mostly followed,Rarely followed
+1,4,(b) Do the ecosystem adopt mul7ple replacements? (7me analysis),16,"Time analysis for (a) how client developers follow the API changes, and (b) number of single and multiple replacements in the ecosystem.",,,6,0,35,Single replacement,Mul5ple replacement

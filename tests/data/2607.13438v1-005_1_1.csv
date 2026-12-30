@@ -1,0 +1,2172 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,"Homogenous society, impacts",0,2020,1.44,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2020,1.44,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2020,1.44,orange,#f0a500
+1,1,line,Real world,0,2020,1.44,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2020,1.44,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2020,1.44,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2020,1.44,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2020,1.44,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2020,1.44,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2020,1.44,orange,#f0a500
+1,1,band-upper,Real world,0,2020,1.44,tomato,#e84830
+1,1,band-lower,Real world,0,2020,1.44,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2021,1.47,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2021,1.46,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2021,1.47,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2021,1.46,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2021,1.47,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2021,1.46,orange,#f0a500
+1,1,band-upper,Real world,0,2021,1.47,tomato,#e84830
+1,1,band-lower,Real world,0,2021,1.46,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2021,1.47,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2021,1.47,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2021,1.46,orange,#f0a500
+1,1,line,Real world,0,2021,1.46,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2022,1.49,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2022,1.49,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2022,1.49,orange,#f0a500
+1,1,line,Real world,0,2022,1.49,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2022,1.49,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2022,1.49,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2022,1.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2022,1.49,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2022,1.49,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2022,1.49,orange,#f0a500
+1,1,band-upper,Real world,0,2022,1.49,tomato,#e84830
+1,1,band-lower,Real world,0,2022,1.49,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2023,1.51,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2023,1.51,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2023,1.51,orange,#f0a500
+1,1,line,Real world,0,2023,1.51,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2023,1.51,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2023,1.51,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2023,1.51,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2023,1.51,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2023,1.51,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2023,1.51,orange,#f0a500
+1,1,band-upper,Real world,0,2023,1.51,tomato,#e84830
+1,1,band-lower,Real world,0,2023,1.51,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2024,1.53,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2024,1.53,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2024,1.53,orange,#f0a500
+1,1,line,Real world,0,2024,1.53,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2024,1.54,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2024,1.53,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2024,1.54,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2024,1.53,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2024,1.54,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2024,1.53,orange,#f0a500
+1,1,band-upper,Real world,0,2024,1.54,tomato,#e84830
+1,1,band-lower,Real world,0,2024,1.53,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2025,1.56,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2025,1.55,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2025,1.56,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2025,1.55,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2025,1.56,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2025,1.55,orange,#f0a500
+1,1,band-upper,Real world,0,2025,1.56,tomato,#e84830
+1,1,band-lower,Real world,0,2025,1.55,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2025,1.56,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2025,1.55,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2025,1.55,orange,#f0a500
+1,1,line,Real world,0,2025,1.55,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2026,1.58,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2026,1.57,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2026,1.57,orange,#f0a500
+1,1,line,Real world,0,2026,1.57,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2026,1.58,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2026,1.57,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2026,1.58,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2026,1.57,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2026,1.58,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2026,1.56,orange,#f0a500
+1,1,band-upper,Real world,0,2026,1.58,tomato,#e84830
+1,1,band-lower,Real world,0,2026,1.56,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2027,1.61,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2027,1.58,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2027,1.6,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2027,1.58,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2027,1.6,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2027,1.58,orange,#f0a500
+1,1,band-upper,Real world,0,2027,1.6,tomato,#e84830
+1,1,band-lower,Real world,0,2027,1.58,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2027,1.6,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2027,1.59,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2027,1.59,orange,#f0a500
+1,1,line,Real world,0,2027,1.59,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2028,1.62,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2028,1.61,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2028,1.61,orange,#f0a500
+1,1,line,Real world,0,2028,1.61,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2028,1.63,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2028,1.6,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2028,1.63,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2028,1.6,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2028,1.62,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2028,1.6,orange,#f0a500
+1,1,band-upper,Real world,0,2028,1.62,tomato,#e84830
+1,1,band-lower,Real world,0,2028,1.6,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2029,1.63,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2029,1.63,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2029,1.63,orange,#f0a500
+1,1,line,Real world,0,2029,1.63,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2029,1.65,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2029,1.62,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2029,1.65,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2029,1.62,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2029,1.65,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2029,1.61,orange,#f0a500
+1,1,band-upper,Real world,0,2029,1.65,tomato,#e84830
+1,1,band-lower,Real world,0,2029,1.61,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2030,1.67,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2030,1.63,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2030,1.67,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2030,1.63,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2030,1.67,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2030,1.63,orange,#f0a500
+1,1,band-upper,Real world,0,2030,1.67,tomato,#e84830
+1,1,band-lower,Real world,0,2030,1.63,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2030,1.65,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2030,1.65,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2030,1.65,orange,#f0a500
+1,1,line,Real world,0,2030,1.65,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2031,1.67,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2031,1.67,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2031,1.67,orange,#f0a500
+1,1,line,Real world,0,2031,1.67,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2031,1.7,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2031,1.65,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2031,1.69,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2031,1.65,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2031,1.69,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2031,1.64,orange,#f0a500
+1,1,band-upper,Real world,0,2031,1.69,tomato,#e84830
+1,1,band-lower,Real world,0,2031,1.64,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2032,1.72,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2032,1.66,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2032,1.72,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2032,1.66,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2032,1.71,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2032,1.66,orange,#f0a500
+1,1,band-upper,Real world,0,2032,1.71,tomato,#e84830
+1,1,band-lower,Real world,0,2032,1.66,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2032,1.69,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2032,1.69,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2032,1.69,orange,#f0a500
+1,1,line,Real world,0,2032,1.69,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2033,1.74,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2033,1.68,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2033,1.74,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2033,1.68,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2033,1.74,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2033,1.67,orange,#f0a500
+1,1,band-upper,Real world,0,2033,1.74,tomato,#e84830
+1,1,band-lower,Real world,0,2033,1.67,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2033,1.71,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2033,1.71,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2033,1.71,orange,#f0a500
+1,1,line,Real world,0,2033,1.7,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2034,1.76,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2034,1.69,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2034,1.76,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2034,1.69,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2034,1.76,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2034,1.69,orange,#f0a500
+1,1,band-upper,Real world,0,2034,1.76,tomato,#e84830
+1,1,band-lower,Real world,0,2034,1.69,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2034,1.73,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2034,1.73,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2034,1.72,orange,#f0a500
+1,1,line,Real world,0,2034,1.72,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2035,1.75,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2035,1.75,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2035,1.74,orange,#f0a500
+1,1,line,Real world,0,2035,1.74,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2035,1.79,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2035,1.71,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2035,1.79,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2035,1.71,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2035,1.78,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2035,1.7,orange,#f0a500
+1,1,band-upper,Real world,0,2035,1.78,tomato,#e84830
+1,1,band-lower,Real world,0,2035,1.7,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2036,1.81,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2036,1.72,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2036,1.81,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2036,1.72,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2036,1.81,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2036,1.72,orange,#f0a500
+1,1,band-upper,Real world,0,2036,1.81,tomato,#e84830
+1,1,band-lower,Real world,0,2036,1.72,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2036,1.77,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2036,1.77,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2036,1.76,orange,#f0a500
+1,1,line,Real world,0,2036,1.76,tomato,#e84830
+1,1,line,Homogenous society,0,2037,1.79,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2037,1.78,orange,#f0a500
+1,1,line,Real world,0,2037,1.78,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2037,1.84,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2037,1.74,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2037,1.83,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2037,1.74,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2037,1.83,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2037,1.73,orange,#f0a500
+1,1,band-upper,Real world,0,2037,1.83,tomato,#e84830
+1,1,band-lower,Real world,0,2037,1.73,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2038,1.81,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2038,1.81,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2038,1.8,orange,#f0a500
+1,1,line,Real world,0,2038,1.8,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2038,1.86,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2038,1.75,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2038,1.86,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2038,1.75,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2038,1.85,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2038,1.75,orange,#f0a500
+1,1,band-upper,Real world,0,2038,1.85,tomato,#e84830
+1,1,band-lower,Real world,0,2038,1.75,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2039,1.88,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2039,1.77,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2039,1.88,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2039,1.77,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2039,1.88,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2039,1.76,orange,#f0a500
+1,1,band-upper,Real world,0,2039,1.88,tomato,#e84830
+1,1,band-lower,Real world,0,2039,1.76,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2039,1.83,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2039,1.83,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2039,1.82,orange,#f0a500
+1,1,line,Real world,0,2039,1.82,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2040,1.91,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2040,1.78,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2040,1.91,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2040,1.79,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2040,1.9,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2040,1.77,orange,#f0a500
+1,1,band-upper,Real world,0,2040,1.9,tomato,#e84830
+1,1,band-lower,Real world,0,2040,1.77,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2040,1.85,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2040,1.85,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2040,1.84,orange,#f0a500
+1,1,line,Real world,0,2040,1.84,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2041,1.93,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2041,1.8,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2041,1.93,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2041,1.8,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2041,1.92,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2041,1.79,orange,#f0a500
+1,1,band-upper,Real world,0,2041,1.92,tomato,#e84830
+1,1,band-lower,Real world,0,2041,1.79,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2041,1.86,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2041,1.87,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2041,1.85,orange,#f0a500
+1,1,line,Real world,0,2041,1.86,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2042,1.88,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2042,1.89,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2042,1.87,orange,#f0a500
+1,1,line,Real world,0,2042,1.88,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2042,1.95,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2042,1.81,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2042,1.95,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2042,1.82,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2042,1.94,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2042,1.8,orange,#f0a500
+1,1,band-upper,Real world,0,2042,1.95,tomato,#e84830
+1,1,band-lower,Real world,0,2042,1.8,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2043,1.97,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2043,1.83,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2043,1.98,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2043,1.83,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2043,1.97,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2043,1.82,orange,#f0a500
+1,1,band-upper,Real world,0,2043,1.97,tomato,#e84830
+1,1,band-lower,Real world,0,2043,1.82,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2043,1.9,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2043,1.91,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2043,1.89,orange,#f0a500
+1,1,line,Real world,0,2043,1.89,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2044,1.92,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2044,1.92,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2044,1.91,orange,#f0a500
+1,1,line,Real world,0,2044,1.91,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2044,2,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2044,1.84,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2044,2,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2044,1.85,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2044,1.99,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2044,1.83,orange,#f0a500
+1,1,band-upper,Real world,0,2044,1.99,tomato,#e84830
+1,1,band-lower,Real world,0,2044,1.83,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2045,1.94,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2045,1.94,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2045,1.92,orange,#f0a500
+1,1,line,Real world,0,2045,1.93,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2045,2.02,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2045,1.86,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2045,2.02,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2045,1.86,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2045,2.01,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2045,1.84,orange,#f0a500
+1,1,band-upper,Real world,0,2045,2.01,tomato,#e84830
+1,1,band-lower,Real world,0,2045,1.85,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2046,1.95,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2046,1.96,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2046,1.94,orange,#f0a500
+1,1,line,Real world,0,2046,1.95,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2046,2.04,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2046,1.87,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2046,2.04,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2046,1.88,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2046,2.03,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2046,1.85,orange,#f0a500
+1,1,band-upper,Real world,0,2046,2.03,tomato,#e84830
+1,1,band-lower,Real world,0,2046,1.86,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2047,1.97,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2047,1.98,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2047,1.96,orange,#f0a500
+1,1,line,Real world,0,2047,1.96,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2047,2.06,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2047,1.88,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2047,2.07,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2047,1.89,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2047,2.05,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2047,1.87,orange,#f0a500
+1,1,band-upper,Real world,0,2047,2.06,tomato,#e84830
+1,1,band-lower,Real world,0,2047,1.88,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2048,1.98,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2048,2,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2048,1.97,orange,#f0a500
+1,1,line,Real world,0,2048,1.98,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2048,2.08,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2048,1.89,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2048,2.09,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2048,1.91,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2048,2.07,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2048,1.88,orange,#f0a500
+1,1,band-upper,Real world,0,2048,2.08,tomato,#e84830
+1,1,band-lower,Real world,0,2048,1.89,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2049,2.1,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2049,1.91,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2049,2.11,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2049,1.92,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2049,2.09,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2049,1.89,orange,#f0a500
+1,1,band-upper,Real world,0,2049,2.1,tomato,#e84830
+1,1,band-lower,Real world,0,2049,1.9,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2049,2,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2049,2.01,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2049,1.99,orange,#f0a500
+1,1,line,Real world,0,2049,2,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2050,2.12,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2050,1.92,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2050,2.13,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2050,1.93,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2050,2.1,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2050,1.9,orange,#f0a500
+1,1,band-upper,Real world,0,2050,2.12,tomato,#e84830
+1,1,band-lower,Real world,0,2050,1.91,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2050,2.02,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2050,2.03,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2050,2,orange,#f0a500
+1,1,line,Real world,0,2050,2.01,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2051,2.03,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2051,2.05,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2051,2.01,orange,#f0a500
+1,1,line,Real world,0,2051,2.03,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2051,2.13,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2051,1.93,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2051,2.15,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2051,1.94,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2051,2.12,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2051,1.91,orange,#f0a500
+1,1,band-upper,Real world,0,2051,2.14,tomato,#e84830
+1,1,band-lower,Real world,0,2051,1.93,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2052,2.15,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2052,1.94,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2052,2.17,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2052,1.96,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2052,2.14,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2052,1.92,orange,#f0a500
+1,1,band-upper,Real world,0,2052,2.15,tomato,#e84830
+1,1,band-lower,Real world,0,2052,1.94,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2052,2.04,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2052,2.06,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2052,2.03,orange,#f0a500
+1,1,line,Real world,0,2052,2.05,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2053,2.06,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2053,2.08,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2053,2.04,orange,#f0a500
+1,1,line,Real world,0,2053,2.06,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2053,2.17,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2053,1.95,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2053,2.19,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2053,1.97,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2053,2.15,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2053,1.93,orange,#f0a500
+1,1,band-upper,Real world,0,2053,2.17,tomato,#e84830
+1,1,band-lower,Real world,0,2053,1.95,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2054,2.07,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2054,2.09,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2054,2.05,orange,#f0a500
+1,1,line,Real world,0,2054,2.08,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2054,2.18,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2054,1.96,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2054,2.21,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2054,1.98,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2054,2.17,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2054,1.94,orange,#f0a500
+1,1,band-upper,Real world,0,2054,2.19,tomato,#e84830
+1,1,band-lower,Real world,0,2054,1.96,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2055,2.2,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2055,1.97,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2055,2.22,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2055,1.99,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2055,2.18,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2055,1.95,orange,#f0a500
+1,1,band-upper,Real world,0,2055,2.21,tomato,#e84830
+1,1,band-lower,Real world,0,2055,1.98,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2055,2.08,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2055,2.11,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2055,2.06,orange,#f0a500
+1,1,line,Real world,0,2055,2.09,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2056,2.21,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2056,1.98,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2056,2.24,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2056,2.01,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2056,2.2,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2056,1.96,orange,#f0a500
+1,1,band-upper,Real world,0,2056,2.23,tomato,#e84830
+1,1,band-lower,Real world,0,2056,1.99,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2056,2.09,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2056,2.12,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2056,2.08,orange,#f0a500
+1,1,line,Real world,0,2056,2.1,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2057,2.1,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2057,2.14,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2057,2.09,orange,#f0a500
+1,1,line,Real world,0,2057,2.12,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2057,2.23,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2057,1.99,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2057,2.26,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2057,2.02,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2057,2.21,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2057,1.97,orange,#f0a500
+1,1,band-upper,Real world,0,2057,2.24,tomato,#e84830
+1,1,band-lower,Real world,0,2057,2,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2058,2.24,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2058,2,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2058,2.27,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2058,2.03,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2058,2.22,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2058,1.98,orange,#f0a500
+1,1,band-upper,Real world,0,2058,2.26,tomato,#e84830
+1,1,band-lower,Real world,0,2058,2.01,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2058,2.11,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2058,2.15,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2058,2.09,orange,#f0a500
+1,1,line,Real world,0,2058,2.13,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2059,2.12,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2059,2.16,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2059,2.1,orange,#f0a500
+1,1,line,Real world,0,2059,2.14,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2059,2.25,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2059,2,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2059,2.29,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2059,2.04,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2059,2.24,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2059,1.98,orange,#f0a500
+1,1,band-upper,Real world,0,2059,2.27,tomato,#e84830
+1,1,band-lower,Real world,0,2059,2.02,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2060,2.13,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2060,2.17,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2060,2.11,orange,#f0a500
+1,1,line,Real world,0,2060,2.15,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2060,2.26,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2060,2.01,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2060,2.3,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2060,2.04,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2060,2.25,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2060,1.99,orange,#f0a500
+1,1,band-upper,Real world,0,2060,2.29,tomato,#e84830
+1,1,band-lower,Real world,0,2060,2.03,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2061,2.27,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2061,2.02,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2061,2.31,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2061,2.05,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2061,2.25,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2061,2,orange,#f0a500
+1,1,band-upper,Real world,0,2061,2.3,tomato,#e84830
+1,1,band-lower,Real world,0,2061,2.04,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2061,2.14,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2061,2.18,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2061,2.12,orange,#f0a500
+1,1,line,Real world,0,2061,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2062,2.14,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2062,2.19,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2062,2.13,orange,#f0a500
+1,1,line,Real world,0,2062,2.18,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2062,2.28,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2062,2.02,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2062,2.32,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2062,2.06,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2062,2.26,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2062,2,orange,#f0a500
+1,1,band-upper,Real world,0,2062,2.31,tomato,#e84830
+1,1,band-lower,Real world,0,2062,2.05,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2063,2.29,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2063,2.02,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2063,2.33,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2063,2.07,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2063,2.27,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2063,2.01,orange,#f0a500
+1,1,band-upper,Real world,0,2063,2.32,tomato,#e84830
+1,1,band-lower,Real world,0,2063,2.06,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2063,2.15,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2063,2.2,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2063,2.13,orange,#f0a500
+1,1,line,Real world,0,2063,2.19,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2064,2.29,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2064,2.03,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2064,2.35,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2064,2.08,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2064,2.28,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2064,2.01,orange,#f0a500
+1,1,band-upper,Real world,0,2064,2.33,tomato,#e84830
+1,1,band-lower,Real world,0,2064,2.07,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2064,2.15,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2064,2.21,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2064,2.13,orange,#f0a500
+1,1,line,Real world,0,2064,2.2,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2065,2.3,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2065,2.03,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2065,2.35,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2065,2.08,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2065,2.29,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2065,2.01,orange,#f0a500
+1,1,band-upper,Real world,0,2065,2.34,tomato,#e84830
+1,1,band-lower,Real world,0,2065,2.08,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2065,2.16,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2065,2.22,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2065,2.14,orange,#f0a500
+1,1,line,Real world,0,2065,2.21,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2066,2.16,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2066,2.23,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2066,2.14,orange,#f0a500
+1,1,line,Real world,0,2066,2.22,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2066,2.31,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2066,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2066,2.36,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2066,2.09,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2066,2.29,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2066,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2066,2.35,tomato,#e84830
+1,1,band-lower,Real world,0,2066,2.09,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2067,2.17,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2067,2.24,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2067,2.15,orange,#f0a500
+1,1,line,Real world,0,2067,2.23,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2067,2.31,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2067,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2067,2.37,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2067,2.1,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2067,2.3,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2067,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2067,2.36,tomato,#e84830
+1,1,band-lower,Real world,0,2067,2.09,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2068,2.17,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2068,2.24,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2068,2.15,orange,#f0a500
+1,1,line,Real world,0,2068,2.24,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2068,2.32,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2068,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2068,2.38,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2068,2.1,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2068,2.3,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2068,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2068,2.37,tomato,#e84830
+1,1,band-lower,Real world,0,2068,2.1,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2069,2.17,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2069,2.25,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2069,2.15,orange,#f0a500
+1,1,line,Real world,0,2069,2.24,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2069,2.32,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2069,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2069,2.39,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2069,2.1,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2069,2.31,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2069,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2069,2.38,tomato,#e84830
+1,1,band-lower,Real world,0,2069,2.11,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2070,2.17,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2070,2.26,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2070,2.16,orange,#f0a500
+1,1,line,Real world,0,2070,2.25,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2070,2.33,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2070,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2070,2.4,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2070,2.11,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2070,2.31,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2070,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2070,2.39,tomato,#e84830
+1,1,band-lower,Real world,0,2070,2.11,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2071,2.34,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2071,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2071,2.41,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2071,2.11,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2071,2.32,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2071,2.03,orange,#f0a500
+1,1,band-upper,Real world,0,2071,2.4,tomato,#e84830
+1,1,band-lower,Real world,0,2071,2.12,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2071,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2071,2.26,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2071,2.16,orange,#f0a500
+1,1,line,Real world,0,2071,2.26,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2072,2.34,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2072,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2072,2.42,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2072,2.11,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2072,2.32,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2072,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2072,2.41,tomato,#e84830
+1,1,band-lower,Real world,0,2072,2.13,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2072,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2072,2.27,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2072,2.16,orange,#f0a500
+1,1,line,Real world,0,2072,2.27,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2073,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2073,2.27,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2073,2.16,orange,#f0a500
+1,1,line,Real world,0,2073,2.27,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2073,2.34,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2073,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2073,2.42,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2073,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2073,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2073,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2073,2.42,tomato,#e84830
+1,1,band-lower,Real world,0,2073,2.13,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2074,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2074,2.04,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2074,2.43,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2074,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2074,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2074,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2074,2.42,tomato,#e84830
+1,1,band-lower,Real world,0,2074,2.14,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2074,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2074,2.27,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2074,2.16,orange,#f0a500
+1,1,line,Real world,0,2074,2.28,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2075,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2075,2.28,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2075,2.16,orange,#f0a500
+1,1,line,Real world,0,2075,2.29,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2075,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2075,2.03,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2075,2.44,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2075,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2075,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2075,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2075,2.43,tomato,#e84830
+1,1,band-lower,Real world,0,2075,2.14,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2076,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2076,2.29,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2076,2.16,orange,#f0a500
+1,1,line,Real world,0,2076,2.29,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2076,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2076,2.03,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2076,2.45,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2076,2.13,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2076,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2076,2.02,orange,#f0a500
+1,1,band-upper,Real world,0,2076,2.44,tomato,#e84830
+1,1,band-lower,Real world,0,2076,2.14,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2077,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2077,2.29,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2077,2.16,orange,#f0a500
+1,1,line,Real world,0,2077,2.3,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2077,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2077,2.03,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2077,2.45,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2077,2.13,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2077,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2077,2.01,orange,#f0a500
+1,1,band-upper,Real world,0,2077,2.44,tomato,#e84830
+1,1,band-lower,Real world,0,2077,2.15,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2078,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2078,2.02,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2078,2.46,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2078,2.13,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2078,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2078,2.01,orange,#f0a500
+1,1,band-upper,Real world,0,2078,2.45,tomato,#e84830
+1,1,band-lower,Real world,0,2078,2.15,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2078,2.18,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2078,2.29,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2078,2.16,orange,#f0a500
+1,1,line,Real world,0,2078,2.3,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2079,2.17,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2079,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2079,2.16,orange,#f0a500
+1,1,line,Real world,0,2079,2.31,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2079,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2079,2.02,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2079,2.46,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2079,2.13,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2079,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2079,2.01,orange,#f0a500
+1,1,band-upper,Real world,0,2079,2.46,tomato,#e84830
+1,1,band-lower,Real world,0,2079,2.16,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2080,2.36,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2080,2.01,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2080,2.47,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2080,2.13,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2080,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2080,2.01,orange,#f0a500
+1,1,band-upper,Real world,0,2080,2.47,tomato,#e84830
+1,1,band-lower,Real world,0,2080,2.16,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2080,2.17,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2080,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2080,2.16,orange,#f0a500
+1,1,line,Real world,0,2080,2.31,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2081,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2081,2.01,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2081,2.47,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2081,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2081,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2081,2,orange,#f0a500
+1,1,band-upper,Real world,0,2081,2.48,tomato,#e84830
+1,1,band-lower,Real world,0,2081,2.16,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2081,2.17,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2081,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2081,2.16,orange,#f0a500
+1,1,line,Real world,0,2081,2.32,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2082,2.16,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2082,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2082,2.15,orange,#f0a500
+1,1,line,Real world,0,2082,2.32,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2082,2.36,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2082,2,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2082,2.48,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2082,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2082,2.34,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2082,2,orange,#f0a500
+1,1,band-upper,Real world,0,2082,2.48,tomato,#e84830
+1,1,band-lower,Real world,0,2082,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2083,2.36,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2083,2,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2083,2.48,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2083,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2083,2.34,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2083,1.99,orange,#f0a500
+1,1,band-upper,Real world,0,2083,2.49,tomato,#e84830
+1,1,band-lower,Real world,0,2083,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2083,2.16,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2083,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2083,2.15,orange,#f0a500
+1,1,line,Real world,0,2083,2.33,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2084,2.16,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2084,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2084,2.15,orange,#f0a500
+1,1,line,Real world,0,2084,2.33,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2084,2.36,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2084,1.99,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2084,2.48,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2084,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2084,2.34,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2084,1.99,orange,#f0a500
+1,1,band-upper,Real world,0,2084,2.5,tomato,#e84830
+1,1,band-lower,Real world,0,2084,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2085,2.15,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2085,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2085,2.15,orange,#f0a500
+1,1,line,Real world,0,2085,2.34,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2085,2.36,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2085,1.99,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2085,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2085,2.12,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2085,2.34,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2085,1.99,orange,#f0a500
+1,1,band-upper,Real world,0,2085,2.5,tomato,#e84830
+1,1,band-lower,Real world,0,2085,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2086,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2086,1.98,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2086,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2086,2.11,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2086,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2086,1.98,orange,#f0a500
+1,1,band-upper,Real world,0,2086,2.51,tomato,#e84830
+1,1,band-lower,Real world,0,2086,2.18,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2086,2.15,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2086,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2086,2.14,orange,#f0a500
+1,1,line,Real world,0,2086,2.34,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2087,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2087,1.98,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2087,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2087,2.11,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2087,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2087,1.98,orange,#f0a500
+1,1,band-upper,Real world,0,2087,2.51,tomato,#e84830
+1,1,band-lower,Real world,0,2087,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2087,2.14,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2087,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2087,2.14,orange,#f0a500
+1,1,line,Real world,0,2087,2.34,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2088,2.14,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2088,2.3,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2088,2.13,orange,#f0a500
+1,1,line,Real world,0,2088,2.35,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2088,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2088,1.97,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2088,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2088,2.11,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2088,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2088,1.97,orange,#f0a500
+1,1,band-upper,Real world,0,2088,2.52,tomato,#e84830
+1,1,band-lower,Real world,0,2088,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2089,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2089,1.97,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2089,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2089,2.1,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2089,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2089,1.97,orange,#f0a500
+1,1,band-upper,Real world,0,2089,2.52,tomato,#e84830
+1,1,band-lower,Real world,0,2089,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2089,2.14,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2089,2.29,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2089,2.13,orange,#f0a500
+1,1,line,Real world,0,2089,2.35,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2090,2.13,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2090,2.29,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2090,2.13,orange,#f0a500
+1,1,line,Real world,0,2090,2.35,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2090,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2090,1.96,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2090,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2090,2.1,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2090,2.33,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2090,1.96,orange,#f0a500
+1,1,band-upper,Real world,0,2090,2.53,tomato,#e84830
+1,1,band-lower,Real world,0,2090,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2091,2.13,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2091,2.29,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2091,2.13,orange,#f0a500
+1,1,line,Real world,0,2091,2.35,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2091,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2091,1.95,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2091,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2091,2.09,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2091,2.32,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2091,1.95,orange,#f0a500
+1,1,band-upper,Real world,0,2091,2.53,tomato,#e84830
+1,1,band-lower,Real world,0,2091,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2092,2.35,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2092,1.95,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2092,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2092,2.09,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2092,2.32,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2092,1.95,orange,#f0a500
+1,1,band-upper,Real world,0,2092,2.54,tomato,#e84830
+1,1,band-lower,Real world,0,2092,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2092,2.12,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2092,2.29,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2092,2.12,orange,#f0a500
+1,1,line,Real world,0,2092,2.35,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2093,2.12,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2093,2.28,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2093,2.12,orange,#f0a500
+1,1,line,Real world,0,2093,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2093,2.34,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2093,1.94,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2093,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2093,2.08,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2093,2.32,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2093,1.94,orange,#f0a500
+1,1,band-upper,Real world,0,2093,2.54,tomato,#e84830
+1,1,band-lower,Real world,0,2093,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2094,2.34,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2094,1.93,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2094,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2094,2.08,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2094,2.32,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2094,1.94,orange,#f0a500
+1,1,band-upper,Real world,0,2094,2.54,tomato,#e84830
+1,1,band-lower,Real world,0,2094,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2094,2.11,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2094,2.28,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2094,2.11,orange,#f0a500
+1,1,line,Real world,0,2094,2.36,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2095,2.11,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2095,2.28,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2095,2.1,orange,#f0a500
+1,1,line,Real world,0,2095,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2095,2.34,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2095,1.92,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2095,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2095,2.07,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2095,2.32,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2095,1.93,orange,#f0a500
+1,1,band-upper,Real world,0,2095,2.55,tomato,#e84830
+1,1,band-lower,Real world,0,2095,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2096,2.33,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2096,1.92,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2096,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2096,2.07,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2096,2.31,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2096,1.92,orange,#f0a500
+1,1,band-upper,Real world,0,2096,2.55,tomato,#e84830
+1,1,band-lower,Real world,0,2096,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2096,2.1,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2096,2.27,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2096,2.1,orange,#f0a500
+1,1,line,Real world,0,2096,2.36,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2097,2.09,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2097,2.27,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2097,2.09,orange,#f0a500
+1,1,line,Real world,0,2097,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2097,2.33,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2097,1.91,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2097,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2097,2.07,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2097,2.31,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2097,1.92,orange,#f0a500
+1,1,band-upper,Real world,0,2097,2.55,tomato,#e84830
+1,1,band-lower,Real world,0,2097,2.17,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2098,2.09,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2098,2.26,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2098,2.09,orange,#f0a500
+1,1,line,Real world,0,2098,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2098,2.32,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2098,1.9,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2098,2.5,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2098,2.06,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2098,2.31,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2098,1.91,orange,#f0a500
+1,1,band-upper,Real world,0,2098,2.56,tomato,#e84830
+1,1,band-lower,Real world,0,2098,2.16,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2099,2.08,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2099,2.26,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2099,2.08,orange,#f0a500
+1,1,line,Real world,0,2099,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2099,2.32,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2099,1.9,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2099,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2099,2.05,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2099,2.31,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2099,1.9,orange,#f0a500
+1,1,band-upper,Real world,0,2099,2.56,tomato,#e84830
+1,1,band-lower,Real world,0,2099,2.16,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2100,2.07,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2100,2.26,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2100,2.08,orange,#f0a500
+1,1,line,Real world,0,2100,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2100,2.31,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2100,1.89,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2100,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2100,2.05,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2100,2.3,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2100,1.9,orange,#f0a500
+1,1,band-upper,Real world,0,2100,2.57,tomato,#e84830
+1,1,band-lower,Real world,0,2100,2.16,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2101,2.31,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2101,1.88,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2101,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2101,2.04,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2101,2.3,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2101,1.89,orange,#f0a500
+1,1,band-upper,Real world,0,2101,2.57,tomato,#e84830
+1,1,band-lower,Real world,0,2101,2.16,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2101,2.07,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2101,2.25,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2101,2.07,orange,#f0a500
+1,1,line,Real world,0,2101,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2102,2.3,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2102,1.88,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2102,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2102,2.04,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2102,2.3,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2102,1.88,orange,#f0a500
+1,1,band-upper,Real world,0,2102,2.57,tomato,#e84830
+1,1,band-lower,Real world,0,2102,2.16,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2102,2.06,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2102,2.25,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2102,2.07,orange,#f0a500
+1,1,line,Real world,0,2102,2.36,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2103,2.3,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2103,1.87,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2103,2.49,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2103,2.03,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2103,2.29,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2103,1.88,orange,#f0a500
+1,1,band-upper,Real world,0,2103,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2103,2.15,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2103,2.06,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2103,2.24,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2103,2.06,orange,#f0a500
+1,1,line,Real world,0,2103,2.36,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2104,2.05,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2104,2.24,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2104,2.06,orange,#f0a500
+1,1,line,Real world,0,2104,2.35,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2104,2.3,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2104,1.87,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2104,2.48,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2104,2.03,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2104,2.29,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2104,1.87,orange,#f0a500
+1,1,band-upper,Real world,0,2104,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2104,2.15,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2105,2.29,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2105,1.86,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2105,2.48,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2105,2.02,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2105,2.29,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2105,1.87,orange,#f0a500
+1,1,band-upper,Real world,0,2105,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2105,2.15,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2105,2.04,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2105,2.23,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2105,2.05,orange,#f0a500
+1,1,line,Real world,0,2105,2.35,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2106,2.04,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2106,2.23,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2106,2.04,orange,#f0a500
+1,1,line,Real world,0,2106,2.35,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2106,2.29,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2106,1.85,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2106,2.48,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2106,2.01,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2106,2.28,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2106,1.86,orange,#f0a500
+1,1,band-upper,Real world,0,2106,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2106,2.14,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2107,2.03,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2107,2.22,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2107,2.04,orange,#f0a500
+1,1,line,Real world,0,2107,2.35,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2107,2.28,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2107,1.85,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2107,2.48,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2107,2.01,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2107,2.27,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2107,1.85,orange,#f0a500
+1,1,band-upper,Real world,0,2107,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2107,2.14,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2108,2.28,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2108,1.84,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2108,2.47,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2108,2,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2108,2.27,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2108,1.85,orange,#f0a500
+1,1,band-upper,Real world,0,2108,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2108,2.13,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2108,2.03,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2108,2.22,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2108,2.04,orange,#f0a500
+1,1,line,Real world,0,2108,2.35,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2109,2.27,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2109,1.83,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2109,2.47,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2109,2,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2109,2.27,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2109,1.84,orange,#f0a500
+1,1,band-upper,Real world,0,2109,2.6,tomato,#e84830
+1,1,band-lower,Real world,0,2109,2.13,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2109,2.02,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2109,2.21,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2109,2.03,orange,#f0a500
+1,1,line,Real world,0,2109,2.35,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2110,2.01,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2110,2.21,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2110,2.02,orange,#f0a500
+1,1,line,Real world,0,2110,2.34,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2110,2.27,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2110,1.83,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2110,2.46,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2110,1.99,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2110,2.26,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2110,1.83,orange,#f0a500
+1,1,band-upper,Real world,0,2110,2.6,tomato,#e84830
+1,1,band-lower,Real world,0,2110,2.12,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2111,2.26,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2111,1.82,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2111,2.46,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2111,1.98,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2111,2.25,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2111,1.83,orange,#f0a500
+1,1,band-upper,Real world,0,2111,2.6,tomato,#e84830
+1,1,band-lower,Real world,0,2111,2.12,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2111,2.01,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2111,2.2,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2111,2.02,orange,#f0a500
+1,1,line,Real world,0,2111,2.34,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2112,2.26,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2112,1.82,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2112,2.46,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2112,1.98,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2112,2.25,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2112,1.82,orange,#f0a500
+1,1,band-upper,Real world,0,2112,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2112,2.11,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2112,2,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2112,2.2,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2112,2.01,orange,#f0a500
+1,1,line,Real world,0,2112,2.34,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2113,2,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2113,2.19,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2113,2.01,orange,#f0a500
+1,1,line,Real world,0,2113,2.33,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2113,2.25,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2113,1.81,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2113,2.45,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2113,1.97,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2113,2.24,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2113,1.82,orange,#f0a500
+1,1,band-upper,Real world,0,2113,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2113,2.11,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2114,2.25,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2114,1.81,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2114,2.45,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2114,1.97,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2114,2.24,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2114,1.81,orange,#f0a500
+1,1,band-upper,Real world,0,2114,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2114,2.1,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2114,1.99,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2114,2.18,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2114,2,orange,#f0a500
+1,1,line,Real world,0,2114,2.33,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2115,1.98,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2115,2.18,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2115,1.99,orange,#f0a500
+1,1,line,Real world,0,2115,2.33,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2115,2.24,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2115,1.8,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2115,2.44,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2115,1.96,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2115,2.23,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2115,1.81,orange,#f0a500
+1,1,band-upper,Real world,0,2115,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2115,2.1,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2116,2.24,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2116,1.79,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2116,2.44,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2116,1.96,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2116,2.23,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2116,1.8,orange,#f0a500
+1,1,band-upper,Real world,0,2116,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2116,2.09,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2116,1.98,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2116,2.17,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2116,1.99,orange,#f0a500
+1,1,line,Real world,0,2116,2.32,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2117,2.23,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2117,1.79,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2117,2.43,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2117,1.95,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2117,2.22,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2117,1.79,orange,#f0a500
+1,1,band-upper,Real world,0,2117,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2117,2.09,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2117,1.97,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2117,2.16,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2117,1.98,orange,#f0a500
+1,1,line,Real world,0,2117,2.32,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2118,2.22,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2118,1.78,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2118,2.43,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2118,1.94,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2118,2.22,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2118,1.79,orange,#f0a500
+1,1,band-upper,Real world,0,2118,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2118,2.08,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2118,1.97,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2118,2.16,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2118,1.98,orange,#f0a500
+1,1,line,Real world,0,2118,2.31,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2119,1.96,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2119,2.15,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2119,1.97,orange,#f0a500
+1,1,line,Real world,0,2119,2.31,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2119,2.22,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2119,1.78,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2119,2.42,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2119,1.94,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2119,2.21,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2119,1.78,orange,#f0a500
+1,1,band-upper,Real world,0,2119,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2119,2.08,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2120,1.95,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2120,2.14,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2120,1.96,orange,#f0a500
+1,1,line,Real world,0,2120,2.3,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2120,2.21,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2120,1.77,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2120,2.42,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2120,1.93,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2120,2.21,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2120,1.78,orange,#f0a500
+1,1,band-upper,Real world,0,2120,2.59,tomato,#e84830
+1,1,band-lower,Real world,0,2120,2.07,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2121,1.95,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2121,2.14,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2121,1.96,orange,#f0a500
+1,1,line,Real world,0,2121,2.3,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2121,2.2,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2121,1.77,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2121,2.41,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2121,1.93,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2121,2.2,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2121,1.77,orange,#f0a500
+1,1,band-upper,Real world,0,2121,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2121,2.07,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2122,1.94,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2122,2.13,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2122,1.95,orange,#f0a500
+1,1,line,Real world,0,2122,2.29,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2122,2.2,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2122,1.76,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2122,2.41,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2122,1.92,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2122,2.2,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2122,1.77,orange,#f0a500
+1,1,band-upper,Real world,0,2122,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2122,2.06,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2123,1.94,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2123,2.13,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2123,1.95,orange,#f0a500
+1,1,line,Real world,0,2123,2.29,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2123,2.19,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2123,1.76,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2123,2.4,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2123,1.92,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2123,2.19,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2123,1.76,orange,#f0a500
+1,1,band-upper,Real world,0,2123,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2123,2.06,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2124,2.19,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2124,1.75,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2124,2.4,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2124,1.91,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2124,2.19,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2124,1.76,orange,#f0a500
+1,1,band-upper,Real world,0,2124,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2124,2.05,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2124,1.93,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2124,2.12,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2124,1.94,orange,#f0a500
+1,1,line,Real world,0,2124,2.29,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2125,2.18,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2125,1.75,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2125,2.39,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2125,1.9,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2125,2.18,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2125,1.75,orange,#f0a500
+1,1,band-upper,Real world,0,2125,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2125,2.05,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2125,1.93,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2125,2.12,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2125,1.93,orange,#f0a500
+1,1,line,Real world,0,2125,2.28,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2126,1.92,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2126,2.11,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2126,1.93,orange,#f0a500
+1,1,line,Real world,0,2126,2.28,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2126,2.18,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2126,1.74,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2126,2.39,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2126,1.9,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2126,2.18,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2126,1.75,orange,#f0a500
+1,1,band-upper,Real world,0,2126,2.58,tomato,#e84830
+1,1,band-lower,Real world,0,2126,2.04,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2127,2.17,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2127,1.74,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2127,2.38,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2127,1.89,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2127,2.17,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2127,1.74,orange,#f0a500
+1,1,band-upper,Real world,0,2127,2.57,tomato,#e84830
+1,1,band-lower,Real world,0,2127,2.04,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2127,1.91,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2127,2.1,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2127,1.92,orange,#f0a500
+1,1,line,Real world,0,2127,2.27,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2128,1.91,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2128,2.1,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2128,1.92,orange,#f0a500
+1,1,line,Real world,0,2128,2.27,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2128,2.16,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2128,1.73,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2128,2.38,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2128,1.89,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2128,2.16,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2128,1.74,orange,#f0a500
+1,1,band-upper,Real world,0,2128,2.57,tomato,#e84830
+1,1,band-lower,Real world,0,2128,2.03,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2129,1.9,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2129,2.09,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2129,1.91,orange,#f0a500
+1,1,line,Real world,0,2129,2.26,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2129,2.16,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2129,1.73,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2129,2.37,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2129,1.88,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2129,2.16,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2129,1.73,orange,#f0a500
+1,1,band-upper,Real world,0,2129,2.57,tomato,#e84830
+1,1,band-lower,Real world,0,2129,2.02,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2130,1.9,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2130,2.09,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2130,1.91,orange,#f0a500
+1,1,line,Real world,0,2130,2.25,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2130,2.15,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2130,1.72,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2130,2.37,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2130,1.88,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2130,2.15,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2130,1.73,orange,#f0a500
+1,1,band-upper,Real world,0,2130,2.57,tomato,#e84830
+1,1,band-lower,Real world,0,2130,2.02,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2131,2.15,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2131,1.72,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2131,2.36,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2131,1.87,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2131,2.15,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2131,1.72,orange,#f0a500
+1,1,band-upper,Real world,0,2131,2.56,tomato,#e84830
+1,1,band-lower,Real world,0,2131,2.01,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2131,1.89,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2131,2.08,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2131,1.9,orange,#f0a500
+1,1,line,Real world,0,2131,2.25,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2132,2.14,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2132,1.71,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2132,2.35,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2132,1.87,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2132,2.14,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2132,1.72,orange,#f0a500
+1,1,band-upper,Real world,0,2132,2.56,tomato,#e84830
+1,1,band-lower,Real world,0,2132,2.01,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2132,1.89,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2132,2.07,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2132,1.9,orange,#f0a500
+1,1,line,Real world,0,2132,2.24,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2133,2.13,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2133,1.71,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2133,2.35,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2133,1.86,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2133,2.13,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2133,1.72,orange,#f0a500
+1,1,band-upper,Real world,0,2133,2.56,tomato,#e84830
+1,1,band-lower,Real world,0,2133,2,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2133,1.88,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2133,2.07,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2133,1.89,orange,#f0a500
+1,1,line,Real world,0,2133,2.24,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2134,2.13,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2134,1.7,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2134,2.34,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2134,1.86,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2134,2.13,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2134,1.71,orange,#f0a500
+1,1,band-upper,Real world,0,2134,2.56,tomato,#e84830
+1,1,band-lower,Real world,0,2134,2,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2134,1.88,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2134,2.06,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2134,1.89,orange,#f0a500
+1,1,line,Real world,0,2134,2.23,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2135,1.87,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2135,2.06,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2135,1.88,orange,#f0a500
+1,1,line,Real world,0,2135,2.22,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2135,2.12,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2135,1.7,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2135,2.33,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2135,1.85,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2135,2.12,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2135,1.71,orange,#f0a500
+1,1,band-upper,Real world,0,2135,2.55,tomato,#e84830
+1,1,band-lower,Real world,0,2135,1.99,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2136,2.11,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2136,1.69,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2136,2.33,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2136,1.85,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2136,2.12,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2136,1.7,orange,#f0a500
+1,1,band-upper,Real world,0,2136,2.55,tomato,#e84830
+1,1,band-lower,Real world,0,2136,1.99,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2136,1.87,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2136,2.05,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2136,1.88,orange,#f0a500
+1,1,line,Real world,0,2136,2.22,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2137,1.86,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2137,2.05,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2137,1.87,orange,#f0a500
+1,1,line,Real world,0,2137,2.21,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2137,2.11,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2137,1.69,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2137,2.32,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2137,1.84,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2137,2.11,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2137,1.7,orange,#f0a500
+1,1,band-upper,Real world,0,2137,2.55,tomato,#e84830
+1,1,band-lower,Real world,0,2137,1.98,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2138,1.86,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2138,2.04,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2138,1.87,orange,#f0a500
+1,1,line,Real world,0,2138,2.21,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2138,2.1,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2138,1.69,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2138,2.32,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2138,1.84,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2138,2.11,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2138,1.69,orange,#f0a500
+1,1,band-upper,Real world,0,2138,2.54,tomato,#e84830
+1,1,band-lower,Real world,0,2138,1.98,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2139,2.1,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2139,1.68,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2139,2.31,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2139,1.83,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2139,2.1,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2139,1.69,orange,#f0a500
+1,1,band-upper,Real world,0,2139,2.54,tomato,#e84830
+1,1,band-lower,Real world,0,2139,1.97,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2139,1.85,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2139,2.04,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2139,1.86,orange,#f0a500
+1,1,line,Real world,0,2139,2.2,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2140,2.09,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2140,1.68,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2140,2.31,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2140,1.83,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2140,2.09,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2140,1.68,orange,#f0a500
+1,1,band-upper,Real world,0,2140,2.53,tomato,#e84830
+1,1,band-lower,Real world,0,2140,1.97,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2140,1.84,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2140,2.03,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2140,1.86,orange,#f0a500
+1,1,line,Real world,0,2140,2.2,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2141,1.84,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2141,2.03,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2141,1.85,orange,#f0a500
+1,1,line,Real world,0,2141,2.19,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2141,2.09,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2141,1.67,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2141,2.3,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2141,1.82,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2141,2.09,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2141,1.68,orange,#f0a500
+1,1,band-upper,Real world,0,2141,2.53,tomato,#e84830
+1,1,band-lower,Real world,0,2141,1.96,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2142,2.08,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2142,1.67,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2142,2.29,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2142,1.82,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2142,2.08,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2142,1.68,orange,#f0a500
+1,1,band-upper,Real world,0,2142,2.53,tomato,#e84830
+1,1,band-lower,Real world,0,2142,1.95,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2142,1.83,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2142,2.02,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2142,1.85,orange,#f0a500
+1,1,line,Real world,0,2142,2.19,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2143,2.08,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2143,1.66,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2143,2.29,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2143,1.81,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2143,2.08,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2143,1.67,orange,#f0a500
+1,1,band-upper,Real world,0,2143,2.52,tomato,#e84830
+1,1,band-lower,Real world,0,2143,1.95,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2143,1.83,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2143,2.01,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2143,1.84,orange,#f0a500
+1,1,line,Real world,0,2143,2.18,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2144,1.82,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2144,2.01,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2144,1.84,orange,#f0a500
+1,1,line,Real world,0,2144,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2144,2.07,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2144,1.66,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2144,2.28,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2144,1.81,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2144,2.07,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2144,1.67,orange,#f0a500
+1,1,band-upper,Real world,0,2144,2.52,tomato,#e84830
+1,1,band-lower,Real world,0,2144,1.94,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2145,1.82,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2145,2,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2145,1.83,orange,#f0a500
+1,1,line,Real world,0,2145,2.17,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2145,2.07,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2145,1.66,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2145,2.28,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2145,1.8,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2145,2.07,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2145,1.66,orange,#f0a500
+1,1,band-upper,Real world,0,2145,2.51,tomato,#e84830
+1,1,band-lower,Real world,0,2145,1.94,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2146,1.81,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2146,2,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2146,1.83,orange,#f0a500
+1,1,line,Real world,0,2146,2.16,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2146,2.06,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2146,1.65,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2146,2.27,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2146,1.8,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2146,2.06,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2146,1.66,orange,#f0a500
+1,1,band-upper,Real world,0,2146,2.51,tomato,#e84830
+1,1,band-lower,Real world,0,2146,1.93,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2147,2.05,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2147,1.65,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2147,2.26,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2147,1.79,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2147,2.06,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2147,1.65,orange,#f0a500
+1,1,band-upper,Real world,0,2147,2.5,tomato,#e84830
+1,1,band-lower,Real world,0,2147,1.93,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2147,1.81,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2147,1.99,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2147,1.82,orange,#f0a500
+1,1,line,Real world,0,2147,2.16,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2148,1.81,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2148,1.99,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2148,1.82,orange,#f0a500
+1,1,line,Real world,0,2148,2.15,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2148,2.05,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2148,1.64,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2148,2.26,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2148,1.79,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2148,2.05,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2148,1.65,orange,#f0a500
+1,1,band-upper,Real world,0,2148,2.5,tomato,#e84830
+1,1,band-lower,Real world,0,2148,1.92,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2149,2.04,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2149,1.64,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2149,2.25,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2149,1.78,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2149,2.05,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2149,1.65,orange,#f0a500
+1,1,band-upper,Real world,0,2149,2.49,tomato,#e84830
+1,1,band-lower,Real world,0,2149,1.92,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2149,1.8,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2149,1.98,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2149,1.81,orange,#f0a500
+1,1,line,Real world,0,2149,2.15,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2150,1.8,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2150,1.98,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2150,1.81,orange,#f0a500
+1,1,line,Real world,0,2150,2.14,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2150,2.04,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2150,1.63,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2150,2.25,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2150,1.78,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2150,2.04,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2150,1.64,orange,#f0a500
+1,1,band-upper,Real world,0,2150,2.49,tomato,#e84830
+1,1,band-lower,Real world,0,2150,1.91,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2151,1.79,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2151,1.97,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2151,1.81,orange,#f0a500
+1,1,line,Real world,0,2151,2.14,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2151,2.03,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2151,1.63,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2151,2.24,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2151,1.77,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2151,2.04,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2151,1.64,orange,#f0a500
+1,1,band-upper,Real world,0,2151,2.48,tomato,#e84830
+1,1,band-lower,Real world,0,2151,1.91,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2152,1.79,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2152,1.97,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2152,1.8,orange,#f0a500
+1,1,line,Real world,0,2152,2.13,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2152,2.03,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2152,1.63,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2152,2.23,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2152,1.77,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2152,2.03,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2152,1.63,orange,#f0a500
+1,1,band-upper,Real world,0,2152,2.48,tomato,#e84830
+1,1,band-lower,Real world,0,2152,1.9,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2153,1.78,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2153,1.96,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2153,1.8,orange,#f0a500
+1,1,line,Real world,0,2153,2.13,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2153,2.02,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2153,1.62,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2153,2.23,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2153,1.76,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2153,2.03,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2153,1.63,orange,#f0a500
+1,1,band-upper,Real world,0,2153,2.47,tomato,#e84830
+1,1,band-lower,Real world,0,2153,1.9,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2154,2.02,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2154,1.62,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2154,2.22,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2154,1.76,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2154,2.02,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2154,1.63,orange,#f0a500
+1,1,band-upper,Real world,0,2154,2.47,tomato,#e84830
+1,1,band-lower,Real world,0,2154,1.89,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2154,1.78,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2154,1.96,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2154,1.79,orange,#f0a500
+1,1,line,Real world,0,2154,2.12,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2155,2.01,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2155,1.61,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2155,2.22,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2155,1.76,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2155,2.02,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2155,1.62,orange,#f0a500
+1,1,band-upper,Real world,0,2155,2.46,tomato,#e84830
+1,1,band-lower,Real world,0,2155,1.89,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2155,1.77,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2155,1.95,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2155,1.79,orange,#f0a500
+1,1,line,Real world,0,2155,2.11,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2156,2.01,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2156,1.61,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2156,2.21,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2156,1.75,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2156,2.01,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2156,1.62,orange,#f0a500
+1,1,band-upper,Real world,0,2156,2.46,tomato,#e84830
+1,1,band-lower,Real world,0,2156,1.88,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2156,1.77,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2156,1.95,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2156,1.78,orange,#f0a500
+1,1,line,Real world,0,2156,2.11,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2157,1.76,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2157,1.94,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2157,1.78,orange,#f0a500
+1,1,line,Real world,0,2157,2.1,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2157,2,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2157,1.61,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2157,2.2,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2157,1.75,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2157,2.01,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2157,1.61,orange,#f0a500
+1,1,band-upper,Real world,0,2157,2.45,tomato,#e84830
+1,1,band-lower,Real world,0,2157,1.88,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2158,2,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2158,1.6,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2158,2.2,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2158,1.74,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2158,2,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2158,1.61,orange,#f0a500
+1,1,band-upper,Real world,0,2158,2.45,tomato,#e84830
+1,1,band-lower,Real world,0,2158,1.87,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2158,1.76,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2158,1.94,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2158,1.77,orange,#f0a500
+1,1,line,Real world,0,2158,2.1,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2159,1.76,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2159,1.93,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2159,1.77,orange,#f0a500
+1,1,line,Real world,0,2159,2.09,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2159,1.99,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2159,1.6,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2159,2.19,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2159,1.74,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2159,2,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2159,1.61,orange,#f0a500
+1,1,band-upper,Real world,0,2159,2.44,tomato,#e84830
+1,1,band-lower,Real world,0,2159,1.87,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2160,1.75,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2160,1.93,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2160,1.77,orange,#f0a500
+1,1,line,Real world,0,2160,2.09,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2160,1.99,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2160,1.6,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2160,2.19,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2160,1.73,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2160,1.99,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2160,1.6,orange,#f0a500
+1,1,band-upper,Real world,0,2160,2.44,tomato,#e84830
+1,1,band-lower,Real world,0,2160,1.86,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2161,1.75,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2161,1.92,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2161,1.76,orange,#f0a500
+1,1,line,Real world,0,2161,2.08,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2161,1.98,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2161,1.59,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2161,2.18,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2161,1.73,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2161,1.99,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2161,1.6,orange,#f0a500
+1,1,band-upper,Real world,0,2161,2.43,tomato,#e84830
+1,1,band-lower,Real world,0,2161,1.86,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2162,1.98,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2162,1.59,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2162,2.18,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2162,1.73,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2162,1.98,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2162,1.59,orange,#f0a500
+1,1,band-upper,Real world,0,2162,2.43,tomato,#e84830
+1,1,band-lower,Real world,0,2162,1.85,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2162,1.74,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2162,1.92,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2162,1.76,orange,#f0a500
+1,1,line,Real world,0,2162,2.08,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2163,1.74,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2163,1.91,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2163,1.75,orange,#f0a500
+1,1,line,Real world,0,2163,2.07,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2163,1.97,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2163,1.58,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2163,2.17,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2163,1.72,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2163,1.98,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2163,1.59,orange,#f0a500
+1,1,band-upper,Real world,0,2163,2.43,tomato,#e84830
+1,1,band-lower,Real world,0,2163,1.85,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2164,1.97,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2164,1.58,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2164,2.17,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2164,1.72,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2164,1.97,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2164,1.59,orange,#f0a500
+1,1,band-upper,Real world,0,2164,2.42,tomato,#e84830
+1,1,band-lower,Real world,0,2164,1.84,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2164,1.74,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2164,1.91,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2164,1.75,orange,#f0a500
+1,1,line,Real world,0,2164,2.07,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2165,1.96,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2165,1.58,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2165,2.16,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2165,1.71,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2165,1.97,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2165,1.58,orange,#f0a500
+1,1,band-upper,Real world,0,2165,2.41,tomato,#e84830
+1,1,band-lower,Real world,0,2165,1.84,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2165,1.73,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2165,1.9,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2165,1.74,orange,#f0a500
+1,1,line,Real world,0,2165,2.06,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2166,1.73,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2166,1.9,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2166,1.74,orange,#f0a500
+1,1,line,Real world,0,2166,2.06,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2166,1.96,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2166,1.57,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2166,2.16,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2166,1.71,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2166,1.96,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2166,1.58,orange,#f0a500
+1,1,band-upper,Real world,0,2166,2.41,tomato,#e84830
+1,1,band-lower,Real world,0,2166,1.84,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2167,1.95,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2167,1.57,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2167,2.15,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2167,1.7,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2167,1.96,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2167,1.58,orange,#f0a500
+1,1,band-upper,Real world,0,2167,2.4,tomato,#e84830
+1,1,band-lower,Real world,0,2167,1.83,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2167,1.72,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2167,1.89,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2167,1.74,orange,#f0a500
+1,1,line,Real world,0,2167,2.05,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2168,1.72,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2168,1.89,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2168,1.73,orange,#f0a500
+1,1,line,Real world,0,2168,2.05,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2168,1.95,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2168,1.57,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2168,2.15,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2168,1.7,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2168,1.95,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2168,1.57,orange,#f0a500
+1,1,band-upper,Real world,0,2168,2.4,tomato,#e84830
+1,1,band-lower,Real world,0,2168,1.83,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2169,1.71,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2169,1.88,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2169,1.73,orange,#f0a500
+1,1,line,Real world,0,2169,2.04,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2169,1.94,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2169,1.56,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2169,2.14,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2169,1.7,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2169,1.95,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2169,1.57,orange,#f0a500
+1,1,band-upper,Real world,0,2169,2.39,tomato,#e84830
+1,1,band-lower,Real world,0,2169,1.82,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2170,1.71,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2170,1.88,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2170,1.72,orange,#f0a500
+1,1,line,Real world,0,2170,2.04,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2170,1.94,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2170,1.56,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2170,2.14,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2170,1.69,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2170,1.94,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2170,1.56,orange,#f0a500
+1,1,band-upper,Real world,0,2170,2.38,tomato,#e84830
+1,1,band-lower,Real world,0,2170,1.82,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2171,1.93,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2171,1.55,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2171,2.13,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2171,1.69,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2171,1.94,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2171,1.56,orange,#f0a500
+1,1,band-upper,Real world,0,2171,2.38,tomato,#e84830
+1,1,band-lower,Real world,0,2171,1.81,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2171,1.71,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2171,1.87,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2171,1.72,orange,#f0a500
+1,1,line,Real world,0,2171,2.03,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2172,1.7,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2172,1.87,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2172,1.72,orange,#f0a500
+1,1,line,Real world,0,2172,2.03,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2172,1.93,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2172,1.55,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2172,2.13,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2172,1.68,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2172,1.94,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2172,1.56,orange,#f0a500
+1,1,band-upper,Real world,0,2172,2.37,tomato,#e84830
+1,1,band-lower,Real world,0,2172,1.81,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2173,1.7,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2173,1.87,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2173,1.71,orange,#f0a500
+1,1,line,Real world,0,2173,2.02,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2173,1.92,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2173,1.55,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2173,2.12,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2173,1.68,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2173,1.93,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2173,1.55,orange,#f0a500
+1,1,band-upper,Real world,0,2173,2.37,tomato,#e84830
+1,1,band-lower,Real world,0,2173,1.8,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2174,1.92,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2174,1.54,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2174,2.11,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2174,1.68,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2174,1.93,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2174,1.55,orange,#f0a500
+1,1,band-upper,Real world,0,2174,2.36,tomato,#e84830
+1,1,band-lower,Real world,0,2174,1.8,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2174,1.69,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2174,1.86,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2174,1.71,orange,#f0a500
+1,1,line,Real world,0,2174,2.02,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2175,1.69,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2175,1.86,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2175,1.7,orange,#f0a500
+1,1,line,Real world,0,2175,2.01,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2175,1.91,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2175,1.54,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2175,2.11,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2175,1.67,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2175,1.92,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2175,1.55,orange,#f0a500
+1,1,band-upper,Real world,0,2175,2.35,tomato,#e84830
+1,1,band-lower,Real world,0,2175,1.8,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2176,1.69,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2176,1.85,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2176,1.7,orange,#f0a500
+1,1,line,Real world,0,2176,2.01,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2176,1.91,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2176,1.54,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2176,2.1,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2176,1.67,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2176,1.92,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2176,1.54,orange,#f0a500
+1,1,band-upper,Real world,0,2176,2.35,tomato,#e84830
+1,1,band-lower,Real world,0,2176,1.79,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2177,1.9,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2177,1.53,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2177,2.1,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2177,1.66,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2177,1.91,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2177,1.54,orange,#f0a500
+1,1,band-upper,Real world,0,2177,2.34,tomato,#e84830
+1,1,band-lower,Real world,0,2177,1.79,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2177,1.68,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2177,1.85,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2177,1.7,orange,#f0a500
+1,1,line,Real world,0,2177,2,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2178,1.9,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2178,1.53,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2178,2.09,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2178,1.66,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2178,1.91,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2178,1.54,orange,#f0a500
+1,1,band-upper,Real world,0,2178,2.34,tomato,#e84830
+1,1,band-lower,Real world,0,2178,1.78,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2178,1.68,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2178,1.84,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2178,1.69,orange,#f0a500
+1,1,line,Real world,0,2178,2,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2179,1.67,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2179,1.84,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2179,1.69,orange,#f0a500
+1,1,line,Real world,0,2179,1.99,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2179,1.89,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2179,1.53,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2179,2.09,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2179,1.66,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2179,1.9,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2179,1.53,orange,#f0a500
+1,1,band-upper,Real world,0,2179,2.33,tomato,#e84830
+1,1,band-lower,Real world,0,2179,1.78,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2180,1.89,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2180,1.52,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2180,2.08,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2180,1.65,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2180,1.9,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2180,1.53,orange,#f0a500
+1,1,band-upper,Real world,0,2180,2.33,tomato,#e84830
+1,1,band-lower,Real world,0,2180,1.77,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2180,1.67,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2180,1.83,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2180,1.68,orange,#f0a500
+1,1,line,Real world,0,2180,1.99,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2181,1.67,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2181,1.83,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2181,1.68,orange,#f0a500
+1,1,line,Real world,0,2181,1.98,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2181,1.88,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2181,1.52,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2181,2.08,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2181,1.65,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2181,1.89,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2181,1.53,orange,#f0a500
+1,1,band-upper,Real world,0,2181,2.32,tomato,#e84830
+1,1,band-lower,Real world,0,2181,1.77,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2182,1.66,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2182,1.83,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2182,1.68,orange,#f0a500
+1,1,line,Real world,0,2182,1.98,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2182,1.88,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2182,1.52,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2182,2.07,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2182,1.65,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2182,1.89,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2182,1.52,orange,#f0a500
+1,1,band-upper,Real world,0,2182,2.31,tomato,#e84830
+1,1,band-lower,Real world,0,2182,1.77,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2183,1.66,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2183,1.82,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2183,1.67,orange,#f0a500
+1,1,line,Real world,0,2183,1.97,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2183,1.88,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2183,1.51,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2183,2.07,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2183,1.64,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2183,1.89,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2183,1.52,orange,#f0a500
+1,1,band-upper,Real world,0,2183,2.31,tomato,#e84830
+1,1,band-lower,Real world,0,2183,1.76,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2184,1.66,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2184,1.82,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2184,1.67,orange,#f0a500
+1,1,line,Real world,0,2184,1.97,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2184,1.87,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2184,1.51,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2184,2.06,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2184,1.64,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2184,1.88,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2184,1.52,orange,#f0a500
+1,1,band-upper,Real world,0,2184,2.3,tomato,#e84830
+1,1,band-lower,Real world,0,2184,1.76,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2185,1.87,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2185,1.51,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2185,2.06,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2185,1.63,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2185,1.88,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2185,1.51,orange,#f0a500
+1,1,band-upper,Real world,0,2185,2.3,tomato,#e84830
+1,1,band-lower,Real world,0,2185,1.75,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2185,1.65,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2185,1.81,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2185,1.67,orange,#f0a500
+1,1,line,Real world,0,2185,1.96,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2186,1.86,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2186,1.5,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2186,2.05,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2186,1.63,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2186,1.87,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2186,1.51,orange,#f0a500
+1,1,band-upper,Real world,0,2186,2.29,tomato,#e84830
+1,1,band-lower,Real world,0,2186,1.75,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2186,1.65,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2186,1.81,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2186,1.66,orange,#f0a500
+1,1,line,Real world,0,2186,1.96,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2187,1.86,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2187,1.5,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2187,2.05,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2187,1.63,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2187,1.87,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2187,1.51,orange,#f0a500
+1,1,band-upper,Real world,0,2187,2.29,tomato,#e84830
+1,1,band-lower,Real world,0,2187,1.75,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2187,1.64,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2187,1.8,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2187,1.66,orange,#f0a500
+1,1,line,Real world,0,2187,1.95,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2188,1.64,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2188,1.8,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2188,1.65,orange,#f0a500
+1,1,line,Real world,0,2188,1.95,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2188,1.85,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2188,1.5,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2188,2.04,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2188,1.62,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2188,1.86,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2188,1.5,orange,#f0a500
+1,1,band-upper,Real world,0,2188,2.28,tomato,#e84830
+1,1,band-lower,Real world,0,2188,1.74,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2189,1.85,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2189,1.49,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2189,2.04,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2189,1.62,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2189,1.86,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2189,1.5,orange,#f0a500
+1,1,band-upper,Real world,0,2189,2.28,tomato,#e84830
+1,1,band-lower,Real world,0,2189,1.74,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2189,1.64,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2189,1.8,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2189,1.65,orange,#f0a500
+1,1,line,Real world,0,2189,1.95,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2190,1.63,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2190,1.79,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2190,1.65,orange,#f0a500
+1,1,line,Real world,0,2190,1.94,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2190,1.84,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2190,1.49,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2190,2.03,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2190,1.62,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2190,1.86,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2190,1.5,orange,#f0a500
+1,1,band-upper,Real world,0,2190,2.27,tomato,#e84830
+1,1,band-lower,Real world,0,2190,1.73,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2191,1.63,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2191,1.79,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2191,1.64,orange,#f0a500
+1,1,line,Real world,0,2191,1.94,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2191,1.84,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2191,1.49,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2191,2.03,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2191,1.61,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2191,1.85,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2191,1.49,orange,#f0a500
+1,1,band-upper,Real world,0,2191,2.27,tomato,#e84830
+1,1,band-lower,Real world,0,2191,1.73,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2192,1.84,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2192,1.48,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2192,2.02,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2192,1.61,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2192,1.85,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2192,1.49,orange,#f0a500
+1,1,band-upper,Real world,0,2192,2.26,tomato,#e84830
+1,1,band-lower,Real world,0,2192,1.73,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2192,1.63,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2192,1.78,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2192,1.64,orange,#f0a500
+1,1,line,Real world,0,2192,1.93,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2193,1.83,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2193,1.48,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2193,2.02,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2193,1.61,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2193,1.84,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2193,1.49,orange,#f0a500
+1,1,band-upper,Real world,0,2193,2.26,tomato,#e84830
+1,1,band-lower,Real world,0,2193,1.72,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2193,1.62,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2193,1.78,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2193,1.64,orange,#f0a500
+1,1,line,Real world,0,2193,1.93,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2194,1.62,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2194,1.78,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2194,1.63,orange,#f0a500
+1,1,line,Real world,0,2194,1.92,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2194,1.83,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2194,1.48,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2194,2.01,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2194,1.6,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2194,1.84,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2194,1.48,orange,#f0a500
+1,1,band-upper,Real world,0,2194,2.25,tomato,#e84830
+1,1,band-lower,Real world,0,2194,1.72,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2195,1.62,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2195,1.77,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2195,1.63,orange,#f0a500
+1,1,line,Real world,0,2195,1.92,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2195,1.82,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2195,1.47,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2195,2.01,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2195,1.6,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2195,1.83,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2195,1.48,orange,#f0a500
+1,1,band-upper,Real world,0,2195,2.24,tomato,#e84830
+1,1,band-lower,Real world,0,2195,1.71,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2196,1.82,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2196,1.47,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2196,2.01,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2196,1.59,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2196,1.83,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2196,1.48,orange,#f0a500
+1,1,band-upper,Real world,0,2196,2.24,tomato,#e84830
+1,1,band-lower,Real world,0,2196,1.71,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2196,1.61,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2196,1.77,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2196,1.63,orange,#f0a500
+1,1,line,Real world,0,2196,1.91,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2197,1.61,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2197,1.76,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2197,1.62,orange,#f0a500
+1,1,line,Real world,0,2197,1.91,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2197,1.82,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2197,1.47,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2197,2,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2197,1.59,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2197,1.83,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2197,1.47,orange,#f0a500
+1,1,band-upper,Real world,0,2197,2.23,tomato,#e84830
+1,1,band-lower,Real world,0,2197,1.71,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2198,1.61,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2198,1.76,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2198,1.62,orange,#f0a500
+1,1,line,Real world,0,2198,1.9,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2198,1.81,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2198,1.47,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2198,2,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2198,1.59,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2198,1.82,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2198,1.47,orange,#f0a500
+1,1,band-upper,Real world,0,2198,2.23,tomato,#e84830
+1,1,band-lower,Real world,0,2198,1.7,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2199,1.6,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2199,1.76,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2199,1.61,orange,#f0a500
+1,1,line,Real world,0,2199,1.9,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2199,1.81,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2199,1.46,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2199,1.99,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2199,1.58,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2199,1.82,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2199,1.47,orange,#f0a500
+1,1,band-upper,Real world,0,2199,2.22,tomato,#e84830
+1,1,band-lower,Real world,0,2199,1.7,tomato,#e84830
+1,1,band-upper,"Homogenous society, impacts",0,2200,1.8,darkorchid,#8a3dbf
+1,1,band-lower,"Homogenous society, impacts",0,2200,1.46,darkorchid,#8a3dbf
+1,1,band-upper,Homogenous society,0,2200,1.99,royalblue,#2e7fd4
+1,1,band-lower,Homogenous society,0,2200,1.58,royalblue,#2e7fd4
+1,1,band-upper,Homogenous impacts,0,2200,1.81,orange,#f0a500
+1,1,band-lower,Homogenous impacts,0,2200,1.47,orange,#f0a500
+1,1,band-upper,Real world,0,2200,2.22,tomato,#e84830
+1,1,band-lower,Real world,0,2200,1.7,tomato,#e84830
+1,1,line,"Homogenous society, impacts",0,2200,1.6,darkorchid,#8a3dbf
+1,1,line,Homogenous society,0,2200,1.75,royalblue,#2e7fd4
+1,1,line,Homogenous impacts,0,2200,1.61,orange,#f0a500
+1,1,line,Real world,0,2200,1.9,tomato,#e84830

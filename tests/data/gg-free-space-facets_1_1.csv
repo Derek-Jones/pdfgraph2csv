@@ -1,19 +1,235 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-circle,,0,22.9998,a6 quattro,black,#000000
-1,1,filled-circle,,0,23.9999,a6 quattro,black,#000000
-1,1,filled-circle,,0,25.0001,a4 quattro,black,#000000
-1,1,filled-circle,,0,25.0001,a4 quattro,black,#000000
-1,1,filled-circle,,0,25.0001,a4 quattro,black,#000000
-1,1,filled-circle,,0,25.0001,a4 quattro,black,#000000
-1,1,filled-circle,,0,25.0001,a4 quattro,black,#000000
-1,1,filled-circle,,0,25.0001,a6 quattro,black,#000000
-1,1,filled-circle,,0,26.0002,a4,black,#000000
-1,1,filled-circle,,0,26.0002,a4,black,#000000
-1,1,filled-circle,,0,26.0002,a4 quattro,black,#000000
-1,1,filled-circle,,0,27.0004,a4,black,#000000
-1,1,filled-circle,,0,27.0004,a4 quattro,black,#000000
-1,1,filled-circle,,0,28.0005,a4 quattro,black,#000000
-1,1,filled-circle,,0,28.9997,a4,black,#000000
-1,1,filled-circle,,0,28.9997,a4,black,#000000
-1,1,filled-circle,,0,29.9998,a4,black,#000000
-1,1,filled-circle,,0,31,a4,black,#000000
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_right_coord,color,color_hex
+1,1,filled-circle,,0,22.9998,a6 quattro,audi,black,#000000
+1,1,filled-circle,,0,23.9999,a6 quattro,audi,black,#000000
+1,1,filled-circle,,0,25.0001,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,25.0001,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,25.0001,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,25.0001,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,25.0001,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,25.0001,a6 quattro,audi,black,#000000
+1,1,filled-circle,,0,26.0002,a4,audi,black,#000000
+1,1,filled-circle,,0,26.0002,a4,audi,black,#000000
+1,1,filled-circle,,0,26.0002,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,27.0004,a4,audi,black,#000000
+1,1,filled-circle,,0,27.0004,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,28.0005,a4 quattro,audi,black,#000000
+1,1,filled-circle,,0,28.9997,a4,audi,black,#000000
+1,1,filled-circle,,0,28.9997,a4,audi,black,#000000
+1,1,filled-circle,,0,29.9998,a4,audi,black,#000000
+1,1,filled-circle,,0,31,a4,audi,black,#000000
+1,1,filled-circle,,0,14.0004,k1500 tahoe 4wd,chevrolet,black,#000000
+1,1,filled-circle,,0,15.0006,c1500 suburban 2wd,chevrolet,black,#000000
+1,1,filled-circle,,0,15.0006,k1500 tahoe 4wd,chevrolet,black,#000000
+1,1,filled-circle,,0,16.9999,c1500 suburban 2wd,chevrolet,black,#000000
+1,1,filled-circle,,0,16.9999,c1500 suburban 2wd,chevrolet,black,#000000
+1,1,filled-circle,,0,16.9999,k1500 tahoe 4wd,chevrolet,black,#000000
+1,1,filled-circle,,0,19.0002,k1500 tahoe 4wd,chevrolet,black,#000000
+1,1,filled-circle,,0,20.0003,c1500 suburban 2wd,chevrolet,black,#000000
+1,1,filled-circle,,0,20.0003,c1500 suburban 2wd,chevrolet,black,#000000
+1,1,filled-circle,,0,22.9998,corvette,chevrolet,black,#000000
+1,1,filled-circle,,0,23.9999,corvette,chevrolet,black,#000000
+1,1,filled-circle,,0,25.0001,corvette,chevrolet,black,#000000
+1,1,filled-circle,,0,26.0002,corvette,chevrolet,black,#000000
+1,1,filled-circle,,0,26.0002,corvette,chevrolet,black,#000000
+1,1,filled-circle,,0,26.0002,malibu,chevrolet,black,#000000
+1,1,filled-circle,,0,26.0002,malibu,chevrolet,black,#000000
+1,1,filled-circle,,0,27.0004,malibu,chevrolet,black,#000000
+1,1,filled-circle,,0,28.9997,malibu,chevrolet,black,#000000
+1,1,filled-circle,,0,29.9998,malibu,chevrolet,black,#000000
+1,1,filled-circle,,0,12.0001,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,12.0001,durango 4wd,dodge,black,#000000
+1,1,filled-circle,,0,12.0001,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,12.0001,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,15.0006,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,15.0006,durango 4wd,dodge,black,#000000
+1,1,filled-circle,,0,15.0006,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,15.0006,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.0007,durango 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.0007,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.0007,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.0007,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,durango 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,durango 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,durango 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,16.9999,ram 1500 pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,18,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,18,durango 4wd,dodge,black,#000000
+1,1,filled-circle,,0,19.0002,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,19.0002,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,19.0002,dakota pickup 4wd,dodge,black,#000000
+1,1,filled-circle,,0,21.0005,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,22.0006,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,22.0006,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,22.0006,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,22.9998,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,22.9998,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,23.9999,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,23.9999,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,23.9999,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,23.9999,caravan 2wd,dodge,black,#000000
+1,1,filled-circle,,0,15.0006,f150 pickup 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.0007,f150 pickup 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.0007,f150 pickup 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,expedition 2wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,expedition 2wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,explorer 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,explorer 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,explorer 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,f150 pickup 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,f150 pickup 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,f150 pickup 4wd,ford,black,#000000
+1,1,filled-circle,,0,16.9999,f150 pickup 4wd,ford,black,#000000
+1,1,filled-circle,,0,18,expedition 2wd,ford,black,#000000
+1,1,filled-circle,,0,19.0002,explorer 4wd,ford,black,#000000
+1,1,filled-circle,,0,19.0002,explorer 4wd,ford,black,#000000
+1,1,filled-circle,,0,19.0002,explorer 4wd,ford,black,#000000
+1,1,filled-circle,,0,20.0003,mustang,ford,black,#000000
+1,1,filled-circle,,0,21.0005,mustang,ford,black,#000000
+1,1,filled-circle,,0,22.0006,mustang,ford,black,#000000
+1,1,filled-circle,,0,22.0006,mustang,ford,black,#000000
+1,1,filled-circle,,0,22.9998,mustang,ford,black,#000000
+1,1,filled-circle,,0,23.9999,mustang,ford,black,#000000
+1,1,filled-circle,,0,25.0001,mustang,ford,black,#000000
+1,1,filled-circle,,0,26.0002,mustang,ford,black,#000000
+1,1,filled-circle,,0,26.0002,mustang,ford,black,#000000
+1,1,filled-circle,,0,28.9997,civic,honda,black,#000000
+1,1,filled-circle,,0,28.9997,civic,honda,black,#000000
+1,1,filled-circle,,0,32.0001,civic,honda,black,#000000
+1,1,filled-circle,,0,32.0001,civic,honda,black,#000000
+1,1,filled-circle,,0,32.0001,civic,honda,black,#000000
+1,1,filled-circle,,0,33.0003,civic,honda,black,#000000
+1,1,filled-circle,,0,34.0004,civic,honda,black,#000000
+1,1,filled-circle,,0,35.9997,civic,honda,black,#000000
+1,1,filled-circle,,0,35.9997,civic,honda,black,#000000
+1,1,filled-circle,,0,23.9999,tiburon,hyundai,black,#000000
+1,1,filled-circle,,0,23.9999,tiburon,hyundai,black,#000000
+1,1,filled-circle,,0,23.9999,tiburon,hyundai,black,#000000
+1,1,filled-circle,,0,26.0002,sonata,hyundai,black,#000000
+1,1,filled-circle,,0,26.0002,sonata,hyundai,black,#000000
+1,1,filled-circle,,0,26.0002,sonata,hyundai,black,#000000
+1,1,filled-circle,,0,26.0002,tiburon,hyundai,black,#000000
+1,1,filled-circle,,0,27.0004,sonata,hyundai,black,#000000
+1,1,filled-circle,,0,27.0004,tiburon,hyundai,black,#000000
+1,1,filled-circle,,0,28.0005,sonata,hyundai,black,#000000
+1,1,filled-circle,,0,28.0005,tiburon,hyundai,black,#000000
+1,1,filled-circle,,0,28.9997,tiburon,hyundai,black,#000000
+1,1,filled-circle,,0,29.9998,sonata,hyundai,black,#000000
+1,1,filled-circle,,0,31,sonata,hyundai,black,#000000
+1,1,filled-circle,,0,12.0001,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,14.0004,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,16.9999,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,18,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,19.0002,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,19.0002,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,20.0003,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,22.0006,grand cherokee 4wd,jeep,black,#000000
+1,1,filled-circle,,0,15.0006,range rover,land rover,black,#000000
+1,1,filled-circle,,0,15.0006,range rover,land rover,black,#000000
+1,1,filled-circle,,0,18,range rover,land rover,black,#000000
+1,1,filled-circle,,0,18,range rover,land rover,black,#000000
+1,1,filled-circle,,0,16.0007,navigator 2wd,lincoln,black,#000000
+1,1,filled-circle,,0,16.9999,navigator 2wd,lincoln,black,#000000
+1,1,filled-circle,,0,18,navigator 2wd,lincoln,black,#000000
+1,1,filled-circle,,0,16.9999,mountaineer 4wd,mercury,black,#000000
+1,1,filled-circle,,0,16.9999,mountaineer 4wd,mercury,black,#000000
+1,1,filled-circle,,0,19.0002,mountaineer 4wd,mercury,black,#000000
+1,1,filled-circle,,0,19.0002,mountaineer 4wd,mercury,black,#000000
+1,1,filled-circle,,0,16.9999,pathfinder 4wd,nissan,black,#000000
+1,1,filled-circle,,0,16.9999,pathfinder 4wd,nissan,black,#000000
+1,1,filled-circle,,0,18,pathfinder 4wd,nissan,black,#000000
+1,1,filled-circle,,0,20.0003,pathfinder 4wd,nissan,black,#000000
+1,1,filled-circle,,0,25.0001,maxima,nissan,black,#000000
+1,1,filled-circle,,0,25.0001,maxima,nissan,black,#000000
+1,1,filled-circle,,0,26.0002,altima,nissan,black,#000000
+1,1,filled-circle,,0,26.0002,maxima,nissan,black,#000000
+1,1,filled-circle,,0,27.0004,altima,nissan,black,#000000
+1,1,filled-circle,,0,27.0004,altima,nissan,black,#000000
+1,1,filled-circle,,0,28.9997,altima,nissan,black,#000000
+1,1,filled-circle,,0,31,altima,nissan,black,#000000
+1,1,filled-circle,,0,32.0001,altima,nissan,black,#000000
+1,1,filled-circle,,0,25.0001,grand prix,pontiac,black,#000000
+1,1,filled-circle,,0,26.0002,grand prix,pontiac,black,#000000
+1,1,filled-circle,,0,26.0002,grand prix,pontiac,black,#000000
+1,1,filled-circle,,0,27.0004,grand prix,pontiac,black,#000000
+1,1,filled-circle,,0,28.0005,grand prix,pontiac,black,#000000
+1,1,filled-circle,,0,22.9998,forester awd,subaru,black,#000000
+1,1,filled-circle,,0,23.9999,forester awd,subaru,black,#000000
+1,1,filled-circle,,0,25.0001,forester awd,subaru,black,#000000
+1,1,filled-circle,,0,25.0001,forester awd,subaru,black,#000000
+1,1,filled-circle,,0,25.0001,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,25.0001,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,26.0002,forester awd,subaru,black,#000000
+1,1,filled-circle,,0,26.0002,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,26.0002,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,26.0002,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,26.0002,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,27.0004,forester awd,subaru,black,#000000
+1,1,filled-circle,,0,27.0004,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,27.0004,impreza awd,subaru,black,#000000
+1,1,filled-circle,,0,15.0006,land cruiser wagon 4wd,toyota,black,#000000
+1,1,filled-circle,,0,16.9999,4runner 4wd,toyota,black,#000000
+1,1,filled-circle,,0,16.9999,4runner 4wd,toyota,black,#000000
+1,1,filled-circle,,0,16.9999,toyota tacoma 4wd,toyota,black,#000000
+1,1,filled-circle,,0,18,land cruiser wagon 4wd,toyota,black,#000000
+1,1,filled-circle,,0,18,toyota tacoma 4wd,toyota,black,#000000
+1,1,filled-circle,,0,19.0002,4runner 4wd,toyota,black,#000000
+1,1,filled-circle,,0,19.0002,toyota tacoma 4wd,toyota,black,#000000
+1,1,filled-circle,,0,20.0003,4runner 4wd,toyota,black,#000000
+1,1,filled-circle,,0,20.0003,4runner 4wd,toyota,black,#000000
+1,1,filled-circle,,0,20.0003,4runner 4wd,toyota,black,#000000
+1,1,filled-circle,,0,20.0003,toyota tacoma 4wd,toyota,black,#000000
+1,1,filled-circle,,0,20.0003,toyota tacoma 4wd,toyota,black,#000000
+1,1,filled-circle,,0,20.0003,toyota tacoma 4wd,toyota,black,#000000
+1,1,filled-circle,,0,22.0006,toyota tacoma 4wd,toyota,black,#000000
+1,1,filled-circle,,0,26.0002,camry,toyota,black,#000000
+1,1,filled-circle,,0,26.0002,camry,toyota,black,#000000
+1,1,filled-circle,,0,26.0002,camry solara,toyota,black,#000000
+1,1,filled-circle,,0,26.0002,camry solara,toyota,black,#000000
+1,1,filled-circle,,0,27.0004,camry,toyota,black,#000000
+1,1,filled-circle,,0,27.0004,camry solara,toyota,black,#000000
+1,1,filled-circle,,0,27.0004,camry solara,toyota,black,#000000
+1,1,filled-circle,,0,28.0005,camry,toyota,black,#000000
+1,1,filled-circle,,0,28.9997,camry,toyota,black,#000000
+1,1,filled-circle,,0,28.9997,camry solara,toyota,black,#000000
+1,1,filled-circle,,0,29.9998,corolla,toyota,black,#000000
+1,1,filled-circle,,0,31,camry,toyota,black,#000000
+1,1,filled-circle,,0,31,camry,toyota,black,#000000
+1,1,filled-circle,,0,31,camry solara,toyota,black,#000000
+1,1,filled-circle,,0,31,camry solara,toyota,black,#000000
+1,1,filled-circle,,0,33.0003,corolla,toyota,black,#000000
+1,1,filled-circle,,0,34.9996,corolla,toyota,black,#000000
+1,1,filled-circle,,0,34.9996,corolla,toyota,black,#000000
+1,1,filled-circle,,0,36.9999,corolla,toyota,black,#000000
+1,1,filled-circle,,0,22.9998,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,23.9999,gti,volkswagen,black,#000000
+1,1,filled-circle,,0,23.9999,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,26.0002,gti,volkswagen,black,#000000
+1,1,filled-circle,,0,26.0002,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,26.0002,new beetle,volkswagen,black,#000000
+1,1,filled-circle,,0,26.0002,passat,volkswagen,black,#000000
+1,1,filled-circle,,0,26.0002,passat,volkswagen,black,#000000
+1,1,filled-circle,,0,26.0002,passat,volkswagen,black,#000000
+1,1,filled-circle,,0,28.0005,new beetle,volkswagen,black,#000000
+1,1,filled-circle,,0,28.0005,passat,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,gti,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,gti,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,gti,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,new beetle,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,new beetle,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,passat,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,passat,volkswagen,black,#000000
+1,1,filled-circle,,0,28.9997,passat,volkswagen,black,#000000
+1,1,filled-circle,,0,40.9995,new beetle,volkswagen,black,#000000
+1,1,filled-circle,,0,43.9999,jetta,volkswagen,black,#000000
+1,1,filled-circle,,0,43.9999,new beetle,volkswagen,black,#000000

@@ -70,6 +70,7 @@ class PageRun:
         "pdf",
         "pno",
         "rows",
+        "serving",
         "symbols",
         "text_parts",
         "texts",
@@ -103,6 +104,7 @@ class PageRun:
         # -- naming (stages.naming)
         self.legend = Legend()
         self.end_names: dict[tuple[int, tuple[str, bool, str]], str] = {}
+        self.serving: dict[int, list[str]] = {}  # graph number -> the names of the legend that serves it (naming.legend.blocks)
         self.end_texts: set[int] = set()      # ids of the texts naming series at their ends
         self.errbars: dict[int, ErrorBars] = {}
         self.namer: SeriesNamer | None = None  # (made by the series_namer step)
@@ -136,6 +138,7 @@ class NamingRun(Protocol):
     legend: Legend
     line_names: dict[int, str]
     end_names: dict[tuple[int, tuple[str, bool, str]], str]
+    serving: dict[int, list[str]]
     end_texts: set[int]
     errbars: dict[int, ErrorBars]
     namer: SeriesNamer | None

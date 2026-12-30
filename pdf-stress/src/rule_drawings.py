@@ -688,7 +688,7 @@ DRAWINGS: dict[str, tuple[tuple[str, ...], Draw]] = {
     "turned-figures": (("turned_parts",), turned_figures),
     "outlined-multiplier": (("join_e_notation",), outlined_multiplier),
     "facet-two-names": (("_cell_category_axis",), facet_two_names),
-    "alternating-lattice": (("strip_cell_graphs",), alternating_lattice),
+    "alternating-lattice": (("_frames_beside",), alternating_lattice),
     "far-numbers": (("_off_row_dropped",), far_numbers),
     "sliver-legend": (("_two_label_sliver",), sliver_legend),
     "outlined-rings": (("_outlined_ring",), outlined_rings),

@@ -25,7 +25,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,filled-square,SD NIF,0,636.9844845,0.010603224,darkred,#931313
 1,2,filled-square,SD NIF,0,614.6281922,0.010603224,darkred,#931313
 1,2,filled-square,SD NIF,0,592.3124574,0.010603224,darkred,#931313
-1,2,line,SD NIF,0,591,0.004671347,darkred,#931313
 1,2,filled-circle,SD IF,0,1769.968921,3.006136032,teal,#0054a6
 1,2,filled-circle,SD IF,0,1718.292321,2.007563066,teal,#0054a6
 1,2,filled-circle,SD IF,0,1666.70948,2.007563066,teal,#0054a6
@@ -265,4 +264,3 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,filled-square,SD NIF,0,4562.944536,0.010603224,darkred,#931313
 1,2,filled-square,SD NIF,0,4530.262566,0.010603224,darkred,#931313
 1,2,filled-square,SD NIF,0,4497.521203,0.010603224,darkred,#931313
-1,2,line,SD NIF,0,4921,0.004671347,darkred,#931313

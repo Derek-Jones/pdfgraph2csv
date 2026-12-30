@@ -54,7 +54,17 @@ def once_a_page(fn: Callable[[_A], _R]) -> Callable[[_A], _R]:
         r = fn(a)
         kept[id(a)] = (a, n, r)
         return r
+    _KEPT[once] = kept.clear
     return once
+
+
+_KEPT: dict[Callable[..., object], Callable[[], None]] = {}      # how to empty the cache of each once_a_page
+
+
+def let_go(fn: Callable[..., object]) -> None:
+    """Empty the cache of one once_a_page function before the page ends: what
+    the steps to come do not ask for."""
+    _KEPT[fn]()
 
 
 def on_page_end(fn: Callable[[], None]) -> Callable[[], None]:

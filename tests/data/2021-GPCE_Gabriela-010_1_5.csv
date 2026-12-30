@@ -41,7 +41,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,5,filled-circle,SD File,1,591,3.886484106,teal,#0054a6
 1,5,filled-square,TD IF,1,591,3.583545774,darkred,#931313
 1,5,filled-diamond,ND IFs,1,591,3.2806076,green,#00841f
-1,5,line,TD IF,0,592.3156201,0.997966765,darkred,#931313
 1,5,filled-circle,SD File,0,1715.994129,2.001630266,teal,#0054a6
 1,5,filled-circle,SD File,0,1664.059377,2.001630266,teal,#0054a6
 1,5,filled-circle,SD File,0,1612.028755,2.001630266,teal,#0054a6
@@ -399,4 +398,3 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,5,filled-diamond,ND IFs,0,4562.370384,1.000202725,green,#00841f
 1,5,filled-diamond,ND IFs,0,4529.404921,1.000202725,green,#00841f
 1,5,filled-diamond,ND IFs,0,4498.374901,1.000202725,green,#00841f
-1,5,line,TD IF,0,4920.999637,0.997966765,darkred,#931313

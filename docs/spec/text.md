@@ -223,6 +223,8 @@ quadratic).
   labels, `500M` beside them; and after a whole number, `5B`, on a page
   that names no byte unit - KB, MiB, bytes - at the user's request: K
   thousands, M millions, B billions, PsychologyToPhylogeny-AnalysisCultEvo-170),
+  amounts of money, a currency sign beside k, m or b (`70 b€` = 7e10:
+  embeddedsystems-study-181105_en-136),
   factors (`1.5x`,
   `1.5×` = 1.5), and durations - a number and a unit of time, the value
   in seconds (`ns`, `µs`, `ms`, `s`/`sec`/`second`, `min`/`minute`,
@@ -413,6 +415,17 @@ Some PDF writers convert every character into a filled path. Then:
   number read so is a text item at that angle (Gold_1-s2.0-S016764232400131X-
   main-031: matplotlib's x labels "1.0e-06" ... "5.0e-01" turned 60
   degrees, one path per glyph, crowded labels overlapping each other).
+* **A drawn letter before "=" set as text** (letters.variable_values): the
+  one shape within 0.6 of a size left of a text that begins with "=", on
+  its line and of its size, is put before it when only one letter fits,
+  within 8.5% (yang2010-002's legend: "Adolescents (", an outlined theta,
+  "= 0.1)").
+* **Hyphens in slanted words** (outlined_text/letters.py): the bar between
+  two letters of a line set aslant is measured turned level, by its own
+  points (1-s2.0-S2001037021003627-main page 4: "Mini-Disc" and five other
+  names at 45 degrees; one name unread and all 27 were numbered). The
+  letters of Noto Serif, near enough to those of the older Droid Serif, are
+  in letter_shapes.txt.
 * **Labels run into a nearby word**: big glyphs reach far (a sideways
   axis title in 8 pt letters joins a y label "0.50" 3.5 pt away; a y label
   and an x label touching at the corner, "10^-4" and "10^-4"). A word of up

@@ -23,7 +23,19 @@ from ..geometry import (
     vertices,
     width,
 )
-from ..model import RGB, Axis, Bar, Box, GraphOut, Path, Point, Pt, is_nominal
+from ..model import (
+    RGB,
+    Axis,
+    Bar,
+    Box,
+    GraphOut,
+    Path,
+    Point,
+    Pt,
+    Symbol,
+    Text,
+    is_nominal,
+)
 from ..scope import once_a_page
 from .bar_ranges import COLUMNS_UNEVEN, floating_columns
 from .bar_shapes import (
@@ -35,7 +47,7 @@ from .bar_shapes import (
     PaintedRect,
     rect_corners,
 )
-from .frame import Frame, box_inside_axes
+from .frame import Frame, box_inside_axes, frame_of
 
 BAR_BASE_PT = 0.75         # a bar stands on the baseline: within 0.75 pt
 PLOT_FILL_FRAC = 0.98  # a rectangle over 98% of the plot both ways is its background (pdf-stress seed 14, 37f63b4fab11: 1.0 both ways)
@@ -69,6 +81,8 @@ _ZERO_FLAT_PT = 1e-3  # a bar of no height: level within 0.001 pt (s10664-022-10
 _ZERO_LINE_POINTS = 3  # drawn there and back: 3 vertices at most (s10664-022-10192-9-032)
 _ZERO_BOX_POINTS = 5   # or, outlined, a rectangle of no height: 5 vertices at most (2309.13638-013)
 _ZERO_CENTRED_FRAC = 0.02  # at the middle of its category within 2% of their step (5a32a4b5d307: 0.0)
+_NUMBERED_WIDE = 0.95      # bars named by numbers: under 95% of the ticks' step wide (1ff2625ff381: 0.8)
+_GROUP_MIN = 2             # a group: bars of two colours or more (83d1cb84005b: 2)
 _ZERO_EDGE_WHITE = 0.97  # its outline not white: some channel under 0.97 (2403.16218v4-016)
 _END_TICK_PT = 6.0    # and one no longer than 6 pt, within as much of an end of an axis (its line run on by the other's tick) without ticks of its own (stress-reportlab-one-hbar: 5)
 _BAND_LIGHT = 0.6  # a band of one light colour (channels 0.6 or more) is no bar
@@ -182,6 +196,70 @@ def flat_bars(bars: list[Bar], tol: Pt) -> None:
                 b.cy, b.base = b.foot(), b.cy
 
 
+_PRINTED_END_EMS = 1.5   # a value printed at a bar's end starts within 1.5 of its size of it (2017-sqj-024: 0.7)
+_PRINTED_OFF_FRAC = 0.25  # and stands on its middle within a quarter of the bar's width (0.03)
+
+
+def printed_zeros(g: GraphOut, found: Sequence[Symbol], texts: Sequence[Text]) -> list[Bar]:
+    """The bars of value 0 not drawn at all, a "0" printed where each would
+    end: in groups of bars, each colour at its own place in them, their
+    values printed at their ends (the user's 2017-sqj-024: "0" under the 4
+    of "Rarely followed")."""
+    bars = [b for b in found if isinstance(b, Bar)]
+    f = frame_of(g, bool(bars and bars[0].horizontal))
+    places = f.ticks()
+    if len(places) < _GROUP_MIN or not bars or any(bool(b.horizontal) != f.lying for b in bars):
+        return []
+
+    def end(b: Bar) -> tuple[float, float]:
+        """(its place, the value end)"""
+        return f.point((b.cx, b.cy))
+    slots: dict[RGB | None, float] = {}
+    held: set[tuple[float, RGB | None]] = set()
+    for b in bars:
+        at = min(places, key=lambda c: abs(end(b)[0] - c))
+        off = end(b)[0] - at
+        if abs(slots.setdefault(b.rgb, off) - off) > _PRINTED_OFF_FRAC * b.size:
+            return []
+        held.add((at, b.rgb))
+    offs = sorted(slots.values())
+    if len(slots) < _GROUP_MIN or any(v - u <= _PRINTED_OFF_FRAC * bars[0].size for u, v in zip(offs, offs[1:])):
+        return []
+    numbers = [(f.box(t.bbox), t) for t in texts if t.value is not None and not t.rotated]
+
+    def printed(at: float, top: float, size: float) -> list[Text]:
+        return [t for b, t in numbers if abs(mid_x(b) - at) <= _PRINTED_OFF_FRAC * size and 0 <= b[1] - top <= _PRINTED_END_EMS * t.size]
+    if not all(printed(*end(b), b.size) for b in bars):
+        return []
+    out = []
+    for rgb, off in slots.items():
+        like = next(b for b in bars if b.rgb == rgb)
+        base = f.rect[1] if like.base is None else like.base
+        for c in places:
+            if (c, rgb) not in held and any(t.value == 0 for t in printed(c + off, base, like.size)):
+                b = like.copy()
+                b.cx, b.cy = f.point((c + off, base))
+                out.append(b)
+    return out
+
+
+def least_step(places: Sequence[float]) -> float:
+    """The smallest step between places in order."""
+    return min((b - a for a, b in zip(places, places[1:])), default=0.0)
+
+
+def numbered_places(bars: list[Bar], axis: Axis) -> list[float]:
+    """The ticks of a number scale whose numbers name the bars: one at the
+    middle of each bar, the bars apart (pdf-stress seed 25's 1ff2625ff381:
+    "2013" to "2019", two of value 0; a histogram's bins touch).  Else
+    nothing."""
+    ticks = sorted(axis["tick_pos"])
+    step = least_step(ticks)
+    if len(bars) < BARS_MIN or not all(b.size < _NUMBERED_WIDE * step and any(abs(b.cx - t) <= _ZERO_CENTRED_FRAC * step for t in ticks) for b in bars):
+        return []
+    return ticks
+
+
 def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: Pt, places: Sequence[float] = (), step: float = 0.0) -> None:
     """Bars of value 0 standing among bars on a category axis: a filled
     level line drawn there and back (two or three vertices, no rectangle)
@@ -194,7 +272,9 @@ def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: Pt, p
     2403.16218v4-016's bar not drawn, one of a group - are left as they
     were; but one at the middle of a category (`places`, a `step` apart),
     where every bar stands at the middle of its own, is that category's:
-    pdf-stress seed 23's 5a32a4b5d307.)  With fewer
+    pdf-stress seed 23's 5a32a4b5d307; so is one of a group, without an
+    outline, where the bars of its colour stand in the others: seed 25's
+    83d1cb84005b.)  With fewer
     than three bars (a facet panel of one or two) a zero bar must also be
     filled in a bar's colour (2309.13638-013).  Appended to bars."""
     if not bars:
@@ -208,6 +288,18 @@ def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: Pt, p
     def centred(x: float) -> bool:
         return any(abs(x - c) <= _ZERO_CENTRED_FRAC * step for c in places)
     alone = all(centred(b.cx) for b in bars)
+
+    def slot(x: float) -> float:
+        """How far x is off the middle of its category."""
+        return min((x - c for c in places), key=abs)
+    slots: dict[RGB | None, float] = {}
+    if places and not alone:
+        slots = {b.rgb: slot(b.cx) for b in bars}
+        if len(slots) < _GROUP_MIN or any(abs(slot(b.cx) - slots[b.rgb]) > _ZERO_CENTRED_FRAC * step for b in bars):
+            slots = {}                           # (no groups, each colour at its own place in them)
+
+    def grouped(p: Path, x: float) -> bool:
+        return p.fill_rgb in slots and not p.stroke and abs(slot(x) - slots[p.fill_rgb]) <= _ZERO_CENTRED_FRAC * step
     # (the boxes of no height outlined, not in white: by the filled path
     # itself or by a stroke of the same box drawn after it - 2309.13638-013;
     # seaborn's white bar edges draw no zero: 2403.16218v4-016)
@@ -228,7 +320,7 @@ def zero_bars(bars: list[Bar], paths: list[Path], bases: list[float], tol: Pt, p
             pts = vertices(sp)
             if len(pts) > _ZERO_BOX_POINTS or (len(pts) > _ZERO_LINE_POINTS and
                                                tuple(round(v, 2) for v in bbox_of(pts)) not in outlined and
-                                               not (alone and centred(mid_x(bbox_of(pts))))):
+                                               not (alone and centred(mid_x(bbox_of(pts)))) and not grouped(p, mid_x(bbox_of(pts)))):
                 continue                         # (a rectangle of no height, not outlined: four corners)
             fx0, fy0, fx1, fy1 = bbox_of(pts)
             fw = fx1 - fx0
@@ -350,7 +442,7 @@ def with_floating_columns(bars: list[Bar], loose: list[PaintedRect], cs: list[fl
     # (three columns or more with the standing ones: matplotlib's three
     # ranges, the lowest starting at 0.63 on a scale from 0, read as
     # standing - pdf-stress bundle of 2026-12-15, seed 4, 650cc9906531)
-    floating = floating_columns(loose, cs, step, rect, tol, least=max(_FLOAT_LEAST, _FLOAT_WITH_STANDING - len(bars)))
+    floating = floating_columns(loose, cs, step, rect, tol, least=max(_FLOAT_LEAST, _FLOAT_WITH_STANDING - len(bars)), standing=bars)
     # (a segment stacked on a standing bar is the standing bar's, not a
     # floating column's - ESEUR-382)
     stacked = {(round(b.cx, 1), round(b.foot(), 1)) for b in bars if b.base is not None}

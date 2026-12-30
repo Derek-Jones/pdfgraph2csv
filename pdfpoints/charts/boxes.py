@@ -95,7 +95,8 @@ _NOTCH_CENTRE_PT = 0.15    # boxes-nbox-matplotlib-cairo-bc86 (pdf-stress), coor
 
 def _notched_from(pts: list[Point]) -> tuple[Box, float] | None:
     """_notched_box for ten corners starting at the lower left one and going
-    round to the right."""
+    round to the right.  (The median may be a quartile, its notch then
+    past the box: the user's ESEUR-227.)"""
     (ax, q1), (bx, q1b), (cx, _), (dx, med), (ex, _), (fx, q3), (gx, q3b), (hx, _), (ix, medb), (jx, _) = pts
     t = _NOTCH_SAME_PT
     x0, x1 = min(ax, bx), max(ax, bx)
@@ -103,7 +104,7 @@ def _notched_from(pts: list[Point]) -> tuple[Box, float] | None:
             any(abs(x - x1) > t for x in (cx, ex, fx) if bx > ax) or \
             any(abs(x - x0) > t for x in (gx, hx, jx) if bx > ax) or \
             not (x0 + t < min(dx, ix) and max(dx, ix) < x1 - t) or \
-            abs((dx + ix) / 2 - (x0 + x1) / 2) > _NOTCH_CENTRE_PT or not (min(q1, q3) < med < max(q1, q3)):
+            abs((dx + ix) / 2 - (x0 + x1) / 2) > _NOTCH_CENTRE_PT or not (abs(q3 - q1) > t and min(q1, q3) - t <= med <= max(q1, q3) + t):
         return None
     return (x0, min(q1, q3), x1, max(q1, q3)), med
 
@@ -895,7 +896,8 @@ def _boxes_upright(rects: list[tuple[Box, Path]], hs: list[Stroke], vs: list[Str
                       "whisker": whisker,
                       # (nearer an end when the box is flat, with a whisker both
                       # ways: pdf-stress seed 13's f5915ed030ad, 0.67 pt)
-                      "inside": by0 + tol < med < by1 - tol or clipped_med or
+                      # (or a notched box's own, wherever: ESEUR-227's at its quartile)
+                      "inside": by0 + tol < med < by1 - tol or clipped_med or any(_notched_box(sp) is not None for sp in p.subpaths) or
                       bool(low and high) and by1 - by0 <= _FLAT_MEDIAN * tol and by0 + _FLAT_IN_PT < med < by1 - _FLAT_IN_PT,
                       "clipped_med": clipped_med,
                       "rgb": p.fill_rgb if p.fill else p.stroke_rgb, "idx": p.idx,

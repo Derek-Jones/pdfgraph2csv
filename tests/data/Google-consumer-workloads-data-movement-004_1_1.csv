@@ -19,6 +19,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,bar,Texture Tiling,0,Animation,24.66445,dodgerblue,#1c6cfb
 1,1,bar,Color Blitting,0,Animation,44.862548,orange,#f7ba06
 1,1,bar,Other,0,Animation,99.879756,silver,#b4c1c0
+1,1,filled-square,Other,1,Animation,112.993,silver,#b4c1c0
 1,1,bar,Texture Tiling,0,AVG,25.644209,dodgerblue,#1c6cfb
 1,1,bar,Color Blitting,0,AVG,42.752299,orange,#f7ba06
 1,1,bar,Other,0,AVG,99.879756,silver,#b4c1c0

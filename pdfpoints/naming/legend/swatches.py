@@ -95,9 +95,9 @@ def heading_patches(paths: list[Path], texts: list[Text], graphs: list[GraphOut]
         return []
     rows: dict[float, list[tuple[Path, Box]]] = {}
     for r in (parts or Parts(paths)).rects:
-        p, b, w, h = r["path"], r["box"], r["w"], r["h"]
+        p, b, w, h = r.path, r.box, r.w, r.h
         rgb = _fill_rgb(p)
-        if not r["filled"] or len(p.subpaths) != 1 or rgb is None or \
+        if not r.filled or len(p.subpaths) != 1 or rgb is None or \
                 not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= _SWATCH_OUT_MAX_H and w >= _SWATCH_ASPECT * h) or \
                 not any(max(abs(u - v) for u, v in zip(rgb, q)) <= _ROW_COLOUR for q in colours):
             continue
@@ -135,6 +135,12 @@ def _beside_sample(c: _Patch, paths: list[Path]) -> bool:
     return False
 
 
+def _patch_sized(long: float, across: float, most: float) -> bool:
+    """Of a patch's length and height (or, upright, its height and width),
+    the smaller up to `most`?"""
+    return _SWATCH_MIN_W <= long <= _SWATCH_MAX_W and _SWATCH_MIN_H <= across <= most and long >= _SWATCH_ASPECT * across
+
+
 def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut], bars: Sequence[Symbol] = (),
                    parts: Parts | None = None) -> list[Symbol]:
     """Legend patches of a bar chart, too oblong to be markers
@@ -165,19 +171,19 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
                     if labs else g["rect"][1])
     if parts is None:
         parts = Parts(paths)
-    frame_boxes = [f["box"] for f in parts.frames]
+    frame_boxes = [f.box for f in parts.frames]
     bar_rgbs = [tuple(rgb) for b in bars if (rgb := b.rgb)]
     cands: list[_Patch] = []
     far: list[tuple[_Patch, list[Text], list[Text]]] = []
     # (the page's upright rectangles and frames, read once: parts.py)
     for r in parts.rects:
-        p = r["path"]
+        p = r.path
         # (or filled with a pattern, hatched: 2411.16433v1-050's "Core")
         hatched = bool(p.fill) and p.fill_rgb is None
-        if not (r["filled"] or hatched) or len(p.subpaths) != 1:
+        if not (r.filled or hatched) or len(p.subpaths) != 1:
             continue
-        xs, ys = (r["box"][0], r["box"][2]), (r["box"][1], r["box"][3])
-        w, h = r["w"], r["h"]
+        xs, ys = (r.box[0], r.box[2]), (r.box[1], r.box[3])
+        w, h = r.w, r.h
         # (or upright: 2411.16433v1-050's 4.1 x 10.5 pt patches, two lines
         # of words beside some)
         cx, cy = (xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2
@@ -186,10 +192,10 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         outside = not any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in rects)
         hmax = _SWATCH_OUT_MAX_H if outside \
             else _SWATCH_EDGED_MAX_H if edged else _SWATCH_MAX_H
-        if not (_SWATCH_MIN_W <= w <= _SWATCH_MAX_W and _SWATCH_MIN_H <= h <= hmax and w >= _SWATCH_ASPECT * h) \
-                and not (outside and h > _SWATCH_MIN_H and w >= _SWATCH_ASPECT * h and _by_large_name(r["box"], texts)) \
-                and not (_SWATCH_MIN_W <= h <= _SWATCH_MAX_W and _SWATCH_MIN_H <= w <= hmax and h >= _SWATCH_ASPECT * w) \
-                and not _framed_big_patch(r["box"], _fill_rgb(p), frame_boxes, bar_rgbs):
+        if not _patch_sized(w, h, hmax) \
+                and not (outside and h > _SWATCH_MIN_H and w >= _SWATCH_ASPECT * h and _by_large_name(r.box, texts)) \
+                and not _patch_sized(h, w, hmax) \
+                and not _framed_big_patch(r.box, _fill_rgb(p), frame_boxes, bar_rgbs):
             continue
         # (or just past its box: the top patch of 2305.15675v1's legend,
         # its frame reaching above the plot)
@@ -248,7 +254,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         return any(max(abs(u - v) for u, v in zip(rgb, q)) <= tol for q in bar_rgbs)
     groups = list(cols.values()) + list(rows.values())
     # (a lone patch: in a legend's frame, a stroked rectangle round it)
-    frames = [f["box"] for f in parts.frames]
+    frames = [f.box for f in parts.frames]
 
     def framed(c: tuple) -> bool:
         return any(f[0] < c[1] - c[3] / 2 and c[1] + c[3] / 2 < f[2] and f[1] < c[2] - c[4] / 2 and
@@ -282,7 +288,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
             sym: Symbol = Symbol(shape="square", cx=cx, cy=cy, size=min(w, h), w=w, h=h,
                            filled=True, rgb=p.fill_rgb, idx=p.idx, clip=p.clip, patch=True)
             if p.hatched:
-                sym.hatched = True       # (a legend of fill styles: namer._by_fill)
+                sym.hatched = True       # (a legend of fill styles: blocks._entry_of)
             out.append(sym)
     return out
 

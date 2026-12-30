@@ -81,12 +81,12 @@ def find_plot_boxes(paths: list[Path], page: Page) -> list[PlotBox]:
     found: list[tuple[Box, str]] = []
     pt = parts_of(page)
     for r in pt.frames:
-        if _plot_sized(r["box"], page_box):
-            found.append((r["box"], "frame"))
+        if _plot_sized(r.box, page_box):
+            found.append((r.box, "frame"))
     for r in pt.rects:
-        f = r["fill"]
-        if f is not None and r["filled"] and _LIGHT_LO <= min(f) and max(f) <= _LIGHT_HI and _plot_sized(r["box"], page_box):
-            found.append((r["box"], "background"))
+        f = r.fill
+        if f is not None and r.filled and _LIGHT_LO <= min(f) and max(f) <= _LIGHT_HI and _plot_sized(r.box, page_box):
+            found.append((r.box, "background"))
     # (a heat map's tiles fill its plot box: 2610.03095v1-019's sixteen
     # maps, the inner ones with no axes of their own)
     for b in (*pt.tile_boxes, *page.axis_facts.number_maps):

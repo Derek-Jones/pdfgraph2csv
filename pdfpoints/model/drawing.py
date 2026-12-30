@@ -36,6 +36,12 @@ _RUNS_FROM = 64                            # whole numbers: segments of a path r
 _ONE_LINE = bytes([_L])                   # the kinds of a single straight segment
 
 
+# the kinds of short subpaths, one string for all alike: 230 000 markers of
+# Estimating_ANS_Acuity page 9 had 45 MB of them (interned by value)
+_KINDS: dict[bytes, bytes] = {}
+_KINDS_SHARED = 12      # of up to 12 segments (a marker's outline)
+
+
 class Segs(_abc.Sequence[Seg]):
     """A subpath's segments, stored compactly: a byte per segment ("l" or
     "c") and its coordinates in one array of floats (2 for a line, 6 for a
@@ -63,7 +69,8 @@ class Segs(_abc.Sequence[Seg]):
         """Segments from their kind bytes and coordinates as they are kept
         (interpreter.build_subpaths writes them so, making no tuples)."""
         s = cls.__new__(cls)
-        s.kinds = bytes(kinds)
+        k = bytes(kinds)
+        s.kinds = _KINDS.setdefault(k, k) if len(k) <= _KINDS_SHARED else k
         s.coords = coords
         return s
 

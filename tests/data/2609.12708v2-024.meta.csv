@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,2,"Self-cross-entropy of each author’s code under its own 𝑛-gram model, 10-fold cross-validated, for the raw token stream (top row) and the identifier-normalized representation (bottom row). Raw curves flatten around 𝑛 = 6, which fixes the order used in Figures 3 and 4; normalized curves continue to decline gently, so normalized comparisons are read at 𝑛 = 10. In C, OpenAI GPT denotes gpt-oss-20B.",Matplotlib v3.8.2,matplotlib,544,2,10,0.6,7
+1,2,Python,3,"Cross-perplexity at 𝑛 = 6: each row is an 𝑛-gram model trained on one author’s code, each column a held-out test corpus; each cell reports PP𝑋→𝑌 = 2",Matplotlib v3.8.2,matplotlib,48,Human,Qwen,Qwen,Human

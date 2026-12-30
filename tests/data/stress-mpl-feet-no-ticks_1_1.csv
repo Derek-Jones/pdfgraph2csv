@@ -1,0 +1,15 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
+1,1,bar,,0,Ant,62.0009,steelblue,#1f77b4,,,61.1591,62.8427
+1,1,bar,,0,Ant,13.0002,darkorange,#ff7f0e,,,12.1583,13.842
+1,1,bar,,0,Bee,32.0002,steelblue,#1f77b4,,,31.1584,32.842
+1,1,bar,,0,Bee,16.0002,darkorange,#ff7f0e,,,15.1583,16.842
+1,1,bar,,0,Cat,89.001,steelblue,#1f77b4,,,88.1592,89.8428
+1,1,bar,,0,Cat,49.0009,darkorange,#ff7f0e,,,48.159,49.8427
+1,1,bar,,0,Dog,37.0002,steelblue,#1f77b4,,,36.1584,37.8421
+1,1,bar,,0,Dog,41.0008,darkorange,#ff7f0e,,,40.159,41.8427
+1,1,bar,,0,Eel,97.001,steelblue,#1f77b4,,,96.1592,97.8428
+1,1,bar,,0,Eel,83.001,darkorange,#ff7f0e,,,82.1591,83.8428
+1,1,bar,,0,Fox,6.6005,steelblue,#1f77b4,,,5.7587,7.4423
+1,1,bar,,0,Fox,60.0009,darkorange,#ff7f0e,,,59.1591,60.8427
+1,1,bar,,0,Gnu,40.0008,steelblue,#1f77b4,,,39.159,40.8427
+1,1,bar,,0,Gnu,17.0002,darkorange,#ff7f0e,,,16.1584,17.842

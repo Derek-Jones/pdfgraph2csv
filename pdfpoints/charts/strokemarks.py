@@ -107,7 +107,9 @@ def rug_ticks(g: GraphOut, strokes: list[Stroke]) -> list[Stroke]:
         h = s.length / 2
         lo, hi = (s.mid[1] - h, s.mid[1] + h) if s.upright else (s.mid[0] - h, s.mid[0] + h)
         e0, e1 = (y0, y1) if s.upright else (x0, x1)
-        if min(abs(lo - e0), abs(hi - e1)) <= _FROM_EDGE_PT:
+        # (or from the axis line, the plot's edge a corner tick below it:
+        # 460-282's last panel)
+        if min(abs(lo - e0), abs(hi - e1), abs(lo - (g["x"] if s.upright else g["y"])["pos"])) <= _FROM_EDGE_PT:
             continue                    # (from the plot's edge: an axis's tick marks, minor ones too)
         across = s.mid[1] if s.upright else s.mid[0]
         key = (s.upright, tuple(s.rgb or ()), round(across / _ROW_PT), round(math.log(s.length) / _SAME_LENGTH))

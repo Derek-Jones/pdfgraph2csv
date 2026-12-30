@@ -149,6 +149,8 @@ def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], info:
     if g.get("third"):
         axes["z"] = axis_record(g["third"], g["rect"], "x", "", internal)
     rec["axes"] = axes
+    if (parts := g.get("legend_parts")) is not None:
+        rec["legend_parts"] = list(parts.heads)
     if g.get("value_name"):
         rec["colour_bar"] = {"name": g["value_name"]}
     # what the caption says of the points
@@ -524,7 +526,7 @@ def collapse_columns(cols: dict[str, list[Any]]) -> dict[str, Any]:
 
 
 def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, str], Any],
-                   internal: bool, value_name: str | None) -> tuple[list[str], dict[str, list[Any]], J]:
+                   internal: bool) -> tuple[list[str], dict[str, list[Any]], J]:
     """A graph's rows as column arrays named as in the specification, the
     numbers those of the CSV (`cell`: cli.cell with the run's digits).
     Returns (column order, arrays, per-column significant digits)."""
@@ -585,9 +587,9 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
             put("y_base", i, _number(cell(r, "y_base")))
         if r.has("z_coord"):
             put("z_coord", i, _number(cell(r, "z_coord")))
-        if value_name and r.get(value_name, "") != "":
-            put("z_coord", i, _number(r.get(value_name)))
-        for col in ("label", "axis"):
+        if r.has("value"):
+            put("z_coord", i, _number(r["value"]))
+        for col in ("label", "axis", "part_1", "part_2"):
             if r.get(col):
                 put(col, i, r[col])
         if r.has("confidence"):
@@ -861,7 +863,7 @@ def peak_memory_mb() -> float:
 
 def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str], cell: Callable[[Row, str], Any],
                    options: J, command_line: list[str], thresholds: J, processing_time: float,
-                   value_name: str | None, habit: bool = False) -> J:
+                   habit: bool = False) -> J:
     """The JSON document of a run: `rows` the final rows, `csv_cols` the
     CSV's columns for them (cli._columns: which optional columns the
     options ask for), `cell` the CSV's number formatting."""
@@ -927,7 +929,9 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
         g["drawn_as"] = drawn
         g["legend"] = legend_record(part, box) if box else legend_record(part, (0, 0, 0, 0))
         g["points"] = points_summary(part)
-        cols, data, digits = points_columns(part, csv_cols, cell, internal, value_name)
+        cols, data, digits = points_columns(part, csv_cols, cell, internal)
+        if any(r.has("value") for r in part):
+            g["value_name"] = (rec.get("colour_bar") or {}).get("name") or "value"
         g["columns"] = cols
         g["digits"] = digits
         g["order"] = ["x_coord"]

@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,5.7,"A scatterplot matrix of log price, the geographical coordinates, and two additional variables, PM10 and income from the Sydney real estate data. To aid visualization, this display involves of a random subset of 500 houses.",,R,10000,-34.1,1500,-34.1,1500

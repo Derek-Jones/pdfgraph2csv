@@ -539,6 +539,13 @@ def _slants(found: list[Moments | None], holes: list[int], taken: set[int]) -> l
     return [turn for turn, n in votes.items() if 0 < n >= least]
 
 
+def _turned_box(gl: Glyph, turn: int) -> Box:
+    """The box of a shape in the frame its line reads level in."""
+    c, s = math.cos(math.radians(-turn)), math.sin(math.radians(-turn))
+    pts = [(x * c - y * s, x * s + y * c) for poly in gl["polys"] for x, y in poly]
+    return min(x for x, _y in pts), min(y for _x, y in pts), max(x for x, _y in pts), max(y for _x, y in pts)
+
+
 def _hyphen(b: Box, base: float, size: float) -> bool:
     """A level bar at the height of a hyphen, of its length."""
     return _HYPHEN_EMS[0] * size <= b[2] - b[0] <= _HYPHEN_EMS[1] * size and b[3] - b[1] <= _HYPHEN_THICK_EMS * size and \
@@ -657,7 +664,10 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
                 if any(turn == ln.turn and font == ln.hits[0].form.font and abs(z - size) <= _SIZE_TOL * size and
                        abs(foot - base) >= _BESIDE_EMS * size for turn, font, z, foot in beside.get(k, ())):
                     continue
-                if ln.letters and k not in taken and x0 < b[0] and b[2] < x1 and _hyphen(b, base, size):
+                # (aslant, by its own points: the box round it is square -
+                # 1-s2.0-S2001037021003627-main page 4's "Mini-Disc")
+                if ln.letters and k not in taken and x0 < b[0] and b[2] < x1 and \
+                        _hyphen(b if ln.turn in QUARTERS else _turned_box(glyphs[k], ln.turn), base, size):
                     bars.append(k)
                     continue
                 return
@@ -671,7 +681,7 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
                      b[3] - b[1] > _POWER_TEN_EMS * size):
                 return
         if bars:
-            ln = ln._replace(text=_with_hyphens(ln, [frames[ln.turn][k] for k in bars], size))
+            ln = ln._replace(text=_with_hyphens(ln, [frames[ln.turn][k] if ln.turn in QUARTERS else _turned_box(glyphs[k], ln.turn) for k in bars], size))
             mine |= set(bars)
         c, s = math.cos(math.radians(ln.turn)), math.sin(math.radians(ln.turn))
 
@@ -743,6 +753,7 @@ _EQ_GAP_EMS = 0.6         # "=" and the variable each within 0.6 of a size of wh
 _EQ_LONG_EMS = (0.35, 0.8)  # the bars of "=": 0.35 to 0.8 of a size long (0.51)
 _EQ_TALL_EMS = 0.4        # both within 0.4 of a size (0.23)
 _VAR_SIZE_FRAC = 0.1      # the variable at the number's size within 10%
+_VAR_LOOSE = 0.05         # a symbol font's own theta, 5% off the one known (yang2010-002)
 _VAR_BASE_EMS = 0.12      # on its baseline within 0.12 of a size
 _LEVEL_PT = 0.01          # level: its up direction within 0.01 pt of upright
 _DECIMALS_GAP_EMS = 0.3   # the decimals after "0.": within 0.3 of a size (0.19)
@@ -755,7 +766,9 @@ def variable_values(texts: list[Text], glyphs: Sequence[Glyph], set_texts: list[
     (2105.11679-003's two lines).  A number cut after its decimal point
     ("0." and "12"), or between a 1, narrow in its place, and the point
     ("1" and ".5": pdf-stress seed 23's 6fdfc5dba092), is put together first.  A letter set as text (`set_texts`)
-    before the "=" is taken from there.  Level text only.  Returns the texts and the glyphs taken."""
+    before the "=" is taken from there, and a letter drawn before an "=" set
+    as text goes to that text (yang2010-002's legend: "Adolescents (", an
+    outlined theta, "= 0.1)").  Level text only.  Returns the texts and the glyphs taken."""
     level = [t for t in texts if t.up is not None and abs(t.up[0]) < _LEVEL_PT and t.up[1] > 0 and
              parse_number(t.text) is not None]
     gone: set[int] = set()
@@ -777,6 +790,26 @@ def variable_values(texts: list[Text], glyphs: Sequence[Glyph], set_texts: list[
     taken: list[Glyph] = []
     known: dict[tuple[float, ...], list[Form]] = {}
     by_end = SortedIndex(enumerate(glyphs), key=lambda q: q[1]["box"][2])
+
+    def letter(g: Glyph, s: float, base: float) -> str:
+        """The letter a glyph is, of a number's size and on its line, or ""."""
+        hits = [h for hs in _hits([moments(g["polys"])], [len(g["polys"]) - 1], 0, set(), known).values() for h in hs
+                if h.form.char.isalpha() and h.form.parts == 1 and abs(h.size - s) <= _VAR_SIZE_FRAC * s and
+                abs(h.base - base) <= _VAR_BASE_EMS * s]
+        return collections.Counter(h.form.char for h in hits).most_common(1)[0][0] if hits else ""
+    for k, q in enumerate(set_texts):
+        if q.text.startswith("=") and q.up is not None and abs(q.up[0]) < _LEVEL_PT and q.up[1] > 0:
+            near = [g for _n, g in by_end.between(q.p0[0] - _EQ_GAP_EMS * q.size, q.p0[0]) if
+                    q.p0[1] < 0.5 * (g["box"][1] + g["box"][3]) < q.p0[1] + q.size]
+            m = moments(near[0]["polys"]) if len(near) == 1 else None
+            if m is None:
+                continue
+            # (matched loosely: its size, its line and the "=" are known, and one letter alone may fit)
+            chars = {f.char for f in forms_like(m, len(near[0]["polys"]) - 1, _VAR_LOOSE) if f.parts == 1 and f.char.isalpha() and
+                     abs(math.sqrt(m[0] / f.m[0]) - q.size) <= _VAR_SIZE_FRAC * q.size}
+            if len(chars) == 1:
+                set_texts[k] = joined(near[0]["box"][0], q, f"{chars.pop()} {q.text}")
+                taken += near
     for t0 in level:
         if id(t0) in gone:
             continue
@@ -804,11 +837,7 @@ def variable_values(texts: list[Text], glyphs: Sequence[Glyph], set_texts: list[
         if len(before) != 1:
             continue
         g = before[0]
-        hits = [h for hs in _hits([moments(g["polys"])], [len(g["polys"]) - 1], 0, set(), known).values() for h in hs
-                if h.form.char.isalpha() and h.form.parts == 1 and abs(h.size - s) <= _VAR_SIZE_FRAC * s and
-                abs(h.base - base) <= _VAR_BASE_EMS * s]
-        if hits:
-            char = collections.Counter(h.form.char for h in hits).most_common(1)[0][0]
+        if (char := letter(g, s, base)):
             new[id(t0)] = joined(g["box"][0], t, f"{char} = {t.text.strip()}")
             taken += [g, *bars]
     return [new.get(id(t), t) for t in texts if id(t) not in gone], taken

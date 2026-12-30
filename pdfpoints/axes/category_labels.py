@@ -259,7 +259,7 @@ def labels_beside(cs: CatSearch) -> tuple[list[NearLabel], list[Label]]:
     def file_frames() -> BoxGrid[Box]:
         grid: BoxGrid[Box] = BoxGrid(_LABEL_CELL_PT)
         for r in frames:
-            grid.add(r["box"], r["box"])
+            grid.add(r.box, r.box)
         return grid
     framed = page.index.get("frames by place", frames, file_frames)
     # nor, for a row of fewer than three names along x, are names beside
@@ -455,8 +455,8 @@ def _level_strokes(page: Page) -> list[tuple[Point, Point]]:
         out = [(a, b) for q in paths if q.stroke for sp in q.subpaths if len(sp.segs) == 1
                for a, b in ((sp.start, sp.segs[0][-1]),) if abs(a[0] - b[0]) <= 0.1 or abs(a[1] - b[1]) <= 0.1]
         for r in parts_of(page).rects:
-            b = r["box"]
-            if not r["stroked"] and min(b[2] - b[0], b[3] - b[1]) <= _LONE_TICK_PT:
+            b = r.box
+            if not r.stroked and min(b[2] - b[0], b[3] - b[1]) <= _LONE_TICK_PT:
                 x, y = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
                 out.append(((x, b[1]), (x, b[3])) if b[2] - b[0] <= b[3] - b[1] else ((b[0], y), (b[2], y)))
         return out
@@ -484,7 +484,7 @@ def _mid_tick(cs: CatSearch, at: float | None = None) -> bool:
     # (or by unlabelled ticks, no axis: the side of the plot's frame or
     # ground, the same case's second panel)
     if orient == "x":
-        lo = next((b[0] for r in parts_of(page).rects for b in (r["box"],) if
+        lo = next((b[0] for r in parts_of(page).rects for b in (r.box,) if
                    0 < b[0] - lo <= _LONE_TICK_LEN_PT and abs(b[2] - hi) <= _LONE_TICK_PT and abs(b[1] - pos) <= _LONE_TICK_PT and
                    b[3] - b[1] >= _LONE_GRID_PT), lo)
     m = (lo + hi) / 2 if at is None else at

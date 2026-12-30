@@ -192,12 +192,12 @@ def _mark_frames(page: Page, symbols: list[Symbol]) -> list[Box]:
     # (plot-sized frames only, holding three marks or more: a square
     # marker's own outline, a legend patch, a key's box are none -
     # mpl-marimekko's 20 x 7 pt patches, gg-free-space-facets' key boxes)
-    frames = [r["box"] for r in parts_of(page).frames
-              if max(r["w"], r["h"]) >= _FRAME_LONG_PT and min(r["w"], r["h"]) >= _FRAME_ACROSS_PT and
+    frames = [r.box for r in parts_of(page).frames
+              if max(r.w, r.h) >= _FRAME_LONG_PT and min(r.w, r.h) >= _FRAME_ACROSS_PT and
               # (nor run out of its window: 2507.19457v2-030's bars, from
               # their 0 unseen down through the scatter plot below)
-              ((c := r["path"].clip) is None or r["box"][0] >= c[0] - 1 and r["box"][1] >= c[1] - 1 and
-               r["box"][2] <= c[2] + 1 and r["box"][3] <= c[3] + 1)]
+              ((c := r.path.clip) is None or r.box[0] >= c[0] - 1 and r.box[1] >= c[1] - 1 and
+               r.box[2] <= c[2] + 1 and r.box[3] <= c[3] + 1)]
     # (on the page: a box plot's box run off it to a clipped quartile far
     # below is none - ISCME2019Zeinab-008's)
     pb = page.media
@@ -373,6 +373,30 @@ def _one_key_a_label(entries: dict[int, tuple[str, Text]], symbols: list[Symbol]
                     del entries[i]
 
 
+def _beside_key(o: Symbol, s: Symbol, left: float, page: Page) -> bool:
+    """Is mark o a neighbour of key s along a curve: level with it, as
+    large at most, just left or right of it?  (`left`: where the key's line
+    sample begins.)"""
+    # (heat map tiles under a key are no curve: the legend drawn over
+    # Energy-Efficient_GPU_AllocFreqMan-008's heat map; nor the corners of
+    # lines passing the key: ESEUR-213's curves through its legends)
+    if o.shape in ("tile", "line", *BAND_SHAPES):
+        return False
+    # (nor the legend's own background, a box several times the key's size:
+    # 2204.06531-006's 41 pt box behind its 10 pt "links" key)
+    if o.size > _CURVE_SIZE_RATIO * s.size or abs(o.cy - s.cy) >= _CURVE_NEIGHBOUR * s.size or \
+            not _CURVE_MIN_GAP * s.size < abs(o.cx - s.cx) < 2.0 * s.size:
+        return False
+    # (nor an empty box the key's line sample begins in: R's legend(fill =
+    # NA, lty =, pch =) - pdf-stress seed 18's d71d10472434)
+    if o.shape in ("square", "rectangle") and not o.filled and left <= o.cx < s.cx:
+        return False
+    # (nor a point painted over by a box before the key was drawn: pdf-
+    # stress seed 20, 31bb4f3a0262's orange point under the legend's box,
+    # 4.5 pt left of the blue "alpha" key)
+    return not _covered_before(o, s, page)
+
+
 def _drop_curve_points(symbols: list[Symbol], page: Page, keys: dict[int, str], lefts: dict[int, float]) -> None:
     """Leave out the keys that have neighbours just beside them, as markers
     along a dense data curve have."""
@@ -404,29 +428,7 @@ def _drop_curve_points(symbols: list[Symbol], page: Page, keys: dict[int, str], 
             for dy in (-1, 0, 1):
                 for j in grid.get((gx + dx, gy + dy), ()):
                     o = symbols[j]
-                    ddx = abs(o.cx - s.cx)
-                    # (heat map tiles under a key are no curve: the
-                    # legend drawn over Energy-Efficient_GPU_AllocFreqMan-
-                    # 008's heat map)
-                    # (nor the corners of lines passing the key: ESEUR-
-                    # 213's curves through its legends)
-                    # (nor the legend's own background, a box several
-                    # times the key's size: 2204.06531-006's 41 pt box
-                    # behind its 10 pt "links" key)
-                    # (nor a point painted over by a box before the key
-                    # was drawn: pdf-stress seed 20, 31bb4f3a0262's
-                    # orange point under the legend's box, 4.5 pt left of
-                    # the blue "alpha" key)
-                    # (nor an empty box the key's line sample begins in: R's
-                    # legend(fill = NA, lty =, pch =) - pdf-stress seed
-                    # 18's d71d10472434)
-                    if j != i and o.shape not in ("tile", "line", *BAND_SHAPES) and \
-                            not _covered_before(o, s, page) and \
-                            not (o.shape in ("square", "rectangle") and not o.filled and
-                                 lefts.get(i, math.inf) <= o.cx < s.cx) and \
-                            o.size <= _CURVE_SIZE_RATIO * s.size and \
-                            abs(o.cy - s.cy) < _CURVE_NEIGHBOUR * s.size and \
-                            _CURVE_MIN_GAP * s.size < ddx < reach and not (outside and in_plot(o)):
+                    if j != i and _beside_key(o, s, lefts.get(i, math.inf), page) and not (outside and in_plot(o)):
                         keys.pop(i, None)
 
 
@@ -552,6 +554,33 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
         # own: points and their labels - 2403.05812v1-008's LSTM, GPT-2 and
         # Turing-NLG, a legend's keys on a page 3% larger)
         keys = {}
+    return _with_next_lines(keys, {i: entries[i][1] for i in keys if i in grouped}, symbols, labels)
+
+
+_NEXT_LINES_KEYS = 3        # embeddedsystems-study-181105_en-136: names run on to a line below in a column of three keys or more (8)
+_NEXT_LINE_STEP = 0.6       # the lines of a name nearer each other than 0.6 of the keys' step (0.43)
+
+
+def _with_next_lines(keys: dict[int, str], texts: dict[int, Text], symbols: list[Symbol], labels: SortedIndex[Text]) -> dict[int, str]:
+    """The names of a column of keys with their second lines: words flush
+    left under a name level with its key, no key's own name, nearer it than
+    the next key's is (Excel's legends: "Consumer Electronics and" over
+    "Intelligent Homes")."""
+    if len(texts) < _NEXT_LINES_KEYS:
+        return keys
+    named = {id(t) for t in texts.values()}
+    for i, t in texts.items():
+        size, ty = t.size, t.center[1]
+        rows = sorted({round(symbols[j].cy, 1) for j, u in texts.items() if abs(symbols[j].cx - symbols[i].cx) <= _STACKED_PT and
+                       abs(u.bbox[0] - t.bbox[0]) <= _STACKED_PT})
+        if len(rows) < _NEXT_LINES_KEYS or abs(ty - symbols[i].cy) > _TWO_LINES_OFF_EMS * size:
+            continue
+        reach = min(_STACK_STEP_EMS * size, _NEXT_LINE_STEP * min(b - a for a, b in zip(rows, rows[1:])))
+        under = [o for o in labels.between(ty - reach, ty - _TWO_LINES_OFF_EMS * size)
+                 if id(o) not in named and not o.rotated and abs(o.bbox[0] - t.bbox[0]) <= _STACK_LEFT_EMS * size and
+                 abs(o.size - size) <= 0.1 * size and o.value is None]
+        if len(under) == 1 and not keys[i].endswith(under[0].text.strip()):
+            keys[i] = f"{keys[i]} {under[0].text.strip()}"
     return keys
 
 

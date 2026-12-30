@@ -86,6 +86,29 @@ def _drop_lines(stems: list[Symbol], paths: list[Path], rect: tuple[float, float
 _GRID_TOP_FRAC = 0.9     # up to nine tenths of the plot's height or more (cab452a3f184: 0.98)
 
 
+def _tick_rows(stems: list[Symbol], xa: Axis, y0: float) -> set[int]:
+    """The ids of the strokes on the axis line that are (minor) tick marks:
+    rows of equal, evenly spaced ones.  Not on a line of value 0 inside the
+    plot, where no ticks stand: three stems of S1383762124002030's
+    autocorrelations two lags apart are all 0.5 pt long."""
+    by_len: dict[float, list[Symbol]] = {}
+    for s in stems:
+        n = abs(s.cy - s.foot())
+        if n > _STEM_FOOT_PT and abs(s.foot() - y0) <= _STEM_FOOT_PT:
+            by_len.setdefault(round(n, 2), []).append(s)
+    ticks: set[int] = set()
+    for group in by_len.values():
+        xs = sorted(s.cx for s in group)
+        gaps = [b - a for a, b in zip(xs, xs[1:])]
+        if len(xs) >= _STEMS_EVEN_MIN and max(gaps) - min(gaps) <= _STEMS_EVEN_PT:
+            ticks.update(id(s) for s in group)
+        elif len(xs) >= _STEMS_EVEN_MIN and xa["map"]["kind"] == "log" and all(_log_minor(xa, x) for x in xs):
+            # (or on a log scale at whole multiples of its powers of ten:
+            # langdon_2022_TELO-019's gnuplot minor ticks at 2, 3 ... 9)
+            ticks.update(id(s) for s in group)
+    return ticks
+
+
 def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> tuple[list[Symbol], set[int]]:
     """Stems of a stem plot: thin vertical strokes standing on the graph's
     baseline (its x axis line, or the line of value 0), each one data point
@@ -117,7 +140,9 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
     if ym["kind"] == "linear" and ym["a"]:
         yz = -ym["b"] / ym["a"]                  # where value 0 is
         if y0 + _STEM_FOOT_PT < yz < y1:
-            bases.append(yz)
+            # (first: a stem down to the plot's foot stands on 0 -
+            # ArianeWuerbach-Phd-240)
+            bases.insert(0, yz)
     tol = _STEM_FOOT_PT
     edge = tolerance(_STEM_EDGE_PT, _STEM_EDGE_FRAC, w)
     xa = graph["x"]
@@ -163,7 +188,9 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
                 continue
             # (past the plot's top where its clipping box cuts it: the
             # value the stroke was drawn to - f5eea0990eb8's second row)
-            cut = top > y1 + tol and p.clip is not None and abs(p.clip[3] - y1) <= _STEM_EDGE_PT
+            # (or past its foot, below 0: ArianeWuerbach-Phd-240)
+            cut = p.clip is not None and (top > y1 + tol and abs(p.clip[3] - y1) <= _STEM_EDGE_PT or
+                                          top < y0 - tol and abs(p.clip[1] - y0) <= _STEM_EDGE_PT)
             if not (y0 - tol <= top <= y1 + tol or cut) or (not cut and abs(top - base) >= _STEM_MAX_FRAC * h):
                 break
             if spine and abs(top - y1) <= _STEM_EDGE_PT:
@@ -176,7 +203,7 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
                 break
             # (the foot the plot box's, or a line of value 0 on it:
             # langdon_2022_TELO-019's log axis labels its foot "0")
-            if (tick_len and abs(base - y0) <= _STEM_FOOT_PT and abs(abs(top - base) - tick_len) <= _STEM_ON_TICK_PT
+            if (tick_len and abs(min(base, top) - y0) <= _STEM_FOOT_PT and abs(abs(top - base) - tick_len) <= _STEM_ON_TICK_PT
                     and on_tick_run(x)):
                 break                          # a tick mark of the x axis
             key = (round(x, 2), round(base, 2), round(top, 2))
@@ -187,25 +214,7 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
                 found[key].clip = p.clip
             break
     stems = list(found.values())
-    # rows of equal, evenly spaced strokes on the axis line: (minor) tick
-    # marks.  (Not on a line of value 0 inside the plot, where no ticks
-    # stand: three stems of S1383762124002030's autocorrelations two lags
-    # apart are all 0.5 pt long.)
-    by_len: dict[float, list[Symbol]] = {}
-    for s in stems:
-        n = abs(s.cy - s.foot())
-        if n > tol and abs(s.foot() - y0) <= _STEM_FOOT_PT:
-            by_len.setdefault(round(n, 2), []).append(s)
-    ticks: set[int] = set()
-    for group in by_len.values():
-        xs = sorted(s.cx for s in group)
-        gaps = [b - a for a, b in zip(xs, xs[1:])]
-        if len(xs) >= _STEMS_EVEN_MIN and max(gaps) - min(gaps) <= _STEMS_EVEN_PT:
-            ticks.update(id(s) for s in group)
-        elif len(xs) >= _STEMS_EVEN_MIN and xa["map"]["kind"] == "log" and all(_log_minor(xa, x) for x in xs):
-            # (or on a log scale at whole multiples of its powers of ten:
-            # langdon_2022_TELO-019's gnuplot minor ticks at 2, 3 ... 9)
-            ticks.update(id(s) for s in group)
+    ticks = _tick_rows(stems, xa, y0)
     stems = [s for s in stems if id(s) not in ticks]
     if stems and _drop_lines(stems, paths, graph["rect"]):
         return [], set()

@@ -207,18 +207,18 @@ def _unpacked(data: bytes, bits: int, w: int, h: int) -> bytes:
     return bytes(data[r * per + k * bits // 8] >> (8 - bits - k * bits % 8) & mask for r in range(h) for k in range(w))
 
 
-def read_image(xobj: Any, *, tile: bool = False) -> tuple | None:
+def read_image(xobj: Any) -> tuple | None:
     """(width, height, [(r, g, b)] per pixel, [alpha 0..1] per pixel), rows
-    top to bottom; None if the image cannot be read.  `tile`: a fill
-    pattern's, which may be an indexed one of 1, 2 or 4 bits
-    (3297663.3310314-007's hatched fills, 32 x 32 tiles of two colours)."""
+    top to bottom; None if the image cannot be read.  An
+    indexed one may be of 1, 2 or 4 bits (3297663.3310314-007's hatched
+    fills, 2609.12708v2-024's heat maps of 14 colours)."""
     filters = _filters(xobj)
     if any(f in ("JPXDecode", "JBIG2Decode", "CCITTFaxDecode") for f in filters):
         return None
     w, h = resolve1(xobj.get("Width")), resolve1(xobj.get("Height"))
     palette = _palette(xobj.get("ColorSpace"))
     bits = resolve1(xobj.get("BitsPerComponent"))
-    if bits != 8 and not (tile and palette and bits in (1, 2, 4)) or not isinstance(w, int) or not isinstance(h, int):
+    if bits != 8 and not (palette and bits in (1, 2, 4)) or not isinstance(w, int) or not isinstance(h, int):
         return None
     n = 1 if palette else _components(xobj.get("ColorSpace"))
     if "DCTDecode" in filters:
@@ -255,7 +255,7 @@ def read_image(xobj: Any, *, tile: bool = False) -> tuple | None:
     return w, h, rgb, alpha
 
 
-_PNG_PREDICTORS = 10  # PNG predictors are 10 and up
+PNG_PREDICTORS = 10  # PNG predictors are 10 and up
 
 
 def strip_pixels(data: bytes, w: int, h: int, predictor: int = 1) -> list[RGB] | None:
@@ -264,7 +264,7 @@ def strip_pixels(data: bytes, w: int, h: int, predictor: int = 1) -> list[RGB] |
     and CMYK by their length.  None if the bytes do not fit."""
     n = w * h
     rows = h
-    if predictor >= _PNG_PREDICTORS:
+    if predictor >= PNG_PREDICTORS:
         # each row: a filter byte, then the row's bytes
         per = len(data) // rows - 1 if rows else 0
         comps = per // w if w else 0

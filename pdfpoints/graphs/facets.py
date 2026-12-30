@@ -198,7 +198,7 @@ def find_facet_grids(texts: list[Text], *, page: Page) -> list[FacetGrid]:
     # (narrow panels' strips, two lines of words over each, are not thin:
     # a row of them standing on frames of their width counts - s10664-022-
     # 10192-9-032's twelve strips "Changing scope", "Clarification", "Other")
-    frames = [as_box(r["box"]) for r in parts_of(page).frames]
+    frames = [as_box(r.box) for r in parts_of(page).frames]
     on_frames = [b for b in blocks if b not in flat and _strip_name(b, texts) and width(b) > height(b) and
                  any(0 <= b[1] - f[3] <= _ABOVE_PT and abs(f[0] - b[0]) <= 1.0 and abs(f[2] - b[2]) <= 1.0
                      for f in frames)]
@@ -362,13 +362,13 @@ def _side_strip_grids(texts: list[Text], *, page: Page) -> list[FacetGrid]:
     frames of A and C, are panels, not strips naming them).  One column,
     unnamed (its box the frames' span across)."""
     pt = parts_of(page)
-    blocks: list[Box] = list(dict.fromkeys(as_box(r["box"]) for r in pt.rects
-                                           if r["fill"] is not None and _SIDE_LIGHT[0] <= min(r["fill"]) <= _SIDE_LIGHT[1]))
+    blocks: list[Box] = list(dict.fromkeys(as_box(r.box) for r in pt.rects
+                                           if r.fill is not None and _SIDE_LIGHT[0] <= min(r.fill) <= _SIDE_LIGHT[1]))
     blocks = [b for b in blocks if _strip_name(b, texts)]
     if len(blocks) < _SIDE_STRIPS_MIN:
         return []
     blocks_all = list(blocks)
-    frames = [as_box(r["box"]) for r in pt.frames]
+    frames = [as_box(r.box) for r in pt.frames]
     grids: list[FacetGrid] = []
     for column in _lines_of(blocks, 0):
         column = sorted(column, key=lambda b: -b[3])
@@ -556,7 +556,7 @@ def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[
             # (or a panel's own ground there, from the strip down to the axis:
             # b7ddd5d147bb, its scale at the right of the last)
             fits += sum(1 for c, _n, _r, _g in cells if holder(c) is None and at_right and any(
-                max(abs(u - v) for u, v in zip(r["box"], c)) <= tol for r in parts_of(page).rects if r["filled"]))
+                max(abs(u - v) for u, v in zip(r.box, c)) <= tol for r in parts_of(page).rects if r.filled))
             if fits * 2 < len(cells):
                 grid["rows"] = []
                 continue
@@ -843,13 +843,13 @@ def strip_named_panels(graphs: list[GraphText], texts: list[Text], *, page: Page
     # (its outline a stroke of its own: cheyette2024limited-006's converted
     # ggplot2 strips, where some stand beside the rows; over the columns alone
     # they are read as titles)
-    framed = {tuple(round(v) for v in r["box"]) for r in pt.frames}
-    sided = any(tuple(round(v) for v in r["box"]) in framed and r["h"] > r["w"] and r["fill"] is not None and min(r["fill"]) > _SIDE_LIGHT[1] and
-                not r["path"].stroke and _strip_name(as_box(r["box"]), texts) for r in pt.rects)
-    strips = [b for b in dict.fromkeys(as_box(r["box"]) for r in pt.rects
-                                       if r["fill"] is not None and (_SIDE_LIGHT[0] <= min(r["fill"]) <= _SIDE_LIGHT[1] or
-                                                                     min(r["fill"]) > _SIDE_LIGHT[1] and
-                                                                     (r["path"].stroke or sided and tuple(round(v) for v in r["box"]) in framed)))
+    framed = {tuple(round(v) for v in r.box) for r in pt.frames}
+    sided = any(tuple(round(v) for v in r.box) in framed and r.h > r.w and r.fill is not None and min(r.fill) > _SIDE_LIGHT[1] and
+                not r.path.stroke and _strip_name(as_box(r.box), texts) for r in pt.rects)
+    strips = [b for b in dict.fromkeys(as_box(r.box) for r in pt.rects
+                                       if r.fill is not None and (_SIDE_LIGHT[0] <= min(r.fill) <= _SIDE_LIGHT[1] or
+                                                                     min(r.fill) > _SIDE_LIGHT[1] and
+                                                                     (r.path.stroke or sided and tuple(round(v) for v in r.box) in framed)))
               if _strip_name(b, texts) or unread(b)]
     # (not a plot's own background, its legend's words inside: diss_
     # finalfinal-101's seaborn histograms, wide and flat, two stacked)

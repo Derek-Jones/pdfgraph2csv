@@ -344,9 +344,9 @@ class _PageFiles:
             path = f"{self._stem}_{pno}_{count[pno]}.csv"
             path = os.path.join(args.dir, path) if args.dir else path
             with open(path, "w", newline="") if self._joined is None else contextlib.nullcontext(self._joined) as out:
-                cols = _columns(part, args, self._info)
+                cols = _columns(part, args)
                 _write_rows(csv.writer(out, lineterminator="\n"), part, cols, self._names, self._num,
-                            args.digits, heads=twin_heads(part, cols, self._info))
+                            args.digits, heads=column_heads(part, cols, self._info))
 
     def close(self) -> None:
         if self._joined is not None:
@@ -394,7 +394,7 @@ def _write_habits(args: argparse.Namespace, info: RunInfo, store: RowStore, num:
     saved = info.json_internal
     info.json_internal = True
     try:
-        cols = _columns(rows, args, info) if rows else []
+        cols = _columns(rows, args) if rows else []
         for c in ("pdf_x", "pdf_y"):
             if c not in cols:
                 cols.append(c)
@@ -407,7 +407,7 @@ def _write_habits(args: argparse.Namespace, info: RunInfo, store: RowStore, num:
 
         options = {k: getattr(args, k) for k in _JSON_OPTIONS if hasattr(args, k)}
         doc = jsonout.build_document(args.pdf, info, rows, cols, fmt, options, sys.argv[1:], {},
-                                     time.monotonic() - start, None, habit=True)
+                                     time.monotonic() - start, habit=True)
     finally:
         info.json_internal = saved
     doc["habits"] = {
@@ -437,14 +437,7 @@ _JSON_OPTIONS = ("errbars", "sizesymbol", "rotation", "internal", "inside_only",
 def _write_json(args: argparse.Namespace, info: RunInfo, rows: list[Row], num: str, processing_time: float) -> None:
     """--json: the JSON document (output/jsonout.py) where the CSV would go:
     -o FILE, DIR/INPUT.json with --dir, else standard output."""
-    cols = _columns(rows, args, info)
-    base = ["page", "graph", "symbol", "series", "legend_key", "x_coord", "y_coord", "color", "color_hex"]
-    extra = [c for c in cols if c not in base]
-    std = {"z_coord", "y_base", "x_group", "x_coord_2", "x_printed", "x_top", "x_top_group", "y_right", "label", "axis", "confidence", "rotation", "symbol_size",
-           "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high", "x_low", "x_high", "y_low", "y_high",
-           "pdf_x", "pdf_y"}
-    vnames = [c for c in extra if c not in std]
-    value_name = vnames[0] if vnames else None
+    cols = _columns(rows, args)
     options = {k: getattr(args, k) for k in _JSON_OPTIONS if hasattr(args, k)}
     thresholds: dict[str, Any] = {}
     for item in os.environ.get("PDFPOINTS_SET", "").split(","):
@@ -458,18 +451,9 @@ def _write_json(args: argparse.Namespace, info: RunInfo, rows: list[Row], num: s
     def fmt(r: Row, c: str) -> Any:
         return cell(r, c, num, args.digits)
 
-    def document() -> dict[str, Any]:
-        doc = jsonout.build_document(args.pdf, info, rows, cols, fmt, options, sys.argv[1:], thresholds,
-                                     processing_time, value_name)
-        if value_name:
-            for g in doc["graphs"]:
-                if "z_coord" in g["data"]:
-                    g["value_name"] = value_name
-        return doc
-
     # (the document built, then written piece by piece: never one string -
     # discrate.pdf's 1.5 million points ran out of memory in it)
-    doc = document()
+    doc = jsonout.build_document(args.pdf, info, rows, cols, fmt, options, sys.argv[1:], thresholds, processing_time)
     try:
         if args.output:
             with open(args.output, "w", encoding="utf-8") as out:
@@ -525,8 +509,7 @@ def _write_rows(w: Any, rows: list[Row], cols: list[str], names: dict[tuple[int,
     (`names`: (page, graph) -> (x name, y name)) a header before each
     graph's rows, x_coord and y_coord named after its axes' descriptions
     (short_name; or left as they are).  `heads`: the names written for
-    columns named otherwise than their field (the top and right axes'
-    columns: twin_heads)."""
+    columns named otherwise than their field (column_heads)."""
     if names is None:
         w.writerow([heads.get(c, c) for c in cols])
     # (without --namecol one run of every row, its key unused)
@@ -569,34 +552,29 @@ _WORD_COLUMNS = frozenset(("symbol", "series", "color", "color_hex"))
 _COUNT_COLUMNS = frozenset(("page", "graph", "legend_key"))
 
 
-def _columns(rows: list[Row], args: argparse.Namespace, info: RunInfo) -> list[str]:
-    """The columns written for these rows (given the colour-bar value
-    column's name, when there is one)."""
-    cols, value_name = _columns_of(ColumnUse.of(rows), args, info)
-    if value_name is not None:
-        _name_values(rows, value_name)
-    return cols
-
-
-def twin_heads(rows: list[Row], cols: list[str], info: RunInfo) -> dict[str, str]:
-    """The names written for the top and right axes' columns of one
-    graph's rows: each axis's description where it has one and it is no
-    other column's name, else x_top_coord and y_right_coord (the user's
-    names)."""
-    heads = {"x_top": "x_top_coord", "y_right": "y_right_coord", "y_outer": "y_outer_coord"}
-    if rows:
-        top, right, outer = info.twin_names.get((rows[0].page, rows[0].graph), ("", "", ""))
-        for col, name in (("x_top", top), ("y_right", right), ("y_outer", outer)):
-            name = name.strip()
-            if name and name not in cols and name not in heads.values():
-                heads[col] = name
+def column_heads(rows: list[Row], cols: list[str], info: RunInfo) -> dict[str, str]:
+    """The names written for the columns of one graph's rows that are named
+    by what the graph says, no two columns alike: the colour bar's values
+    by its title, or by what the caption says colour shows (else "value");
+    the top and right axes' by their descriptions (else x_top_coord and
+    y_right_coord, the user's names); a legend's two parts by their
+    headings."""
+    if not rows:
+        return {}
+    key = (rows[0].page, rows[0].graph)
+    title = next((m.get("value_name", "") for m in info.meta if (m.get("page"), m.get("graph")) == key), "") if "value" in cols else ""
+    top, right, outer = info.twin_names.get(key, ("", "", ""))
+    shapes, colours = info.part_names.get(key, ("", ""))
+    heads: dict[str, str] = {}
+    plain = {"value": "value", "x_top": "x_top_coord", "y_right": "y_right_coord", "y_outer": "y_outer_coord",
+             "part_1": f"legend_{shapes}", "part_2": f"legend_{colours}"}
+    for col, name in (("value", title), ("x_top", top), ("y_right", right), ("y_outer", outer), ("part_1", shapes), ("part_2", colours)):
+        if col not in cols:
+            continue
+        name = name.strip()
+        taken = name in cols or name in heads.values() or any(name == plain[c] for c in plain if c in cols and c != col)
+        heads[col] = name if name and not taken else plain[col]
     return heads
-
-
-def _name_values(rows: list[Row], name: str) -> None:
-    """Each row's colour-bar value under the value column's name."""
-    for r in rows:
-        r[name] = r.get("value", "")
 
 
 # the columns written only when some row has a value in them
@@ -612,6 +590,7 @@ _AFTER_Y = (
     "y_outer",         # the values of a third y scale, further right
     "y_base",          # stacked areas: each band's bottom (its own share is y_coord - y_base)
     "z_coord",         # ternary plots: the third component (bottom, right, left sides)
+    "value",           # heat maps: what each tile's (or point's) colour stands for on the colour bar
 )
 _AT_END = (
     "label",           # text printed beside points (values, names)
@@ -620,16 +599,12 @@ _AT_END = (
 )
 
 
-def _columns_of(use: ColumnUse, args: argparse.Namespace, info: RunInfo) -> tuple[list[str], str | None]:
-    """The columns written for rows that use these columns, and the name
-    of the colour-bar value column (None: no such column)."""
+def _columns(rows: list[Row], args: argparse.Namespace) -> list[str]:
+    """The columns written for these rows, each by its field: for the CSV,
+    the JSON document and the habits alike (column_heads names them)."""
+    use = ColumnUse.of(rows)
     base = ["page", "graph", "symbol", "series", "legend_key", "x_coord", "y_coord", "color", "color_hex"]
-    # heat maps: the value of each tile's (or each point's) colour on the
-    # colour bar, the column named after it
-    name = value_column(use, info.meta, base) if "value" in use else None
-    cols = [*base[:5], "x_coord", *(c for c in _AFTER_X if c in use), "y_coord", *(c for c in _AFTER_Y if c in use)]
-    if name is not None:
-        cols.append(name)
+    cols = [*base[:4], *(c for c in ("part_1", "part_2") if c in use), "legend_key", "x_coord", *(c for c in _AFTER_X if c in use), "y_coord", *(c for c in _AFTER_Y if c in use)]
     cols += ["color", "color_hex", *(c for c in _AT_END if c in use)]
     if args.rotation:
         cols.append("rotation")
@@ -643,20 +618,7 @@ def _columns_of(use: ColumnUse, args: argparse.Namespace, info: RunInfo) -> tupl
         cols += ["x_low", "x_high", "y_low", "y_high"]
     if args.internal:
         cols += ["pdf_x", "pdf_y"]
-    return cols, name
-
-
-def value_column(use: ColumnUse, records: list[MetaRecord], cols: list[str]) -> str:
-    """The name of the colour-bar value column: the value name (meta.py's
-    value_name: the bar's title, or what the caption says colour shows) of
-    the graphs with values, if they share one and it is no other column's
-    name; else "value"."""
-    names = {m.get("value_name", "") for m in records if (m.get("page"), m.get("graph")) in use.valued}
-    if len(names) == 1:
-        name = str(names.pop()).strip()
-        if name and name not in cols and name not in use.first_keys:
-            return name
-    return "value"
+    return cols
 
 
 def round_values(rows: list[Row], col: str) -> None:

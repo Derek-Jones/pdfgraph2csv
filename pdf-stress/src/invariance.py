@@ -20,7 +20,7 @@ import re
 import shutil
 from typing import Any, Callable
 
-from compare import Diff, as_num, diff, output_rows
+from compare import LONG_NAME, Diff, as_num, diff, output_rows
 
 # the post-processors tried: those that keep the drawing as it is (the
 # output must be the same) and those that redraw it (within a tolerance)
@@ -99,6 +99,7 @@ def _same(a: Any, b: Any, tol: float) -> bool:
     return bool(a == b)
 
 
+CUT_NAME = 3            # what is left of a name cut off at the page's edge: three letters or more
 NUMBERED = re.compile(r"#\d+")
 
 
@@ -107,6 +108,8 @@ def _named_alike(a: Any, b: Any) -> bool:
     outlines, which pdfgraph2csv numbers (#1, #2, ...: the truth's
     names_numbered; pdftocairo's Type 3 copies of matplotlib's fonts,
     seed 14's f53a29eb9b63)."""
+    if isinstance(a, str) and isinstance(b, str) and len(a) >= LONG_NAME and len(b) >= CUT_NAME and a.endswith(b):
+        return True         # (a long name that runs off the page, the words past its edge left out)
     return isinstance(a, str) and isinstance(b, str) and bool(a.strip()) and bool(b.strip()) and \
         (bool(NUMBERED.fullmatch(a)) or bool(NUMBERED.fullmatch(b)))
 
@@ -170,6 +173,27 @@ def _common(a: Any, b: Any) -> tuple[Any, Any]:
     return a, b
 
 
+def made_from(doc: dict[str, Any]) -> Any:
+    """Which pdfgraph2csv made a stored reading: the version pdf-stress
+    wrote into it, or, in one kept from before it did (2026-12-28), the
+    release and the options that version had."""
+    ex = doc.get("extractor") or {}
+    return ex.get("made_from") or (ex.get("version"), sorted(ex.get("options") or {}))
+
+
+def stale(before: dict[str, Any] | None, after: dict[str, Any] | None, found: list[Diff]) -> list[Diff]:
+    """The differences `found` between two stored readings, or, when they
+    were made by two versions of pdfgraph2csv, one STALE_READING in their
+    place: it is the program that changed between them, not its reading of
+    the changed file."""
+    if not found or before is None or after is None or made_from(before) == made_from(after):
+        return found
+    was, now = (str((d.get("extractor") or {}).get("made_from") or "a version not noted") for d in (after, before))
+    out = diff("STALE_READING", None, found[0].get("step"), now, was, note="made by another version; read the changed file again", count=len(found))
+    out["step"] = found[0].get("step")
+    return [out]
+
+
 def compare_docs(before: dict[str, Any] | None, after: dict[str, Any] | None, cls: str, step: str,
                  redrawn: bool = False, stored: bool = False) -> list[Diff]:
     """The differences between two readings of the same picture: graphs,
@@ -212,6 +236,9 @@ def compare_docs(before: dict[str, Any] | None, after: dict[str, Any] | None, cl
                 add(gno, k, _short(ea), _short(eb))
                 out[-1]["note"] = path
         ra, rb = va["rows"], vb["rows"]
+        if redrawn and len(ra) > len(rb):
+            # (Poppler leaves out a bar of no height)
+            ra = [r for r in ra if not (r["symbol"] == "bar" and 0 in (as_num(r.get("x")), as_num(r.get("y"))))]
         if len(ra) != len(rb):
             add(gno, "rows", len(ra), len(rb))
             continue

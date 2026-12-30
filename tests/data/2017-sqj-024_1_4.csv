@@ -1,0 +1,7 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,4,filled-square,earlier changes,1,-1.5121358,Single replacement,dimgray,#747474,
+1,4,bar,later changes,0,2,Mul5ple replacement,silver,#c0c0c0,2
+1,4,bar,earlier changes,0,11,Mul5ple replacement,dimgray,#747474,11
+1,4,filled-square,later changes,1,12.3997599,Single replacement,silver,#c0c0c0,
+1,4,bar,earlier changes,0,20,Single replacement,dimgray,#747474,20
+1,4,bar,later changes,0,29,Single replacement,silver,#c0c0c0,29

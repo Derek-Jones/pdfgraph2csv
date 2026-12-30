@@ -131,7 +131,7 @@ class _AxisExtras(TypedDict, total=False):
     offset: float           # an offset written by the axis, added to its values (matplotlib's "+1e6")
     exp_labels: bool        # its labels are in exponent form: values written so (output.rows.exponent_labels)
     number_categories: bool # categories named by numbers
-    shared: bool            # the scale of a labelled axis beside it in a row of panels (graphs.sharing.share_row_scales)
+    shared: bool            # the scale of a labelled axis beside it in a row of panels (graphs.sharing)
     made_by: str            # the axis detectors that made and reworked it, in order ("ticks > panels")
     unread: bool            # its labels could not be read: every value unknown, written NA (graphs.unread)
 

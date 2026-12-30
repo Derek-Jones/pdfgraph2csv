@@ -34,9 +34,4 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,x_top_group,y_coord,colo
 1,1,bar,N2PO × N2DO,0,N2,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.9138144668325,lightblue,#a6cee3,,,0.7837973076235,1.033845025133
 1,1,bar,DT3PO × DT3DO,0,DT3,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.8822180581856,forestgreen,#33a02c,,,0.7190535519342,1.04693790922
 1,1,bar,N3PO × N3DO,0,N3,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.8308735407053,steelblue,#1f78b4,,,0.6746535385682,0.9841253632057
-1,1,filled-circle,Model,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,1.8813668909151,white,#ffffff,,,,
-1,1,filled-triangle,Falcon-7b,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,1.1909180305355,darkslategray,#4c4c4c,,,,
-1,1,filled-triangle,Falcon-7b-instruct,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.500469170156,darkslategray,#4c4c4c,,,,
-1,1,filled-circle,GPT2-large,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,-0.1997334135296,darkslategray,#4c4c4c,,,,
-1,1,filled-square,Llama-2,1,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,-0.8964935066366,darkslategray,#4c4c4c,,,,
 1,1,bar,DOTPO × DOTDO,0,.,DO (s-PE: 3.26),D. Nouns+Verbs More Similar,0.6887204547099,darkorange,#ff7f00,,,0.6035016830566,0.782190151062

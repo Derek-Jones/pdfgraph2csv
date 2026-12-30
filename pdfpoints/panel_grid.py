@@ -2,9 +2,8 @@
 scales the others are read on.  The one place that says how boxes make a
 grid and how a panel borrows the scales of its column and row, for every
 step that finds panels: axes.frame_panels and axes.framed_grid (grids of
-frames), graphs.facets (ggplot2's strips), graphs.shared_panels (framed or
-open lattices), graphs.sharing (rows, stacks, cells with no labels) and
-graphs.lattice (what is one graph).
+frames), graphs.facets (ggplot2's strips), graphs.sharing (panels that
+have not both scales beside them) and graphs.lattice (what is one graph).
 """
 
 from __future__ import annotations

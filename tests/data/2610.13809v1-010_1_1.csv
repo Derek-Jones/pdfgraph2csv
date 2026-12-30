@@ -1,0 +1,76 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,filled-diamond,Isol. CPU-CG (blocking),0,ShuffleNet,0.26084813,white,#ffffff
+1,1,filled-diamond,Isol. CPU-CG (busy-wait),0,ShuffleNet,0.2406157,white,#ffffff
+1,1,filled-diamond,GPU-resident,0,ShuffleNet,0.21824093,white,#ffffff
+1,1,box-min,Isol. CPU-CG (blocking),0,ShuffleNet,0.236681,skyblue,#80b1d3
+1,1,box-q1,Isol. CPU-CG (blocking),0,ShuffleNet,0.236681,skyblue,#80b1d3
+1,1,box-median,Isol. CPU-CG (blocking),0,ShuffleNet,0.23837499,skyblue,#80b1d3
+1,1,box-q3,Isol. CPU-CG (blocking),0,ShuffleNet,0.24136876,skyblue,#80b1d3
+1,1,box-max,Isol. CPU-CG (blocking),0,ShuffleNet,17.669699,skyblue,#80b1d3
+1,1,box-min,Isol. CPU-CG (busy-wait),0,ShuffleNet,0.225945,salmon,#fb8072
+1,1,box-q1,Isol. CPU-CG (busy-wait),0,ShuffleNet,0.225945,salmon,#fb8072
+1,1,box-median,Isol. CPU-CG (busy-wait),0,ShuffleNet,0.22640899,salmon,#fb8072
+1,1,box-q3,Isol. CPU-CG (busy-wait),0,ShuffleNet,0.22696401,salmon,#fb8072
+1,1,box-max,Isol. CPU-CG (busy-wait),0,ShuffleNet,12.4645,salmon,#fb8072
+1,1,box-min,GPU-resident,0,ShuffleNet,0.217728,orchid,#bc80bd
+1,1,box-q1,GPU-resident,0,ShuffleNet,0.217728,orchid,#bc80bd
+1,1,box-median,GPU-resident,0,ShuffleNet,0.21792,orchid,#bc80bd
+1,1,box-q3,GPU-resident,0,ShuffleNet,0.218144,orchid,#bc80bd
+1,1,box-max,GPU-resident,0,ShuffleNet,0.23603201,orchid,#bc80bd
+1,1,filled-square,Isol. CPU-CG (blocking),1,ShuffleNet,1371.46,skyblue,#80b1d3
+1,1,filled-square,GPU-resident,1,ShuffleNet,406.02,orchid,#bc80bd
+1,1,filled-diamond,Isol. CPU-CG (blocking),0,MobileNetV2,0.3868574,white,#ffffff
+1,1,filled-diamond,Isol. CPU-CG (busy-wait),0,MobileNetV2,0.37948033,white,#ffffff
+1,1,filled-diamond,GPU-resident,0,MobileNetV2,0.34007892,white,#ffffff
+1,1,box-min,Isol. CPU-CG (blocking),0,MobileNetV2,0.36617902,skyblue,#80b1d3
+1,1,box-q1,Isol. CPU-CG (blocking),0,MobileNetV2,0.36617902,skyblue,#80b1d3
+1,1,box-median,Isol. CPU-CG (blocking),0,MobileNetV2,0.36794799,skyblue,#80b1d3
+1,1,box-q3,Isol. CPU-CG (blocking),0,MobileNetV2,0.37053202,skyblue,#80b1d3
+1,1,box-max,Isol. CPU-CG (blocking),0,MobileNetV2,16.212299,skyblue,#80b1d3
+1,1,box-min,Isol. CPU-CG (busy-wait),0,MobileNetV2,0.34707901,salmon,#fb8072
+1,1,box-q1,Isol. CPU-CG (busy-wait),0,MobileNetV2,0.34707901,salmon,#fb8072
+1,1,box-median,Isol. CPU-CG (busy-wait),0,MobileNetV2,0.34836601,salmon,#fb8072
+1,1,box-q3,Isol. CPU-CG (busy-wait),0,MobileNetV2,0.34997902,salmon,#fb8072
+1,1,box-max,Isol. CPU-CG (busy-wait),0,MobileNetV2,31.2362,salmon,#fb8072
+1,1,box-min,GPU-resident,0,MobileNetV2,0.33878398,orchid,#bc80bd
+1,1,box-q1,GPU-resident,0,MobileNetV2,0.33878398,orchid,#bc80bd
+1,1,box-median,GPU-resident,0,MobileNetV2,0.33936001,orchid,#bc80bd
+1,1,box-q3,GPU-resident,0,MobileNetV2,0.34016,orchid,#bc80bd
+1,1,box-max,GPU-resident,0,MobileNetV2,0.36339198,orchid,#bc80bd
+1,1,filled-square,Isol. CPU-CG (busy-wait),1,MobileNetV2,1371.46,salmon,#fb8072
+1,1,filled-diamond,Isol. CPU-CG (blocking),0,EffNet-B0,0.9002584,white,#ffffff
+1,1,filled-diamond,Isol. CPU-CG (busy-wait),0,EffNet-B0,0.8654583,white,#ffffff
+1,1,filled-diamond,GPU-resident,0,EffNet-B0,0.82296339,white,#ffffff
+1,1,box-min,Isol. CPU-CG (blocking),0,EffNet-B0,0.862228,skyblue,#80b1d3
+1,1,box-q1,Isol. CPU-CG (blocking),0,EffNet-B0,0.862228,skyblue,#80b1d3
+1,1,box-median,Isol. CPU-CG (blocking),0,EffNet-B0,0.8699725,skyblue,#80b1d3
+1,1,box-q3,Isol. CPU-CG (blocking),0,EffNet-B0,0.8814553,skyblue,#80b1d3
+1,1,box-max,Isol. CPU-CG (blocking),0,EffNet-B0,19.610701,skyblue,#80b1d3
+1,1,box-min,Isol. CPU-CG (busy-wait),0,EffNet-B0,0.84539496,salmon,#fb8072
+1,1,box-q1,Isol. CPU-CG (busy-wait),0,EffNet-B0,0.84539496,salmon,#fb8072
+1,1,box-median,Isol. CPU-CG (busy-wait),0,EffNet-B0,0.852617,salmon,#fb8072
+1,1,box-q3,Isol. CPU-CG (busy-wait),0,EffNet-B0,0.8634825,salmon,#fb8072
+1,1,box-max,Isol. CPU-CG (busy-wait),0,EffNet-B0,23.413,salmon,#fb8072
+1,1,box-min,GPU-resident,0,EffNet-B0,0.81452804,orchid,#bc80bd
+1,1,box-q1,GPU-resident,0,EffNet-B0,0.81452804,orchid,#bc80bd
+1,1,box-median,GPU-resident,0,EffNet-B0,0.818496,orchid,#bc80bd
+1,1,box-q3,GPU-resident,0,EffNet-B0,0.825888,orchid,#bc80bd
+1,1,box-max,GPU-resident,0,EffNet-B0,0.957888,orchid,#bc80bd
+1,1,filled-diamond,Isol. CPU-CG (blocking),0,ResNet-50,1.093473,white,#ffffff
+1,1,filled-diamond,Isol. CPU-CG (busy-wait),0,ResNet-50,1.0608702,white,#ffffff
+1,1,filled-diamond,GPU-resident,0,ResNet-50,1.0220188,white,#ffffff
+1,1,box-min,Isol. CPU-CG (blocking),0,ResNet-50,0.982783,skyblue,#80b1d3
+1,1,box-q1,Isol. CPU-CG (blocking),0,ResNet-50,1.0255301,skyblue,#80b1d3
+1,1,box-median,Isol. CPU-CG (blocking),0,ResNet-50,1.048275,skyblue,#80b1d3
+1,1,box-q3,Isol. CPU-CG (blocking),0,ResNet-50,1.083925,skyblue,#80b1d3
+1,1,box-max,Isol. CPU-CG (blocking),0,ResNet-50,31.694499,skyblue,#80b1d3
+1,1,box-min,Isol. CPU-CG (busy-wait),0,ResNet-50,0.956894,salmon,#fb8072
+1,1,box-q1,Isol. CPU-CG (busy-wait),0,ResNet-50,1.0122075,salmon,#fb8072
+1,1,box-median,Isol. CPU-CG (busy-wait),0,ResNet-50,1.03476,salmon,#fb8072
+1,1,box-q3,Isol. CPU-CG (busy-wait),0,ResNet-50,1.06491,salmon,#fb8072
+1,1,box-max,Isol. CPU-CG (busy-wait),0,ResNet-50,19.100499,salmon,#fb8072
+1,1,box-min,GPU-resident,0,ResNet-50,0.93664,orchid,#bc80bd
+1,1,box-q1,GPU-resident,0,ResNet-50,0.989016,orchid,#bc80bd
+1,1,box-median,GPU-resident,0,ResNet-50,1.0101759,orchid,#bc80bd
+1,1,box-q3,GPU-resident,0,ResNet-50,1.0405441,orchid,#bc80bd
+1,1,box-max,GPU-resident,0,ResNet-50,1.484096,orchid,#bc80bd

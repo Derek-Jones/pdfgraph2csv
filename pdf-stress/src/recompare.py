@@ -28,6 +28,7 @@ from typing import Any
 
 import compare
 import invariance
+import lattice_rules
 import outputs
 
 CARRIED = ("CSV_FILE", "COLUMN_NAME", "COLUMN_MISPLACED", "CSV_VALUE")
@@ -59,6 +60,7 @@ def recompare_case(d: str) -> tuple[dict[str, Any], list[dict[str, Any]]] | None
     """(its old result, its differences now) for one case directory, or
     None when it holds no reading to compare (a case not drawn)."""
     case = _load(os.path.join(d, "case.json"))
+    lattice_rules.retell(case)        # (the user's rules as they are now)
     old = _load(os.path.join(d, "result.json")) if os.path.exists(os.path.join(d, "result.json")) else {}
     if old.get("status") in ("unsupported", "render_failed", "render_timeout", "truth_suspect"):
         return None
@@ -83,15 +85,23 @@ def recompare_case(d: str) -> tuple[dict[str, Any], list[dict[str, Any]]] | None
             name = fn[len("case.inv-"):-len(".p2c.json")]
             if name in ("j1", "j2", "pages"):
                 continue
-            diffs += invariance.compare_docs(doc, _load(os.path.join(d, fn)), "PP_CHANGED", "pp " + name,
-                                             redrawn=name in invariance.REDRAW_POSTS, stored=True)
+            other = _load(os.path.join(d, fn))
+            diffs += invariance.stale(doc, other, invariance.compare_docs(doc, other, "PP_CHANGED", "pp " + name,
+                                                                          redrawn=name in invariance.REDRAW_POSTS, stored=True))
             redone.add("pp " + name)
     j1, j2 = os.path.join(d, "case.inv-j1.p2c.json"), os.path.join(d, "case.inv-j2.p2c.json")
     if os.path.exists(j1) or os.path.exists(j2):
-        diffs += invariance.compare_docs(_load(j1) if os.path.exists(j1) else None,
-                                         _load(j2) if os.path.exists(j2) else None, "JOBS_CHANGED", "jobs", stored=True)
+        one, two = (_load(j) if os.path.exists(j) else None for j in (j1, j2))
+        diffs += invariance.stale(one, two, invariance.compare_docs(one, two, "JOBS_CHANGED", "jobs", stored=True))
         redone.add("jobs")
-    diffs += [x for x in old_diffs if x["class"] in ("PP_CHANGED", "JOBS_CHANGED") and x.get("step") not in redone]
+    # (those whose changed file's reading was not kept stand as they were,
+    # unless the case has been read again since by another version)
+    left = [x for x in old_diffs if x["class"] in ("PP_CHANGED", "JOBS_CHANGED") and x.get("step") not in redone]
+    if doc is not None and (doc.get("extractor") or {}).get("made_from") != old.get("p2c_version"):
+        for step in dict.fromkeys(x.get("step") for x in left):
+            diffs += invariance.stale(doc, {"extractor": {"made_from": old.get("p2c_version")}}, [x for x in left if x.get("step") == step])
+    else:
+        diffs += left
     import stress  # (the self-check classes, as the run makes them)
     whys = compare.parse_why(why or "")
     checks = sorted({c for w in whys.values() for c in (w.get("checks") or [])} |

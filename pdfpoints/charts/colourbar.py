@@ -19,7 +19,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Sequence
-from typing import Callable
+from typing import Callable, cast
 
 from ..geometry import exact_sum, height, mid_y, transform_box, union_box, width
 from ..model import (
@@ -37,6 +37,7 @@ from ..model import (
     Text,
     text_of,
 )
+from ..normalise.words import split_numbers
 from ..scales import fit_axis, map_number
 from ..scope import PageCache
 from ..spatial import BoxGrid
@@ -57,13 +58,45 @@ _BAR_LABEL_BEFORE_EMS = 0.2  # from 0.2 of a font size inside
 _BAR_LABEL_AFTER_EMS = 3     # to 3 font sizes beside it
 
 
+_WHITE_GAP = 0.03            # Derex_etal_NatHumBeh_2019-004: a gap between bars in one picture, 3% of its length or more (0.13)
+_GAP_WHITE = 0.995           # white (1.0)
+
+
+def _parted(st: ColourStrip) -> list[ColourStrip]:
+    """The bars of a level strip that holds a row of them, a stretch of
+    white between each and the next: one picture for the bars over four
+    heat maps (Derex_etal_NatHumBeh_2019-004)."""
+    n, rgb = st["w"], st["rgb"]
+    a, b, c, d, e, f = st["ctm"]
+    if st["h"] != 1 or "places" in st or len(rgb) != n:
+        return [st]
+    parts: list[tuple[int, int]] = []
+    last = -n
+    for i, q in enumerate(rgb):
+        if min(q) >= _GAP_WHITE:
+            continue
+        if parts and i - last - 1 <= _WHITE_GAP * n:
+            parts[-1] = (parts[-1][0], i + 1)
+        else:
+            parts.append((i, i + 1))
+        last = i
+    if len(parts) < 2:
+        return [st]
+    # (each without its end pixels, blended with the white beside them)
+    return [cast("ColourStrip", {**st, "w": j - i, "rgb": rgb[i:j], "ctm": (a * (j - i) / n, b * (j - i) / n, c, d, e + a * i / n, f + b * i / n)})
+            for i, j in ((i + 1, j - 1) for i, j in parts if j - i > 4)]
+
+
 def colour_bars(strips: list[ColourStrip], texts: list[Text]) -> list[ColourBar]:
     """The colour bars of a page: [{"box", "orient" ("y" for an upright
     bar, "x" for a level one), "stops" [(place along the bar, rgb)], "map"
     (the scale of its labels), "title"}] for each colour strip with two or
     more numeric labels beside one long side."""
     bars: list[ColourBar] = []
-    for st in strips:
+    # (numbers set in one string, "0 15", a label each: Derex_etal_NatHumBeh_2019-004)
+    single = [u for t in texts for u in split_numbers(t)]
+    first: dict[int, str] = {}      # (the title over the first bar of a row in one picture is all theirs)
+    for of, st in ((i, part) for i, whole in enumerate(strips) for part in _parted(whole)):
         w, h, ctm, rgb = st["w"], st["h"], st["ctm"], st["rgb"]
         box = transform_box(ctm)
         bw, bh = width(box), height(box)
@@ -97,7 +130,7 @@ def colour_bars(strips: list[ColourStrip], texts: list[Text]) -> list[ColourBar]
         # labels: numbers beside one long side, within the bar's length
         lo, hi = (box[1], box[3]) if orient == "y" else (box[0], box[2])
         side: list[tuple[float, Text]] = []
-        for t in texts:
+        for t in single:
             if t.value is None or t.rotated or t.date:
                 continue
             s = t.size
@@ -114,6 +147,10 @@ def colour_bars(strips: list[ColourStrip], texts: list[Text]) -> list[ColourBar]
             continue
         pairs = ScaleTicks([(c, tv) for c, t in side if (tv := t.value) is not None], [0.0] * len(side),
                            [t for _, t in side])
+        # (a bar cut from a row starts where its white ends: white from its
+        # first label on)
+        if st is not strips[of] and (start := min(c for c, _t in side)) < lo:
+            stops.insert(0, (start, (1.0, 1.0, 1.0)))
         m = fit_axis(pairs)
         if m is None or m["kind"] not in ("linear", "log"):
             continue
@@ -126,8 +163,8 @@ def colour_bars(strips: list[ColourStrip], texts: list[Text]) -> list[ColourBar]
             else:
                 m["b"] = m["b"] + e
         bars.append({"box": box, "orient": orient, "stops": stops, "map": m,
-                     "title": _label_under(box, orient, texts, [t for _, t in side]) or
-                              _bar_title(box, texts, [t for _, t in side]), "labels": {id(t) for _, t in side},
+                     "title": first.setdefault(of, _label_under(box, orient, texts, [t for _, t in side]) or
+                                               _bar_title(box, texts, [t for _, t in side])), "labels": {id(t) for t in texts if any(t.idx == u.idx for _, u in side)},
                      "label_values": [lv for _, t in side if (lv := t.value) is not None]})
     return bars
 
@@ -472,9 +509,9 @@ def rect_strips(rects: list[RectPart]) -> list[ColourStrip]:
     Read as colour strips by colour_bars, labels and all."""
     stacks: dict[tuple[Orient, int, int], list[RectPart]] = {}
     for r in rects:
-        if not r["filled"] or r["stroked"] or r["fill"] is None:
+        if not r.filled or r.stroked or r.fill is None:
             continue
-        x0, y0, x1, y1 = r["box"]
+        x0, y0, x1, y1 = r.box
         stacks.setdefault(("y", round(x0 / _STEP_BAR_PT), round(x1 / _STEP_BAR_PT)), []).append(r)
         stacks.setdefault(("x", round(y0 / _STEP_BAR_PT), round(y1 / _STEP_BAR_PT)), []).append(r)
     out: list[ColourStrip] = []
@@ -483,27 +520,27 @@ def rect_strips(rects: list[RectPart]) -> list[ColourStrip]:
         if len(rs) < _STEP_BAR_MIN:
             continue
         k = 1 if orient == "y" else 0
-        rs.sort(key=lambda r: r["box"][k])
+        rs.sort(key=lambda r: r.box[k])
         # (each run of abutting rectangles: a bar of its own)
         chains: list[list[RectPart]] = [[rs[0]]]
         for r in rs[1:]:
-            if abs(r["box"][k] - chains[-1][-1]["box"][k + 2]) <= _STEP_BAR_PT:
+            if abs(r.box[k] - chains[-1][-1].box[k + 2]) <= _STEP_BAR_PT:
                 chains[-1].append(r)
             else:
                 chains.append([r])
         for ch in chains:
-            box = union_box(r["box"] for r in ch)
+            box = union_box(r.box for r in ch)
             along, across = (box[3] - box[1], box[2] - box[0]) if orient == "y" else (box[2] - box[0], box[3] - box[1])
             if across <= 0 or along < _STEP_BAR_LONG * across or along < BAR_MIN_PT:
                 continue
             runs: list[tuple[float, float, RGB]] = []
             for r in ch:
-                c = r["fill"]
+                c = r.fill
                 assert c is not None
                 if runs and runs[-1][2] == c:
-                    runs[-1] = (runs[-1][0], r["box"][k + 2], c)
+                    runs[-1] = (runs[-1][0], r.box[k + 2], c)
                 else:
-                    runs.append((r["box"][k], r["box"][k + 2], c))
+                    runs.append((r.box[k], r.box[k + 2], c))
             if len({c for _, _, c in runs}) < _STEP_BAR_MIN:
                 continue
             # (standing apart: a row or column of a table of shaded cells
@@ -513,10 +550,10 @@ def rect_strips(rects: list[RectPart]) -> list[ColourStrip]:
             if beside is None:
                 beside = BoxGrid(_STEP_BAR_CELL)
                 for n, r in enumerate(rects):
-                    if r["filled"]:
-                        beside.add(n, r["box"])
-            if any(id(r := rects[n]) not in mine and r["box"][k] < box[k + 2] and box[k] < r["box"][k + 2] and
-                   r["box"][j] - _STEP_BAR_APART <= box[j + 2] and box[j] - _STEP_BAR_APART <= r["box"][j + 2]
+                    if r.filled:
+                        beside.add(n, r.box)
+            if any(id(r := rects[n]) not in mine and r.box[k] < box[k + 2] and box[k] < r.box[k + 2] and
+                   r.box[j] - _STEP_BAR_APART <= box[j + 2] and box[j] - _STEP_BAR_APART <= r.box[j + 2]
                    for n in beside.near(box, _STEP_BAR_APART)):
                 continue
             n = len(runs)
@@ -525,5 +562,5 @@ def rect_strips(rects: list[RectPart]) -> list[ColourStrip]:
             ordered = runs[::-1] if orient == "y" else runs
             out.append({"w": 1 if orient == "y" else n, "h": n if orient == "y" else 1, "ctm": ctm,
                         "rgb": [c for _, _, c in ordered], "places": [(a + b) / 2 for a, b, _ in ordered],
-                        "idx": ch[0]["path"].idx})
+                        "idx": ch[0].path.idx})
     return out

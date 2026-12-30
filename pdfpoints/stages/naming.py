@@ -14,6 +14,7 @@ from ..charts.boxes import BOX_SHAPES
 from ..charts.colourbar import heatmap_values
 from ..charts.eligible import legend_looks, marker_sized
 from ..charts.errbars import find_error_bars
+from ..charts.legend_blocks import Block, page_blocks
 from ..charts.samples import legend_samples
 from ..charts.valuecol import value_column
 from ..context import PRODUCER
@@ -43,9 +44,13 @@ from ..naming.endnames import series_arrow_names, series_end_names
 from ..naming.legend import (
     GreyKeys,
     SeriesNamer,
+    caption_lines,
     find_page_legend,
     heading_patches,
+    name_from_blocks,
     patch_swatches,
+    settle,
+    two_part_legend,
 )
 from ..naming.line_styles import name_by_line_style
 from ..naming.stack_order import group_order_names, stack_order_names
@@ -174,6 +179,22 @@ def _drop_named_points(legend: dict[int, str], n: NamingRun) -> dict[int, str]:
     return {i: v for i, v in legend.items() if i not in gone}
 
 
+def _blocks(n: NamingRun) -> list[Block]:
+    """The page's legends as wholes."""
+    return page_blocks(n.symbols, n.texts, n.it.paths, n.graphs, page=n.page)
+
+
+def _unconfirmed_lines(n: NamingRun) -> None:
+    """The lines written because a legend names them (charts.expected_lines),
+    looked at again now that every mark is known: one whose entry is in no
+    legend any more is taken back."""
+    early = n.page.graph_facts.expected_lines
+    if not early:
+        return
+    entries = {e.name for r in _blocks(n) for e in r if e.key.line and e.key.bare()}
+    n.symbols[:] = [s for s in n.symbols if id(s) not in early or n.line_names.get(id(s)) in entries]
+
+
 def _page_legend(n: NamingRun) -> None:
     """The page's legends: each key's label (legend.page)."""
     legend = find_page_legend(n.symbols, n.texts, n.blobs, n.graphs, n.it.paths, page=n.page)
@@ -194,11 +215,23 @@ def _page_legend(n: NamingRun) -> None:
         legend = _drop_named_points(legend, n)
     for i, v in _size_legend_keys(n.symbols, n.texts, n.graphs).items():
         legend.setdefault(i, v)
+    # (and as a whole: a data point beside a name is no key, a symbol drawn
+    # twice with a line between is one - naming.legend.blocks)
+    places = settle(n.symbols, legend, _blocks(n)) if legend else set()
+    twice = {id(n.symbols[i]) for i in places}
     # (from here on each key is the symbol itself: model.Legend)
-    n.legend = Legend.of(legend, n.symbols)
+    n.legend = Legend.of({i: v for i, v in legend.items() if i not in places}, n.symbols)
     keys = n.legend.symbols()
     if len(keys) >= _BLANK_KEYS_MIN:
         n.symbols[:] = [s for i, s in enumerate(n.symbols) if i in legend or not _blank_entry(s, keys)]
+    if twice:
+        n.symbols[:] = [s for s in n.symbols if id(s) not in twice]
+    # (nor is a bar drawn in one path with a key: pgfplots' keys of grouped
+    # bars are two little bars each - pdf-stress seed 2612's b6997f5e65eb,
+    # over the feet of the first group)
+    drawn_with = {s.idx for s in keys if s.patch or s.shape in ("square", "rectangle")}
+    if any(s.shape == "bar" and s.idx in drawn_with for s in n.symbols):
+        n.symbols[:] = [s for s in n.symbols if s.shape != "bar" or s.idx not in drawn_with or s in n.legend]
     if n.opts.debug and n.legend:
         print(f"[debug] legend keys: {sorted(set(n.legend.labels()))}", file=sys.stderr)
 
@@ -221,6 +254,15 @@ def _grey_keys(n: NamingRun) -> None:
     names = GreyKeys(n.symbols, n.legend, n.graphs, n.texts, n.it.paths, n.graph_of)
     names.two_factors()
     names.shapes_alone()
+
+
+def _two_parts(n: NamingRun) -> None:
+    """A legend of two parts, shapes and colours under a heading each:
+    points named by both (naming.legend.two_parts)."""
+    if len(n.legend) and (heads := two_part_legend(n.symbols, n.legend, n.graphs, n.texts, n.it.paths, n.graph_of)):
+        labels = n.legend.positions(n.symbols)
+        n.legend = Legend.of({i: v for i, v in labels.items() if n.symbols[i] not in heads}, n.symbols)
+        n.symbols[:] = [s for s in n.symbols if s not in heads]
 
 
 _NOTE_REACH_EMS = 1.0   # an arrow starting within its size of a note's words (pdf-stress seed 20, ab0e3a1327f1: 0.2)
@@ -472,11 +514,16 @@ def _value_column(n: NamingRun) -> None:
     n.symbols += value_column(n.graphs, n.texts, page=n.page, debug=n.opts.debug)
 
 
+def _namer(n: NamingRun) -> SeriesNamer:
+    """The names the page's keys give, each legend one graph's as a whole."""
+    return SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names, _blocks(n) if len(n.legend) else [], caption_lines(n.texts))
+
+
 def _series_namer(n: NamingRun) -> None:
     """Each symbol's series name, from the legend, the line legends and the
     names at series' ends (legend.namer); bars side by side whose looks are
     not told apart by their place in the group (naming.stack_order)."""
-    n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
+    n.namer = _namer(n)
     keys = [(s, lab) for s, lab in n.legend.items() if lab and s.shape in ("square", "rectangle")]
     if len(keys) < 2:
         return
@@ -484,7 +531,26 @@ def _series_namer(n: NamingRun) -> None:
     if (more := group_order_names(n.graphs, n.symbols, keys, named)):
         for k, v in more.items():
             n.line_names.setdefault(k, v)
-        n.namer = SeriesNamer(n.symbols, n.legend, n.graphs, n.line_names, n.end_names)
+        n.namer = _namer(n)
+
+
+def _block_names(n: NamingRun) -> None:
+    """Series no key named, from the legends found as a whole
+    (naming.legend.blocks)."""
+    assert n.namer is not None              # (made by the step before, series_namer)
+    keys = name_from_blocks(n.symbols, n.legend, n.graphs, _blocks(n), n.it.paths, n.graph_of, n.namer.name, n.namer.homes, n.serving)
+    if keys:
+        have = {id(s) for s in n.symbols}
+        n.symbols += [s for s in {id(s): s for s, _name in keys}.values() if id(s) not in have]
+        # (a box's own body, near a square, is no marker for its key being a square: BEHROOZI_PhD-107)
+        middles = [(s.cx, s.cy) for s in n.symbols if s.shape == "box-median"]
+        n.symbols = [s for s in n.symbols if s.shape != "square" or id(s) in {id(k) for k, _name in keys} or s in n.legend or
+                     not any(abs(x - s.cx) <= 1.0 and abs(y - s.cy) <= s.tall / 2 for x, y in middles)]
+        new = {id(s): name for s, name in keys}
+        labels = n.legend.positions(n.symbols)
+        # (a key whose name cannot be read has none still: pdf-stress seed 23, a371d1aa6eec)
+        n.legend = Legend.of({i: new.get(id(s)) or labels.get(i, "") for i, s in enumerate(n.symbols) if i in labels or id(s) in new}, n.symbols)
+        n.namer = _namer(n)
 
 
 _SAMPLE_NAME_EMS = 1.5   # pdf-stress seed 20, d45c70a1be3c: a legend's name within 1.5 font sizes after its sample (0.8)
@@ -530,13 +596,13 @@ def _bar_lists(n: NamingRun) -> None:
 
 
 NAMING_STEPS: list[NamingStep] = [Step(name, fn, fn.__doc__) for name, fn in (
-    ("swatches", _swatches), ("past_caption", _past_caption), ("page_legend", _page_legend), ("line_styles", _line_styles), ("boxed_names", _boxed_names),
-    ("grey_keys", _grey_keys),
+    ("swatches", _swatches), ("past_caption", _past_caption), ("unconfirmed_lines", _unconfirmed_lines), ("page_legend", _page_legend), ("line_styles", _line_styles), ("boxed_names", _boxed_names),
+    ("grey_keys", _grey_keys), ("two_parts", _two_parts),
     ("end_names", _end_names), ("data_labels", _data_labels), ("bar_end_pairs", _bar_end_pairs),
     ("joined_labels", _joined_label_names),
     ("value_column", _value_column),
     ("stack_order", _stack_order),
-    ("series_namer", _series_namer), ("twin_axes", _twin_axes), ("error_bars", _error_bars),
+    ("series_namer", _series_namer), ("block_names", _block_names), ("twin_axes", _twin_axes), ("error_bars", _error_bars),
     ("heatmap_values", _heatmap_values), ("bar_lists", _bar_lists))]
 
 

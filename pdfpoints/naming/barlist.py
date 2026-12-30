@@ -54,7 +54,7 @@ def bar_list_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
     if not bars:
         return
     pt = parts_of(page)
-    boxes = [r["box"] for r in pt.frames] + list(pt.rings)
+    boxes = [r.box for r in pt.frames] + list(pt.rings)
     for x0, y0, x1, y1 in boxes:
         lines = []
         for t in texts:

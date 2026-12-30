@@ -61,7 +61,7 @@ def detect_lone_name_axes(s: AxisSearch) -> None:
         name = names[round(at, 1)]
         line = Line(box[0], box[2], box[1])
         n = len(s.axes)
-        axes_from_group(_one_name(line, at, name), "x", line, [], s.axes, s.debug, page=s.page)
+        axes_from_group(one_name(line, at, name), "x", line, [], s.axes, s.debug, page=s.page)
         for i in range(n, len(s.axes)):
             s.axes[i]["from_labels"] = True
             if id(name) in given:
@@ -110,7 +110,7 @@ def _on_own_grounds(s: AxisSearch) -> None:
             if isinstance(name, Text):
                 line = Line(r[0], r[2], a["pos"])
                 n = len(s.axes)
-                axes_from_group(_one_name(line, c, name), "x", line, [], s.axes, s.debug, page=s.page)
+                axes_from_group(one_name(line, c, name), "x", line, [], s.axes, s.debug, page=s.page)
                 for b in s.axes[n:]:
                     b["from_labels"] = True
 
@@ -118,11 +118,18 @@ def _on_own_grounds(s: AxisSearch) -> None:
 _BAR_TICK_PT = 8.0       # the side's one tick 8 pt long or less (2.9)
 _BAR_ON_PT = 0.5         # ending on the frame's side, the bar centred on it, within 0.5 pt (0.0)
 _BAR_THICK_FRAC = 0.3    # the bar 0.3 of the frame thick or more (0.75)
+_BOX_THICK_FRAC = 0.1    # a box between whiskers 0.1 of it (matplotlib's lone box, stress-lone-box-ruled: 0.15)
 _VIOLIN_SEGS = 20        # a violin's outline: 20 pieces or more (f7f2469bb5d9: 201)
 _BOX_SEGS_MIN = 3        # a box: a closed outline of three pieces or more (2f0d7be9e89b: 10)
 _BOXES_LOOKED = 200      # a page of more such outlines is no plot of one box
 _MARGIN_FRAC = 0.05      # a plot's margin under its lowest mark: matplotlib's 5% (seed 24's 4ff240e3a50b)
 _BAR_NAME_EMS = 1.5      # its name ends within 1.5 of its size of the tick (0.2)
+_BAR_NAME_FAR_EMS = 3.0  # or within 3, nothing nearer (stress-lone-bar-ruled, base R: 2.5)
+
+
+def _upright_line(s: AxisSearch, a: Axis, at: float) -> Line | None:
+    """The upright grid line at x = `at` across all of y scale a."""
+    return next((ln for ln in s.vs_all if abs(ln.pos - at) <= _BAR_ON_PT and ln.lo <= a["lo"] and ln.hi >= a["hi"]), None)
 
 
 def _ruled_box(s: AxisSearch, a: Axis, shapes: list[Box]) -> list[Box]:
@@ -147,6 +154,11 @@ def _ruled_box(s: AxisSearch, a: Axis, shapes: list[Box]) -> list[Box]:
     if len(ends) != 1:
         return []
     x0, x1 = next(iter(ends))
+    # (one upright grid line, at the one category, runs from foot to top:
+    # pgfplots' axis that starts below its lowest labelled line - stress-
+    # lone-bar-upright)
+    if (whole := _upright_line(s, a, (x0 + x1) / 2)) is not None:
+        return [(x0, whole.lo, x1, whole.hi)]
     # (a box plot's whiskers past the outer grid lines: seaborn's one box
     # on a white grid, its lower whisker 23 pt under the lowest - seed 24's
     # 4ff240e3a50b)
@@ -157,22 +169,25 @@ def _ruled_box(s: AxisSearch, a: Axis, shapes: list[Box]) -> list[Box]:
     return [(x0, a["lo"], x1, max([a["hi"], *(b[3] for b in shapes if x0 <= b[0] and b[2] <= x1 and abs(b[1] - a["lo"]) <= _BAR_ON_PT)]))]
 
 
-def _one_shapes(s: AxisSearch) -> tuple[list[Box], list[Box]]:
-    """The boxes of the coloured rectangles on the page, and of the violins
-    (outlines of many pieces)."""
-    rects = [r["box"] for r in parts_of(s.page).rects if r["filled"] and r["path"].fill_rgb is not None and min(r["path"].fill_rgb) < _GROUND_LIGHT]
+def _one_shapes(s: AxisSearch) -> tuple[list[Box], list[Box], set[Box]]:
+    """The boxes of the coloured rectangles on the page, those of the
+    violins (outlines of many pieces), and which of the first stand between
+    whiskers."""
+    rects = [r.box for r in parts_of(s.page).rects if r.filled and r.path.fill_rgb is not None and min(r.path.fill_rgb) < _GROUND_LIGHT]
     violins = [path_bbox(p) for p in s.page.drawn.paths if (p.fill or p.stroke) and len(p.subpaths) == 1 and
                len(p.subpaths[0].segs) >= _VIOLIN_SEGS]
     # (and the boxes of box plots, a whisker from the middle of each end:
     # lattice's one box with no tick - seed 24's 2f0d7be9e89b)
     boxes = [path_bbox(p) for p in s.page.drawn.paths if p.stroke and len(p.subpaths) == 1 and
              _BOX_SEGS_MIN <= len(p.subpaths[0].segs) < _VIOLIN_SEGS]
+    whiskered: set[Box] = set()
     for b in boxes[:_BOXES_LOOKED]:
         mid = (b[0] + b[2]) / 2
         up = [ln for ln in s.vs_all if abs(ln.pos - mid) <= _BAR_ON_PT]
         if any(abs(ln.lo - b[3]) <= _BAR_ON_PT for ln in up) and any(abs(ln.hi - b[1]) <= _BAR_ON_PT for ln in up):
             rects.append(b)
-    return rects, violins
+            whiskered.add(b)
+    return rects, violins, whiskered
 
 
 def _one_bar_sides(s: AxisSearch) -> None:
@@ -183,8 +198,8 @@ def _one_bar_sides(s: AxisSearch) -> None:
     with no scale; seed 23's 53dc864271f0, gnuplot's bar with no tick, and
     f7f2469bb5d9, seaborn's violin "2013" a panel)."""
     rects = parts_of(s.page).rects
-    framed = sorted({r["box"] for r in rects if (r["filled"] or r["stroked"]) and min(r["w"], r["h"]) >= FRAME_MIN_PT})
-    bars, violins = _one_shapes(s)
+    framed = sorted({r.box for r in rects if (r.filled or r.stroked) and min(r.w, r.h) >= FRAME_MIN_PT})
+    bars, violins, whiskered = _one_shapes(s)
     for a in [a for a in s.axes if a["map"].get("kind") != "nominal"]:
         # (al along the scale, ac across it: the bar's thickness)
         al, ac = (0, 1) if a["orient"] == "x" else (1, 0)
@@ -197,35 +212,42 @@ def _one_bar_sides(s: AxisSearch) -> None:
                 break
             on = {round(ln[2], 1): ln for ln in ticks if abs(ln[1] - b[al]) <= _BAR_ON_PT and b[ac] < ln[2] < b[ac + 2]}
             inside = [r for r in (bars + violins if on else bars) if b[ac] < r[ac] and r[ac + 2] < b[ac + 2] and b[al] - _BAR_ON_PT <= r[al] and r[al + 2] <= b[al + 2] + _BAR_ON_PT and
-                      r[ac + 2] - r[ac] >= _BAR_THICK_FRAC * (b[ac + 2] - b[ac])]
+                      r[ac + 2] - r[ac] >= (_BOX_THICK_FRAC if r in whiskered else _BAR_THICK_FRAC) * (b[ac + 2] - b[ac])]
             if not inside or len(on) > 1:
                 continue
             lo, _hi, at = next(iter(on.values())) if on else (b[al], b[al], (b[ac] + b[ac + 2]) / 2)
             if any(abs((r[ac] + r[ac + 2]) / 2 - at) > _BAR_ON_PT for r in inside):
                 continue
-            # (the plot's own margin under a whisker past the grid)
-            past = _MARGIN_FRAC * (b[al + 2] - b[al]) if b[al] < a["lo"] - _BAR_ON_PT else 0.0
-            names = [t for t in s.texts if t.text.strip() and (al == 1 or not t.rotated) and
-                     -_BAR_ON_PT <= lo - t.bbox[al + 2] <= _BAR_NAME_EMS * t.size + past and
+            # (the plot's own margin under a whisker past the grid; an
+            # upright grid line ends at the plot's foot)
+            below = b[al] < a["lo"] - _BAR_ON_PT
+            past = _MARGIN_FRAC * (b[al + 2] - b[al]) if below and (
+                al == 0 or _upright_line(s, a, (b[ac] + b[ac + 2]) / 2) is None) else 0.0
+            under = [t for t in s.texts if t.text.strip() and (al == 1 or not t.rotated) and
+                     -_BAR_ON_PT <= lo - t.bbox[al + 2] <= _BAR_NAME_FAR_EMS * t.size + past and
                      (t.bbox[ac] < at < t.bbox[ac + 2] or t.rotated and abs(label_anchor(t, other, lo) - at) <= _LONE_OFF_EMS * t.size)]
+            # (or, none so near, the first further off: base R sets names a
+            # tick and a margin under the plot)
+            names = [t for t in under if lo - t.bbox[al + 2] <= _BAR_NAME_EMS * t.size + past] or \
+                [t for t in under if t.bbox[al + 2] >= max(u.bbox[al + 2] for u in under) - _BAR_ON_PT]
             # (a scale's description stands beside every panel: "Time (s)" in
             # seed 18's 0bea66188c4d; not a name over one)
             if len(names) != 1 or \
                     names[0].value is None and sum(1 for t in s.texts if t.text == names[0].text) > 1 and not (
-                        past and any(0 < names[0].bbox[1] - t.bbox[3] <= _BAR_NAME_EMS * t.size and t.bbox[0] < at < t.bbox[2] for t in s.texts)):
+                        below and any(0 < names[0].bbox[1] - t.bbox[3] <= _BAR_NAME_EMS * t.size and t.bbox[0] < at < t.bbox[2] for t in s.texts)):
                 continue
             # (one word of it, the others set apart: lattice's name through
             # Ghostscript - seed 24's 05d9e99bb2bd, "with")
             name = next((t for t in joined_word_runs([t for t in s.page.text_facts.nominal_labels if al == 1 and not t.rotated and
                                                       abs(t.bbox[1] - names[0].bbox[1]) <= _BAR_ON_PT])
                          if isinstance(t, Text) and t.bbox[0] <= names[0].bbox[0] and names[0].bbox[2] <= t.bbox[2]), names[0])
-            axes_from_group(_one_name(Line(b[ac], b[ac + 2], b[al]), at, name), other, Line(b[ac], b[ac + 2], b[al]), [], s.axes,
+            axes_from_group(one_name(Line(b[ac], b[ac + 2], b[al]), at, name), other, Line(b[ac], b[ac + 2], b[al]), [], s.axes,
                             s.debug, page=s.page)
             a["lo"], a["hi"] = min(a["lo"], b[al]), max(a["hi"], b[al + 2])
             break
 
 
-def _one_name(line: Line, at: float, name: Text) -> TickGroup:
+def one_name(line: Line, at: float, name: Text) -> TickGroup:
     """The tick group of an axis of one category."""
     g = label_tick_group(line, [at], name.size, extended=True)
     g["label_pairs"] = [(at, name)]

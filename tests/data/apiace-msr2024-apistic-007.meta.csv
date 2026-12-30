@@ -1,5 +1,0 @@
-page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
-1,1,,6,Comparative Analysis of Distinct Schema Number Distributions Across All Datasets,Inkscape 1.1.2,,21,GitHub,Combined,0,300
-1,2,,8,Distribution Number of Paths over the years in GitHub Dataset,Inkscape 1.1.2,,81592,2014,2024,0,350
-1,3,,7,Distribution Number of Paths over the years in SwaggerHub Dataset,Inkscape 1.1.2,,9940,2015,2024,0,250
-1,4,,9,Distribution Number of Distinct Schemas over the years in GitHub,Inkscape 1.1.2,,81851,2014,2024,0,200

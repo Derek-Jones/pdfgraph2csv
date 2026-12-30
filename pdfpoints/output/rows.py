@@ -181,6 +181,8 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             name, hexs, series,
             (g["rot"] + page.turn + 180) % 360 - 180 if page.turn else g["rot"],
             symbol_size(s), 1 if is_key else 0, px, py, extra=_optional_columns(s, side, group, is_key))
+        if (parts := g.get("legend_parts")) is not None and (own := parts.of.get(s.series_name or series)) is not None:
+            row["part_1"], row["part_2"] = own
         if (tb := st.touching.get(id(seen))) is not None:
             # (the data axis along that page axis: swapped in a turned graph)
             data_x = (tb[0] == "x") != bool(g["rot"])
@@ -256,7 +258,7 @@ def _reported(st: _RowsState, graphs: list[GraphOut], s: Symbol, is_key: bool, o
                                           # (Seongmin-PhD-044): its rectangle is the key
     d, g = st.locate(s)
     if is_key and s.key_of is not None:
-        # (its figure's graph, not the next figure's: legend.namer._same_side)
+        # (its figure's graph, not the next figure's: naming.legend.homes)
         g = next((q for q in graphs if q["no"] == s.key_of), g)
     if not reportable(graphs, s, g, d, opts, is_key, st.keyed, page=page):
         return None
@@ -500,7 +502,7 @@ def _printed_columns(st: _RowsState, row: Row, s: Symbol, g: GraphOut, symbols: 
 def _twin_columns(row: Row, g: GraphOut, xc: float, yc: float, x_num: float | None, y_num: float | None,
                   both: bool, unsure: str, digits: tuple[float | None, int, int]) -> None:
     """The reading on the other scale of a graph with two, each in a column
-    of its own (the right or top axis's: twin_heads names them); an axis
+    of its own (the right or top axis's: column_heads names them); an axis
     labelled "50% (71)": the bracketed number in x_coord_2."""
     d_res, d_least, d_guard = digits
     if unsure == "y" and y_num is not None:

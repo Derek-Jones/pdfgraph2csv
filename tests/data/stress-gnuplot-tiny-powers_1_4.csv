@@ -1,8 +1,8 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
-1,4,bar,,0,nt with a rather long name,9.998884e+07,steelblue,#1f77b4,,,9.997164e+07,1.00006e+08
-1,4,bar,,0,Conﬁguration Bee with a rather long name,9.998884e+07,steelblue,#1f77b4,,,9.997164e+07,1.00006e+08
-1,4,bar,,0,Conﬁguration Cat with a rather long name,9.998884e+07,steelblue,#1f77b4,,,9.997164e+07,1.00006e+08
-1,4,bar,,0,Conﬁguration Dog with a rather long name,9.998884e+07,steelblue,#1f77b4,,,9.997164e+07,1.00006e+08
-1,4,bar,,0,Conﬁguration Eel with a rather long name,9.998884e+07,steelblue,#1f77b4,,,9.997164e+07,1.00006e+08
-1,4,bar,,0,e,9.998884e+07,steelblue,#1f77b4,,,9.997164e+07,1.00006e+08
-1,4,bar,,0,Conﬁguration Gnu with a rather long name,9.998884e+07,steelblue,#1f77b4,,,9.997164e+07,1.00006e+08
+1,4,bar,,0,nt with a rather long name,1e+08,steelblue,#1f77b4,,,9.9982799e+07,1.000172e+08
+1,4,bar,,0,Conﬁguration Bee with a rather long name,1e+08,steelblue,#1f77b4,,,9.9982799e+07,1.000172e+08
+1,4,bar,,0,Conﬁguration Cat with a rather long name,1e+08,steelblue,#1f77b4,,,9.9982799e+07,1.000172e+08
+1,4,bar,,0,Conﬁguration Dog with a rather long name,1e+08,steelblue,#1f77b4,,,9.9982799e+07,1.000172e+08
+1,4,bar,,0,Conﬁguration Eel with a rather long name,1e+08,steelblue,#1f77b4,,,9.9982799e+07,1.000172e+08
+1,4,bar,,0,e,1e+08,steelblue,#1f77b4,,,9.9982799e+07,1.000172e+08
+1,4,bar,,0,Conﬁguration Gnu with a rather long name,1e+08,steelblue,#1f77b4,,,9.9982799e+07,1.000172e+08

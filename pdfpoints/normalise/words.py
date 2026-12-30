@@ -510,10 +510,15 @@ def split_month_years(texts: list[Text]) -> list[Text]:
     more ("Nov 2019Jan 2020Mar 2020"), one item each, placed by its
     glyphs: a date axis's labels set so close that they run into one
     string (gnuplot's, pdf-stress seed 20's 16ab409297bf, 0.4 pt apart,
-    and 785d1ff888be, a space apart).  The other texts as they are."""
+    and 785d1ff888be, a space apart).  So too a number twice, "1 1", two
+    scales' ends side by side (Derex_etal_NatHumBeh_2019-004).  The other
+    texts as they are."""
     out: list[Text] = []
     for t in texts:
         txt = t.text.strip()
+        if len(two := txt.split()) == 2 and two[0] == two[1] and two[0].isdigit():
+            out += split_numbers(t)
+            continue
         got = list(_MONTH_YEAR_RE.finditer(txt)) if len(txt) > 12 and txt[0].isupper() and not t.rotated else []
         gl = [g for g in t.glyphs or [] if not g[0].isspace()]
         if len(got) < 2 or "".join(m.group(0) for m in got) != txt or t.up is None or \

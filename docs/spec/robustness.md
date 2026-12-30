@@ -11,6 +11,7 @@ Requirements, all from real files:
 | 69 MB content stream, 2.9 million operators, 200,000 markers | finishes in well under a minute, every marker found |
 | 92 MB Form XObject, 2.3 million operators, 472,000 outlier circles | whole 11-page file < 60 s; peak memory < 2 GB (it was > 10 min and killed at 3.9 GB) |
 | degenerate box ±1.5×10^9 pt | no hang (cap grid cells per box) |
+| 230 000 square markers in six plots, 24 MB of drawing (Estimating_ANS_Acuity page 9) | 0.95 GB peak (it was 1.37 GB: a dict for each rectangle, the kinds of each path's segments a string of its own, a million pieces of axis lines, a turned copy of every path and the decoded content all kept to the page's end) |
 | "10^602" in body text | no crash, no number |
 | corrupt Flate / ASCII85 streams | page still read; warning |
 | 3-D graphs | finish in about a second, "No vector graphics found" |

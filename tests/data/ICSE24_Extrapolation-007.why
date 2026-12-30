@@ -1,53 +1,53 @@
 page 1 graph 1: corner_pairs; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
-page 1 graph 1: row_panels; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
-page 1 graph 1: row_panels; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
-page 1 graph 1: row_panels; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
-page 1 graph 1: row_panels; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
+page 1 graph 1: in_line_pairs; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
+page 1 graph 1: in_line_pairs; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
+page 1 graph 1: in_line_pairs; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
+page 1 graph 1: in_line_pairs; x: ticks, linear, 9 labels; y: ticks, linear, 6 labels
 page 1 graph 2: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks, nominal, 6 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 3 labels
-page 1 graph 2: row_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks, nominal, 5 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks, nominal, 5 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 3 labels
+page 1 graph 2: in_line_pairs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 3 labels
 page 1 graph 2: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 6 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 6 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
 page 1 graph 2: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 6 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 6 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 6 labels
 page 1 graph 2: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 6 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 2 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 6 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 2 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 2 labels
 page 1 graph 2: corner_pairs; x: ticks, nominal, 6 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 6 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks, nominal, 5 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 4 labels
-page 1 graph 2: panel_graphs; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 6 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks, nominal, 5 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 4 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 3 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 2 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 4 labels
+page 1 graph 2: shared_panels; x: ticks > numbers_as_names, nominal, 1 labels; y: ticks, linear, 4 labels
 page 1 graph 3: corner_pairs; x: ticks, nominal, 6 labels; y: panels, linear, 9 labels
 page 1 graph 3: corner_pairs; x: ticks, nominal, 6 labels; y: panels, linear, 9 labels
 page 1 graph 3: corner_pairs; x: ticks, nominal, 6 labels; y: panels, linear, 9 labels

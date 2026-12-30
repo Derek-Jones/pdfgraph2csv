@@ -28,6 +28,7 @@ import dims
 import envinfo
 import generate
 import invariance
+import lattice_rules
 import outputs
 import post
 import report
@@ -333,6 +334,21 @@ def p2c_cmd(p2c: str) -> list[str]:
     return p2c.split()
 
 
+_VERSIONS: dict[str, str] = {}
+
+
+def p2c_version(p2c: str) -> str:
+    """What pdfgraph2csv says of itself (--version: its release and
+    commit), asked once."""
+    if p2c not in _VERSIONS:
+        try:
+            r = subprocess.run(p2c_cmd(p2c) + ["--version"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60, check=False)
+            _VERSIONS[p2c] = r.stdout.decode("utf-8", "replace").strip()
+        except (OSError, subprocess.SubprocessError):
+            _VERSIONS[p2c] = ""
+    return _VERSIONS[p2c]
+
+
 def run_p2c(args: argparse.Namespace, case: dict[str, Any], pdf: str, d: str,
             producers: str | None, tag: str = "", more_env: dict[str, str] | None = None) -> dict[str, Any]:
     out = os.path.join(d, f"case{tag}.p2c.json")
@@ -341,7 +357,11 @@ def run_p2c(args: argparse.Namespace, case: dict[str, Any], pdf: str, d: str,
     # (--internal, PDFPOINTS_PROVENANCE and PDFPOINTS_WHY: the steps that
     # made each graph, axis and row, so that the report can group the
     # failures by the step behind them - compare.add_cause)
-    cmd = p2c_cmd(args.pdfgraph2csv) + [pdf, "--json", "--internal", "-o", out, "-meta", meta] + list(case["options"])
+    peak = os.path.join(d, f"case{tag}.peak")
+    prog = p2c_cmd(args.pdfgraph2csv)
+    if prog[:2] == [PY, "-I"]:
+        prog = [PY, "-I", os.path.join(SRC, "measure.py"), peak] + prog[2:]
+    cmd = prog + [pdf, "--json", "--internal", "-o", out, "-meta", meta] + list(case["options"])
     env = dict(os.environ, PDFPOINTS_PROVENANCE="1", PDFPOINTS_WHY=why, **(more_env or {}))
     if getattr(args, "rule_counts", ""):
         env.update(PDFPOINTS_RULE_MATCHES=args.rule_counts, PDFPOINTS_RULE_LINES="1")     # (match_rules.py)
@@ -360,7 +380,7 @@ def run_p2c(args: argparse.Namespace, case: dict[str, Any], pdf: str, d: str,
         except (ImportError, ValueError, OSError):
             pass
 
-    for p in (out, meta, why):
+    for p in (out, meta, why, peak):
         if os.path.exists(p):
             os.remove(p)
     try:
@@ -383,14 +403,40 @@ def run_p2c(args: argparse.Namespace, case: dict[str, Any], pdf: str, d: str,
         except ValueError:
             doc = None
     mem = None
+    if os.path.exists(peak):
+        with open(peak, encoding="utf-8") as f:
+            mem = float(f.read())
+        os.remove(peak)
     if doc:
-        mem = (doc.get("extractor") or {}).get("peak_memory_mb")
+        # (the reading says which version made it: readings kept in a
+        # bundle are compared again later, when some have been made anew -
+        # invariance.stale)
+        doc.setdefault("extractor", {})["made_from"] = p2c_version(args.pdfgraph2csv)
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(doc, f, ensure_ascii=False)
+        mem = mem or (doc.get("extractor") or {}).get("peak_memory_mb")
     why_text = None
     if os.path.exists(why):
         with open(why, encoding="utf-8") as f:
             why_text = f.read()
     return {"doc": doc, "stderr": err, "rc": rc, "timed_out": timed_out, "memory_out": mem_out,
             "wall": round(wall, 2), "memory_mb": mem, "command": cmd, "why": why_text}
+
+
+def marks_of(case: dict[str, Any]) -> int:
+    return sum(len(g["rows"]) for g in case["expect"]["graphs"])
+
+
+def over_limit(case: dict[str, Any], cls: str, got: float, most: float, unit: str) -> list[dict[str, Any]]:
+    """A reading that took more than it may: a warning, but an error on a
+    page with no graph, where finding so within the limits is all there is
+    to get right."""
+    if got <= most:
+        return []
+    d = compare.diff(cls, None, None, f"{most:.0f} {unit}", f"{got:.0f} {unit}", note=f"{marks_of(case)} marks")
+    if case["factors"]["kind"] in dims.PAGE_KINDS:
+        d["severity"] = "error"
+    return [d]
 
 
 SLOW_BASE_S = 10.0        # a page read in 10 s is not slow, whatever it holds
@@ -400,9 +446,18 @@ SLOW_PER_1000_S = 5.0     # nor one read in 5 s a thousand marks
 def slow_reading(case: dict[str, Any], seconds: float) -> list[dict[str, Any]]:
     """SLOW: over SLOW_BASE_S seconds and SLOW_PER_1000_S for each thousand
     marks drawn (pages of 117 to 280 s were found by hand)."""
-    marks = sum(len(g["rows"]) for g in case["expect"]["graphs"])
-    most = SLOW_BASE_S + SLOW_PER_1000_S * marks / 1000
-    return [compare.diff("SLOW", None, None, f"{most:.0f} s", f"{seconds:.0f} s", note=f"{marks} marks")] if seconds > most else []
+    return over_limit(case, "SLOW", seconds, SLOW_BASE_S + SLOW_PER_1000_S * marks_of(case) / 1000, "s")
+
+
+HIGH_BASE_MB = 250.0      # a page read in 250 MB takes no undue memory, whatever it holds
+HIGH_PER_1000_MB = 50.0   # nor one read in 50 MB more a thousand marks
+
+
+def high_memory(case: dict[str, Any], mb: float | None) -> list[dict[str, Any]]:
+    """MEMORY_HIGH: pdfgraph2csv's own peak memory over HIGH_BASE_MB and
+    HIGH_PER_1000_MB for each thousand marks drawn.  (measure.py's
+    figure; pdfgraph2csv's own is right from 287f6e1 of 2026-12-28 on.)"""
+    return over_limit(case, "MEMORY_HIGH", mb or 0.0, HIGH_BASE_MB + HIGH_PER_1000_MB * marks_of(case) / 1000, "MB")
 
 
 def check_model(args: argparse.Namespace, case: dict[str, Any], pdf: str, d: str, producers: str | None) -> list[dict[str, Any]]:
@@ -492,6 +547,8 @@ def run_case(args: argparse.Namespace, d: str) -> dict[str, Any]:
     prod = None if args.producers in ("shipped", "both") else args.producers
     r = run_p2c(args, case, final, d, prod)
     diffs = compare.compare(case, r["doc"], r["stderr"], r["rc"], r["timed_out"], r["memory_out"], why=r["why"])
+    if r["rc"] == 0:
+        diffs += slow_reading(case, r["wall"])
     if r["doc"] is not None and r["rc"] == 0:
         # (the other outputs: the meta file and the graphs' numbers always,
         # the CSV files for one case in --csv-every - outputs.py)
@@ -500,7 +557,7 @@ def run_case(args: argparse.Namespace, d: str) -> dict[str, Any]:
         if csv_sampled(case["id"], getattr(args, "csv_every", 0)):
             res["csv_checked"] = True
             diffs += run_csv(args, case, final, d, prod)
-        diffs += slow_reading(case, r["wall"])
+        diffs += high_memory(case, r["memory_mb"])
         if csv_sampled(case["id"][::-1], getattr(args, "model_every", 0)) and int(case["factors"]["n"]) < 5000:
             res["model_checked"] = True
             diffs += check_model(args, case, final, d, prod)
@@ -525,13 +582,13 @@ def run_case(args: argparse.Namespace, d: str) -> dict[str, Any]:
     res["self_checks"] = sorted({c for w in whys.values() for c in (w.get("checks") or [])} |
                                 ({"axes left unpaired"} if whys.get("none") or whys.get("unpaired") else set()))
     diffs += self_check_diffs(res["self_checks"], diffs)
-    res.update(p2c_s=r["wall"], memory_mb=r["memory_mb"], diffs=diffs, p2c_rc=r["rc"], p2c_timed_out=r["timed_out"],
+    res.update(p2c_version=p2c_version(args.pdfgraph2csv), p2c_s=r["wall"], memory_mb=r["memory_mb"], diffs=diffs, p2c_rc=r["rc"], p2c_timed_out=r["timed_out"],
                p2c_memory_out=r["memory_out"],
                status="pass" if compare.passed(diffs) else "fail")
     res["errors"] = sum(1 for x in diffs if x["severity"] == "error")
     res["warnings"] = sum(1 for x in diffs if x["severity"] == "warning")
     res["classes"] = sorted({x["class"] for x in diffs if x["severity"] in ("error", "warning")})
-    res["p2c_command"] = " ".join(os.path.basename(c) if i < 3 else c for i, c in enumerate(r["command"]))
+    res["p2c_command"] = " ".join(os.path.basename(c) if i < 6 else c for i, c in enumerate(r["command"]))
     if args.producers == "both":
         r2 = run_p2c(args, case, final, d, "none", tag=".noprofiles")
         d2 = compare.compare(case, r2["doc"], r2["stderr"], r2["rc"], r2["timed_out"], r2["memory_out"], why=r2["why"])
@@ -611,13 +668,15 @@ def make_cases(args: argparse.Namespace) -> list[dict[str, Any]]:
 
     for s in sets:
         if s == "corpus":
+            names = tuple(x for x in args.scenarios.split(",") if x)
             for a, scen in generate.corpus(sp):
-                add(a, "corpus", scen)
+                if not names or scen["name"].startswith(names):
+                    add(a, "corpus", scen)
         elif s == "pairwise":
-            for a in generate.pairwise(sp, args.seed):
+            for a in generate.pairwise(sp, args.seed, most=args.max_changed):
                 add(a, "pairwise")
         elif s == "random":
-            for a in generate.random_cases(sp, args.seed, args.n):
+            for a in generate.random_cases(sp, args.seed, args.n, args.max_changed):
                 add(a, "random")
         elif s == "ordinary":
             for a in generate.ordinary(sp, args.seed, args.n):
@@ -1158,28 +1217,11 @@ def cmd_selftest(args: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
-# (settings, joined): the user's lattice rules, one case or more to each
-# (cases.lattice_joined; None: neither reading is wrong)
-LATTICE_RULES: list[tuple[str, bool | None]] = [
-    ("route=ggplot2/cairo_pdf;kind=sc;layout=grid2x2", True),                                       # strips
-    ("route=ggplot2/cairo_pdf;kind=heat;layout=grid2x2;names=numeric", False),
-    ("route=matplotlib/pdf;kind=sc;layout=grid2x2;scales=fixed", True),                             # labelled on the outer panels only
-    ("route=matplotlib/pdf;kind=bar;layout=side2;scales=fixed", True),
-    ("route=matplotlib/pdf;kind=sc;layout=grid2x2", False),                                         # nothing names them
-    ("route=base-r/pdf;kind=sc;layout=side2;scales=free;overlay=title-above", False),               # two on scales of their own
-    ("route=matplotlib/pdf;kind=bar;layout=stack2;scales=fixed;overlay=title-above", True),         # titled, the same scales
-    ("route=matplotlib/pdf;kind=sc;layout=grid2x2;overlay=title-above", True),                      # titled, described alike
-    ("route=matplotlib/pdf;kind=sc;layout=grid2x2;overlay=title-above;titles=shared", True),
-    ("route=matplotlib/pdf;kind=ln;layout=grid3x3;overlay=title-above;titles=none;n=3", False),     # no descriptions, x scales apart
-    ("route=matplotlib/pdf;kind=sc;layout=grid2x2;overlay=title-above;tx=outlined", False),         # titles that cannot be read
-    ("route=matplotlib/pdf;kind=sc;series=2;layout=grid2x2;overlay=title-above;legend=above", None),
-]
-
-
 def selftest_lattice(args: argparse.Namespace, sp: Any) -> int:
-    """Each of the user's lattice rules gives the truth it should."""
+    """Each of the user's lattice rules gives the truth it should
+    (lattice_rules.RULES)."""
     bad = 0
-    for expr, want in LATTICE_RULES:
+    for expr, want in lattice_rules.RULES:
         over = {k: v[0] for k, v in parse_dims(expr).items()}
         case = cases.build(generate.complete(sp, over), args.seed, "selftest", args.tol_frac)
         got = (case["expect"]["graphs"][0].get("lattice") or {"joined": None})["joined"]
@@ -1520,6 +1562,11 @@ def parser() -> argparse.ArgumentParser:
       "published graphs have them, --n of them;\n"
       "onefactor: each setting's values alone on a few routes; all: the first three)")
     a("--n", type=int, default=500, metavar="N", help="random (and ordinary) cases (default 500)")
+    a("--scenarios", default="", metavar="NAMES",
+      help="of the corpus set, the scenarios whose names begin so (scenarios.py)")
+    a("--max-changed", type=int, default=generate.MAX_CHANGED, metavar="N",
+      help="settings off their defaults in a random or pairwise case, at most\n"
+      f"(default {generate.MAX_CHANGED}; 0: any number, as before 2026-12-28)")
     a("--seed", type=int, default=1, metavar="N", help="generator seed (default 1)")
     a("--only-dims", metavar="EXPR", help="restrict factors, e.g. 'kind=box,vio;tx=outlined'\n"
       "(route=... too; --list dims shows the factors)")

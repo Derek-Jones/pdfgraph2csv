@@ -1,0 +1,9 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
+1,3,filled-square,earlier changes,1,-0.12264483,Mostly followed,dimgray,#747474,
+1,3,bar,later changes,0,0,Rarely followed,silver,#c0c0c0,0
+1,3,bar,earlier changes,0,4,Rarely followed,dimgray,#747474,4
+1,3,bar,later changes,0,5,Somewhat followed,silver,#c0c0c0,5
+1,3,bar,earlier changes,0,11,Mostly followed,dimgray,#747474,11
+1,3,filled-square,later changes,1,11.28927736,Mostly followed,silver,#c0c0c0,
+1,3,bar,earlier changes,0,16,Somewhat followed,dimgray,#747474,16
+1,3,bar,later changes,0,26,Mostly followed,silver,#c0c0c0,26

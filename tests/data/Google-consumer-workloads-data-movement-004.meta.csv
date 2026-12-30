@@ -1,4 +1,4 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
 1,,,2,Energy breakdown when scrolling through a Google Docs web page.,,,0,CPU,DRAM,0,1.8e+13
 1,,,2,Energy breakdown when scrolling through a Google Docs web page.,,,0,Texture Tiling,Color Blitting,0,40
-1,1,,1,Energy breakdown for page scrolling.,,,23,Google Docs,AVG,0,100
+1,1,,1,Energy breakdown for page scrolling.,,,24,Google Docs,AVG,0,100

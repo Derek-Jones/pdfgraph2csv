@@ -1,0 +1,41 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,filled-square,HiSparse,0,211.71797,8.7141744,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,219.96639,8.6073106,white,#ffffff
+1,3,filled-circle,Resident,0,226.27938,8.3770109,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,348.80229,10.6262191,white,#ffffff
+1,3,filled-circle,Resident + DSpark,0,356.52757,5.0836156,lightslategray,#7b8794
+1,3,filled-triangle,Adaptive DHiSparse,0,357.76523,5.1432213,chocolate,#d4662a
+1,3,filled-square,HiSparse,0,361.78255,10.3145621,white,#ffffff
+1,3,filled-circle,Resident,0,363.70791,10.1393282,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,559.11926,12.4373446,white,#ffffff
+1,3,filled-square,HiSparse,0,567.89034,12.3865921,white,#ffffff
+1,3,filled-circle,Resident + DSpark,0,576.21392,6.187958,lightslategray,#7b8794
+1,3,filled-circle,Resident,0,579.75456,12.2097117,white,#ffffff
+1,3,filled-triangle,Adaptive DHiSparse,0,603.93718,6.1119959,chocolate,#d4662a
+1,3,filled-square,HiSparse,0,848.23839,15.3436106,white,#ffffff
+1,3,filled-circle,Resident,0,863.20367,15.181944,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,873.00747,15.4902156,white,#ffffff
+1,3,filled-circle,Resident + DSpark,0,893.59439,7.805094,lightslategray,#7b8794
+1,3,filled-triangle,Adaptive DHiSparse,0,934.43967,7.486841,chocolate,#d4662a
+1,3,filled-square,HiSparse,0,1323.85052,19.5425488,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,1360.24604,19.6952785,white,#ffffff
+1,3,filled-circle,Resident,0,1371.10332,19.2780237,white,#ffffff
+1,3,filled-triangle,Adaptive DHiSparse,0,1375.96541,9.4004028,chocolate,#d4662a
+1,3,filled-circle,Resident + DSpark,0,1410.04955,9.045865,lightslategray,#7b8794
+1,3,filled-circle,Resident,0,1784.27838,21.474251,white,#ffffff
+1,3,filled-circle,Resident,0,1791.23754,21.4185341,white,#ffffff
+1,3,filled-circle,Resident,0,1852.51978,21.4559648,white,#ffffff
+1,3,filled-square,HiSparse,0,2067.71435,24.5329261,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,2072.39887,24.5282916,white,#ffffff
+1,3,filled-triangle,Adaptive DHiSparse,0,2141.49874,11.861161,chocolate,#d4662a
+1,3,filled-circle,Resident + DSpark,0,2162.45002,11.1922304,lightslategray,#7b8794
+1,3,filled-circle,Resident + DSpark,0,2577.47925,12.5359122,lightslategray,#7b8794
+1,3,filled-circle,Resident + DSpark,0,2671.3878,12.5091314,lightslategray,#7b8794
+1,3,filled-circle,Resident + DSpark,0,2737.66042,12.4651871,lightslategray,#7b8794
+1,3,filled-triangle,Adaptive DHiSparse,0,3193.09306,15.2548743,chocolate,#d4662a
+1,3,filled-square,HiSparse,0,3224.07337,29.7903804,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,3282.75177,29.7984908,white,#ffffff
+1,3,filled-square,HiSparse,0,3853.89107,33.3875272,white,#ffffff
+1,3,filled-triangle,Adaptive HiSparse,0,4217.31557,35.2975397,white,#ffffff
+1,3,filled-triangle,Adaptive DHiSparse,0,4438.7815,21.3331753,chocolate,#d4662a
+1,3,filled-triangle,Adaptive DHiSparse,0,5053.848,24.0175888,chocolate,#d4662a

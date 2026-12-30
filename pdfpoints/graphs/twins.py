@@ -156,12 +156,17 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin) -> list[Proposal]:
             base = g[shared]["pos"]
             # (one run on past the shared line by that axis's own tick at
             # the corner starts on it: pdf-stress seed 21's f8b1b270fab6)
+            # (and past the plot's far side by as much, where the shared
+            # axis's ticks are drawn there too: gnuplot's mirrored ticks,
+            # stress-twin-corner-ticks, 6.0 pt at each end)
             corner = g[shared]["tick_len"] + _CORNER_PT
+            ahi, bhi = (ax["hi"] - past if 0 < (past := base - ax["lo"]) <= corner and abs(ax["hi"] - past - o["hi"]) <= _CORNER_PT else ax["hi"]
+                        for ax, o in ((a, b), (b, a)))
             alo, blo = (base if 0 < base - ax["lo"] <= corner else ax["lo"] for ax in (a, b)) \
-                if abs(a["hi"] - b["hi"]) <= tol else (a["lo"], b["lo"])
+                if abs(ahi - bhi) <= tol else (a["lo"], b["lo"])
             if not (h[shared] is g[shared] and a is not b and
                     abs(alo - blo) <= tol and (
-                        abs(a["hi"] - b["hi"]) <= tol or
+                        abs(ahi - bhi) <= tol or
                         abs(alo - base) <= tol and abs(blo - base) <= tol or
                         _NESTED_TWIN and _nested(a, b, tol)) and
                     abs(a["pos"] - b["pos"]) > _TWIN_APART * span and
@@ -184,7 +189,7 @@ def twin_proposals(graphs: list[GraphGeometry], kind: Twin) -> list[Proposal]:
                 continue
             made[other], made[other2] = first, second
             lo = min(alo, blo)
-            hi = max(first["hi"], second["hi"])
+            hi = max(ahi, bhi)
             r = g["rect"]
             made["rect"] = (r[0], lo, r[2], hi) if other == "y" else (lo, r[1], hi, r[3])
             out.append(Proposal("twin_graphs", f"a second {other} scale", (id(g), id(h)), made, (i, j)))

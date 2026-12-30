@@ -1,0 +1,13 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,filled-circle,,0,fastText,DNN,0.8820032,AAN,red,#ff0000,,,,
+1,1,filled-circle,,0,feature,DNN,0.7649974,AAN,blue,#0000ff,,,0.7440028,0.7860035
+1,1,filled-circle,,0,fastText,logistic,0.8399996,AAN,red,#ff0000,,,,
+1,1,filled-circle,,0,feature,logistic,0.7079977,AAN,blue,#0000ff,,,0.6869959,0.7279962
+1,1,filled-circle,,0,fastText,DNN,0.891999,ANA,red,#ff0000,,,0.8750001,0.9099977
+1,1,filled-circle,,0,feature,DNN,0.8880001,ANA,blue,#0000ff,,,0.8619964,0.9149963
+1,1,filled-circle,,0,fastText,logistic,0.8889998,ANA,red,#ff0000,,,0.8720009,0.9069985
+1,1,filled-circle,,0,feature,logistic,0.8669987,ANA,blue,#0000ff,,,0.8410022,0.8940021
+1,1,filled-circle,,0,fastText,DNN,0.8330007,NAA,red,#ff0000,,,0.8169979,0.8490035
+1,1,filled-circle,,0,feature,DNN,0.6669993,NAA,blue,#0000ff,,,0.6259997,0.7079989
+1,1,filled-circle,,0,fastText,logistic,0.7989992,NAA,red,#ff0000,,,0.7820002,0.8159982
+1,1,filled-circle,,0,feature,logistic,0.6600012,NAA,blue,#0000ff,,,0.6240002,0.6950024

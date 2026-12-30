@@ -581,6 +581,7 @@ _ASTRAY_PT = 10.0    # (and 10 pt)
 
 _STRUNG_MIN = 3       # 2505.02346v1-006: a box over three plots or more (7)
 _STRUNG_PAIR = 2      # s10664-023-10339-2-019: or two, each on an x axis of its own
+_STRUNG_OVER = 0.2     # over a fifth of each plot's width or more (WorkFragDevInteractiondata-019: 0.26 of the last)
 _STRUNG_PT = 5.0      # its x axis more than 5 pt off it (15)
 
 
@@ -592,11 +593,16 @@ def _strung_over_panels(g: GraphGeometry, graphs: list[GraphGeometry]) -> bool:
     titles either (ipdps25-1-010, its left end 8 pt in from the first's).
     Two plots do where each has a labelled x axis at its own foot
     (s10664-023-10339-2-019: the last row of a table 27 pt above two box
-    plots)."""
+    plots; the user's WorkFragDevInteractiondata-019: 17 pt above three)."""
     x0, y0, x1, y1 = g["rect"]
+    # (or over one, on its scale: the user's 2605.17119v1-008's
+    # legend, the foot of its frame 4 pt over the plot)
+    if is_nominal(g["x"]) and not y0 - 1.0 <= g["x"]["pos"] <= y1 + 1.0 and any(o is not g and o["y"] is g["y"] and o["x"] is not g["x"] and o["x"]["labels"] and abs(o["x"]["pos"] - y0) <= 1.0 and
+                                  encloses(o["rect"], g["rect"], 1) for o in graphs):
+        return True
     if y0 - _STRUNG_PT <= g["x"]["pos"] <= y1 + _STRUNG_PT:
         return False
-    under = [o for o in graphs if o is not g and o["rect"][0] >= x0 - 2 * _STRUNG_PT and o["rect"][2] <= x1 + 2 * _STRUNG_PT and
+    under = [o for o in graphs if o is not g and min(o["rect"][2], x1) - max(o["rect"][0], x0) >= _STRUNG_OVER * width(o["rect"]) and
              abs(o["rect"][1] - y0) <= 1.0 and abs(o["rect"][3] - y1) <= 1.0 and o["x"] is not g["x"]]
     least = _STRUNG_PAIR if all(o["x"]["labels"] and abs(o["x"]["pos"] - y0) <= 1.0 for o in under) else _STRUNG_MIN
     return len({id(o["y"]) for o in under}) >= least and any(o["y"] is g["y"] for o in under)
@@ -690,13 +696,15 @@ def _on_scale(m: AxisMap, c: float, t: Text) -> bool:
     return t.value is not None and at is not None and step is not None and abs(t.value - at) <= _ON_SCALE_EMS * abs(step - at)
 
 
-def _labels_in_number_column(a: Axis, texts: list[Text], own: set[int]) -> bool:
+def _labels_in_number_column(a: Axis, texts: list[Text], second: set[int]) -> bool:
     """Do a number scale's labels stand in a column of other numbers - as
     many other numbers or more, in line with the labels and between the
     first and the last of them - a table's column of cells taken for tick
     labels?  (144071_NEDELEC_2024_archivage-187: two estimates of a
     regression table, 21.41 and 20.19, as a y scale 290 pt long, its
-    ticks the table's rules, four more estimates between them.)"""
+    ticks the table's rules, four more estimates between them; the user's
+    16016-061: one of them the "category name" of the column.)  `second`:
+    a neighbour's numbers, not counted."""
     labels = [t for _v, t in a["labels"]]
     if is_nominal(a) or len(labels) < 2:
         return False
@@ -704,6 +712,7 @@ def _labels_in_number_column(a: Axis, texts: list[Text], own: set[int]) -> bool:
     lo = min(t.bbox[j] for t in labels)
     hi = max(t.bbox[j + 2] for t in labels)
     k = 1 - j
+    own = second | {id(t) for t in labels}
     first = min(0.5 * (t.bbox[k] + t.bbox[k + 2]) for t in labels)
     last = max(0.5 * (t.bbox[k] + t.bbox[k + 2]) for t in labels)
     others = [t for t in texts if id(t) not in own and _CELL_NUM.match(t.text.strip()) and
@@ -852,8 +861,7 @@ def drop_tables(graphs: list[GraphGeometry], texts: list[Text], debug: bool = Fa
             why = "is no graph: an axis lies far outside its box"
         if why is None and _strung_over_panels(g, graphs):
             why = "is no graph: names off its foot, over a row of plots of their own"
-        if why is None and (_labels_in_number_column(g["x"], texts, axis_label_ids(g)) or
-                            _labels_in_number_column(g["y"], texts, axis_label_ids(g) | second)):
+        if why is None and (_labels_in_number_column(g["x"], texts, set()) or _labels_in_number_column(g["y"], texts, second)):
             why = "is a table: a scale's labels stand in a column of other numbers"
         if why is None and _two_label_sliver(g, paths):
             why = "is no graph: a sliver between two-label scales"

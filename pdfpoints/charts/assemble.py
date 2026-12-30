@@ -61,6 +61,7 @@ from . import (
 from .arrows import find_arrows
 from .assembly import Assembly, Chart
 from .beans import find_beans
+from .expected_lines import add_expected_lines
 from .line_legend import legend_for_lines
 from .line_naming import (
     in_band,
@@ -79,7 +80,6 @@ from .marker_charts import (
     IN_BOX_PT,
     ON_BAR_PT,
     BarsAcross,
-    add_level_lines,
     add_reference_lines,
     box_plots,
     letter_value_plots,
@@ -89,7 +89,7 @@ from .marker_charts import (
     short_bars,
     violin_plots,
 )
-from .reflines import constant_series, dashed_curves_over_bars
+from .reflines import dashed_curves_over_bars
 from .strokemarks import rug_ticks, short_strokes, tick_symbols
 
 if TYPE_CHECKING:
@@ -266,12 +266,48 @@ def _price_days(a: Assembly, c: Chart) -> bool:
 def _stacked_areas(a: Assembly, c: Chart) -> bool:
     """A stacked area chart: the bands' tops, whatever marks there are
     (economies-open-intelligence-005's legend circles stay keys), and the
-    lines drawn over them (_lines_over_areas)."""
+    lines drawn over them (_lines_over_areas); or the lines the areas lie
+    between (_lines_round_areas)."""
     found = find_stacked_areas(c.g, c.near)
+    if found and (lines := _lines_round_areas(a, c, found)):
+        c.series = lines
+        a.add_line_points(c.g, lines)
+        return True
     if not _found_points(a, c, found):
         return False
     _lines_over_areas(a, c, found)
     return True
+
+
+_ROUND_AREAS_PT = 0.05   # an area's top on a line's vertices within 0.05 pt (2607.25361v1-005: 0.00)
+_ROUND_AREAS = 0.95      # at 95% of them or more, where the area has a height (1.0; one line alone 0.68)
+
+
+def _lines_round_areas(a: Assembly, c: Chart, areas: list[Symbol]) -> list[LineSeries]:
+    """The lines of a chart whose areas only fill the room under and
+    between them, in colours no area has: every area's top is on them, one
+    area's now on this line, now on that (the lower of two: a stack's
+    outlines each follow one top; 2607.25361v1-005: two step lines, and
+    four fills for what both cover and what one does alone).  The lines
+    are the data."""
+    cols = {tuple(round(v, 3) for v in rgb) for s in areas if (rgb := s.rgb)}
+    lines = [ln for ln in a.line_series(c.g) if (rgb := ln["rgb"]) is not None and min(rgb) < _WHITE_MIN and
+             tuple(round(v, 3) for v in rgb) not in cols]
+    if len(lines) < 2:
+        return []
+    cell = _ROUND_AREAS_PT
+    seen = [{(round(x / cell) + i, round(y / cell) + j) for x, y in ln["pts"] for i in (-1, 0, 1) for j in (-1, 0, 1)} for ln in lines]
+    tops: dict[int, list[tuple[int, int]]] = {}
+    for s in areas:
+        if s.base_y is not None and abs(s.cy - s.base_y) > cell:
+            tops.setdefault(s.idx, []).append((round(s.cx / cell), round(s.cy / cell)))
+    shared = False
+    for top in tops.values():
+        on = [sum(1 for q in top if q in at) for at in seen]
+        if sum(1 for q in top if any(q in at for at in seen)) < _ROUND_AREAS * len(top):
+            return []
+        shared = shared or max(on) < _ROUND_AREAS * len(top)
+    return lines if shared else []
 
 
 _WHITE_MIN = 0.95   # a line whose every channel is 0.95 or more: white, the bands' edges
@@ -648,8 +684,6 @@ def _line_chart(a: Assembly, c: Chart) -> bool:
         _name_slope_lines(c.g, c.series, a.texts, a.sym_of, a.line_names, short=not slopes)
         # (and a family of curves labelled by words beside them)
         name_tagged_curves(a, c.g, c.series)
-    else:
-        add_level_lines(constant_series(c.g, a.paths, a.texts), a.line_names, a.symbols)
     add_reference_lines(c.g, a.paths, a.texts, a.line_names, a.symbols)
     return True
 
@@ -678,8 +712,10 @@ def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: lis
     finished each graph."""
     a = Assembly(graphs, symbols, paths, texts, reportable, page)
     done_by: dict[str, int] = {}
+    charts: list[Chart] = []
     for g in graphs:
         c = Chart(a, g)
+        charts.append(c)
 
         def call(step: ChartStep, c: Chart = c) -> bool:
             with changes(page, a.symbols, "chart step " + step.name):
@@ -713,6 +749,7 @@ def add_bars_and_lines(graphs: list[GraphOut], symbols: list[Symbol], paths: lis
         name_valued_curves(a, g, series)
         name_contours(a, g, series)
     a.share_line_names()
+    add_expected_lines(a, charts)
     if getattr(page, "debug", False) and done_by:
         print("[debug] page {} chart steps: {}".format(
             page.number, ", ".join(f"{st.name} {int(done_by[st.name])}" for st in CHART_STEPS

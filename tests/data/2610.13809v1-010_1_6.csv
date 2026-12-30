@@ -1,0 +1,19 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,6,bar,"WHILE node,(a) maximum",0,55.715237,46.08,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(a) maximum",0,73.516696,43.008,goldenrod,#daa520
+1,6,filled-square,"WHILE node,(a) maximum",1,81.0138,5741.23,orchid,#bc80bd
+1,6,bar,"WHILE node,(a) maximum",0,111.430473,64.511999,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(a) maximum",0,147.03339,60.415998,goldenrod,#daa520
+1,6,bar,"WHILE node,(a) maximum",0,222.860944,237.56801,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(a) maximum",0,294.066775,239.616,goldenrod,#daa520
+1,6,bar,"WHILE node,(a) maximum",0,445.72188,1419.26402,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(a) maximum",0,588.13354,1446.91202,goldenrod,#daa520
+1,6,filled-square,"Device Graph Tail Launch,(a) maximum",1,596.039,5741.23,goldenrod,#daa520
+1,6,bar,"WHILE node,(b) standard deviation",0,55.715237,0.46039729,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(b) standard deviation",0,73.516696,0.20805871,goldenrod,#daa520
+1,6,bar,"WHILE node,(b) standard deviation",0,111.430473,0.54794799,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(b) standard deviation",0,147.03339,0.46715644,goldenrod,#daa520
+1,6,bar,"WHILE node,(b) standard deviation",0,222.860944,2.587084,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(b) standard deviation",0,294.066775,5.2190393,goldenrod,#daa520
+1,6,bar,"WHILE node,(b) standard deviation",0,445.72188,11.8765034,orchid,#bc80bd
+1,6,bar,"Device Graph Tail Launch,(b) standard deviation",0,588.13354,9.066553,goldenrod,#daa520

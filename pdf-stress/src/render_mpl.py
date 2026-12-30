@@ -50,6 +50,14 @@ def set_scale(ax, gd, st, kind):
     scale = gd["yscale"]
     if scale == "log":
         (ax.set_xscale if vax == "x" else ax.set_yscale)("log")
+        if gd.get("vlim"):
+            # (a label at 10 and at 100, the minor ticks bare)
+            (ax.set_xlim if vax == "x" else ax.set_ylim)(*gd["vlim"])
+            value_axis(ax, kind).set_minor_formatter(ticker.NullFormatter())
+    elif scale == "symlog":
+        # (from 0 up, one side of it: linear to 1, then powers of ten)
+        ax.set_yscale("symlog", linthresh=1)
+        ax.set_ylim(bottom=0)
     axis = value_axis(ax, kind)
     if scale == "pct":
         axis.set_major_formatter(ticker.PercentFormatter(100))
@@ -402,7 +410,7 @@ def overlay(ax, gd, st, kind):
     elif st["overlay"] == "title-left" and gd.get("title"):
         # (flush left over the plot: matplotlib's loc="left" - 2304.10304v3-007)
         ax.set_title(gd["title"], loc="left", fontsize=float(st["font"]) + 1)
-    elif st["overlay"] == "title-above" and gd.get("title"):
+    elif st["overlay"] in ("title-above", "title-same") and gd.get("title"):
         ax.set_title(gd["title"], fontsize=float(st["font"]) + 1)
     elif st["overlay"] == "title-in" and gd.get("title"):
         ax.text(0.97, 0.95, gd["title"], transform=ax.transAxes, ha="right", va="top",

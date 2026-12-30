@@ -42,6 +42,7 @@ from .lattice_names import (
     IdentityKind,
     complete_titles,
     figure_names,
+    headed_columns,
     panels_identity,
     titled_grid,
 )
@@ -337,7 +338,8 @@ def _accepts(kind: IdentityKind, block: list[GraphText], pairs: list[Pair]) -> b
     |                     | (one_name_set: pdf-stress seed 18), or of one  |
     |                     | name each (_one_name_each: seed 13)             |
 
-    (SAME_SET scales are not yet accepted: 2020.01.30.927558.full-030.)"""
+    (SAME_SET scales: a full grid of titled panels alone,
+    lattice_names._names_in_any_order.)"""
     if kind in ("descriptions", "categories", "free titles", "captions"):
         return True
     if is_facet(pairs):
@@ -367,7 +369,30 @@ def _blocks(graphs: list[GraphText], pairs: list[Pair]) -> list[list[GraphText]]
         if (gr := searched_grid(g)) is not None:
             sets.union(grids.setdefault(gr, i), i)
     out = [[graphs[i] for i in members] for members in sets.groups()]
-    return [sorted(b, key=lambda g: (-round(g["rect"][3]), g["rect"][0])) for b in out if len(b) > 1]
+    ordered: list[list[GraphText]] = []
+    for block in out:
+        if len(block) > 1:
+            row = dict(zip([id(g) for g in block], panel_places(block).rows))
+            ordered.append(sorted(block, key=lambda g: (row[id(g)], g["rect"][0])))
+    return ordered
+
+
+def _free_space(graphs: list[GraphText], page: Page) -> list[Pair]:
+    """The panels of facets of free space (axes.free_space) named by their
+    strips, and each paired with the next, however low the panels are."""
+    out: list[Pair] = []
+    last: dict[str, GraphText] = {}
+    for box, way, name in sorted(page.axis_facts.free_panels, key=lambda f: (-f[0][1], f[0][0])):
+        g = next((g for g in graphs if abs(g["rect"][0] - box[0]) <= LEVEL_PT and abs(g["rect"][1] - box[1]) <= LEVEL_PT), None)
+        if g is None:
+            continue
+        # (its column's name stays: 2510.06844v1-047's "Kaiaulu")
+        g["strip_names"] = {**(g.get("strip_names") or {}), way: name}
+        g["title"] = ""
+        if way in last:
+            out.append(("column" if way == "y" else "row", last[way], g))
+        last[way] = g
+    return out
 
 
 def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Callable[[float, float], list[Path]], *,
@@ -378,7 +403,8 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
     (_accepts).  The panels of a lattice tagged "facet", one grid each;
     the cells of a light-strip grid that is no lattice untagged, each
     keeping its strips' names as `strip_names`."""
-    cand = [g for g in graphs if not g.get("radial") and not g.get("timeline") and not g.get("rot")]
+    # (a scatter plot matrix is one already)
+    cand = [g for g in graphs if not g.get("radial") and not g.get("timeline") and not g.get("rot") and ("facet" not in g or not g["facet"].get("matrix"))]
     by_figure: dict[str, list[GraphText]] = {}
     for g in cand:
         by_figure.setdefault(g["figure"], []).append(g)
@@ -388,7 +414,7 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
     marks = {id(g): _marks(g, paths_between, outlined) for g in cand}
     captioned = own_captions(cand, texts) is not None
     # (neighbours of one figure and one style)
-    beside = _neighbours(cand, paths_between)
+    beside = _neighbours(cand, paths_between) + _free_space(cand, page)
     pairs = [(d, a, b) for d, a, b in beside + _centred_rows(cand, beside)
              # (a figure not found for one is no other figure: Bach-PhD-
              # 162's caption beside its top panel only)
@@ -418,6 +444,8 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
     # 03827-016's Figure 9, "DEV" ... under five charts, "Serie1" ... under one)
     # (two entries or more: a mark before each panel's title is no legend,
     # 2607.05188v1-008)
+    # (those of the legends found first are in no list of labels: 2017-sqj-024)
+    texts = [t for t in texts if (t.text, t.bbox) not in page.text_facts.legend_words]
     keyed = box_keyed_labels(page) if blocks else set()
     under = [[id(t) for t in axis_title(g["x"], texts, -1) if id(t) in keyed] for block in blocks for g in block]
     entries = {i for row in under if len(row) > 1 for i in row}
@@ -429,6 +457,10 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
         mine = {id(g) for g in block}
         inside = [(d, a, b) for d, a, b in pairs if id(a) in mine and id(b) in mine]
         inset = any(h is not g and _within(g["rect"], h["rect"]) for g in block for h in cand)
+        if (columns := headed_columns(block, texts)) is not None:
+            for k, column in enumerate(columns):
+                _tag(column, "strips", f"{page.number}.h{n}.{k}", texts)
+            continue
         ident = panels_identity(block, inside, unkeyed, inset, paths_between, cand)
         grids = {searched_grid(g) for g in block}
         if ident is None and grids != {None}:
@@ -483,7 +515,7 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
             continue
         for g in block:
             _untag(g)
-    _whole_figures(by_figure, texts, marks, page.number)
+    _whole_figures(by_figure, unkeyed, marks, page.number)
 
 
 def _whole_figures(figures: dict[str, list[GraphText]], texts: list[Text], marks: dict[int, dict[str, int]], page: int) -> None:

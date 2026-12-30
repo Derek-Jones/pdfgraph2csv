@@ -163,6 +163,29 @@ def drawn_once(paths: list[Path]) -> list[Path]:
     return [p for i, (p, k) in enumerate(zip(paths, near)) if times[k] < _REDRAWN_MIN or last[k] == i]
 
 
+_KEY_BOX_PT = 1.5        # a key's box: its ground 1.5 pt out from the patch or less on each side (Maj-Petr_PhD-154: 0.48)
+
+
+def keys_drawn_once(paths: list[Path]) -> list[Path]:
+    """The paths without a legend patch's further coats: ggplot2 paints a
+    key once for each layer of the plot, one on another in the key's own
+    box, its ground (the user's Maj-Petr_PhD-154: three histograms, each
+    colour's patch three times over at half opacity)."""
+    out: list[Path] = []
+    ground: Box | None = None
+    for p in paths:
+        last = out[-1] if out else None
+        if last is not None and ground is not None and p.fill and not p.stroke and p.fill_rgb == last.fill_rgb and _key(p) == _key(last):
+            continue
+        ground = None
+        if last is not None and p.fill and last.fill and not last.stroke and p.fill_rgb != last.fill_rgb and _boxy(p) and _boxy(last):
+            a, b = path_bbox(last), path_bbox(p)
+            if all(0 < d <= _KEY_BOX_PT for d in (b[0] - a[0], b[1] - a[1], a[2] - b[2], a[3] - b[3])):
+                ground = a
+        out.append(p)
+    return out if len(out) < len(paths) else paths
+
+
 def collapse_copies(paths: list[Path]) -> tuple[list[Path], dict[int, list[int]]]:
     """The paths with each set of exact copies kept once (the first drawn,
     in its place), and {drawing step of a path kept: the drawing steps of

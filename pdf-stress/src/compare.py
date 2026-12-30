@@ -5,7 +5,6 @@ the differences classed as in section 7.4.
 """
 from __future__ import annotations
 
-import json
 import math
 import re
 import statistics
@@ -13,6 +12,9 @@ import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from typing import Any
+
+import lattice_rules
+from lattice_rules import OUTLINING_ROUTES
 
 Row = dict[str, Any]
 Diff = dict[str, Any]
@@ -28,7 +30,7 @@ SEVERITY = {
     "KIND_MISREAD": "error", "LEGEND_KEY": "warning",
     "CSV_FILE": "error", "COLUMN_NAME": "error", "COLUMN_MISPLACED": "error", "CSV_VALUE": "error",
     "META": "warning", "GRAPH_NUMBERING": "error", "LATTICE_APART": "error", "LATTICE_JOINED": "error", "PP_CHANGED": "error", "JOBS_CHANGED": "error",
-    "SLOW": "warning", "MODEL_CHECK": "error", "SELF_CHECK_MISSED": "info", "SELF_CHECK_FALSE": "info",
+    "SLOW": "warning", "MEMORY_HIGH": "warning", "STALE_READING": "info", "MODEL_CHECK": "error", "SELF_CHECK_MISSED": "info", "SELF_CHECK_FALSE": "info",
     "RENDER_FAILED": "info", "UNSUPPORTED": "info", "RENDER_TIMEOUT": "info", "TRUTH_SUSPECT": "info",
 }
 MARKER_SHAPES = ("circle", "square", "triangle", "diamond", "thin-diamond", "polygon", "star",
@@ -36,10 +38,6 @@ MARKER_SHAPES = ("circle", "square", "triangle", "diamond", "thin-diamond", "pol
                  "ring", "image", "glyph", "x")
 SHAPE_SAME = {"star": {"star", "polygon", "asterisk"}, "diamond": {"diamond", "thin-diamond"},
               "cross": {"cross", "x"}, "plus": {"plus"}, "circle": {"circle", "ring"}}
-# routes whose text is always outlined: R's svg device (cairo) writes each
-# glyph as a path (pdf-stress bundle 2026-12-15, CATEGORY_NAME of base-r/svg
-# and ggplot2/svg)
-OUTLINING_ROUTES = ("base-r/svg", "ggplot2/svg")
 # columns whose value in a row may be a list: never the row count (with
 # --internal, draw_order lists a point's drawing steps; a one-row graph
 # written as scalars, its draw_order [25, 26, 27], is one row, not three -
@@ -342,7 +340,10 @@ def map_categories(truth_names: Sequence[str], out_names: Sequence[str], outline
             # (a long name cut off at the page's edge: numbered when what is
             # left of the names is alike, else its end or start - seed 20's
             # 4ec4678ec975 "ather long name", 8c8a9c843440)
-            if (outlined or len(t) >= LONG_NAME) and re.fullmatch(r"#\d+", str(o)) or \
+            # (or one the drawing tool left out for want of room, numbered by
+            # its place among names that were read: seed 25's 4a33854c69bf)
+            if o == f"#{list(truth_names).index(t) + 1}" and len(mapping) > len(truth_names) / 2 or \
+                    (outlined or len(t) >= LONG_NAME) and re.fullmatch(r"#\d+", str(o)) or \
                     len(t) >= LONG_NAME and len(fold(o)) >= 3 and (fold(t).endswith(fold(o)) or fold(t).startswith(fold(o))):
                 limit.append((t, o))
             else:
@@ -351,7 +352,7 @@ def map_categories(truth_names: Sequence[str], out_names: Sequence[str], outline
     wrong += [(t, None) for t in t_left]
     if limit:
         diffs.append(diff("EXPECTED_LIMIT", gi, axis, [t for t, _o in limit[:5]], [o for _t, o in limit[:5]],
-                          note="outlined names unread, or names cut off at the page's edge", count=len(limit)))
+                          note="outlined names unread, names cut off at the page's edge, or left out", count=len(limit)))
         diffs[-1]["limit"] = "names_numbered"
     if wrong:       # one difference per axis, its count the names wrong
         missing = sum(1 for _t, o in wrong if o is None)
@@ -374,6 +375,12 @@ def diff(cls: str, graph: int | None, group: Any, expected: Any, got: Any,
 
 
 # ---------------------------------------------------------------- values
+def symlog(v: float) -> float:
+    """A value's place on matplotlib's symlog scale (linear to 1, then a
+    power of ten a unit)."""
+    return v if abs(v) <= 1 else math.copysign(1 + math.log10(abs(v)), v)
+
+
 class Scale:
     def __init__(self, tol: dict[str, float], axes: dict[str, str]) -> None:
         self.tol = tol
@@ -396,6 +403,8 @@ class Scale:
         if tn is None or on is None:
             return math.inf
         tol = self.tol.get(ax) or 1e-9
+        if self.axes.get(ax) == "symlog":
+            return abs(symlog(on) - symlog(tn)) / tol
         if self.axes.get(ax) == "log" or self.tol.get(ax + "_log"):
             if tn <= 0 or on <= 0:
                 return math.inf
@@ -431,6 +440,8 @@ class Scale:
                 if n <= 0:
                     return None
                 n = math.log10(n)
+            elif self.axes.get(ax) == "symlog":
+                n = symlog(n)
             out.append(n / tol)
         return (out[0], out[1])
 
@@ -548,6 +559,9 @@ def cat_axes(truth: dict[str, Any]) -> list[str]:
     return [ax for ax in ("x", "y") if truth["axes"].get(ax) == "category"]
 
 
+NAMELESS = 0.05        # a graph without the panel's name costs this more, less than one row in twenty misread
+
+
 def graph_cost(truth: dict[str, Any], og: dict[str, Any], orows: list[Row]) -> float:
     rows = [r for r in truth["rows"] if not r.get("optional")]
     if not rows:
@@ -585,6 +599,8 @@ def graph_cost(truth: dict[str, Any], og: dict[str, Any], orows: list[Row]) -> f
     return cost
 
 
+# routes through an SVG converter, Poppler, cairo and ReportLab, which leave out a filled rectangle of no height (seed 25: b2a0cd7a248e, 107eae5f2203)
+FLAT_LEFT_OUT = ("svg", "pdftocairo", "cairo", "outlined", "reportlab")
 HIDDEN_BAR = 0.5   # a bar whose longer arm is within half the marker's size is hidden under it
 # (and its outline: an arm ending within 0.5 pt past the marker's edge shows
 # too little to be told from it - pdf-stress bundle of 2026-12-16, seed 12,
@@ -734,8 +750,14 @@ def _compare_graph(gi: int, truth: dict[str, Any], og: dict[str, Any], orows: li
                 not (ax == "y" and truth.get("y_categories") is None and truth["kind"] not in
                      ("hbar", "arrow", "dumbbell", "heat", "heatp")):
             diffs.append(diff("AXIS_KIND", gi, ax, "category", scale))
-        elif tk in ("numeric", "date") and scale in ("category", "nominal"):
+        elif tk in ("numeric", "date", "symlog") and scale in ("category", "nominal"):
             diffs.append(diff("AXIS_KIND", gi, ax, tk, scale))
+        elif tk == "log" and scale == "linear" and (oa.get("ticks") or {}).get("count") == 2 and (oa.get("labels") or {}).get("texts"):
+            # (two labels and no other tick: linear, nothing on the page
+            # says otherwise - the user's rule; seed 25's 6494ee466bec)
+            diffs.append(diff("EXPECTED_LIMIT", gi, ax, "log", scale, note="a log axis of two ticks, read as linear"))
+            diffs[-1]["limit"] = "two_ticks"
+            return
         elif tk == "log" and scale not in ("log", "log10") and scale not in ("category",):
             diffs.append(diff("AXIS_KIND", gi, ax, "log", scale))
     # categories
@@ -792,7 +814,7 @@ def _compare_graph(gi: int, truth: dict[str, Any], og: dict[str, Any], orows: li
                 o[ax] = named(o[ax])
     # axis scale: a systematic offset or factor
     for ax in ("x", "y"):
-        if ax in cat_axes(truth):
+        if ax in cat_axes(truth) or truth["axes"].get(ax) == "symlog":
             continue
         tv = sorted(v for v in (as_num(r[ax]) for r in trows if not r.get("optional")
                                 and r.get("axis") != "right") if v is not None)
@@ -961,6 +983,15 @@ def _compare_graph(gi: int, truth: dict[str, Any], og: dict[str, Any], orows: li
         diffs.append(diff("EXPECTED_LIMIT", gi, "points", len(flat), 0, count=len(flat),
                           note="a bar of no height, its value where the axis starts, is not drawn"))
         diffs[-1]["limit"] = "drawn_once"
+    # nor is one of value 0, which SVG converters (WebKit, librsvg) and
+    # Poppler leave out of what they write (stress scenario symlog-one-sided-bars)
+    if any(w in str(truth.get("drawn_by", "")) for w in FLAT_LEFT_OUT):
+        none = [i for i in range(len(trows)) if i not in t_done and family(trows[i]["symbol"]) == "bar" and
+                any(ax not in cats and as_num(trows[i][ax]) == (as_num(trows[i].get(ax + "_base")) or 0.0) for ax in ("x", "y"))]
+        if none:
+            t_done.update(none)
+            diffs.append(diff("EXPECTED_LIMIT", gi, "points", len(none), 0, count=len(none), note="a bar of value 0 left out by the PDF's writer"))
+            diffs[-1]["limit"] = "drawn_once"
     # a marker wholly under an opaque legend box is not seen
     under = [i for i in {*_under_legend(trows, output_rows(og), sc), *_under_inset(trows, og, og.get("_insets") or [])}
              if i not in t_done]
@@ -1188,27 +1219,24 @@ def lattices(truths: list[dict[str, Any]], ographs: list[tuple[dict[str, Any], l
              pairs: list[tuple[int, int]], diffs: list[Diff]) -> None:
     """The panels of a lattice read as one graph where they share their
     scales and are named apart, else each as a graph of its own (truth
-    "lattice": pdfpoints' graphs/lattice.py): LATTICE_APART when panels
+    "lattice": lattice_rules.py): LATTICE_APART when panels
     expected joined are read as several graphs, LATTICE_JOINED when
     panels expected apart are read as one (a joined graph's panels are
     told apart by their strip names, x_top)."""
     sets: dict[int, list[str]] = {}
     joined: dict[int, bool] = {}
-    # (scales of their own that came out alike, label for label, on titled
-    # panels: one lattice by the user's rule - seed 13's 1e0f55d9975a, two
-    # panels of 0 ... 1e11)
-    scales: dict[int, list[str]] = {}
+    found: dict[int, tuple[list[dict[str, Any]], list[dict[str, Any]]]] = {}
     for a, b in pairs:
         lat = truths[a].get("lattice")
         if not lat:
             continue
         g = ographs[b][0]
-        scales.setdefault(lat["set"], []).append(json.dumps(
-            [((g.get("axes") or {}).get(k) or {}).get("labels", {}).get("texts") for k in ("x", "y")]) if truths[a].get("title") else "?%d" % a)
+        readings, panels = found.setdefault(lat["set"], ([], []))
+        readings.append(g)
+        panels.append(truths[a])
         base = "{}/{}".format(g.get("page"), str(g.get("graph")).split("/")[0])
         sets.setdefault(lat["set"], []).append(base)
         joined[lat["set"]] = lat["joined"]
-    alike = {k: len(set(v)) == 1 and "null" not in v[0] for k, v in scales.items()}
     for k, bases in sets.items():
         if len(bases) < 2:
             continue
@@ -1216,7 +1244,7 @@ def lattices(truths: list[dict[str, Any]], ographs: list[tuple[dict[str, Any], l
         if joined[k] and n > 1:
             diffs.append(diff("LATTICE_APART", None, "panels", "1 graph", "%d graphs" % n,
                               note="%d panels of a lattice on shared scales read as %d graphs" % (len(bases), n)))
-        elif not joined[k] and n < len(bases) and not alike[k]:
+        elif not joined[k] and n < len(bases) and not lattice_rules.came_out_alike(*found[k]):
             diffs.append(diff("LATTICE_JOINED", None, "panels", "%d graphs" % len(bases), "%d graphs" % n,
                               note="panels on scales of their own read as one graph"))
 
@@ -1243,11 +1271,12 @@ def names(truths: list[dict[str, Any]], ographs: list[tuple[dict[str, Any], list
     AXIS_TITLE, the axis titles of a single graph, both among its axes'
     titles (in either order: a graph read turned swaps them).  Not for
     outlined text (its words are unread)."""
+    called = lattice_rules.names_of(truths)
     for a, b in pairs:
         t = truths[a]
         g, rows = ographs[b]
         have = _words_of(g, rows)
-        if t.get("title") and fold(t["title"]) not in have:
+        if t.get("title") and not {fold(n) for n in called[a]} & have:
             diffs.append(diff("TITLE", a + 1, "title", t["title"], g.get("title") or None))
         if t.get("strip") and t.get("strip_drawn") and fold(t["strip"]) not in have:
             diffs.append(diff("PANEL_NAME", a + 1, "strip", t["strip"], sorted(have)[:5] or None))
@@ -1345,7 +1374,7 @@ def compare(case: dict[str, Any], doc: dict[str, Any] | None, stderr: str, rc: i
         if n:
             diffs.append(diff("ROW_EXTRA", None, "all", 0, n, count=n, note="no rows expected"))
         return diffs
-    truths = exp["graphs"]
+    truths = [dict(t, drawn_by=" ".join((case["route"], case["factors"].get("pp", "none"), case["factors"].get("tx", "text")))) for t in exp["graphs"]]
     strips = {t.get("strip") for t in truths if t.get("strip")}
     if strips:
         # (or by their numbers, panels of one category axis side by side
@@ -1356,7 +1385,8 @@ def compare(case: dict[str, Any], doc: dict[str, Any] | None, stderr: str, rc: i
     # (titled panels read as one lattice: pdfpoints names each panel's rows
     # by its title, in the series column, where no legend names them -
     # its lattice step's _titled_panels, the user's rule of 2026-12-19)
-    titles = {str(t["title"]) for t in truths if t.get("title")}
+    # (a title several panels share is numbered)
+    titles = set().union(*lattice_rules.names_of(truths))
     # (untitled panels joined: pdfpoints numbers them 1 ... n in the series
     # column - matplotlib's shared scales, seed 20's 7a3930907874)
     if not strips and len(titles) <= 1 and len(truths) > 1 and \
@@ -1391,7 +1421,11 @@ def compare(case: dict[str, Any], doc: dict[str, Any] | None, stderr: str, rc: i
             else:
                 split.append((g, rows))
         ographs = split
-    cost = [[graph_cost(t, g, rows) for g, rows in ographs] for t in truths]
+    # (graphs as like each other in their places - heat maps of one set of
+    # names - told apart by their panels' names: seed 24's b444bd2fd4ae)
+    called = [{fold(n) for n in own} for own in lattice_rules.names_of(truths)]
+    cost = [[graph_cost(t, g, rows) + (NAMELESS if own and not own & _words_of(g, rows) else 0.0) for g, rows in ographs]
+            for t, own in zip(truths, called)]
     pairs = hungarian(cost) if ographs else []
     matched_t = {a for a, _b in pairs}
     matched_o = {b for _a, b in pairs}

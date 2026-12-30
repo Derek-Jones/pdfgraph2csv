@@ -1,6 +1,6 @@
-"""One plot found twice; the dark frame lines of panels.  (The panels of
-small multiples, framed or drawn open between a column's x axis and a
-row's y axis, are shared_panels.py's.)
+"""One plot found twice; the dark frame lines of panels, and the facet
+strips their boxes take in.  (How panels are found that have not both
+scales beside them: sharing.py.)
 """
 
 from __future__ import annotations
@@ -10,12 +10,17 @@ from typing import TYPE_CHECKING
 from ..geometry import (
     axis_aligned,
     exact_sum,
+    height,
     merge_collinear,
     overlap_area,
     rect_area,
     straight_segments,
+    subpath_bbox,
+    width,
 )
-from ..model import GraphGeometry, Line, Path, is_nominal
+from ..model import Box, GraphGeometry, Line, Path, Text, is_nominal
+from ..scope import once_a_page
+from ..spatial import SortedIndex
 
 if TYPE_CHECKING:
     from . import GraphSearch
@@ -91,3 +96,55 @@ def dark_frame_lines(paths: list[Path]) -> tuple[list[Line], list[Line]]:
     return merge_collinear(hs), merge_collinear(vs)
 
 
+_STRIP_FRAC = 0.25      # a facet strip: at most a quarter of its panel's side (2510.06844v1-028)
+_STRIP_LIGHT_SUM = 1.5  # a strip is filled light: channels sum 1.5 or more
+
+
+@once_a_page
+def _light_boxes(paths: list[Path]) -> list[Box]:
+    """The light filled boxes drawn alone that may be a facet strip."""
+    out = []
+    for p in paths:
+        if p.fill and len(p.subpaths) == 1 and exact_sum(p.fill_rgb or (0, 0, 0)) >= _STRIP_LIGHT_SUM:
+            b = subpath_bbox(p.subpaths[0])
+            if width(b) > 0 and height(b) > 0:
+                out.append(b)
+    return out
+
+
+def trim_strips(graphs: list[GraphGeometry], paths: list[Path], texts: list[Text]) -> list[Box]:
+    """The panels of a lattice whose boxes take in a facet strip - a light
+    filled rectangle holding words, across the box's top or down its right
+    side (each within 1 pt, at most a quarter of its side) - lose it
+    (2510.06844v1-028: the axes of each facet grid's top row run up its
+    column strips and those of its last column along its row strips; the
+    strips, inside the plots, were read as bars).  Returns the strips cut
+    off."""
+    if not graphs:
+        return []
+    named = SortedIndex((t.center for t in texts if t.text.strip()), key=lambda c: c[0])
+    strips = [b for b in _light_boxes(paths) if any(b[1] <= y <= b[3] for _x, y in named.between(b[0], b[2]))]
+    if not strips:
+        return []
+    cut = []
+    for g in graphs:
+        x0, y0, x1, y1 = g["rect"]
+        top, right = y1, x1
+        for b in strips:
+            # (a strip may stop short of the box's far corner by the other
+            # strip's breadth: the top right panel of a grid with strips on
+            # top and at the right, the corner between them empty -
+            # FSE21-010's zlib panels)
+            if abs(b[3] - y1) <= 1.0 and abs(b[0] - x0) <= 1.0 and -1.0 <= x1 - b[2] <= _STRIP_FRAC * (x1 - x0) and \
+                    0 < height(b) <= _STRIP_FRAC * (y1 - y0):
+                top = min(top, b[1])
+                cut.append(b)
+            elif abs(b[2] - x1) <= 1.0 and abs(b[1] - y0) <= 1.0 and -1.0 <= y1 - b[3] <= _STRIP_FRAC * (y1 - y0) and \
+                    0 < width(b) <= _STRIP_FRAC * (x1 - x0):
+                right = min(right, b[0])
+                cut.append(b)
+        g["rect"] = (x0, y0, right, top)
+    return cut
+
+
+_STRIP_FRAC = 0.25  # a strip trimmed off a panel: at most a quarter of its side

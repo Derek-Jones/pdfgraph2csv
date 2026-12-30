@@ -27,8 +27,10 @@ pikepdf (SPEC.md section 3.11).  Each habit leaves the picture as it was
   (roache_fundamentals_2009-266's curves);
 - split-runs: a text run cut where a number meets other characters, each
   piece shown on its own 0.1 em after the last (roache's exponent signs
-  set apart from their digits); the only habit that moves text, by 0.1
-  em a cut.
+  set apart from their digits); it moves text, by 0.1 em a cut;
+- split-words: a text run shown a word at a time, the space between two
+  left out and stepped over (names set word by word: Word's PDFs); it
+  moves text by the little its space differs from 0.3 em.
 
 (The last three from the user's PDFs of 2026-12-20: pdf-stress
 suggestions of that day, section 3 item 3.)
@@ -43,7 +45,7 @@ import math
 from typing import Any
 
 HABITS = ["split-paths", "split-dashes", "fill-stroke", "outline-strokes", "round-coords",
-          "repeat-text", "glyph-tj", "no-tounicode", "marker-forms", "polygonise", "split-at-vertex", "split-runs"]
+          "repeat-text", "glyph-tj", "no-tounicode", "marker-forms", "polygonise", "split-at-vertex", "split-runs", "split-words"]
 
 ROUND_PT = 0.2          # round-coords: PDF-XChange's grid on the page
 APART_PT = 0.02         # fill-stroke: the stroke this far from the fill
@@ -53,6 +55,8 @@ MARKER_FORM = "/PdfStressMk"   # marker-forms: the forms' names
 DASH_MAX = 2000         # split-dashes: at most this many dashes a line (else the line is kept)
 CURVE_PIECES = 8        # polygonise: a curve flattened into this many straight pieces
 RUN_GAP = 100           # split-runs: the gap between pieces, thousandths of an em (TJ units)
+
+WORD_GAP = 300          # split-words: a space, thousandths of an em (Helvetica's 278, DejaVu Sans's 318)
 
 PAINT = {"S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n"}
 CONSTRUCT = {"m", "l", "c", "v", "y", "h", "re"}
@@ -470,17 +474,23 @@ class Rewriter:
     # -- text ---------------------------------------------------------------
     def runs(self, ops: list[Op], font_bytes: int) -> list[Op]:
         """split-runs: each string shown in pieces cut where digits meet
-        other characters, RUN_GAP thousandths of an em apart."""
+        other characters, RUN_GAP thousandths of an em apart; split-words:
+        in its words, WORD_GAP apart."""
         import pikepdf
         out: list[Op] = []
         nbytes = font_bytes
 
         def pieces(b: bytes) -> list[Op]:
             got: list[Op] = []
-            for k, part in enumerate(_runs_of(b, nbytes)):
+            # (fonts of one byte a code: in others 0x0020 may be a letter)
+            words = self.habit == "split-words" and nbytes == 1
+            if self.habit == "split-words" and not words:
+                return [([pikepdf.String(b)], "Tj")]
+            for k, part in enumerate(_words_of(b, nbytes) if words else _runs_of(b, nbytes)):
                 if k:
-                    got.append(([pikepdf.Array([-RUN_GAP])], "TJ"))
-                got.append(([pikepdf.String(part)], "Tj"))
+                    got.append(([pikepdf.Array([-(WORD_GAP if words else RUN_GAP)])], "TJ"))
+                if part:
+                    got.append(([pikepdf.String(part)], "Tj"))
             return got
         for operands, op in ops:
             if op == "Tf":
@@ -509,7 +519,7 @@ class Rewriter:
             if used & self.marker_fonts or shown < 2:
                 return ops
             return ops + ops
-        if self.habit == "split-runs":
+        if self.habit in ("split-runs", "split-words"):
             return self.runs(ops, font_bytes)
         if self.habit != "glyph-tj":
             return ops
@@ -627,6 +637,17 @@ def _runs_of(b: bytes, n: int) -> list[bytes]:
         else:
             out.append(c)
         prev = digit
+    return out
+
+
+def _words_of(b: bytes, n: int) -> list[bytes]:
+    """A string's words, cut at its spaces (n bytes a character code)."""
+    out = [b""]
+    for c in _glyphs(b, n):
+        if c[-1:] == b" " and not any(c[:-1]):
+            out.append(b"")
+        else:
+            out[-1] += c
     return out
 
 

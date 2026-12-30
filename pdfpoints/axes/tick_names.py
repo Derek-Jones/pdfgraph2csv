@@ -76,7 +76,7 @@ def _in_next_panels(lab: list[NameLabel], g: TickGroup, page: Page) -> bool:
     if any(isinstance(tx, Text) and not str(n[1]).startswith("#") for n, tx in lab):
         return False
     tall = g["hi"] - g["lo"]
-    panels = [b for r in parts_of(page).rects for b in (r["box"],) if abs(r["h"] - tall) <= _PANEL_TALL_FRAC * tall]
+    panels = [b for r in parts_of(page).rects for b in (r.box,) if abs(r.h - tall) <= _PANEL_TALL_FRAC * tall]
     return all(has_box(tx) and any(b[0] <= tx.bbox[0] and tx.bbox[2] <= b[2] and b[1] <= tx.bbox[1] and tx.bbox[3] <= b[3]
                                    for b in panels) for _n, tx in lab)
 
@@ -215,8 +215,8 @@ def _shares_of_bars(texts: Sequence[Label], page: Page) -> bool:
     lengths: list[float] = []
     for tx in texts:
         x, y = tx.center
-        on = [b for r in filled_rects(page) if min(r["path"].fill_rgb or (1.0,)) < 1.0 and
-              (b := r["box"])[0] <= tx.bbox[0] and tx.bbox[2] <= b[2] and b[1] <= y <= b[3] and
+        on = [b for r in filled_rects(page) if min(r.path.fill_rgb or (1.0,)) < 1.0 and
+              (b := r.box)[0] <= tx.bbox[0] and tx.bbox[2] <= b[2] and b[1] <= y <= b[3] and
               abs((b[0] + b[2]) / 2 - x) <= tx.size]
         if not on:
             return False
@@ -458,7 +458,7 @@ def _heat_row_labels(g: TickGroup, orient: Orient, line: Line, *, page: Page) ->
         if min(abs(box[0] - apos), abs(box[2] - apos)) > _HEAT_ROW_REACH * sp or \
                 box[1] > pos[0] + sp or box[3] < pos[-1] - sp:
             continue
-        rows = sorted({round((r["box"][1] + r["box"][3]) / 2, 2) for r in block})
+        rows = sorted({round((r.box[1] + r.box[3]) / 2, 2) for r in block})
         merged: list[float] = []
         for c in rows:
             if not merged or c - merged[-1] > _HEAT_ROW_FIT * sp:

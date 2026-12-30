@@ -8,6 +8,7 @@ program's points have.
 from __future__ import annotations
 
 import collections
+from typing import Optional
 
 from ..model import RGB, Path, Point, Seg, Segs, Subpath
 
@@ -18,7 +19,7 @@ _EVEN_FRAC = 0.05          # a dotted line's dots, each as far from the last as 
 _EVEN_SHARE = 0.5          # (half of its steps or more; 2001.10488v4-225: under 0.1)
 _KAPPA = 0.5522847498      # a quarter circle's control points, so far along its tangents
 
-_Pen = tuple[float, "RGB | None"]
+_Pen = tuple[float, Optional[RGB]]
 
 
 def _place(p: Path) -> tuple[_Pen, Point] | None:

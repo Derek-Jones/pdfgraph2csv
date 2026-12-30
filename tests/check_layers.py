@@ -157,6 +157,34 @@ def old_pythons(root: str) -> list[str]:
 _BUILTIN_TYPES = {"bool", "bytes", "dict", "float", "frozenset", "int", "list", "None", "object", "set", "str", "tuple", "type"}
 
 
+_LITERAL = {"Literal"}
+
+
+def unread_aliases(root: str) -> list[str]:
+    """Type aliases that hold a type as a string, _Look = tuple["RGB | None",
+    object]: typeguard cannot tell which module to read it in ("Skipping type
+    check against 'RGB | None'": the user's run on 12-BA715)."""
+    out: list[str] = []
+    for dirpath, _dirs, files in os.walk(os.path.join(root, "pdfpoints")):
+        for f in sorted(files):
+            if not f.endswith(".py"):
+                continue
+            path = os.path.join(dirpath, f)
+            with open(path, encoding="utf-8") as fh:
+                tree = ast.parse(fh.read())
+            for n in tree.body:
+                v = n.value if isinstance(n, (ast.Assign, ast.AnnAssign)) else None
+                if not isinstance(v, ast.Subscript) or ast.unparse(v.value) not in _GENERICS:
+                    continue
+                literal = {id(c) for s in ast.walk(v) if isinstance(s, ast.Subscript) and ast.unparse(s.value) in _LITERAL for c in ast.walk(s)}
+                out += [f"{os.path.relpath(path, root)}:{n.lineno}: the alias holds {c.value!r} as a string: write Optional[...] or Union[...]"
+                        for c in ast.walk(v.slice) if isinstance(c, ast.Constant) and isinstance(c.value, str) and id(c) not in literal]
+    return out
+
+
+_GENERICS = {"tuple", "list", "dict", "set", "frozenset", "Callable", "Union", "Optional", "Sequence", "Mapping", "Iterable"}
+
+
 def unread_tuples(root: str) -> list[str]:
     """Named tuples another module imports whose fields are written with
     names of their own module (Point, RGB) and are not read in it by
@@ -194,7 +222,7 @@ def main() -> int:
     """Upward imports, private helpers imported across modules, what old
     Pythons do otherwise and tuples typeguard cannot read; exit status 1 if there are any."""
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    found = upward_imports(root) + old_pythons(root) + unread_tuples(root)
+    found = upward_imports(root) + old_pythons(root) + unread_tuples(root) + unread_aliases(root)
     for line in found:
         print(line)
     return 1 if found else 0

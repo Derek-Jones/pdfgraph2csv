@@ -1,13 +1,13 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
-1,1,bar,Wheat straw,0,"0,75",2.26384,black,#000000,,,0.484338,4.04335
-1,1,bar,MSW,0,"0,75",47.27687,white,#ffffff,,,45.49737,49.05638
-1,1,filled-square,Wheat straw,1,"75,106",83.09393,black,#000000,,,81.31442,84.87343
-1,1,bar,Wheat straw,0,"75,106",3.6545,black,#000000,,,1.875,5.43401
-1,1,bar,MSW,0,"75,106",20.5463,white,#ffffff,,,18.76679,22.3258
-1,1,filled-square,MSW,1,"106,250",83.09392513,white,#ffffff,,,81.31441904,84.87343121
-1,1,bar,Wheat straw,0,"106,250",7.8247,black,#000000,,,6.0452,9.60421
-1,1,bar,MSW,0,"106,250",19.58655,white,#ffffff,,,17.80704,21.36605
-1,1,bar,Wheat straw,0,"250,425",14.34531,black,#000000,,,12.5658,16.12482
-1,1,bar,MSW,0,"250,425",6.86139,white,#ffffff,,,5.08188,8.6409
-1,1,bar,Wheat straw,0,"425,2000",70.47649,black,#000000,,,68.69699,72.256
-1,1,bar,MSW,0,"425,2000",4.18691,white,#ffffff,,,2.4074,5.96641
+1,1,bar,Wheat straw,0,"0,75",2.56936,black,#000000,,,0.789852,4.34886
+1,1,bar,MSW,0,"0,75",47.58239,white,#ffffff,,,45.80288,49.36189
+1,1,filled-square,Wheat straw,1,"75,106",83.39944,black,#000000,,,81.61993,85.17895
+1,1,bar,Wheat straw,0,"75,106",3.96002,black,#000000,,,2.18051,5.73952
+1,1,bar,MSW,0,"75,106",20.85181,white,#ffffff,,,19.07231,22.63132
+1,1,filled-square,MSW,1,"106,250",83.399439,white,#ffffff,,,81.61993292,85.17894508
+1,1,bar,Wheat straw,0,"106,250",8.13022,black,#000000,,,6.35071,9.90972
+1,1,bar,MSW,0,"106,250",19.89206,white,#ffffff,,,18.11255,21.67157
+1,1,bar,Wheat straw,0,"250,425",14.65082,black,#000000,,,12.87132,16.43033
+1,1,bar,MSW,0,"250,425",7.1669,white,#ffffff,,,5.3874,8.94641
+1,1,bar,Wheat straw,0,"425,2000",70.78201,black,#000000,,,69.0025,72.56151
+1,1,bar,MSW,0,"425,2000",4.49242,white,#ffffff,,,2.71291,6.27193

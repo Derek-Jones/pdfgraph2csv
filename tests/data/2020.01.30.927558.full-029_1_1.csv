@@ -49,7 +49,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"Participant,1",0,1.000063,0.2137,black,#000000
 1,1,open-circle,"Participant,1",0,1.000063,0.699951,black,#000000
 1,1,open-circle,"Participant,1",0,1.000063,-0.517125,black,#000000
-1,1,filled-square,"Participant,1",1,1.16454,2.48432,black,#000000
 1,1,open-circle,"Participant,1",0,1.99848,0.035697,black,#000000
 1,1,open-circle,"Participant,1",0,1.99848,-0.184274,black,#000000
 1,1,open-circle,"Participant,1",0,1.99848,0.190545,black,#000000
@@ -2004,6 +2003,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"Participant,1",0,405.492,-0.745779,black,#000000
 1,1,open-circle,"Participant,1",0,435.939,-0.880366,black,#000000
 1,1,open-circle,"Participant,1",0,564.21,-0.757356,black,#000000
+1,1,filled-square,"Participant,2",1,5.69024e-06,2.48432,black,#000000
 1,1,filled-square,"IIAB,2",1,1.12088,2.48432,darkred,#990000
 1,1,open-circle,"IIAB,2",0,2.00238,0.197781,darkred,#990000
 1,1,open-circle,"IIAB,2",0,2.00238,-0.106126,darkred,#990000
@@ -4168,6 +4168,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"IIAB,2",0,371.542,-0.140859,darkred,#990000
 1,1,open-circle,"IIAB,2",0,399.397,0.0241196,darkred,#990000
 1,1,open-circle,"IIAB,2",0,457.378,0.559575,darkred,#990000
+1,1,filled-square,"M-Avg,2",1,232980,2.48432,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.00151,0.202122,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.00151,0.0125422,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.00151,0.0892426,mediumblue,#0000b3
@@ -4201,7 +4202,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,open-circle,"M-Avg,3",0,1.00151,-0.2219,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.00151,0.212253,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.00151,-0.169802,mediumblue,#0000b3
-1,1,filled-square,"M-Avg,3",1,1.14431,2.48432,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.99937,0.0747708,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.99937,0.051616,mediumblue,#0000b3
 1,1,open-circle,"M-Avg,3",0,1.99937,0.0921369,mediumblue,#0000b3

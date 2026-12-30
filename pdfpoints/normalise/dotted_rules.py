@@ -8,9 +8,9 @@ becomes the dotted stroke it stands for.
 from __future__ import annotations
 
 from ..colours import is_grey
-from ..geometry import median, subpath_bbox, vertices
-from ..model import Path, Point
-from .runs import Dot, as_line, runs, with_lines
+from ..geometry import median, traced_box, vertices
+from ..model import Box, Path, Point, Subpath
+from .runs import Dot, Run, as_line, runs, with_lines
 
 _DOTS_MIN = 20        # a line of 20 squares or more (33)
 _DOT_MAX_PT = 0.8     # each 0.8 pt or less either way (0.6)
@@ -20,16 +20,25 @@ _APART = 2.0          # their pitch twice their size or more (1.8 pt to 0.6)
 _CORNERS = 4          # a rectangle's four sides, or five points
 
 
+def _rectangle(sp: Subpath) -> Box | None:
+    """The box of an upright rectangle's outline, its four corners all
+    there and its sides level and upright - no triangle or diamond as wide
+    as it is tall, nor a path that turns back; or None."""
+    b = traced_box(sp, _RUN_SAME_PT) if len(sp.segs) <= _CORNERS else None
+    if b is None or not all(any(abs(x - u) <= _RUN_SAME_PT and abs(y - v) <= _RUN_SAME_PT for u, v in vertices(sp))
+                            for x in (b[0], b[2]) for y in (b[1], b[3])):
+        return None
+    return b
+
+
 def _dotted(p: Path) -> Path | None:
     """The dotted stroke a path of squares in a row stands for, or None."""
     if not p.fill or p.stroke or len(p.subpaths) < _DOTS_MIN:
         return None
     boxes = []
     for sp in p.subpaths:
-        if sp.segs.has_curves() or len(sp.segs) > _CORNERS:
-            return None
-        x0, y0, x1, y1 = b = subpath_bbox(sp)
-        if max(x1 - x0, y1 - y0) > _DOT_MAX_PT or any(x not in (x0, x1) or y not in (y0, y1) for x, y in vertices(sp)):
+        b = _rectangle(sp)
+        if b is None or max(b[2] - b[0], b[3] - b[1]) > _DOT_MAX_PT:
             return None
         boxes.append(b)
     mids = [((x0 + x1) / 2, (y0 + y1) / 2) for x0, y0, x1, y1 in boxes]
@@ -49,16 +58,17 @@ def _dotted(p: Path) -> Path | None:
 _RUN_MIN = 15          # a grid line of grey dots, a path each: 15 or more (pdf-stress seed 24, 41bc95d16c7e: 60 to 193)
 _RUN_DOT_PT = 1.5      # each 1.5 pt across or less (0.8)
 _RUN_SAME_PT = 0.02    # of one size within 0.02 pt (0.0)
+_RUNS_MIN = 3          # three such lines or more between the same ends (41bc95d16c7e: 5 and 7): fewer may be a series of points
 
 
 def _dot(p: Path) -> Dot | None:
     """A path of one grey dot, a tiny square; or None."""
     if not p.fill or p.stroke or p.fill_rgb is None or len(p.subpaths) != 1 or not is_grey(p.fill_rgb):
         return None
-    sp = p.subpaths[0]
-    if sp.segs.has_curves() or len(sp.segs) > _CORNERS:
+    b = _rectangle(p.subpaths[0])
+    if b is None:
         return None
-    x0, y0, x1, y1 = subpath_bbox(sp)
+    x0, y0, x1, y1 = b
     w, h = x1 - x0, y1 - y0
     return Dot(p, ((x0 + x1) / 2, (y0 + y1) / 2), w) if 0 < w <= _RUN_DOT_PT and abs(w - h) <= _RUN_SAME_PT else None
 
@@ -77,16 +87,34 @@ def _follows(run: list[Dot], d: Dot) -> bool:
     if len(run) == 1:
         return min(abs(dx), abs(dy)) <= _LEVEL_PT and max(abs(dx), abs(dy)) >= _APART * a.size
     ux, uy = _step(a, run[1])
+    # (level along its whole length, not only from each to the next)
+    if min(abs(d.at[0] - a.at[0]), abs(d.at[1] - a.at[1])) > _LEVEL_PT:
+        return False
     return abs(dx - ux) <= _EVEN_PT and abs(dy - uy) <= _EVEN_PT
+
+
+def _beside(r: Run[Dot], q: Run[Dot]) -> bool:
+    """Do two runs, of one colour and size, go the same way between the
+    same ends?"""
+    a, b, c, d = r.pieces[0], r.pieces[-1], q.pieces[0], q.pieces[-1]
+    if a.path.fill_rgb != c.path.fill_rgb or abs(a.size - c.size) > _RUN_SAME_PT:
+        return False
+    k = 0 if abs(b.at[0] - a.at[0]) > abs(b.at[1] - a.at[1]) else 1
+    return all(abs(u - v) <= _EVEN_PT for u, v in zip(sorted((a.at[k], b.at[k])), sorted((c.at[k], d.at[k]))))
 
 
 def dotted_rules(paths: list[Path]) -> list[Path]:
     """Each such path as a dotted stroke; and each run of 15 single dots or
     more, a path each, level or upright, one step apart (a dotted grid whose
-    strokes were made outlines, each dot of it: read as 1356 square points)."""
+    strokes were made outlines, each dot of it: read as 1356 square points),
+    where three lines or more, alike, run between the same ends: a lone row
+    of small grey squares may be a series of points."""
     paths = [_dotted(p) or p for p in paths]
     lines: dict[int, tuple[int, Path]] = {}
-    for r in runs(paths, _dot, _follows, _RUN_MIN):
+    found = list(runs(paths, _dot, _follows, _RUN_MIN))
+    for r in found:
+        if sum(_beside(r, q) for q in found) < _RUNS_MIN:     # whole numbers
+            continue
         a, last = r.pieces[0], r.pieces[-1]
         lines[r.start] = (r.stop, as_line(a.path, [a.at, last.at], a.size, a.path.fill_rgb, (a.size, max(map(abs, _step(a, r.pieces[1]))) - a.size)))
     return with_lines(paths, lines)

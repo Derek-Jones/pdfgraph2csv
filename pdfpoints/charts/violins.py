@@ -418,6 +418,12 @@ def _plain_violins(f: Frame, paths: list[Path], least: float = _PLAIN_BODY_LEAST
         if len(on) != 1:
             continue
         bx, lo, hi, bp = on[0]
+        # (with another over or under it, a box between them, the whiskers of
+        # a box plot in the violin: pdf-stress seed 25's aa6c29fe613b, on a
+        # log scale one whisker 0.64 of the body long)
+        if any(abs(o[0] - bx) <= _PLAIN_CENTRE_PT and b[1] - _PLAIN_IN_PT <= o[1] and o[2] <= b[3] + _PLAIN_IN_PT and
+               (o[1] > hi + _PLAIN_END_PT or o[2] < lo - _PLAIN_END_PT) for o in bars):
+            continue
         across = [m for m in marks if abs(m[0] - bx) <= _PLAIN_CENTRE_PT and m[2] <= (width(b)) + _PLAIN_IN_PT and
                   lo - _PLAIN_END_PT <= m[1] <= hi + _PLAIN_END_PT]
         inner = [m for m in across if m[1] - lo > _PLAIN_END_PT and hi - m[1] > _PLAIN_END_PT]

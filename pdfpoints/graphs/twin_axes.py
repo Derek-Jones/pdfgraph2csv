@@ -367,10 +367,18 @@ def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer,
         return
     info: dict[int, dict[str, set[str]]] = {}
     reach: dict[int, dict[str, tuple[float, float]]] = {}
+    hues: dict[tuple[int, str], set[str]] = {}
+    for s in symbols:
+        _, g = graph_for_symbol(graphs, s, page=page)
+        if s.series_name:
+            hues.setdefault((g["no"], s.series_name), set()).add(color_name(s.rgb)[1])
     for s in symbols:
         _, g = graph_for_symbol(graphs, s, page=page)
         if "y2" in g or "x2" in g:
-            key = twin_key(namer.name(s, g), s)
+            # (a name given to marks of two colours, a scale in each colour:
+            # 2607.13438v1-007's dashes, blue and red - placed_key finds them)
+            name = s.series_name or namer.name(s, g)
+            key = twin_key("" if len(hues.get((g["no"], name), ())) > 1 else name, s)
             info.setdefault(g["no"], {}).setdefault(key, set()).add(color_name(s.rgb)[1])
             along = s.cy if "y2" in g else s.cx
             lo, hi = reach.setdefault(g["no"], {}).get(key, (along, along))
@@ -392,7 +400,7 @@ def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer,
         if "y2" in g:
             _counts_from_foot(g, [s for s in symbols if s.shape == "bar" and
                                   graph_for_symbol(graphs, s, page=page)[1] is g and
-                                  g["twin_map"].get(twin_key(namer.name(s, g), s)) == "second"])
+                                  g["twin_map"].get(twin_key(s.series_name or namer.name(s, g), s)) == "second"])
 
 
 def warn_twin_unsure(pno: int, graphs: list[GraphOut], rows: list[Row], warnings: list[str]) -> None:

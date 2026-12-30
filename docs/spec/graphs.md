@@ -136,7 +136,8 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   (an Excel bar chart of "Yes"/"No" got the categories of the chart above).
   Stacked panels whose upper panels have a labelled y axis line but no x
   axis line at all (plot d of song2025rigorous-002) are paired by their y
-  axes instead (`graphs.stack_on_shared_x`): a labelled y axis left
+  axes instead (`sharing.in_line_pairs`, which joins a row of panels on its
+  first y axis in the same way): a labelled y axis left
   without a graph, on the line of a graph's y axis (the same x, within
   max(1 pt, 1% of its length)) and above or below it with a gap under half
   its length, takes that graph's x axis, provided the x axis reaches it
@@ -156,47 +157,54 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   the plot at the foot of its column borrowed along the shared iteration
   axis - a rival the panel step no longer makes, its y axis standing
   beyond the panel: grid-panel-scale-bc2e315b758b).
-* **A row of small bar charts sharing one y scale** (2411.16433v1-066:
-  twelve charts 24 pt wide, grid lines at 0 ... 3 in each, labelled left
-  of the first only; each x axis is the chart's zero line, 3.6 pt above
-  its foot, so no corner meets): an x axis left without a graph whose low
-  end meets (within 2 pt) a bare y axis (ticks or grid lines, no labels)
-  takes the scale of a graph's labelled y axis when the bare axis's ticks
-  lie where that axis's ticks lie (as many, within 0.5 pt or 0.5% of the
-  span), it spans the same stretch (within 1%), and the panels step along
-  the row from it (each at most twice the axis's length on from the one
-  before). The sides of small multiples - three or more lines as long
-  (within 2%), level (within 0.5 pt), side by side, 10 to 30 pt long -
-  may carry category axes, which are otherwise 30 pt long at least.
-* **Small multiples** (lattice/facet plots): only outer panels carry labels;
-  every framed rectangle spanned by a column's x axis and a row's y axis is
-  a graph sharing those scales (216 panels on one page in the corpus). So
-  is a rectangle of open axes: a line along its foot and one up its left
-  side (within 2 pt of the column's and row's ends, more by as much as
-  the row's y axis is set in from the nearest x axis below it in its
-  column, up to 3 pt: 2609.19924v1-0017), the left one ticked
-  at two or more of the row's y ticks, not over half covered by a graph
-  (2020.01.30.927558.full-012's upper right panel; a twin-scale plot's
-  right axis with its own x axis, PhysRevResearch.3.033169-009, is none).
-  A panel reached through several axes of its column and row takes the x
-  axis nearest below it (above only if none is below) and the y axis
-  nearest its left side: two facet grids one above the other, every panel
-  with its own y axis and x labels under each grid's bottom row only
-  (2510.06844v1-028), read each panel on its own grid's x axis and its
-  own y axis. When the whole box is not framed (the axes running on along
-  a facet strip at the top and one down the right side, the corner between
-  them empty), the largest box framed on all four sides that cuts at most
-  a quarter off its top and right is the panel. Facet strips (light filled
-  rectangles holding words, across a panel box's top or down its right
-  side) are cut off the panels of a lattice, so they are not read as bars;
-  a strip's name stays the panel's title.
-  A cell still missing where the row of one graph meets the column of
-  another (their plot boxes lined up within 1 pt), whose own unlabelled
-  tick rows lie along its bottom and left edges (within 5% of it across)
-  at the column's x ticks and the row's y ticks (80% of three or more
-  within 1 pt), is a graph with those scales: matplotlib's
-  subplots(2, 2, sharex=True, sharey=True), its top right panel (the
-  user's matplotlib-pdf-styles page 62; grid_cell_graphs).
+* **Panels that have not both scales beside them** (`graphs/sharing.py`):
+  one rule for small multiples labelled along the outer panels only, rows
+  on one y scale and stacks on one x scale. A place for a panel is where the
+  column of an x axis meets the row of a y axis and no graph is; it holds a
+  panel if the page shows one there, by any of these signs; the panel is read
+  on the x axis nearest below it (above only if none is below) and the y
+  axis nearest at its left (at its right side as well; further right only if
+  none is at its left).
+  - Framed by dark lines on all four sides (216 panels on one page in the
+    corpus), or, where the axes run on along a facet strip at the top and
+    one down the right side, the largest box so framed that cuts at most a
+    quarter off its top and right (2510.06844v1-028). All other signs hold
+    only where no graph covers half the place.
+  - A plot box there, a frame of any shade or a light background (within
+    4 pt).
+  - Open axes: a line along its foot and one up its left side (within 2 pt
+    of the column's and row's ends, more by as much as the row's y axis is
+    set in from the nearest x axis below it in its column, up to 3 pt:
+    2609.19924v1-0017), the left one ticked at two or more of the row's y
+    ticks (2020.01.30.927558.full-012's upper right panel; a twin-scale
+    plot's right axis with its own x axis, PhysRevResearch.3.033169-009, is
+    none).
+  - An x axis no graph has, and at its low end (within 2 pt) all the row's
+    y ticks without labels, over the same stretch, the panels stepping along
+    the row by at most twice the y axis's length (2411.16433v1-066: twelve
+    bar charts 24 pt wide, grid lines at 0 ... 3 in each, labelled left of
+    the first only, each x axis the chart's zero line above its foot).
+  - An x axis no graph has, level with that of the graph at its left and as
+    long, a strip as high over both (ggplot2's theme_classic:
+    stress-classic-facets).
+  - In the row of one graph and the column of another (plot boxes lined up
+    within 1 pt), with no axis found at all: its own unlabelled ticks along
+    its foot and left edge (within 5% of it across) at the two scales' ticks
+    (80% of three or more within 1 pt: matplotlib's subplots(2, 2,
+    sharex=True, sharey=True), the user's matplotlib-pdf-styles page 62);
+    under a column of one category, one tick there; a background as the
+    other panels have; or grid lines at four fifths of both scales' ticks.
+  - A frame of a graph's size beside it, holding marks, where the graph's x
+    axis is only numbered from its marks (BayesianModelsCog_ReverseEngMind-
+    114): on the graph's y scale and its x scale moved along.
+
+  With fewer than four places (a row of two or three) only a plot box or an
+  x axis of its own is sign enough. Facet strips (light filled rectangles
+  holding words, across a panel box's top or down its right side) are cut
+  off the panels, so they are not read as bars; a strip's name stays the
+  panel's title. The sides of small multiples - three or more lines as long
+  (within 2%), level (within 0.5 pt), side by side, 10 to 30 pt long - may
+  carry category axes, which are otherwise 30 pt long at least.
 * **Panels stacked on one axis line, each with its own scale**
   (2355585.2355594-006: four violin panels, no space between them, the top
   of one the bottom of the next, a thick border with ticks on both sides;
@@ -359,7 +367,7 @@ written in the right (top) axis's column, `y_coord` (`x_coord`) empty
 
 A series none of these rules places (2605.01575v1-024: the legend
 names drawn as outlines, unread) is read on both scales, the right one's
-reading in its own column (`rows.unsure_pair`; `cli.twin_heads` names it
+reading in its own column (`rows.unsure_pair`; `cli.column_heads` names it
 after the right axis's description, else `y_right_coord`), not guessed
 to be the left one; the warning names only series still guessed.
 (Seongmin-PhD-036's points, whose scale nothing tells, changed so: their
@@ -528,6 +536,20 @@ Names set over the top left corner of every panel of a block, at one
 place on each, all different, are strips with no box, for untitled panels on both
 scales at once (J3-009's Android, Eclipse, Apache, Overall).
 
+ggplot2's strips without a box (theme_minimal): a line over the middle of
+every panel, in letters 0.79 to 1.02 times its tick labels' size, all
+different, every panel ruled by pale grid lines (`lattice_names._bare_strips`);
+in panels no rule found a title for, 0.74 or more (stress-gg-violins-minimal).
+
+The plot box of panels with no axis lines runs as far as their grid lines
+(`pairing.on_grid_lines`), also where names of categories stand on grid lines
+drawn from side to side: points and violins past the last labelled line are
+in the plot (stress-gg-dumbbell-minimal). Bars standing on the first grid
+line keep the foot there.
+
+Two plots side by side, each titled at its left at the same place, have each
+its own title (`stages.titles._flush_pair`, stress-mpl-titles-left).
+
 Lines of words over a row of panels name them too (`graphs/panel_headings.py`,
 2411.16433v1-211, 2411.16433v1-066):
 
@@ -578,12 +600,22 @@ own over a panel drawn in it, group the titled panels by colour
 The panels that are the whole of one numbered figure and that no rule above
 joined, or that stand beside its one lattice (ssrn-4650660-015), are one
 lattice when `lattice_names.figure_names` tells them apart, as README.md says:
-by titles, sub-captions, headings over the middle panels, letters, a line
-inside each, or y descriptions (Generalized_Linear_Models_in_R-book-245,
-J3-014, Liao_Large-scale_Empirical_Study-009 and -011, Estimating_ANS_
-Acuity-009, 1707.08356v2-018, RankPseudo-RankIndependentObs-065,
+by titles, sub-captions, letters, a line inside each, or y descriptions (Generalized_Linear_Models_in_R-book-245,
+J3-014, Liao_Large-scale_Empirical_Study-009 and -011, 1707.08356v2-018, RankPseudo-RankIndependentObs-065,
 3475716.3475783-007). A panel of a full grid whose title was not read takes
 the words at the place of the others' (`complete_titles`).
+A figure is a lattice too when one line of words over each panel differs in
+one place (`_one_wording`), when each row measures one thing
+(`_one_a_row`, AER-2022-0522_app-094), and when it is set sideways: turned
+upright first (`stages/turned_parts.py`, ArianeWuerbach-Phd-240). Names
+under a longer tick than the others' group the names above them
+(`axes/nested_names._groups_under`, embeddedsystems-study-181105_en-136).
+A full grid with a heading over the middle panel of each row, each column
+with its own two descriptions, is a lattice a column, the headings the
+panels' names (`headed_columns`, the user's Estimating_ANS_Acuity-009). A
+map whose scales run out from the middle both ways is four panels to a
+letter, "a Weight 4; Weight 1" (`_letters_beside`, `axes.ticks._steps_back`,
+Derex_etal_NatHumBeh_2019-004).
 Panels measured in two things stay apart, up their sides, at their right
 (2605.17119v1-005) or along lying bars (2612.26678v1-019), unless they are
 one column over the same names (Liao_Large-scale_Empirical_Study-011); so do
@@ -665,6 +697,35 @@ Also one lattice (the user's figures of 2026-12-25):
   description, nothing written in any, each with a y description of its own:
   two measures of the same categories (`lattice_names._titled_panels`,
   s10664-023-10339-2-019).
+
+**Scatter plot matrices** (`scatter_matrix.matrix_graphs`, the user's
+ESEUR-227): a square of three or more frames each way, of one size and in
+line (whole, or their left side and foot alone), with one text on the
+middle of each panel of the diagonal, all different, and a number scale for
+every row at one end of it and for every column at its top or foot.  Each
+panel with anything drawn in it is read on its row's and its column's
+scale, markers set as letters of a font counting as drawn (460-196: 10 000
+of them); the graphs other steps made there go.  A panel of the diagonal is
+read only where names stand under its own foot (box plots); its y scale is
+its row's.
+
+**More grids that are one lattice:** a full grid of number panels with one
+number each on the middle of the plot, all different
+(`lattice_names._inside_names`, 2001.10488v4-126); a full grid of titled
+panels of one size on one y scale, their category names the same in any
+order (`_names_in_any_order`, 2020.01.30.927558.full-030).  A legend's
+entries under the plots describe no axis, whether a block or a whole figure
+is judged (2017-sqj-024).
+
+**No graphs:** a column of a table one of whose cells passed for a
+category's name (`nongraphs._labels_in_number_column`, 16016-061); a row
+of a table strung over plots it reaches only part of
+(`_strung_over_panels`, WorkFragDevInteractiondata-019); a legend's words
+over a plot, on that plot's own y scale (the same, 2605.17119v1-008).
+
+**The plot's ground** (`pairing._on_ground`, Maj-Petr_PhD-154): with no
+axis lines, the plot of number axes is as wide as the filled box its ticks
+stand at, where bars stand past the first or last tick.
 
 ### 10.3 Polar, radar and ternary charts
 
@@ -937,6 +998,36 @@ at least, and no others, name none of them: the axis title over axes numbered
 at the top, or one note in each plot. Such a grid on shared scales, the outer
 panels labelled only, is one lattice, numbered (stress-top-axis-titles,
 stress-one-note-each).
+
+**Panels nothing names** (`lattice_names.panels_identity`; the user,
+2026-12-29): four panels or more, alike and untitled, in more than one
+column, both scales the same in each, are one lattice, numbered in reading
+order (stress-mpl-pgf-one-bar-grid, jordan-teh-026, stress-mpl-shared-one-stack,
+stress-mpl-heat-intervals, Modern_Directional_Statistics-054).
+
+**A line in the upper left corner** of each plot, words all different, names
+the panels (`_corner_lines`: small-steps-OBHDP-ECformat-034).
+
+**Letters over the plots** (`_panel_letters`: 2607.13438v1-007,
+Derex_etal_NatHumBeh_2019-004): on scales that agree, a panel's letter may
+stand up to 0.6 of the plot's height over it, all letters within 4 pt of the
+same place.
+
+**Names in the margins** (`_margin_names`): the lower rows of the grid may
+repeat the titles of their columns (zheng-phd-097: "userv" to "findutils"
+over every panel, "CA" to "RN" left of the rows); only level
+words name the rows then, turned ones being the y axes' descriptions
+(interaction-structure-constrains-emergence-conventions-004's two rows, two
+measures, stay two lattices). Panels up to 4% of their
+shorter side out of line are of one row or column.
+
+**Free space** (`axes/free_space.py`; the user, 2026-12-29): three panels or
+more one after another, of unlike heights (or widths), a grey strip against
+the side of each (ggplot2's facet_grid with space = "free"), are one lattice
+named by the strips; a panel's height says only how many names it holds
+(gg-free-space-facets, gg-free-space-turned-names: 15 makes of car). A strip
+cut off at the panel's height still gives its word. Pages of over 500 grey
+boxes are not looked at (ESEUR-030).
 
 **One y description, two x descriptions** (J41-010, the user's ruling,
 2026-12-28): the panels of a numbered figure side by side, one y scale and

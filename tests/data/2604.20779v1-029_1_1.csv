@@ -1,16 +1,19 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,box-min,,0,Human-only,0,mediumseagreen,#55a868
-1,1,box-q1,,0,Human-only,0.025749166761,mediumseagreen,#55a868
-1,1,box-median,,0,Human-only,0.112750199688,mediumseagreen,#55a868
-1,1,box-q3,,0,Human-only,0.585735229723,mediumseagreen,#55a868
-1,1,box-max,,0,Human-only,1.404066670475,mediumseagreen,#55a868
-1,1,box-min,,0,Collaborative,0,steelblue,#4c72b0
-1,1,box-q1,,0,Collaborative,0.016598622239,steelblue,#4c72b0
-1,1,box-median,,0,Collaborative,0.071675615707,steelblue,#4c72b0
-1,1,box-q3,,0,Collaborative,0.273435716467,steelblue,#4c72b0
-1,1,box-max,,0,Collaborative,0.658373293257,steelblue,#4c72b0
-1,1,box-min,,0,Vibe coding,0,indianred,#c44e52
-1,1,box-q1,,0,Vibe coding,0.049835764956,indianred,#c44e52
-1,1,box-median,,0,Vibe coding,0.204399618149,indianred,#c44e52
-1,1,box-q3,,0,Vibe coding,0.783129337525,indianred,#c44e52
-1,1,box-max,,0,Vibe coding,1.86443529333,indianred,#c44e52
+1,1,box-min,Human-only,0,Human-only,0,mediumseagreen,#55a868
+1,1,box-q1,Human-only,0,Human-only,0.0257491667607,mediumseagreen,#55a868
+1,1,box-median,Human-only,0,Human-only,0.1127501996884,mediumseagreen,#55a868
+1,1,box-q3,Human-only,0,Human-only,0.5857352297234,mediumseagreen,#55a868
+1,1,box-max,Human-only,0,Human-only,1.4040666704753,mediumseagreen,#55a868
+1,1,box-min,Collaborative,0,Collaborative,0,steelblue,#4c72b0
+1,1,box-q1,Collaborative,0,Collaborative,0.0165986222389,steelblue,#4c72b0
+1,1,box-median,Collaborative,0,Collaborative,0.0716756157075,steelblue,#4c72b0
+1,1,box-q3,Collaborative,0,Collaborative,0.2734357164673,steelblue,#4c72b0
+1,1,box-max,Collaborative,0,Collaborative,0.6583732932574,steelblue,#4c72b0
+1,1,box-min,Vibe coding,0,Vibe coding,0,indianred,#c44e52
+1,1,box-q1,Vibe coding,0,Vibe coding,0.049835764956,indianred,#c44e52
+1,1,box-median,Vibe coding,0,Vibe coding,0.204399618149,indianred,#c44e52
+1,1,box-q3,Vibe coding,0,Vibe coding,0.7831293375252,indianred,#c44e52
+1,1,box-max,Vibe coding,0,Vibe coding,1.8644352933303,indianred,#c44e52
+1,1,filled-square,Human-only,1,Vibe coding,-0.355586,mediumseagreen,#55a868
+1,1,filled-square,Collaborative,1,Vibe coding,-0.355586,steelblue,#4c72b0
+1,1,filled-square,Vibe coding,1,Vibe coding,-0.355586,indianred,#c44e52

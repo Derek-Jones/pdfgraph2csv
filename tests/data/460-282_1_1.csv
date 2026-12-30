@@ -1,0 +1,70 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,auctioned by Manheim,0,-1.651833e-05,-0.24444531105,darkgreen,#0a6608
+1,1,line,auctioned by Manheim,0,0.00501458524,-0.24343521004,darkgreen,#0a6608
+1,1,line,auctioned by Manheim,0,0.99499695877,-0.05745343814,darkgreen,#0a6608
+1,1,line,auctioned by Manheim,0,1.00002812226,-0.05659116024,darkgreen,#0a6608
+1,1,line,2005 vehicle,0,-1.872556e-05,-0.06430213042,darkgreen,#0a6608
+1,1,line,2005 vehicle,0,0.00501236123,-0.06602669311,darkgreen,#0a6608
+1,1,line,2005 vehicle,0,0.99499143248,-0.42301118127,darkgreen,#0a6608
+1,1,line,2005 vehicle,0,1.00002257918,-0.42485892233,darkgreen,#0a6608
+1,1,line,Chevrolet,0,-1.928067e-05,-0.10101043853,darkgreen,#0a6608
+1,1,line,Chevrolet,0,0.00501177297,-0.10199590293,darkgreen,#0a6608
+1,1,line,Chevrolet,0,0.99499588129,-0.29544256912,darkgreen,#0a6608
+1,1,line,Chevrolet,0,1.00001543544,-0.29630484652,darkgreen,#0a6608
+1,1,line,Chrysler,0,-1.651833e-05,-0.15558043938,darkgreen,#0a6608
+1,1,line,Chrysler,0,0.00501458524,-0.15516161701,darkgreen,#0a6608
+1,1,line,Chrysler,0,0.99499695877,-0.05230377297,darkgreen,#0a6608
+1,1,line,Chrysler,0,1.00002812226,-0.05173712503,darkgreen,#0a6608
+1,1,line,alloy wheels,0,0.17997856544,0.52069480409,darkgreen,#0a6608
+1,1,line,alloy wheels,0,0.18499808629,0.50941123673,darkgreen,#0a6608
+1,1,line,alloy wheels,0,0.64001652641,-0.52628724901,darkgreen,#0a6608
+1,1,line,alloy wheels,0,0.64285011476,-0.53279131231,darkgreen,#0a6608
+1,1,line,covered wheels,0,0.09501570926,0.5524018082,darkgreen,#0a6608
+1,1,line,covered wheels,0,0.1000467629,0.54055159882,darkgreen,#0a6608
+1,1,line,covered wheels,0,0.54500010394,-0.52042404331,darkgreen,#0a6608
+1,1,line,covered wheels,0,0.55003112913,-0.53227422806,darkgreen,#0a6608
+1,1,line,made in U.S.A.,0,-1.651833e-05,-0.21228625337,darkgreen,#0a6608
+1,1,line,made in U.S.A.,0,0.00501458524,-0.21201523953,darkgreen,#0a6608
+1,1,line,made in U.S.A.,0,0.99499695877,-0.12886326773,darkgreen,#0a6608
+1,1,line,made in U.S.A.,0,1.00002812226,-0.12841978709,darkgreen,#0a6608
+1,1,line,compact,0,-1.872556e-05,-0.15643205448,darkgreen,#0a6608
+1,1,line,compact,0,0.00501236123,-0.15584075155,darkgreen,#0a6608
+1,1,line,compact,0,0.99499143248,-0.03198742304,darkgreen,#0a6608
+1,1,line,compact,0,1.00002257918,-0.03144539954,darkgreen,#0a6608
+1,1,line,purchased in Texas,0,-1.928067e-05,-0.17427042011,darkgreen,#0a6608
+1,1,line,purchased in Texas,0,0.00501177297,-0.17343274096,darkgreen,#0a6608
+1,1,line,purchased in Texas,0,0.99499588129,-0.0135838536,darkgreen,#0a6608
+1,1,line,purchased in Texas,0,1.00001543544,-0.0127215287,darkgreen,#0a6608
+1,1,line,purchased in Florida,0,-1.651833e-05,-0.12042394895,darkgreen,#0a6608
+1,1,line,purchased in Florida,0,0.00501458524,-0.12126159369,darkgreen,#0a6608
+1,1,line,purchased in Florida,0,0.99499695877,-0.28428204192,darkgreen,#0a6608
+1,1,line,purchased in Florida,0,1.00002812226,-0.28514431957,darkgreen,#0a6608
+1,1,line,purchased in North Carolina,0,-1.872556e-05,-0.12828303344,darkgreen,#0a6608
+1,1,line,purchased in North Carolina,0,0.00501236123,-0.12914531478,darkgreen,#0a6608
+1,1,line,purchased in North Carolina,0,0.99499143248,-0.28285312791,darkgreen,#0a6608
+1,1,line,purchased in North Carolina,0,1.00002257918,-0.28369077092,darkgreen,#0a6608
+1,1,line,age at sale,0,3.17809429187,-0.53035193636,darkgreen,#0a6608
+1,1,line,age at sale,0,3.20011491546,-0.52384787134,darkgreen,#0a6608
+1,1,line,age at sale,0,6.7200839786,0.52229652618,darkgreen,#0a6608
+1,1,line,age at sale,0,6.75968386771,0.53412208713,darkgreen,#0a6608
+1,1,line,odometer reading,0,4820.598971,-0.35284355502,darkgreen,#0a6608
+1,1,line,odometer reading,0,5378.52375,-0.35400152326,darkgreen,#0a6608
+1,1,line,odometer reading,0,5936.448528,-0.35498702814,darkgreen,#0a6608
+1,1,line,odometer reading,0,59712.702082,-0.26057566383,darkgreen,#0a6608
+1,1,line,odometer reading,0,60270.628618,-0.25611624833,darkgreen,#0a6608
+1,1,line,odometer reading,0,60828.550267,-0.25155828949,darkgreen,#0a6608
+1,1,line,odometer reading,0,114604.805193,0.25417818745,darkgreen,#0a6608
+1,1,line,odometer reading,0,115162.726842,0.25932744183,darkgreen,#0a6608
+1,1,line,odometer reading,0,115720.658264,0.26430423285,darkgreen,#0a6608
+1,1,line,acquisition price,0,0.6199435,0.06274413551,darkgreen,#0a6608
+1,1,line,acquisition price,0,52.6524887,0.06087167623,darkgreen,#0a6608
+1,1,line,acquisition price,0,104.56542,0.05887602885,darkgreen,#0a6608
+1,1,line,acquisition price,0,5119.9047374,-0.12568439166,darkgreen,#0a6608
+1,1,line,acquisition price,0,5171.9374464,-0.12728583856,darkgreen,#0a6608
+1,1,line,acquisition price,0,5223.8501505,-0.12898584015,darkgreen,#0a6608
+1,1,line,acquisition price,0,10239.1895312,-0.22154937345,darkgreen,#0a6608
+1,1,line,acquisition price,0,10343.2549493,-0.22297836981,darkgreen,#0a6608
+1,1,line,acquisition cost,0,2502.1684412,0.25117216967,darkgreen,#0a6608
+1,1,line,acquisition cost,0,2729.2900179,0.22902294773,darkgreen,#0a6608
+1,1,line,acquisition cost,0,10458.218848,-0.52412452936,darkgreen,#0a6608
+1,1,line,acquisition cost,0,10595.7062249,-0.53752741125,darkgreen,#0a6608

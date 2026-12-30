@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,5,"Annualized rate of change of warm import time, one value per package (primary root, CPython 3.12), estimated by a log-linear regression over the package’s sampled releases, for packages with at least four releases spanning at least 1.5 years and a median import above 2 ms. Rates beyond ±60% per year are collected in the edge bins; dashed lines mark the medians.",Matplotlib v3.11.1,matplotlib,63,-40,40,0,60

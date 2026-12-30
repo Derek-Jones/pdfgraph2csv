@@ -22,6 +22,8 @@ _DODGE_EVEN_PT = 0.5     # gg-violin-dodged: dodged violins evenly spaced within
 _NUMBER_TALL_FRAC = 0.25  # gg-violin-number-x: on a number axis, 25% of the plot's height or more (0.9)
 _NUMBER_TIP_FRAC = 0.05  # gg-violin-number-x: its tips, the outline's top and bottom 5% of its height
 _NUMBER_TIP_WIDTH = 0.5  # gg-violin-number-x: narrower there than half its widest (0.01 to 0.3)
+_ROUND_FIT = 0.03        # e5c1fff7722e: a circle's corners as far from its middle within 3% (0.6%)
+_REACH_UNIT = 0.1        # reaches told apart to a tenth of the widest
 _ELLIPSE_FIT = 0.05      # gg-violin-number-x: an ellipse has every reach within 5% of the widest of an ellipse's (the violin: 0.2 or more off)
 _TWIN_FRAC = 0.9         # 2604.07769v1-006's band: 90% of the corners have a twin across the centre line (gg-violin-number-x: 1.0)
 
@@ -33,7 +35,10 @@ def _mirrored(pts: list[tuple[float, float]], cx: float) -> bool:
     graph 1)."""
     left = max((cx - x for x, _ in pts if x < cx), default=0.0)
     right = max((x - cx for x, _ in pts if x > cx), default=0.0)
-    reaches = {round(abs(x - cx), 1) for x, _ in pts}
+    # (or to a tenth of the widest: pdf-stress seed 25's 6e2e0a90dec6, a
+    # violin 0.9 pt wide and 128 tall)
+    unit = min(0.1, _REACH_UNIT * max(left, right)) or 0.1
+    reaches = {round(abs(x - cx) / unit) for x, _ in pts}
     return left > 0 and right > 0 and abs(left - right) <= _OUTLINE_MIRROR_PT and len(reaches) >= _OUTLINE_REACHES
 
 
@@ -92,7 +97,8 @@ def _violin_profile(pts: list[Point], b: Box) -> bool:
     alone on a number axis: truly mirrored (_twinned), narrow at both tips (its top and bottom 5%
     under half its widest reach) and no ellipse (some reach more than 5%
     of the widest off an ellipse's - a confidence ellipse, a round
-    marker)."""
+    marker), nor mirrored top to bottom too (a contour round a middle, the
+    user's 2001.10488v4-126)."""
     cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
     half_w, half_h = (b[2] - b[0]) / 2, (b[3] - b[1]) / 2
     if half_w <= 0 or half_h <= 0:
@@ -102,7 +108,13 @@ def _violin_profile(pts: list[Point], b: Box) -> bool:
     if not ends or max(ends) > _NUMBER_TIP_WIDTH * half_w:
         return False
     off = max(abs(abs(x - cx) - half_w * math.sqrt(max(0.0, 1 - ((y - cy) / half_h) ** 2))) for x, y in pts)
-    return off > _ELLIPSE_FIT * half_w and _twinned(pts, cx)
+    return off > _ELLIPSE_FIT * half_w and _twinned(pts, cx) and not _twinned([(y, x) for x, y in pts], cy)
+
+
+def _round(pts: list[Point], b: Box) -> bool:
+    """Is the outline a circle: every corner as far from its middle?"""
+    r = (b[2] - b[0]) / 2
+    return r > 0 and all(abs(math.hypot(x - (b[0] + b[2]) / 2, y - (b[1] + b[3]) / 2) - r) <= _ROUND_FIT * r for x, y in pts)
 
 
 def find_outline_violins(g: GraphOut, paths: list[Path]) -> list[BoxPoints]:
@@ -210,6 +222,10 @@ def _outline_violins(f: Frame, paths: list[Path]) -> list[BoxPoints]:
             continue
         if numeric and (b[3] - b[1] < _NUMBER_TALL_FRAC * (y1 - y0) or not _violin_profile(pts, b)):
             blunt.append((b, cx, p, pts))
+            continue
+        # (nor a round marker of many edges, at a category in a chart of
+        # dots joined by a line: pdf-stress seed 25's e5c1fff7722e)
+        if _round(pts, b):
             continue
         # (one holding a box - a rectangle inside it - is a box plot in a
         # violin, left to the box plots: fuzzing-effectiveness-004,

@@ -181,6 +181,8 @@ def _fit_axis(pairs: list[Point], rescue: bool = False) -> FittedMap | None:
     steps = _rounded_linear_steps(pairs, lsq)
     if steps is not None:
         return steps
+    if _end_of_its_own(pairs):
+        return None
     if len(pairs) >= FUNC_MIN and not _linear_or_log_fits(pairs, lsq):
         # (linear and log scales are by far the most common: another
         # scale is tried only when neither fits every label, and must fit
@@ -239,6 +241,35 @@ def _fit_axis(pairs: list[Point], rescue: bool = False) -> FittedMap | None:
                 misread = m
         return misread
     return None
+
+
+_OWN_END_MIN = 5     # AER-2022-0522_app-094: five labels or more, evenly spaced, at even steps but for an end one (6)
+_OWN_END_STEP = 2.0  # its step twice the others' or more (4.3)
+
+
+def _end_of_its_own(pairs: list[Point]) -> bool:
+    """Are labels evenly spaced and rising evenly names of groups, the
+    first or last of them much farther from the next in value (1980, 1993,
+    1996, 1999, 2002, 2005: cohorts of firms, not years on a scale)?"""
+    # (whole numbers: roache_fundamentals_2009-266's "-03" before -0.2 is a
+    # misprint)
+    if len(pairs) < _OWN_END_MIN or any(v != int(v) for _c, v in pairs):
+        return False
+    pairs = sorted(pairs)
+    gaps = [b[0] - a[0] for a, b in zip(pairs, pairs[1:])]
+    steps = [b[1] - a[1] for a, b in zip(pairs, pairs[1:])]
+    if max(gaps) - min(gaps) > _EVEN_FRAC * max(gaps) or not (all(v > 0 for v in steps) or all(v < 0 for v in steps)):
+        return False
+    for own, rest, end, due in ((steps[0], steps[1:], pairs[0][1], pairs[1][1] - steps[1]),
+                                (steps[-1], steps[:-1], pairs[-1][1], pairs[-2][1] + steps[-2])):
+        # (not a number of which only some digits were read, "1" of 1990
+        # before 1991: pdf-stress seed 20's e662b928c8dc)
+        whole, read = str(round(due)), str(round(end))
+        if whole.startswith(read) or whole.endswith(read):
+            continue
+        if max(abs(v - rest[0]) for v in rest) <= _EVEN_FRAC * abs(rest[0]) and abs(own) >= _OWN_END_STEP * abs(rest[0]):
+            return True
+    return False
 
 
 def _linear_or_log_fits(pairs: list[Point], lsq: LeastSquares) -> bool:

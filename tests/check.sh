@@ -152,11 +152,11 @@ commit)
         status=0
         : >"$snap/tests/.failed"
     fi
-    # (two cases need more memory than a cloud sandbox gives, which stops
+    # (one case needs more memory than a cloud sandbox gives, which stops
     # Python instead of raising MemoryError: no fault of the change)
     cp "$snap/tests/.failed" "$WORK/failed"
     if grep -q "couldn't allocate memory" "$WORK/log"; then
-        grep -vE '^(S1383762124002030 page 9|out-of-memory-two-pages):' "$snap/tests/.failed" >"$WORK/failed"
+        grep -vE '^out-of-memory-two-pages:' "$snap/tests/.failed" >"$WORK/failed"
         echo "(not counted: the cases stopped by the sandbox's memory limit)"
         [ -s "$WORK/failed" ] || status=0
     fi

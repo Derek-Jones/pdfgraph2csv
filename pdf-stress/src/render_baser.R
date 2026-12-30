@@ -82,6 +82,11 @@ vlab <- function(v) {
 }
 value_axis <- function(side, log = FALSE, lim = NULL) {
   at <- axTicks(side)
+  if (st$ticks == "two-labels" && log) {
+    # (a label at 10 and at 100, the minor ticks bare)
+    axis(side, at = c(3:9, 2:9 * 10, 2:5 * 100), labels = FALSE, tcl = tcl / 2, lwd = axlwd)
+    at <- c(10, 100)
+  }
   axis(side, at = at, labels = vlab(at), tcl = tcl, las = 1, lwd = axlwd,
        lwd.ticks = if (st$ticks == "none") 0 else 1)
   if (st$ticks == "minor" && !log) {
@@ -107,6 +112,13 @@ grid_lines <- function() {
   if (st$grid == "major" || st$axline == "gridonly") grid(col = "grey80", lty = 1)
   if (st$grid == "minor") grid(nx = NULL, ny = NULL, col = "grey85", lty = 1)
   if (st$grid == "dotted") grid(col = "grey50", lty = 3)
+}
+# (over a chart of categories: level lines at the values only)
+value_grid <- function(side = 2) {
+  if (st$grid == "none" && st$axline != "gridonly") return()
+  at <- axTicks(side)
+  if (side == 1) abline(v = at, col = "grey80", lty = if (st$grid == "dotted") 3 else 1)
+  else abline(h = at, col = "grey80", lty = if (st$grid == "dotted") 3 else 1)
 }
 do_legend <- function(names, cols_, pch_ = NA, lty_ = 0, fill_ = NULL) {
   if (st$legend %in% c("none", "inline", "inline-tag") || length(names) < 2) return()
@@ -135,7 +147,7 @@ overlay <- function(g) {
            usr[3] + (usr[4] - usr[3]) * 0.5, length = 0.06)
     text(usr[1] + (usr[2] - usr[1]) * 0.62, usr[3] + (usr[4] - usr[3]) * 0.87, "peak load", cex = fs / 12)
   }
-  if (st$overlay == "title-above" && !is.null(g$title)) title(main = g$title, line = 0.4, cex.main = (fs + 1) / 12, font.main = 1)
+  if (st$overlay %in% c("title-above", "title-same") && !is.null(g$title)) title(main = g$title, line = 0.4, cex.main = (fs + 1) / 12, font.main = 1)
   if (st$overlay == "title-left" && !is.null(g$title)) title(main = g$title, adj = 0, line = 0.4, cex.main = (fs + 1) / 12,
                                                            font.main = 1)
   if (st$overlay == "title-in" && !is.null(g$title)) text(usr[2] - (usr[2] - usr[1]) * 0.03, usr[4] - (usr[4] - usr[3]) * 0.06,
@@ -152,7 +164,7 @@ draw <- function(g, gi) {
     right <- Filter(function(s) isTRUE(s$right), g$series)
     allx <- do.call(c, lapply(g$series, function(s) xs_of(g, s)))
     ally <- unlist(lapply(left, function(s) c(num(s$y), num(s$lo), num(s$hi))))
-    plot(allx, rep(NA, length(allx)), ylim = lim_of(ally, g$ylim), xlim = if (is.null(g$xlim)) range(allx) else num(g$xlim),
+    plot(allx, rep(NA, length(allx)), ylim = lim_of(ally, if (is.null(g$vlim)) g$ylim else g$vlim), xlim = if (is.null(g$xlim)) range(allx) else num(g$xlim),
          log = if (logy) "y" else "", axes = FALSE, xlab = xt, ylab = yt, type = "n")
     overlay(g); grid_lines()
     for (j in seq_along(left)) {
@@ -213,9 +225,11 @@ draw <- function(g, gi) {
     }
     bp <- barplot(if (kind %in% c("bar", "hbar")) m[1, ] else m, beside = kind == "gbar", horiz = horiz,
                   col = fills, border = NA,
-                  log = if (logy) (if (horiz) "x" else "y") else "", axes = FALSE, names.arg = rep("", ncol(m)),
+                  log = if (logy) (if (horiz) "x" else "y") else "", axes = FALSE,
+                  ylim = if (is.null(g$vlim) || horiz) NULL else num(g$vlim), xlim = if (is.null(g$vlim) || !horiz) NULL else num(g$vlim), names.arg = rep("", ncol(m)),
                   xlab = if (horiz) yt else xt, ylab = if (horiz) xt else yt)
     centres <- if (kind == "gbar") colMeans(bp) else bp
+    value_grid(if (horiz) 1 else 2)
     if (horiz) { cat_axis(2, centres, cats); value_axis(1, logy) } else { cat_axis(1, centres, cats); value_axis(if (st$side == "right") 4 else 2, logy) }
     if (st$overlay == "values") {
       # (each value printed on its bar or in its segment)
@@ -288,7 +302,8 @@ draw <- function(g, gi) {
   } else if (kind %in% c("box", "nbox")) {
     data <- lapply(g$series, function(s) num(s$samples))
     boxplot(data, notch = kind == "nbox", axes = FALSE, log = if (logy) "y" else "", xlab = xt, ylab = yt, names = rep("", length(data)),
-            ylim = if (is.null(g$ylim)) NULL else num(g$ylim), yaxs = if (is.null(g$ylim)) "r" else "i")
+            ylim = if (is.null(g$ylim)) (if (is.null(g$vlim)) NULL else num(g$vlim)) else num(g$ylim), yaxs = if (is.null(g$ylim)) "r" else "i")
+    value_grid()
     cat_axis(1, seq_along(cats), cats); value_axis(2, logy)
   } else if (kind %in% c("heat", "heatp")) {
     rows <- chr(g$rows)
@@ -304,7 +319,7 @@ draw <- function(g, gi) {
                                        col = ifelse(m[r, ] < 5, "white", "black"))
     }
     box()
-    if (st$overlay %in% c("title-in", "title-left", "title-above")) overlay(g)    # (the map's own title, before its key)
+    if (st$overlay %in% c("title-in", "title-left", "title-above", "title-same")) overlay(g)    # (the map's own title, before its key)
     op <- par(mar = c(mar[1], 0.2, mar[3], 2))
     image(1, seq(0, 10, length.out = 64), matrix(seq(0, 10, length.out = 64), nrow = 1), col = pal, axes = FALSE,
           xlab = "", ylab = "", useRaster = kind == "heatp")
@@ -313,12 +328,12 @@ draw <- function(g, gi) {
     return(invisible())
   } else if (kind == "arrow") {
     tl <- sapply(g$series, function(s) num(s$tail)); hd <- sapply(g$series, function(s) num(s$head)); n <- length(cats)
-    plot(NA, xlim = range(c(tl, hd)), ylim = c(0.5, n + 0.5), axes = FALSE, xlab = xt, ylab = yt, log = if (logy) "x" else "")
+    plot(NA, xlim = lim_of(c(tl, hd), g$vlim), ylim = c(0.5, n + 0.5), axes = FALSE, xlab = xt, ylab = yt, log = if (logy) "x" else "")
     arrows(tl, seq_len(n), hd, seq_len(n), length = 0.08, lwd = 1.5, col = col_of(1))
     cat_axis(2, seq_len(n), cats); value_axis(1, logy)
   } else if (kind == "dumbbell") {
     a <- num(g$series[[1]]$x); b <- num(g$series[[2]]$x); n <- length(cats)
-    plot(NA, xlim = range(c(a, b)), ylim = c(0.5, n + 0.5), axes = FALSE, xlab = xt, ylab = yt, log = if (logy) "x" else "")
+    plot(NA, xlim = lim_of(c(a, b), g$vlim), ylim = c(0.5, n + 0.5), axes = FALSE, xlab = xt, ylab = yt, log = if (logy) "x" else "")
     segments(a, seq_len(n), b, seq_len(n), col = "grey60", lwd = 1.5)
     points(a, seq_len(n), pch = pch, cex = cex_pt, col = col_of(1)); points(b, seq_len(n), pch = pch, cex = cex_pt, col = col_of(2))
     cat_axis(2, seq_len(n), cats); value_axis(1, logy)

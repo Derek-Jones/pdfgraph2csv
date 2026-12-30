@@ -1,73 +1,73 @@
 page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,37.99999997,gray,#888888
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,40.32999998,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,37.99999997,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,40.32999998,gray,#888888
 1,1,errorbar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,39.165000014344,black,#000000
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,57.99999996,mediumseagreen,#44b36d
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,62.32999998,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,57.99999996,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,62.32999998,mediumseagreen,#44b36d
 1,1,errorbar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,60.165000006632,black,#000000
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,68.99999996,royalblue,#1976d2
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,68.33,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,68.99999996,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,68.33,royalblue,#1976d2
 1,1,errorbar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,68.664999976886,black,#000000
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,65.66999998,darkslateblue,#0d47a1
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,67.32999995,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,65.66999998,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,67.32999995,darkslateblue,#0d47a1
 1,1,errorbar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for GPT-4.1,66.500000007712,black,#000000
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,46.32999998,gray,#888888
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,44.66999999,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,46.32999998,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,44.66999999,gray,#888888
 1,1,errorbar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,45.5,black,#000000
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,48.32999998,mediumseagreen,#44b36d
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,51.32999998,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,48.32999998,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,51.32999998,mediumseagreen,#44b36d
 1,1,errorbar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,49.829999997961,black,#000000
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,51.66999999,royalblue,#1976d2
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,54.33000001,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,51.66999999,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,54.33000001,royalblue,#1976d2
 1,1,errorbar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,53,black,#000000
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,56.67000002,darkslateblue,#0d47a1
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,52.66999999,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,56.67000002,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,52.66999999,darkslateblue,#0d47a1
 1,1,errorbar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for GPT-4.1 Mi,54.670000002039,black,#000000
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,78.56999999,gray,#888888
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,81.19000001,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,78.56999999,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,81.19000001,gray,#888888
 1,1,errorbar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,79.879999974942,black,#000000
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,83.37,mediumseagreen,#44b36d
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,88.06000001,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,83.37,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,88.06000001,mediumseagreen,#44b36d
 1,1,errorbar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,85.714999979641,black,#000000
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,94.46999997,royalblue,#1976d2
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,96.29999999,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,94.46999997,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,96.29999999,royalblue,#1976d2
 1,1,errorbar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,95.384999983542,black,#000000
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,96.46000001,darkslateblue,#0d47a1
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,97.59999998,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,96.46000001,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,97.59999998,darkslateblue,#0d47a1
 1,1,errorbar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for GPT-4.1 Mini,97.029999991153,black,#000000
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,42.32999999,gray,#888888
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,46.32999997,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,42.32999999,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,46.32999997,gray,#888888
 1,1,errorbar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,44.32999998,black,#000000
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,55.32999998,mediumseagreen,#44b36d
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,57.66999999,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,55.32999998,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,57.66999999,mediumseagreen,#44b36d
 1,1,errorbar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,56.49999998,black,#000000
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,62.33000002,royalblue,#1976d2
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,60.00000001,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,62.33000002,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,60.00000001,royalblue,#1976d2
 1,1,errorbar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,61.16500001,black,#000000
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,64.33000004,darkslateblue,#0d47a1
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,62.00000003,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,64.33000004,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,62.00000003,darkslateblue,#0d47a1
 1,1,errorbar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HotpotQA for Qwen3,63.16500004,black,#000000
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,35.33000002,gray,#888888
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,35.00000001,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,35.33000002,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,35.00000001,gray,#888888
 1,1,errorbar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,35.1649999933,black,#000000
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,47.33,mediumseagreen,#44b36d
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,44.99999999,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,47.33,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,44.99999999,mediumseagreen,#44b36d
 1,1,errorbar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,46.1649999946,black,#000000
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,52.33000001,royalblue,#1976d2
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,53.00000002,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,52.33000001,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,53.00000002,royalblue,#1976d2
 1,1,errorbar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,52.6649999933,black,#000000
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,51.66999999,darkslateblue,#0d47a1
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,52.33000001,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,51.66999999,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,52.33000001,darkslateblue,#0d47a1
 1,1,errorbar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on HoVer for Qwen3 8,52.0000000243,black,#000000
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,80.81999998,gray,#888888
-1,1,bar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,80.28,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,80.81999998,gray,#888888
+1,1,bar,Baseline,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,80.28,gray,#888888
 1,1,errorbar,,0,Baseline,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,80.54999998966,black,#000000
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,81.54999998,mediumseagreen,#44b36d
-1,1,bar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,83.95000002,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,81.54999998,mediumseagreen,#44b36d
+1,1,bar,MIPROv2,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,83.95000002,mediumseagreen,#44b36d
 1,1,errorbar,,0,MIPROv2,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,82.749999998816,black,#000000
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,91.85000002,royalblue,#1976d2
-1,1,bar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,90.39000002,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,91.85000002,royalblue,#1976d2
+1,1,bar,GEPA,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,90.39000002,royalblue,#1976d2
 1,1,errorbar,,0,GEPA,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,91.119999996969,black,#000000
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,86.26000001,darkslateblue,#0d47a1
-1,1,bar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,87.98000001,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,86.26000001,darkslateblue,#0d47a1
+1,1,bar,GEPA+Merge,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,87.98000001,darkslateblue,#0d47a1
 1,1,errorbar,,0,GEPA+Merge,Generalization Gap (Testset vs. Best Validation Score) on PUPA for Qwen3 8B,87.119999990654,black,#000000

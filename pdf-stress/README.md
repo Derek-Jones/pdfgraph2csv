@@ -68,6 +68,8 @@ pdf-stress/sync.py`; an option is defined once, in `src/stress.py`'s
                                (a file, one a line, or names with commas), for --budget minutes
                                (default 60): see match_rules.sh
       --max-cases N            the first N cases only
+      --max-changed N          settings off their defaults in a random or pairwise case, at most
+                               (default 6; 0: any number, as before 2026-12-28)
       --max-memory MB          address-space limit of pdfgraph2csv (default 2000)
       --model-every N          read one case in N again with pdfgraph2csv's own checks of its
                                records on (default 20; 0: none)
@@ -93,6 +95,7 @@ pdf-stress/sync.py`; an option is defined once, in `src/stress.py`'s
       --resume                 skip cases whose result is already in OUT
       --routes LIST            routes or tool families to use (default: every route found);
                                the ROUTE arguments add to it
+      --scenarios NAMES        of the corpus set, the scenarios whose names begin so (scenarios.py)
       --seed N                 generator seed (default 1)
       --selftest               check the comparer with faults injected (no plotting tools)
       --set LIST               corpus,pairwise,random,ordinary,smoke,onefactor,all (default
@@ -121,6 +124,8 @@ available; 4 pdfgraph2csv not found or not runnable.
 These options widen the selection, in rough order of effect:
 
 * `--set all` (or `--set corpus,pairwise,random`): adds random cases on top of the two fixed sets.
+* `--max-changed N`: how many settings a random or pairwise case may have off their defaults (default 6). In seed 24, cases with 4 to 6 changes failed 2 % of the time and cases with 13 or more 77 %: drawings nobody publishes. Capped at 6, the pairwise set needs about twice as many cases for the same pairs. `--max-changed 0` lifts the cap.
+* `--scenarios NAMES`: of the corpus set, only the scenarios whose names begin so (`--scenarios page-,symlog`).
 * `--n N`: how many random cases (default 500). Try 2,000 or more for a long run, and raise `--budget` to suit.
 * `--seed N`: each seed gives different random cases, different tie-breaks in the pairwise array, and different data and post-processor choices. Seeds 1, 2 and 3 each found different failures, so a new seed (4, 5, …) on every run is the cheapest way to see new cases.
 * `--routes LIST` / ROUTE arguments: the default already uses every route whose tools are installed. Installing more tools on Mint widens it most. The 2026-12-15 routes need asymptote, plotutils, grace, python3-pyx, texlive-pstricks, veusz, grap and groff, pygal, svglite, tikzDevice and lattice; the handoff has the full list. `--list routes` shows which routes this machine has.
@@ -170,6 +175,7 @@ its output needs the rule: only then can it be a test of it.
 | `src/generate.py` | the case sets: corpus, pairwise (a greedy covering array), random, smoke, onefactor (each setting's values alone on a few routes) |
 | `src/cases.py` | one case from its factors: the data drawn and the truth in pdfgraph2csv's output terms (section 6) |
 | `src/post.py` | SVG and PostScript conversion, outlined text, text without ToUnicode, the LaTeX page context, rotation and scale, the post-processors |
+| `src/lattice_rules.py` | which panels are one graph: the user's rules, as `../README.md` has them, each with a drawing `--selftest` tries |
 | `src/compare.py` | the comparison (section 7): graphs and rows matched, tolerances, difference classes, legend keys, known limits |
 | `src/outputs.py` | the other outputs (section 7.6): CSV files, meta file, graph numbering |
 | `src/invariance.py` | the checks that need no truth (section 7.7): a case read again after the post-processors and with `-j 1` and `-j 2`, the readings compared |
@@ -180,6 +186,7 @@ its output needs the rule: only then can it be a test of it.
 | `src/rule_drawings.py`, `src/rule_hints.py` | the drawings made for single rules; the settings likely to match a rule |
 | `src/recompare.py` | `--recompare`: the comparison run again on the readings a bundle or OUT holds |
 | `src/report.py` | results.tsv, coverage.tsv, findings.jsonl (signatures by cause), route outliers, report.txt, report.json, the bundle (section 9) |
+| `src/measure.py` | runs pdfgraph2csv and writes down the most memory it held (its JSON says so too, but there is none for a page with no graph) |
 | `src/render_*.py`, `src/render_*.R` | one renderer per tool family (`render_tools.py`: the tools given a small source file of their own - Asymptote, plotutils, Grace, PyX, PSTricks, Veusz, grap, pygal) |
 
 ## Routes
@@ -333,11 +340,8 @@ any dvips route.
 * Lattices (2026-12-16): the factor `scales` (family pn: `free`, `fixed`)
   draws a case's panels on scales of their own or on shared ones
   (ggplot2's facet_wrap scales, matplotlib's sharex and sharey).  The
-  truth says whether the panels should be one graph - shared scales and
-  something naming them apart, as pdfgraph2csv's lattice step judges:
-  ggplot2's strips (free scales still share a category axis of one set of
-  names: a row its y, a column its x), or matplotlib's and seaborn's panels
-  of one category axis on fixed scales with panels side by side, numbered -
+  truth says whether the panels should be one graph, by the user's rules
+  (`src/lattice_rules.py`; "neither" where they do not say),
   and the comparer reports `LATTICE_APART` (expected one
   graph, read as several) and `LATTICE_JOINED` (expected apart, read as
   one).  A lattice read as one graph is taken once, though its JSON holds
@@ -390,8 +394,7 @@ any dvips route.
   their defaults each): steps about the same as one at a time (failures
   hang on 3 to 5 settings), 40% less drawing time, smaller minimal cases.
 * The ordinary set (2026-12-26): every setting at its default but one to
-  three, the ones the corpus PDFs change most often drawn most often; the
-  random set changes about 17 at once.  First run (seed 41, 119 cases,
+  three, the ones the corpus PDFs change most often drawn most often.  First run (seed 41, 119 cases,
   four routes): 113 passed; its failures and wrong descriptions gave three
   rules (stress-classic-facets, stress-right-axis-open-box and
   stress-title-over-y-axis in tests/cases.txt).
@@ -400,5 +403,27 @@ any dvips route.
   over 10 s and 5 s more for each thousand marks is a warning (`SLOW`);
   `--export-case ID` writes a kept case's PDF, CSV, meta file and its
   lines for tests/cases.txt to OUT/export.
+* Added 2026-12-28, from seed 24:
+  - report.txt starts with the failures by number of settings changed, the
+    fewest first, and lists the signatures by their simplest case;
+    results.tsv has the number as `changed`.
+  - `MEMORY_HIGH`, a warning as `SLOW` is: over 250 MB and 50 MB more for
+    each thousand marks.  (The figures of earlier bundles are wrong: they
+    were the peak of the program that had started pdfgraph2csv.)
+  - Pages with no graph (kinds `pflow`, `pclip`, `pscan`, `pfont`, route
+    `page/pdf`): a flow chart, clip art cut into slices, a scanned table,
+    text in a font that names 65,536 codes.  Right is "No vector graphics
+    found"; `SLOW` and `MEMORY_HIGH` are errors there.
+  - The lattice rules are in one module (`src/lattice_rules.py`).
+    `--recompare` judges stored cases by the rules as they are now.
+  - `STALE_READING`: `--recompare` finds a post-processed copy read
+    otherwise than the case, but by another version of pdfgraph2csv.  It
+    is no failure; read the copy again.  Each stored reading names the
+    version that made it (`extractor.made_from`).
+  - New settings: `scale=symlog` (from 0 up), `ticks=two-labels` (a log axis
+    with two labels and bare minor ticks), `overlay=title-same` (one title
+    on every panel), `habit=split-words`; and scenarios for these, a single
+    category on grid lines alone, slanted dates under two y scales, one note
+    in every plot, and titles between the rows of a grid.
 * ruff runs with the repository's settings except UP031: the embedded
   programs keep pdf-habits.sh's %-formatting (pdf-stress/ruff.toml).

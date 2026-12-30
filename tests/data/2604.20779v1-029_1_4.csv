@@ -1,16 +1,16 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,4,box-min,,0,Human-only,0.00877250525,mediumseagreen,#55a868
-1,4,box-q1,,0,Human-only,1.67867099124,mediumseagreen,#55a868
-1,4,box-median,,0,Human-only,7.01294811474,mediumseagreen,#55a868
-1,4,box-q3,,0,Human-only,35.1350356702,mediumseagreen,#55a868
-1,4,box-max,,0,Human-only,77.23958349768,mediumseagreen,#55a868
-1,4,box-min,,0,Collaborative,0.00222629817,steelblue,#4c72b0
-1,4,box-q1,,0,Collaborative,1.09481176978,steelblue,#4c72b0
-1,4,box-median,,0,Collaborative,4.25119445228,steelblue,#4c72b0
-1,4,box-q3,,0,Collaborative,15.84748142746,steelblue,#4c72b0
-1,4,box-max,,0,Collaborative,37.66207805347,steelblue,#4c72b0
-1,4,box-min,,0,Vibe coding,0.0184037318,indianred,#c44e52
-1,4,box-q1,,0,Vibe coding,2.97893506605,indianred,#c44e52
-1,4,box-median,,0,Vibe coding,10.92747414934,indianred,#c44e52
-1,4,box-q3,,0,Vibe coding,36.44174015479,indianred,#c44e52
-1,4,box-max,,0,Vibe coding,86.32561385762,indianred,#c44e52
+1,4,box-min,Human-only,0,Human-only,0.008772505246,mediumseagreen,#55a868
+1,4,box-q1,Human-only,0,Human-only,1.678670991243,mediumseagreen,#55a868
+1,4,box-median,Human-only,0,Human-only,7.012948114737,mediumseagreen,#55a868
+1,4,box-q3,Human-only,0,Human-only,35.135035670198,mediumseagreen,#55a868
+1,4,box-max,Human-only,0,Human-only,77.239583497685,mediumseagreen,#55a868
+1,4,box-min,Collaborative,0,Collaborative,0.002226298169,steelblue,#4c72b0
+1,4,box-q1,Collaborative,0,Collaborative,1.094811769785,steelblue,#4c72b0
+1,4,box-median,Collaborative,0,Collaborative,4.251194452278,steelblue,#4c72b0
+1,4,box-q3,Collaborative,0,Collaborative,15.847481427461,steelblue,#4c72b0
+1,4,box-max,Collaborative,0,Collaborative,37.662078053469,steelblue,#4c72b0
+1,4,box-min,Vibe coding,0,Vibe coding,0.018403731796,indianred,#c44e52
+1,4,box-q1,Vibe coding,0,Vibe coding,2.978935066045,indianred,#c44e52
+1,4,box-median,Vibe coding,0,Vibe coding,10.927474149342,indianred,#c44e52
+1,4,box-q3,Vibe coding,0,Vibe coding,36.44174015479,indianred,#c44e52
+1,4,box-max,Vibe coding,0,Vibe coding,86.325613857619,indianred,#c44e52

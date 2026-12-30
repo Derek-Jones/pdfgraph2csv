@@ -1210,7 +1210,35 @@ ticks as rows of whole numbers are.
   numbers make no scale of their own (stress-minor-row).
 * Names that are dates each, three or more on one scale, are a date axis
   (`tick_names.names_scale`, stress-twin-dates).
-* Runs of 15 single grey dots or more are dotted grid lines
-  (`dotted_rules.dotted_rules`, stress-dot-grid).
+* Runs of 15 single grey dots or more, upright squares, are dotted grid
+  lines where three or more, alike, run between the same ends
+  (`dotted_rules.dotted_rules`, stress-dot-grid). A lone row of them may be
+  a series of points and is read as one (dot-row-squares), and triangles
+  and diamonds are always points (dot-row-triangles).
 * A symlog scale labelled 0, a decade and the next one may lie on either side
   of 0 (`funcscales._symlog_few`, mpl-symlog-one-side).
+* Categories whose names were left out for want of room (`axes.unnamed`,
+  after the checks): three names or more on two places in five or more of an
+  even row of ticks, or midway between ticks that part the categories (one at
+  both ends of the line); the others are numbered by their place, "#2" - or
+  named as in another axis of the page with the same names (stress-gg-heat-name-
+  of-sibling). Slanted names are matched by their middles or ends, as far off
+  their places each (stress-lo-every-other-name). Not where only a place at an
+  end has none (EarlyComputerIndustry-067), nor both ends (boxer-15).
+* Names between two panels without tick marks are of the panel over them, or
+  right of them, where its side is at under half the distance (`labelled.
+  _rival_line`, stress-gg-facets-no-ticks). The numbers of a scale found on
+  another line name nothing (`_names_of_scale`, stress-pgf-slanted-bin-numbers).
+* A scale of numbers without tick marks stands on the feet of the bars where
+  one of its numbers is beside them: with no axis at all (`bare_bars`), or
+  once the bars are known (`producers.tick_figures.feet_shift`, three bars or more, the
+  number within 0.3 of its size). Numbers under the sides of touching bins,
+  none at a middle, are a scale (`bare_bars._edge_numbers`, stress-baser-bins-bare).
+
+**ggplot2's pseudo-log scale** (`funcscales._pseudo_log`,
+Maj-Petr_PhD-154): labels 0 and four decades or more that fit asinh(v / 2)
+within 0.0001 of the range, five times nearer than a log scale with its 1
+called 0.  10 stands 1.0043 decades over the 0.
+
+**Millions** (`normalise.milli`): "1m" in a column with two labels in
+thousands ("10k", "100k") or more, all below it, is 1,000,000.

@@ -343,18 +343,19 @@ _DOT_BAR_FOOT_PT = 0.1   # standing on the line of 0 within 0.1 pt (0.0)
 
 
 def _bars_under_dots(g: GraphOut, marks: list[Symbol], paths: list[Path]) -> list[Symbol]:
-    """The bars of a plot where each has a round marker of its own in front
-    of it, on its middle line: filled rectangles of one width on the line
-    of value 0, as many as the dots in the plot, bars of no height among
-    them (green-fuzzing-011: a grid of 7 by 8 plots, the time saved as
-    bars, the bugs missed as dots).  Empty when a dot has none, or a bar
-    no dot."""
+    """The bars of a plot where each has a round marker or more in front of
+    it, on its middle line: filled rectangles of one width on the line of
+    value 0, bars of no height among them (green-fuzzing-011: a grid of 7
+    by 8 plots, the time saved as bars, the bugs missed as dots;
+    Derex_etal_NatHumBeh_2019-004: each score's count as dots of its size
+    up the bar of their mean).  Empty when a dot has none, or a bar no
+    dot."""
     m = g["y"]["map"]
     if m["kind"] != "linear" or not m["a"]:
         return []
     zero = -m["b"] / m["a"]
     x0, y0, x1, y1 = g["rect"]
-    dots = sorted((s for s in marks if s.shape == "circle" and x0 <= s.cx <= x1 and y0 <= s.cy <= y1), key=lambda s: s.cx)
+    dots = sorted((s for s in marks if s.shape == "circle" and x0 <= s.cx <= x1 and y0 <= s.cy <= y1), key=lambda s: s.size)
     if len(dots) < _DOT_BARS_MIN:
         return []
     under: list[tuple[Box, Path]] = []
@@ -363,14 +364,23 @@ def _bars_under_dots(g: GraphOut, marks: list[Symbol], paths: list[Path]) -> lis
             continue
         b = path_bbox(p)
         if min(abs(b[1] - zero), abs(b[3] - zero)) <= _DOT_BAR_FOOT_PT and x0 <= (b[0] + b[2]) / 2 <= x1 and \
-                dots[0].size < b[2] - b[0] < (x1 - x0) / 2 and len(p.subpaths[0].segs) <= _RECT_SEGS:
+                dots[-1].size < b[2] - b[0] < (x1 - x0) / 2 and len(p.subpaths[0].segs) <= _RECT_SEGS:
             under.append((b, p))
-    if len(under) != len(dots):
+    if len(under) < _DOT_BARS_MIN:
         return []
     under.sort(key=lambda e: e[0][0] + e[0][2])
     wide = under[0][0][2] - under[0][0][0]
-    if any(abs(b[2] - b[0] - wide) > _DOT_BAR_SAME * wide or abs((b[0] + b[2]) / 2 - d.cx) > _DOT_MIDDLE_FRAC * wide
-           for (b, _p), d in zip(under, dots)):
+    middles = [(b[0] + b[2]) / 2 for b, _p in under]
+    owners = [[i for i, x in enumerate(middles) if abs(x - d.cx) <= _DOT_MIDDLE_FRAC * wide] for d in dots]
+    if any(abs(b[2] - b[0] - wide) > _DOT_BAR_SAME * wide for b, _p in under) or not all(owners) or \
+            len({i for own in owners for i in own}) != len(under):
+        return []
+    # (not the boxes of a box plot, a median line across each: J3-009)
+    def median_of(b: Box) -> bool:
+        return any(q[3] - q[1] <= _DOT_BAR_FOOT_PT and b[1] - _DOT_BAR_FOOT_PT <= q[1] <= b[3] and abs(q[0] - b[0]) <= _DOT_BAR_SAME * wide and
+                   abs(q[2] - b[2]) <= _DOT_BAR_SAME * wide for q in levels)
+    levels = [path_bbox(p) for p in paths if p.stroke and not p.fill]
+    if any(median_of(b) for b, _p in under):
         return []
     return [Bar(shape="bar", cx=(b[0] + b[2]) / 2, cy=b[3] if abs(b[1] - zero) <= abs(b[3] - zero) else b[1], size=b[2] - b[0],
                 filled=True, rgb=p.fill_rgb, idx=p.idx, base=zero) for b, p in under]

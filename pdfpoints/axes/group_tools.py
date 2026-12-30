@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 TICK_SAME_PT = 0.05         # ticks this close (pt) are one tick (filled and outlined)
 RUN_MIN_TICKS = 3    # an even run has 3 ticks or more
 _INTERIOR_MIN_PT = 5  # a line runs into the plot by more than 5 pt
+_END_TICK_FRAC = 0.05   # and by more than the axis's own ticks, where these are under 5% of its length (pdf-stress seed 25, 9603f87615dd, a page at twice its size: ticks of 8.5 pt at both ends, 712 pt apart)
 
 
 def interior_side(a: Axis, perp_lines: list[Line]) -> Side:
@@ -51,13 +52,14 @@ def interior_side(a: Axis, perp_lines: list[Line]) -> Side:
     if not a["has_line"]:
         return 0
     side = 0
+    least = max(_INTERIOR_MIN_PT, a["tick_len"] + TICK_SAME_PT) if a["tick_len"] < _END_TICK_FRAC * (a["hi"] - a["lo"]) else _INTERIOR_MIN_PT
     for end in (a["lo"], a["hi"]):
         for lo, hi, pos in perp_lines:
             if abs(pos - end) > 1.0:
                 continue
-            if abs(lo - a["pos"]) < 1.0 and hi - a["pos"] > _INTERIOR_MIN_PT:
+            if abs(lo - a["pos"]) < 1.0 and hi - a["pos"] > least:
                 side += 1
-            elif abs(hi - a["pos"]) < 1.0 and a["pos"] - lo > _INTERIOR_MIN_PT:
+            elif abs(hi - a["pos"]) < 1.0 and a["pos"] - lo > least:
                 side -= 1
     return 1 if side > 0 else -1 if side < 0 else 0
 
@@ -335,7 +337,7 @@ def on_bars(items: Sequence[Label], *, page: Page) -> bool:
     above the top and not below it?  Values printed over bars (a heat
     map's numbers lie inside their tiles)."""
     rects = parts_of(page).rects
-    tops = page.index.get("filled tops", rects, lambda: SortedIndex([r["box"] for r in rects if r["filled"]], key=lambda b: b[3]))
+    tops = page.index.get("filled tops", rects, lambda: SortedIndex([r.box for r in rects if r.filled], key=lambda b: b[3]))
     for tx in items:
         cx, foot, size = tx.center[0], tx.bbox[1], tx.size
         if not any(b[0] <= cx <= b[2] for b in tops.between(foot - _ON_BAR_EMS * size, foot)):
@@ -353,7 +355,7 @@ def at_bar_ends(items: Sequence[Label], *, page: Page) -> bool:
     ends of lying bars (3650212.3652114-012: 99.4, 99.1, 100.0 read as the
     labels of the grid lines the bars stand on)?"""
     rects = parts_of(page).rects
-    ends = page.index.get("filled right ends", rects, lambda: SortedIndex([r["box"] for r in rects if r["filled"]], key=lambda b: b[2]))
+    ends = page.index.get("filled right ends", rects, lambda: SortedIndex([r.box for r in rects if r.filled], key=lambda b: b[2]))
     gaps: list[float] = []
     for tx in items:
         x0, cy, size = tx.bbox[0], tx.center[1], tx.size

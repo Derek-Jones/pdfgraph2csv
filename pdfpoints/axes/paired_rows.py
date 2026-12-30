@@ -47,12 +47,12 @@ def detect_paired_row_axes(s: AxisSearch) -> None:
     taken = labels_in_use(s.axes)
     words = [t for t in page.text_facts.nominal_texts if not t.rotated and id(t) not in taken and re.search(r"[A-Za-z]", t.text)]
     for a in bare:
-        feet = [r for r in rects if abs(r["box"][0] - a["lo"]) <= _FOOT_PT and r["box"][1] >= a["pos"] - _FOOT_PT]
+        feet = [r for r in rects if abs(r.box[0] - a["lo"]) <= _FOOT_PT and r.box[1] >= a["pos"] - _FOOT_PT]
         if len(feet) < _ROWS_MIN:
             continue
-        th = median(r["h"] for r in feet)
+        th = median(r.h for r in feet)
         rows: list[float] = []
-        for y in sorted(r["cy"] for r in feet if abs(r["h"] - th) <= _THICK_FRAC * th):
+        for y in sorted(r.cy for r in feet if abs(r.h - th) <= _THICK_FRAC * th):
             if not rows or y - rows[-1] > th / 2:
                 rows.append(y)
         named = _named_rows(rows, a["lo"], words)

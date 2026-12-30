@@ -118,9 +118,5 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,filled-triangle,46-inch,0,2010.000602,8.66754e+02,white,#ffffff
 1,2,filled-circle,26-inch,0,2010.232612,6.93727e+02,black,#000000
 1,2,filled-circle,32-inch,0,2010.232612,6.41728e+02,white,#ffffff
-1,2,filled-circle,26-inch,1,2010.232612,7.19829e+03,black,#000000
-1,2,filled-circle,32-inch,1,2010.232612,6.20416e+03,white,#ffffff
 1,2,filled-triangle,42-inch,0,2010.248664,6.22783e+02,black,#000000
-1,2,filled-triangle,42-inch,1,2010.248664,5.18575e+03,black,#000000
 1,2,filled-triangle,46-inch,0,2010.249951,7.78564e+02,white,#ffffff
-1,2,filled-triangle,46-inch,1,2010.249951,4.19951e+03,white,#ffffff

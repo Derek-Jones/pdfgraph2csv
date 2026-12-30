@@ -195,6 +195,26 @@ SCENARIOS: list[tuple[str, str, str]] = [
     ("bars-with-zeros", "3650212.3652114-012", "kind=bar;values=zeros"),
     ("bars-hatched", "Teaching-disciplined-softdev-012", "kind=gbar;series=2;hatch=hatched;legend=in-tr"),
     ("errbars-five-series", "stress-base-r-five-series-errbars", "kind=eb;series=5;legend=in-tr"),
+    # ---- seed 24's findings, and the pages of 28 December 2026 with no graph
+    ("symlog-one-sided", "mpl-symlog-one-side", "kind=sc;scale=symlog;n=25"),
+    ("symlog-one-sided-bars", "mpl-symlog-one-side", "kind=bar;scale=symlog"),
+    ("one-category-grid-only", "stress-seaborn-boxen-one-slanted", "kind=box;n=1;axline=gridonly;ticks=none;grid=major"),
+    ("one-category-grid-only-bar", "stress-seaborn-boxen-one-slanted", "kind=bar;n=1;axline=gridonly;ticks=none;grid=major"),
+    ("log-two-labels", "stress-two-label-log", "kind=sc;scale=log;ticks=two-labels"),
+    ("log-two-labels-bars", "stress-two-label-log", "kind=bar;scale=log;ticks=two-labels"),
+    ("dates-slanted-twin", "stress-twin-dates", "kind=ln;series=2;scale=date;side=twin;angle=45;legend=in-tr"),
+    ("names-word-by-word", "stress-word-by-word-name", "kind=hbar;names=long;habit=split-words"),
+    ("names-word-by-word-lines", "stress-word-by-word-name", "kind=box;names=multi;habit=split-words"),
+    ("grid-one-title-on-all", "stress-top-axis-titles", "kind=sc;layout=grid3x3;scales=fixed;overlay=title-same"),
+    ("grid-one-title-on-all-free", "stress-top-axis-titles", "kind=ln;layout=grid2x2;overlay=title-same"),
+    ("grid-one-note-each", "stress-one-note-each", "kind=sc;layout=grid3x3;scales=fixed;overlay=annot"),
+    ("grid-titles-between-rows", "stress-titles-between-rows", "kind=sc;layout=grid3x3;scales=fixed;overlay=title-above"),
+    ("grid-titles-between-rows-left", "stress-titles-between-rows", "kind=lm;layout=grid2x2;scales=fixed;overlay=title-left"),
+    ("page-flow-chart", "fmcad-2016-proceedings-023", "kind=pflow;n=25"),
+    ("page-clip-art", "", "kind=pclip;n=200"),
+    ("page-clip-art-large", "", "kind=pclip;n=5000"),
+    ("page-scanned-table", "WorkFragDev-015", "kind=pscan;n=25"),
+    ("page-font-of-65536", "", "kind=pfont;n=25"),
 ]
 
 

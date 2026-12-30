@@ -51,7 +51,9 @@ from .bar_rules import (
     flat_bars,
     floating_numbered,
     is_tick,
+    least_step,
     lone_wide_bar,
+    numbered_places,
     one_of_thin,
     rect_grid,
     thin_bars,
@@ -104,6 +106,8 @@ _FLAT_BARS_PT = 1.0   # bars all within 1 pt of the baseline are a line on it
 _FLAT_LINE_MIN = 5    # on a category axis five of them or more (ssrn-305481-031: 21; s10664-023-10339-2-027: two bars of tiny values)
 _WIDE_MAX_FRAC = 0.9    # a wide bar is under 90% of the plot wide
 _HBINS_MIN = 3      # horizontal bins: three bars or more
+_LOG_BINS_MIN = 5         # bins from the line of 1, side by side, along an axis of numbers: five or more (Maj-Petr_PhD-084: 10)
+_CLEAR_ALPHA = 0.95       # see-through: painted at an opacity under 0.95 (Maj-Petr_PhD-154: 0.5)
 _CORNER_PT = 0.5          # an axis line over 0.5 pt inside the plot box (Energy-Efficient_GPU_AllocFreqMan-008: 1.9)
 
 
@@ -309,6 +313,7 @@ class _BarSearch:
         self.on_axis = False                    # what stands on the foot is a line along it, or ticks
         self.seen: set[tuple[float, float, float]] = set()
         self.at_place: dict[int, list[Bar]] = {}    # the bars by their middle, for those painted over one another
+        self._clear: dict[int, Path] | None = None    # the see-through fills (made when first asked for)
 
     def _lines(self) -> None:
         """Where the axis lines are, inside the plot box: axis lines and
@@ -620,10 +625,11 @@ class _BarSearch:
             return
         end, foot = stand
         key = (round(r.x0, 2), round(r.x1, 2), round(end, 2))
-        if key in self.seen:
+        beside = key in self.seen and self._seen_through(p, key)
+        if key in self.seen and not beside:
             self._repaint(r, key)
             return
-        if self._drawn(r, end, foot):
+        if not beside and self._drawn(r, end, foot):
             return
         self.seen.add(key)
         bar: Bar = Bar(shape="bar", cx=(r.x0 + r.x1) / 2, cy=end, size=bw,
@@ -644,6 +650,16 @@ class _BarSearch:
         some farther)."""
         for k in range(round(x - reach), round(x + reach) + 1):
             yield from self.at_place.get(k, ())
+
+    def _seen_through(self, p: Path, key: tuple[float, float, float]) -> bool:
+        """Is a filled bar on just the place of another a second series: both
+        see-through, their colours not the same (the user's
+        Maj-Petr_PhD-154: three histograms at half opacity, two of them 5
+        high in the first bin)?"""
+        clear = {q.idx: q for q in self.paths if q.fill and q.style is not None and q.style.alpha < _CLEAR_ALPHA} if self._clear is None else self._clear
+        self._clear = clear
+        there = [b for b in self._near((key[0] + key[1]) / 2, 1.0) if (round(b.cx - b.size / 2, 2), round(b.cx + b.size / 2, 2), round(b.cy, 2)) == key]
+        return p.idx in clear and bool(there) and all(b.idx in clear and b.rgb != p.fill_rgb for b in there)
 
     def _repaint(self, r: _Rect, key: tuple[float, float, float]) -> None:
         """The fill and outline of one bar; or a bar painted over by one of
@@ -698,8 +714,9 @@ class _BarSearch:
         if self.on_axis:
             return []
         bars = self._no_rules(self.bars)
-        if cs or "bar_feet" in (graph["x"].get("made_by") or ""):
-            zero_bars(bars, self.paths, self.bases, self.tol, cs, self.step)
+        numbered = [] if cs else numbered_places(bars, graph["x"])
+        if cs or numbered or "bar_feet" in (graph["x"].get("made_by") or ""):
+            zero_bars(bars, self.paths, self.bases, self.tol, cs or numbered, self.step if cs else least_step(numbered))
             if bars:
                 bars = bars + [Bar(shape="bar", cx=c, cy=self.y0, size=bars[0].size, filled=True, rgb=rgb, idx=bars[0].idx,
                                    base=self.y0) for c, rgb in graph["x"].get("zero_bars") or ()]
@@ -716,9 +733,12 @@ class _BarSearch:
             # the plot's foot, each with its segment on top: four "bars")
             if not steps and len({round(b.cx, 1) for b in bars}) < BARS_MIN:
                 bars = with_floating_columns(bars, loose, cs, self.step, self.f.rect, self.tol) or bars
-        if not bars and cs and not self.log_origin and graph["y"]["map"]["kind"] == "log":
-            # (none on the plot's foot: bars of categories from the line of 1)
+        if not bars and not self.log_origin and graph["y"]["map"]["kind"] == "log":
+            # (none on the plot's foot: bars of categories from the line of 1,
+            # or a histogram's)
             bars = _BarSearch(graph, self.paths, log_origin=True).standing_bars()
+            if not cs and sum(1 for a, b in zip(bars, bars[1:]) if abs(b.cx - a.cx - (a.size + b.size) / 2) <= LAYER_PT) < _LOG_BINS_MIN:
+                bars = []
         if not bars and loose and cs:
             bars = floating_columns(loose, cs, self.step, self.f.rect, self.tol)
         return bars

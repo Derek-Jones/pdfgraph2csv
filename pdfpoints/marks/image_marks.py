@@ -27,8 +27,10 @@ from pdfminer.pdftypes import resolve1
 
 from ..geometry import exact_sum, vertices
 from ..model import RGB, ImageMark, MarkerShape, Path, Symbol
-from ..read.images import read_image
+from ..read.images import colour_strip, read_image
 
+_FLAT_COLOURS = 4      # a ramp has more colours than 4 (2609.37725v1-026: 8)
+_RAMP_ASPECT = 3       # and is 3 times as long as wide or more (41 x 8 pixels)
 _MARK_MIN_PX = 3       # an image marker is 3 pixels or more each way
 _MARK_ASPECT_LO = 0.6  # and 0.6 to 1.6 times as wide as tall
 _MARK_ASPECT_HI = 1.6  # (the widest)
@@ -131,6 +133,8 @@ def image_symbols(marks: list[ImageMark], paths: list[Path]) -> list[Symbol]:
         w, h, rgb, alpha = img
         if max(alpha) < _OPAQUE:
             continue                        # a shadow or a glow
+        if len(set(rgb)) > _FLAT_COLOURS and max(w, h) > _RAMP_ASPECT * min(w, h) and colour_strip(img, m["ctm"]):
+            continue                        # (a ramp in a legend: 2609.37725v1-026's "earlier" to "later, assisted")
         a, b, c, d = m["ctm"][:4]
         shape: MarkerShape
         if abs(b) > 1e-6 or abs(c) > 1e-6 or a == 0 or d == 0:

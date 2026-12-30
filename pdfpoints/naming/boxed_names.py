@@ -19,7 +19,7 @@ def _named_boxes(texts: list[Text], rects: Sequence[RectPart], graphs: list[Grap
     colour, the text)."""
     out: dict[tuple[float, ...], tuple[Box, RGB, str]] = {}
     for r in rects:
-        b, fill = r["box"], r["fill"]
+        b, fill = r.box, r.fill
         if fill is None or any(encloses(g["rect"], b) for g in graphs):
             continue
         held = [t for t in texts if t.text.strip() and b[0] < mid_x(t.bbox) < b[2] and b[1] < mid_y(t.bbox) < b[3]]

@@ -1,2 +1,2 @@
 page 1 graph 1: corner_pairs; x: ticks, nominal, 7 labels; y: ticks, linear, 5 labels
-page 1 graph 1: row_scale_graphs; x: ticks, nominal, 7 labels; y: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: ticks, nominal, 7 labels; y: ticks, linear, 0 labels, shared

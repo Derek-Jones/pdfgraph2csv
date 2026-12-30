@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,8.5,"Various measurements of work performed implementing the same functionality, number of lines of Haskell and C implementing functionality, CFP (COSMIC function points; based on user manual) and length of formal specification. Data kindly provided by Staples.",R 3.6.3,R,372,0,2500,0,2500
+1,2,,8.6,"Effort, in hours (log scale), spent in various development phases of projects written in Ada (blue) and Fortran (red). Data from Waligora et al.",R 3.6.3,R,336,5,10,5,10
+1,3,,8.7,Performance of experts (e) and novices (n) in a test driven development experiment. Data from Muller et al.,R 3.6.3,R,338,e,n,0,350

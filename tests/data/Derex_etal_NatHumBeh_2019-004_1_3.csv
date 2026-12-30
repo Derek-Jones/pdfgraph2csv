@@ -1,0 +1,49 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,3,filled-circle,,0,No theory,0.00011407033,black,#000000
+1,3,filled-circle,,0,No theory,0.99997544289,black,#000000
+1,3,filled-circle,,0,No theory,2.00009930788,black,#000000
+1,3,filled-circle,,0,No theory,3.00006176094,black,#000000
+1,3,filled-circle,,0,No theory,4.00002478723,black,#000000
+1,3,filled-circle,,0,No theory,4.99996648987,black,#000000
+1,3,filled-circle,,0,No theory,3.327772e-05,black,#000000
+1,3,filled-circle,,0,No theory,0.99993504427,black,#000000
+1,3,filled-circle,,0,No theory,2.00009930808,black,#000000
+1,3,filled-circle,,0,No theory,2.99998096853,black,#000000
+1,3,filled-circle,,0,No theory,4.00002478723,black,#000000
+1,3,filled-circle,,0,No theory,4.99996649027,black,#000000
+1,3,bar,Centre of mass,0,No theory,2.17148665217,darkorange,#ff8c00
+1,3,bar,Inertia,0,No theory,2.38571130374,darkslategray,#4d4d4d
+1,3,filled-circle,,0,Inertia-related theory,0.99993504669,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,2.00009930646,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,3.00004156152,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,4.00002478723,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,4.99988569463,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,0.0001140679,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,0.9999552459,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,1.99993772023,black,#000000
+1,3,filled-circle,,0,Inertia-related theory,3.00004156152,black,#000000
+1,3,filled-square,Centre of mass,1,Inertia-related theory,-1.38430161183,darkorange,#ff8c00
+1,3,bar,Centre of mass,0,Inertia-related theory,1.60015434099,darkorange,#ff8c00
+1,3,bar,Inertia,0,Inertia-related theory,3.9998466987,darkslategray,#4d4d4d
+1,3,filled-circle,,0,Centre-of-mass-related theory,3.327267e-05,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,0.99993504669,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,2.00009930646,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,4.00014597605,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,0.00011407033,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,1.00007643472,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,1.99993772023,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,3.00004156152,black,#000000
+1,3,filled-circle,,0,Centre-of-mass-related theory,3.999943992,black,#000000
+1,3,filled-square,Inertia,1,Centre-of-mass-related theory,-1.38430161183,darkslategray,#4d4d4d
+1,3,bar,Centre of mass,0,Centre-of-mass-related theory,2.70585553535,darkorange,#ff8c00
+1,3,bar,Inertia,0,Centre-of-mass-related theory,1.35280524104,darkslategray,#4d4d4d
+1,3,filled-circle,,0,Full theory,0.00011407033,black,#000000
+1,3,filled-circle,,0,Full theory,2.00001851264,black,#000000
+1,3,filled-circle,,0,Full theory,3.9999439922,black,#000000
+1,3,filled-circle,,0,Full theory,4.99996649027,black,#000000
+1,3,filled-circle,,0,Full theory,1.00007643472,black,#000000
+1,3,filled-circle,,0,Full theory,2.00009930646,black,#000000
+1,3,filled-circle,,0,Full theory,4.00002478481,black,#000000
+1,3,filled-circle,,0,Full theory,5.00008767889,black,#000000
+1,3,bar,Centre of mass,0,Full theory,2.8333887895,darkorange,#ff8c00
+1,3,bar,Inertia,0,Full theory,2.99994426843,darkslategray,#4d4d4d

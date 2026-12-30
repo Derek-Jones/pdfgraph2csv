@@ -153,7 +153,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | `-j N`, `--jobs N` | read the pages in N processes at once (default 1; 0: one per processor). The output is the same as from one process: files, meta records, JSON, warnings and the record of why each graph exists all in page order (the rows of pages that end early wait in the spill file, `output/spill.py`). With `--debug`, or a developer instrument that writes one record of the run (`PDFPOINTS_ROLES`, `PDFPOINTS_MARGINS`, `PDFPOINTS_SCALED`, `PDFPOINTS_SCALED_LOG`, `PDFPOINTS_RULE_STATS`, `PDFPOINTS_TRACE`), the pages are read in one process. See "Pages read in several processes" below. Added at the user's request. |
 | `--progress` | before each page is processed, print to standard output "page N: S.S s": its number and the seconds, to one decimal, since processing of the PDF began (opening and repairing the file included). Added at the user's request. |
 | `--value-name NAME` | series name of a column of numbers printed beside a horizontal bar chart's categories, one per category (section 12); default: the text just over the column, else none. Added at the user's request (2028-36058-001-007: mean_stereo_valence). |
-| `--debug` | print axis candidates, graph boxes, titles, legends to stderr. |
+| `--debug` | print axis candidates, graph boxes, titles, legends, and where a graph's points and its legend differ, to stderr. |
 | `--decimal-comma` | read a comma in a number as the decimal point, dots then separating thousands ("4,5" is 4.5, "1.234,5" is 1234.5); by default a comma separates thousands ("2,000", "1,000,000"). Added at the user's request (`--decimal_comma` is accepted too). |
 
 `--help` prints the usage text of README.md word for word (written out in
@@ -472,6 +472,7 @@ on (unless `--debug`, which re-raises).
 | 0. Open the file | decrypted, repaired document (section 6) |
 | 1. Execute the page | painted paths, text items, Dingbats markers, image boxes — page coordinates, drawing order (section 7) |
 | 2. Read the text | labels and words, including text drawn as outlines; text hidden under later opaque boxes removed (section 8) |
+| 2a. Find the legends | the sure ones, whole; their words are then no category's name, title or axis description (section 13) |
 | 3. Find axes and graphs | axes with value mappings, paired into plot boxes (sections 9, 10) |
 | 4. Find markers | marker symbols (section 11) |
 | 5. Describe graphs | number, title, figure, caption, rotation, tool, tool guess |
@@ -649,25 +650,23 @@ chosen so far, the graphs made), behind one interface
 | strip_sides | `graphs/pairing.py` | an axis whose ticks hang from a facet strip between it and its plot (ggplot2's switched strips) moved to the plot's side |
 | lined_axes | `graphs/pairing.py` | axes with lines preferred; lineless ones kept where no lined one covers them (a heat map's ticks hanging from its frame; a labels-only y axis at a lined x axis's corner) |
 | corner_pairs | `graphs/pairing.py` | each axis takes the one closest to forming a corner with it; a far axis only when it shares the scale (borrows_axis) |
-| stacked_panels | `graphs/sharing.py` | stacked panels on the bottom one's x axis |
-| row_panels | `graphs/sharing.py` | a row of panels on the first one's y axis (continuing x axes) |
+| in_line_pairs | `graphs/sharing.py` | an axis left over in line with a graph's, and next to it, takes that graph's other axis: stacks on one x axis, rows on one y axis |
 | crossing_pairs | `graphs/pairing.py` | axes crossing inside the plot |
 | pair_graphs | `graphs/pairing.py` | each pair a graph, with its plot box |
 | twin_graphs | `graphs/twins.py` | one plot with two scales joined; reading order |
-| panel_graphs | `graphs/shared_panels.py` | panels of small multiples, framed or open |
+| shared_panels | `graphs/sharing.py` | the panels that have not both scales beside them (section 10): a place where a column's x axis meets a row's y axis, shown to hold a panel by any of several signs |
 | same_plot_graphs | `graphs/panels.py` | one plot found twice: the graph with more labels stays |
 | facet_graphs | `graphs/facets.py` | the cells of facet grids, named by their column and row strips (section 10.2) |
-| row_scale_graphs | `graphs/sharing.py` | small multiples on one y scale, written beside the first only |
-| grid_cell_graphs | `graphs/sharing.py` | a grid's cell with no labels of its own, not over half covered by a graph |
 | unread_scale_graphs | `graphs/unread.py` | a numeric axis and an unread row of ticks at a corner: values NA (section 10.3a) |
 | no_table_graphs | `graphs/nongraphs.py` | candidates that are tables or text go |
 
 `graphs/lookup.py` answers questions about the graphs once built (reading
 order, turned graphs, plot backgrounds, the graph a symbol belongs to,
 clipping). `--debug` reports each step that changes the axes, pairs or
-graphs ("page 1 graphs row_scale_graphs: axes 20+9 -> 20+9, pairs 9 -> 9,
+graphs ("page 1 graphs shared_panels: axes 20+9 -> 20+9, pairs 9 -> 9,
 graphs 9 -> 20"), so the question why a panel is no graph has an answer
-in the output. A new way of sharing or pairing axes is a new step. (The
+in the output. A new way of pairing axes is a new step; a new way a panel shows itself
+is a new sign in `sharing._Shown`. (The
 split from one 845-line module changed no output.)
 
 **The catalogue of graph parts** (`parts.py`). Steps that each looked

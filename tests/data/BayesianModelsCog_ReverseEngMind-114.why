@@ -1,10 +1,10 @@
 page 1 graph 1: corner_pairs; x: numbered, linear, 0 labels; y: ticks, linear, 3 labels
-page 1 graph 1: frame_twin_graphs; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
 page 1 graph 1: corner_pairs; x: numbered, linear, 0 labels; y: ticks, linear, 3 labels
-page 1 graph 1: frame_twin_graphs; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
 page 1 graph 1: corner_pairs; x: numbered, linear, 0 labels; y: ticks, linear, 3 labels
-page 1 graph 1: frame_twin_graphs; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
 page 1 graph 1: corner_pairs; x: numbered, linear, 0 labels; y: ticks, linear, 3 labels
-page 1 graph 1: frame_twin_graphs; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
 page 1 graph 1: corner_pairs; x: numbered, linear, 0 labels; y: ticks, linear, 3 labels
-page 1 graph 1: frame_twin_graphs; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: numbered, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared

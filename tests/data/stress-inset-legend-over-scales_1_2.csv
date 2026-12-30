@@ -1,0 +1,25 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,y_right_coord,color,color_hex,label
+1,2,filled-diamond,alpha,0,0.0006,52.3,523,steelblue,#1f78b5,theta
+1,2,filled-diamond,beta,0,0.0006,92.94,929.4,darkorange,#ff800d,gamma
+1,2,filled-diamond,gamma,0,0.0006,62.22,622.2,forestgreen,#2ba12b,eta
+1,2,filled-diamond,delta,0,0.0006,31.9,319,crimson,#d62629,
+1,2,filled-diamond,epsilon,0,0.0006,6.9,69,mediumpurple,#9466bd,
+1,2,filled-diamond,zeta,0,0.0006,36.43,364.3,sienna,#8c574a,
+1,2,filled-diamond,eta,0,0.0006,16.51,165.1,orchid,#e378c2,
+1,2,filled-diamond,theta,0,0.0006,86.98,869.8,gray,#808080,
+1,2,filled-diamond,alpha,0,2.002,86.9,869,steelblue,#1f78b5,peak load
+1,2,filled-diamond,beta,0,2.002,81.51,815.1,darkorange,#ff800d,
+1,2,filled-diamond,gamma,0,2.002,69.29,692.9,forestgreen,#2ba12b,
+1,2,filled-diamond,delta,0,2.002,81.59,815.9,crimson,#d62629,
+1,2,filled-diamond,epsilon,0,2.002,9.92,99.2,mediumpurple,#9466bd,
+1,2,filled-diamond,zeta,0,2.002,38.73,387.3,sienna,#8c574a,eta
+1,2,filled-diamond,eta,0,2.002,95,950,orchid,#e378c2,alpha
+1,2,filled-diamond,theta,0,2.002,4.52,45.2,gray,#808080,
+1,2,filled-diamond,alpha,0,3.999,65.32,653.2,steelblue,#1f78b5,
+1,2,filled-diamond,beta,0,3.999,83.33,833.3,darkorange,#ff800d,
+1,2,filled-diamond,gamma,0,3.999,73.33,733.3,forestgreen,#2ba12b,
+1,2,filled-diamond,delta,0,3.999,38.02,380.2,crimson,#d62629,
+1,2,filled-diamond,epsilon,0,3.999,15.4,154,mediumpurple,#9466bd,
+1,2,filled-diamond,zeta,0,3.999,40.08,400.8,sienna,#8c574a,
+1,2,filled-diamond,eta,0,3.999,41.11,411.1,orchid,#e378c2,
+1,2,filled-diamond,theta,0,3.999,53.57,535.7,gray,#808080,

@@ -1,0 +1,49 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,value,color,color_hex,label
+1,2,tile,,0,Human,Python,Qwen,87.64,royalblue,#4148c8,87.64
+1,2,tile,,0,Human,Python,DSC,88.4,royalblue,#3f46c8,88.40
+1,2,tile,,0,Human,Python,OpenAI GPT,88.57,royalblue,#3f46c8,88.57
+1,2,tile,,0,Human,Python,Human,33.46,lavender,#d9daf4,33.46
+1,2,tile,,0,OpenAI GPT,Python,Qwen,65.66,mediumpurple,#7f83da,65.66
+1,2,tile,,0,OpenAI GPT,Python,DSC,51.99,lightsteelblue,#a5a8e5,51.99
+1,2,tile,,0,OpenAI GPT,Python,OpenAI GPT,38.25,gainsboro,#cbcdf0,38.25
+1,2,tile,,0,OpenAI GPT,Python,Human,81.86,slateblue,#5158cd,81.86
+1,2,tile,,0,DSC,Python,Qwen,33.36,lavender,#d9daf4,33.36
+1,2,tile,,0,DSC,Python,DSC,19.88,white,#ffffff,19.88
+1,2,tile,,0,DSC,Python,OpenAI GPT,30.61,lavender,#e0e1f6,30.61
+1,2,tile,,0,DSC,Python,Human,58.33,mediumpurple,#9397e0,58.33
+1,2,tile,,0,Qwen,Python,Qwen,22.69,ghostwhite,#f7f7fc,22.69
+1,2,tile,,0,Qwen,Python,DSC,37.7,gainsboro,#cdcff0,37.70
+1,2,tile,,0,Qwen,Python,OpenAI GPT,44.48,lightsteelblue,#babceb,44.48
+1,2,tile,,0,Qwen,Python,Human,46.41,lightsteelblue,#b5b7e9,46.41
+1,2,tile,,0,Human,Java,Qwen,45.38,slateblue,#676dd3,45.38
+1,2,tile,,0,Human,Java,DSC,53.58,royalblue,#434ac9,53.58
+1,2,tile,,0,Human,Java,OpenAI GPT,54.78,royalblue,#3f46c8,54.78
+1,2,tile,,0,Human,Java,Human,20.07,lavender,#d7d8f3,20.07
+1,2,tile,,0,OpenAI GPT,Java,Qwen,29.21,lightsteelblue,#aeb1e7,29.21
+1,2,tile,,0,OpenAI GPT,Java,DSC,24.19,lightsteelblue,#c5c7ee,24.19
+1,2,tile,,0,OpenAI GPT,Java,OpenAI GPT,17.58,lavender,#e1e2f6,17.58
+1,2,tile,,0,OpenAI GPT,Java,Human,35.09,mediumpurple,#9498e0,35.09
+1,2,tile,,0,DSC,Java,Qwen,26.13,lightsteelblue,#bbbeeb,26.13
+1,2,tile,,0,DSC,Java,DSC,10.81,white,#ffffff,10.81
+1,2,tile,,0,DSC,Java,OpenAI GPT,16.78,lavender,#e5e6f7,16.78
+1,2,tile,,0,DSC,Java,Human,38.46,mediumpurple,#868adc,38.46
+1,2,tile,,0,Qwen,Java,Qwen,16.82,lavender,#e5e6f7,16.82
+1,2,tile,,0,Qwen,Java,DSC,25.97,lightsteelblue,#bcbfec,25.97
+1,2,tile,,0,Qwen,Java,OpenAI GPT,33.43,lightsteelblue,#9c9fe2,33.43
+1,2,tile,,0,Qwen,Java,Human,32.34,lightsteelblue,#a0a4e4,32.34
+1,2,tile,,0,Human,C,Qwen,96.23,mediumpurple,#8388db,96.23
+1,2,tile,,0,Human,C,DSC,142.86,royalblue,#3f46c8,142.86
+1,2,tile,,0,Human,C,OpenAI GPT,103.59,mediumpurple,#787dd8,103.59
+1,2,tile,,0,Human,C,Human,24.43,aliceblue,#eeeffa,24.43
+1,2,tile,,0,OpenAI GPT,C,Qwen,37.76,lavender,#dadbf4,37.76
+1,2,tile,,0,OpenAI GPT,C,DSC,56.96,lightsteelblue,#bec0ec,56.96
+1,2,tile,,0,OpenAI GPT,C,OpenAI GPT,20.48,whitesmoke,#f4f4fb,20.48
+1,2,tile,,0,OpenAI GPT,C,Human,43.54,gainsboro,#d1d3f2,43.54
+1,2,tile,,0,DSC,C,Qwen,25.68,lavender,#ececf9,25.68
+1,2,tile,,0,DSC,C,DSC,12.87,white,#ffffff,12.87
+1,2,tile,,0,DSC,C,OpenAI GPT,82.46,mediumpurple,#979be1,82.46
+1,2,tile,,0,DSC,C,Human,97.34,mediumpurple,#8286db,97.34
+1,2,tile,,0,Qwen,C,Qwen,24.13,aliceblue,#eeeffa,24.13
+1,2,tile,,0,Qwen,C,DSC,64.04,lightsteelblue,#b3b6e9,64.04
+1,2,tile,,0,Qwen,C,OpenAI GPT,65.76,lightsteelblue,#b0b3e8,65.76
+1,2,tile,,0,Qwen,C,Human,64.99,lightsteelblue,#b2b4e9,64.99

@@ -16,6 +16,7 @@ from ..model import RGB, GraphGeometry, Path, Point, Symbol
 from ..model.basic import resolve_named_tuple
 from ..parts import upright_rect
 from ..spatial import PointGrid
+from .symbols import LINE_SHAPES
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -225,7 +226,15 @@ def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
     if not graphs:
         return symbols
     have = {s.idx for s in symbols}
-    strokes = _strokes(paths, have)
+    # (nor a ray of a plus, cross or asterisk: pdf-stress seed 25's
+    # 9801d5ae297c, base R's stars of four strokes on the corners of a line)
+    rays: PointGrid[Symbol] = PointGrid(_STROKE_MARKER_MAX_PT)
+    for m in symbols:
+        if m.shape in LINE_SHAPES:
+            rays.add(m, m.cx, m.cy)
+    strokes = [s for s in _strokes(paths, have) if not any(
+        m.idx <= s.path.idx <= m.last_step and m.rgb == s.rgb and s.length <= 2 * m.size and
+        math.dist((m.cx, m.cy), s.mid) <= _ON_VERTEX_PT for m in rays.near(*s.mid))]
     if len(strokes) < _ON_VERTICES_MIN:
         return symbols
     # (copies on one spot judged once: ThomasBockPhD-073's 49 000 plus

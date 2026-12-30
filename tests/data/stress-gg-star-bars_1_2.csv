@@ -28,7 +28,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high
 1,2,asterisk,,0,14.001,37.001,black,#000000,,,31.797,42.201
 1,2,asterisk,,0,14.5,61,black,#000000,,,50.349,71.651
 1,2,asterisk,,0,15,49.001,black,#000000,,,45.988,52.016
-1,2,asterisk,,0,15.501,12,black,#000000,,,11.145,12.855
+1,2,asterisk,,0,15.501,11.999,black,#000000,,,11.145,12.855
 1,2,asterisk,,0,16,23.001,black,#000000,,,19.652,26.346
 1,2,asterisk,,0,16.5,73.999,black,#000000,,,62.4,85.6
 1,2,asterisk,,0,17.001,69,black,#000000,,,57.245,80.754
@@ -100,7 +100,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high
 1,2,asterisk,,0,50,24.001,black,#000000,,,19.316,28.683
 1,2,asterisk,,0,50.5,7.001,black,#000000,,,,
 1,2,asterisk,,0,51,30.998,black,#000000,,,25,37.002
-1,2,asterisk,,0,51.501,5.999,black,#000000,,,4.944,7.054
+1,2,asterisk,,0,51.501,6.001,black,#000000,,,4.944,7.054
 1,2,asterisk,,0,52,39,black,#000000,,,34.92,43.076
 1,2,asterisk,,0,52.5,48,black,#000000,,,43.43,52.57
 1,2,asterisk,,0,53,82.999,black,#000000,,,66.509,99.491
@@ -141,7 +141,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high
 1,2,asterisk,,0,70.501,81.999,black,#000000,,,69.397,94.606
 1,2,asterisk,,0,71,71,black,#000000,,,67.314,74.686
 1,2,asterisk,,0,71.501,7.001,black,#000000,,,6.373,7.628
-1,2,asterisk,,0,72.001,6.999,black,#000000,,,5.946,8.052
+1,2,asterisk,,0,72.001,7.001,black,#000000,,,5.946,8.052
 1,2,asterisk,,0,72.5,78,black,#000000,,,71.157,84.843
 1,2,asterisk,,0,73.001,49.001,black,#000000,,,45.107,52.894
 1,2,asterisk,,0,73.501,43.999,black,#000000,,,41.042,46.959

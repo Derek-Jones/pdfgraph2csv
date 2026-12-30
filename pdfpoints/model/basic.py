@@ -114,13 +114,15 @@ class Line(NamedTuple):
 class DrawStyle(NamedTuple):
     """How a path is drawn: its line width in page units, line cap and
     join (None: not set, or not a number), the decimals of the stream's
-    numbers, and the names of its Form XObject and ExtGState ("": none)."""
+    numbers, the names of its Form XObject and ExtGState ("": none), and
+    its fill's opacity."""
     width: float | None = None
     cap: int | None = None
     join: int | None = None
     decimals: int | None = None
     form: str = ""
     state: str = ""
+    alpha: float = 1.0
 
 
 # A segment of a subpath: a line to a point, or a cubic Bezier through two

@@ -1,5 +1,6 @@
 page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,V-FORGE,0,Cholla,(a) V-Forge vs. Best-Static,1.0126984127,lightsalmon,#ff9797
+1,2,line,Best-Static,0,Cholla,(a) V-Forge vs. Best-Static,1.0007936508,black,#0d0d0d
 1,2,bar,V-FORGE,0,Examini,(a) V-Forge vs. Best-Static,1.0301587302,lightsalmon,#ff9797
 1,2,bar,V-FORGE,0,FWI,(a) V-Forge vs. Best-Static,1.0015873016,lightsalmon,#ff9797
 1,2,bar,V-FORGE,0,Goulash,(a) V-Forge vs. Best-Static,1.1412698413,lightsalmon,#ff9797
@@ -16,9 +17,11 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,V-FORGE,0,SW4CK,(a) V-Forge vs. Best-Static,1.019047619,lightsalmon,#ff9797
 1,2,bar,V-FORGE,0,WarpX,(a) V-Forge vs. Best-Static,1.0349206349,lightsalmon,#ff9797
 1,2,bar,V-FORGE,0,geomean,(a) V-Forge vs. Best-Static,1.0365079365,lightsalmon,#ff9797
+1,2,line,Best-Static,0,geomean,(a) V-Forge vs. Best-Static,1.0007936508,black,#0d0d0d
 1,2,bar,default-WN,0,Cholla,(b) V-FORGE vs. default configurations,1.0476190476,cornflowerblue,#68a2d2
 1,2,bar,default-BN,0,Cholla,(b) V-FORGE vs. default configurations,0.9714285714,darkseagreen,#97d296
 1,2,bar,V-FORGE,0,Cholla,(b) V-FORGE vs. default configurations,0.819047619,lightsalmon,#ff9797
+1,2,line,default,0,Cholla,(b) V-FORGE vs. default configurations,1.0023809524,black,#000000
 1,2,bar,default-WN,0,Examini,(b) V-FORGE vs. default configurations,1.019047619,cornflowerblue,#68a2d2
 1,2,bar,default-BN,0,Examini,(b) V-FORGE vs. default configurations,0.9619047619,darkseagreen,#97d296
 1,2,bar,V-FORGE,0,Examini,(b) V-FORGE vs. default configurations,0.9904761905,lightsalmon,#ff9797
@@ -67,9 +70,11 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,default-WN,0,geomean,(b) V-FORGE vs. default configurations,1.0476190476,cornflowerblue,#68a2d2
 1,2,bar,default-BN,0,geomean,(b) V-FORGE vs. default configurations,0.9619047619,darkseagreen,#97d296
 1,2,bar,V-FORGE,0,geomean,(b) V-FORGE vs. default configurations,0.8476190476,lightsalmon,#ff9797
+1,2,line,default,0,geomean,(b) V-FORGE vs. default configurations,1.0023809524,black,#000000
 1,2,bar,GPU-FT,0,Cholla,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8904761905,plum,#d1aad6
 1,2,bar,GPU-FT-WN,0,Cholla,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8952380952,sandybrown,#ffae5d
 1,2,bar,V-FORGE,0,Cholla,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.819047619,lightsalmon,#ff9797
+1,2,line,default,0,Cholla,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9976190476,black,#0d0d0d
 1,2,bar,GPU-FT,0,Examini,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1,plum,#d1aad6
 1,2,bar,GPU-FT-WN,0,Examini,(c) V-FORGE vs. GPU frequency tuning configurations normalized,1.019047619,sandybrown,#ffae5d
 1,2,bar,V-FORGE,0,Examini,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9857142857,lightsalmon,#ff9797
@@ -118,3 +123,4 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
 1,2,bar,GPU-FT,0,geomean,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8952380952,plum,#d1aad6
 1,2,bar,GPU-FT-WN,0,geomean,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9238095238,sandybrown,#ffae5d
 1,2,bar,V-FORGE,0,geomean,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.8476190476,lightsalmon,#ff9797
+1,2,line,default,0,geomean,(c) V-FORGE vs. GPU frequency tuning configurations normalized,0.9976190476,black,#0d0d0d

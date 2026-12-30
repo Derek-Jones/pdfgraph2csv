@@ -37,7 +37,7 @@ def detect_framed_grid_axes(s: AxisSearch) -> None:
     the bottom and the left panels', the others share them."""
     if s.axes:
         return
-    grid = _grid([r["box"] for r in parts_of(s.page).frames if r["w"] >= _SIDE_MIN_PT and r["h"] >= _SIDE_MIN_PT])
+    grid = _grid([r.box for r in parts_of(s.page).frames if r.w >= _SIDE_MIN_PT and r.h >= _SIDE_MIN_PT])
     if grid is None:
         return
     cols, rows, boxes = grid

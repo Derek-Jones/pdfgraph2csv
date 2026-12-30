@@ -410,9 +410,14 @@ side, a colour bar's scale).
     "name": "count",                   the scale's title
     "box": …, "scale": …, "min": …, "max": …, "stops": …   (not yet)
   },
-  "value_name": "count"                the name of the
-                                       colour value in z_coord (the CSV's
-                                       column name)                [now]
+  "value_name": "count"                the name of the graph's
+                                       colour value in z_coord (its CSV's
+                                       column name; "value" where the scale
+                                       has no title)               [now]
+  "legend_parts": ["Model", "Token"]   the headings of a legend with a part
+                                       for shapes and one for colours: the
+                                       names of the columns part_1 and
+                                       part_2 (as the CSV's)       [now]
   "size_legend": [{"value": 10, "size": 3.2}, {"value": 1000, "size": 12.0}]
                                        bubble sizes (not yet)      [internal]
 

@@ -114,8 +114,8 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
 
     def frames() -> list[Box]:
         if not known:
-            known.append([r["box"] for r in parts_of(page).frames if max(r["w"], r["h"]) >= FRAME_MIN_PT and
-                          min(r["w"], r["h"]) >= _FRAME_THIN_PT])
+            known.append([r.box for r in parts_of(page).frames if max(r.w, r.h) >= FRAME_MIN_PT and
+                          min(r.w, r.h) >= _FRAME_THIN_PT])
         return known[0]
     for a in axes:
         if any(c is not a and c["orient"] == a["orient"] and abs(c["pos"] - a["pos"]) <= 1.0 and
@@ -125,6 +125,8 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
         if _shadowed(a, axes):
             continue
         if _values_on_bars(a, page) and _across_panels(a, axes):
+            continue
+        if _described_only(a, axes, page):
             continue
         if _stray_unread(a) and any(c is not a and c["orient"] == a["orient"] and is_nominal(c) and not _stray_unread(c) and
                                     c["lo"] < a["hi"] and a["lo"] < c["hi"] for c in axes):
@@ -246,6 +248,30 @@ def _through_frames(a: Axis, frames: list[Box]) -> bool:
         if lo >= end:
             apart, end = apart + 1, hi
     return apart >= _THROUGH_FRAMES
+
+
+_DESCRIPTION_EMS = 0.25   # a description this much further off than the numbers in line with it (the user's 2303.07071-007: 0.29)
+_BOX_IN_FRAC = 0.1        # a box in a plot: a tenth of its width or more (icsme22-007: 0.25)
+
+
+def _described_only(a: Axis, axes: list[Axis], page: Page) -> bool:
+    """Is an x axis's one name its description, and no category's: further
+    under the line than the numbers of the axis in line with it, drawn
+    alike (the user's 2303.07071-007: "Participants" under a violin,
+    matplotlib's 4 pt further than the tick labels of the plot beside it)?
+    Such an axis has no scale, and its violin no place.  (One with a box in
+    it has a box plot's five values: icsme22-007.)"""
+    if a["orient"] != "x" or not is_nominal(a) or len(a["labels"]) != 1:
+        return False
+    names = [t for _c, t in a["labels"] if isinstance(t, Text)]
+    if any(a["lo"] < r.box[0] and r.box[2] < a["hi"] and r.w >= _BOX_IN_FRAC * (a["hi"] - a["lo"]) and r.box[1] > a["pos"] and
+           any(y["orient"] == "y" and abs(y["pos"] - a["lo"]) <= 1.0 and r.box[3] < y["hi"] for y in axes) for r in parts_of(page).rects):
+        return False
+    return bool(names) and any(
+        b["pos"] - max(t.bbox[3] for t in nums) + _DESCRIPTION_EMS * names[0].size <= a["pos"] - names[0].bbox[3]
+        for b in axes if b["orient"] == "x" and not is_nominal(b) and abs(b["pos"] - a["pos"]) <= _MIRROR_TICK_PT and
+        (b["hi"] < a["lo"] or a["hi"] < b["lo"]) and
+        (nums := [t for _c, t in b["labels"] if isinstance(t, Text)]) and max(t.bbox[3] for t in nums) < b["pos"])
 
 
 def _stray_names(a: Axis) -> bool:

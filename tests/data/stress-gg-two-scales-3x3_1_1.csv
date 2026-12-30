@@ -26,6 +26,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_right_coord,color,color_he
 1,1,filled-triangle,"1,P3",0,5.4,37.8,378,forestgreen,#2ca02c
 1,1,filled-triangle,"2,P3",0,6.5,12.5,125,darkorange,#ff7f0e
 1,1,filled-triangle,"2,P3",0,6.5,12.5,125,darkorange,#ff7f0e
+1,1,filled-triangle,"3,P3",1,12.664,-54.79,-547.9,steelblue,#1f77b4
+1,1,filled-triangle,"2,P3",1,12.664,-65.11,-651.1,darkorange,#ff7f0e
+1,1,filled-triangle,"1,P3",1,12.664,-75.44,-754.4,forestgreen,#2ca02c
 1,1,filled-triangle,"1,P4",0,1.9,60.1,601,forestgreen,#2ca02c
 1,1,filled-triangle,"1,P4",0,1.9,60.1,601,forestgreen,#2ca02c
 1,1,filled-triangle,"1,P4",0,1.9,60.1,601,forestgreen,#2ca02c
@@ -53,9 +56,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,y_right_coord,color,color_he
 1,1,filled-triangle,"1,P6",0,4.9,81.1,811,forestgreen,#2ca02c
 1,1,filled-triangle,"1,P6",0,4.9,81.1,811,forestgreen,#2ca02c
 1,1,filled-triangle,"3,P6",0,9.7,51.1,511,steelblue,#1f77b4
-1,1,filled-triangle,"3,P6",1,12.664,59.2,592,steelblue,#1f77b4
-1,1,filled-triangle,"2,P6",1,12.664,48.87,488.7,darkorange,#ff7f0e
-1,1,filled-triangle,"1,P6",1,12.664,38.55,385.5,forestgreen,#2ca02c
 1,1,filled-triangle,"1,P7",0,0.4,56.4,564,forestgreen,#2ca02c
 1,1,filled-triangle,"1,P7",0,0.4,56.4,564,forestgreen,#2ca02c
 1,1,filled-triangle,"1,P7",0,0.4,56.4,564,forestgreen,#2ca02c

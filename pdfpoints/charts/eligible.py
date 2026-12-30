@@ -35,6 +35,7 @@ _ROUND_MAX_PT = 8.0     # and 8 pt across (2609.37725v1-026: 6.4; rationality-ha
 _KEY_MAX_SIDE = 0.25    # a bigger legend-like marker up to a quarter of the side
 _LONG_PANEL_PT = 45.0   # (a narrow one: 45 pt wide at most - 2206.11102v2-018's 4:1 beeswarm plot, 90 pt tall, keeps its legend keys out)
 _LONG_PANEL_CATS = 4     # (its narrow side a category axis of 4 categories at most: a free-space facet's panel)
+_ONE_CATEGORY_SIDE = 0.6  # a panel of one category: up to 0.6 of its height (gg-free-space-facets: 0.46)
 _LONG_PANEL = 4.0       # a panel four times as long as wide or more: its markers up to 0.4 of its width, uncapped (gg-tests: 4.3 pt dots in 23 pt panels)
 
 
@@ -62,8 +63,10 @@ def marker_sized(s: Symbol, g: GraphOut, opts: Options, keyed: AbstractSet[tuple
     narrow = g["x"] if x1 - x0 <= y1 - y0 else g["y"]
     long_panel = max(x1 - x0, y1 - y0) >= _LONG_PANEL * side and side <= _LONG_PANEL_PT and \
         narrow["map"]["kind"] == "nominal" and len(narrow["map"]["ticks"]) <= _LONG_PANEL_CATS
-    cap = _MARKER_MAX_SIDE * side if long_panel else _MARKER_MAX_PT
-    if s.size <= max(opts.max_frac * side, min(cap, _MARKER_MAX_SIDE * side)):
+    # (as low as its one category: gg-free-space-facets' "civic", 9.3 pt)
+    most = _ONE_CATEGORY_SIDE if narrow["map"]["kind"] == "nominal" and long_panel and len(narrow["map"]["ticks"]) == 1 else _MARKER_MAX_SIDE
+    cap = most * side if long_panel else _MARKER_MAX_PT
+    if s.size <= max(opts.max_frac * side, min(cap, most * side)):
         return True
     # (a round mark is no box or tile: up to 0.15 of the side - 2609.37725v1-
     # 026's 5.6 pt circles in panels 44 pt tall, 0.127; nor is an outlined
@@ -88,6 +91,8 @@ _OPEN_MARKS: tuple[Shape, ...] = ("triangle", "diamond", "plus", "cross", "aster
 _OUTSIDE_SIDES = 0.5  # a point outside its graph by half its size is not reported
 _CLIP_SHARE = 0.1     # a clip sharing under 10% with its graph belongs elsewhere
 _STRIP_ON_PT = 3.0   # a strip over a graph: its foot within 3 pt of the plot's top (2309.13638-027: 0)
+_FRAME_SIZES = 1.5    # a frame round a marker: over 1.5 times its size
+_LEVEL_SIZES = 2      # level with the plot, or under it by 2 sizes or less (AER-2022-0522_app-094: 1.3; a key 2311.12139-014: 4.8)
 _EDGE_SIZES = 0.25    # (unless it holds the graph, the marker's middle within a quarter of its size)
 
 
@@ -123,10 +128,13 @@ def reportable(graphs: list[GraphOut], s: Symbol, g: GraphOut, d: float, opts: O
             return False
         # (clear of g by more than its size: not a point on g's edge -
         # horowitz2014-004's first years)
+        # (a frame, not the marker's own outline: AER-2022-0522_app-094's
+        # squares level with the plot, past the last tick; a key's under the
+        # plot stays out, 2311.12139-014)
         if d > s.size and any(
-                f[0] <= s.cx <= f[2] and f[1] <= s.cy <= f[3] and
+                (max(f[2] - f[0], f[3] - f[1]) > _FRAME_SIZES * s.size or not y0 - _LEVEL_SIZES * s.size <= s.cy <= y1) and f[0] <= s.cx <= f[2] and f[1] <= s.cy <= f[3] and
                 overlap_area(g["rect"], f) < _CLIP_SHARE * max(rect_area(f), 1e-9)
-                for f in (r["box"] for r in parts_of(page).frames)):
+                for f in (r.box for r in parts_of(page).frames)):
             return False
         # (beyond another plot's axis line: a line between g and the
         # symbol, across it - song2025rigorous-004's panels d and e, drawn

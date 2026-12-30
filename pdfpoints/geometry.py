@@ -320,6 +320,8 @@ class LineFits:
 
     def line(self, ys: Sequence[float]) -> tuple[float, float] | None:
         """(slope, intercept) of the line through ys; None when the xs do not vary."""
+        if len(ys) != len(self.off):
+            raise ValueError(f"{len(ys)} values at {len(self.off)} places")
         if self.square <= 0:
             return None
         my = exact_sum(ys) / len(self.off)

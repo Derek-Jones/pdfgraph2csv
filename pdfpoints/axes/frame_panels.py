@@ -134,9 +134,9 @@ def detect_frame_panel_axes(s: AxisSearch) -> None:
     grid line (else its middle).  Not where an axis runs along a frame
     already."""
     axes, debug, page = s.axes, s.debug, s.page
-    frames = [r["box"] for r in filled_rects(page)
-              if r["w"] >= _FRAME_MIN_PT and r["h"] >= _FRAME_MIN_PT and
-              (c := r["path"].fill_rgb) is not None and min(c) > _FRAME_LIGHT]
+    frames = [r.box for r in filled_rects(page)
+              if r.w >= _FRAME_MIN_PT and r.h >= _FRAME_MIN_PT and
+              (c := r.path.fill_rgb) is not None and min(c) > _FRAME_LIGHT]
     if len(frames) < _COLUMN_FRAMES:
         return
     for col in _columns(frames):

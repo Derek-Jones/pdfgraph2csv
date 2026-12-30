@@ -22,11 +22,13 @@ class CodeMap(Mapping[int, str]):
     __slots__ = ("chars", "n", "rest")
 
     def __init__(self, codes: Mapping[int, str]) -> None:
-        packed = {c: ord(u) for c, u in codes.items() if len(u) == 1 and ord(u) < _NONE and 0 <= c <= _NONE}
-        self.chars = array.array("H", [_NONE]) * (max(packed, default=-1) + 1)
-        for c, v in packed.items():
-            self.chars[c] = v
-        self.rest = {c: u for c, u in codes.items() if c not in packed}
+        self.chars = array.array("H", [_NONE]) * (max((c for c in codes if c <= _NONE), default=-1) + 1)
+        self.rest = {}
+        for c, u in codes.items():
+            if len(u) == 1 and ord(u) < _NONE and 0 <= c <= _NONE:
+                self.chars[c] = ord(u)
+            else:
+                self.rest[c] = u
         self.n = len(codes)
 
     def __getitem__(self, code: int) -> str:

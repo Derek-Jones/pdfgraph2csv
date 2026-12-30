@@ -1,0 +1,545 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,band-upper,Human,0,2,Python,6.99559209,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,2,Python,6.98577882,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2,Python,7.0076993,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2,Python,6.99436411,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2,Python,6.34501804,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2,Python,6.33350424,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,2,Python,6.4738781,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,2,Python,6.46338657,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,2.00000001,Python,6.99068545,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,2.00000001,Python,7.00103171,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,2.00000001,Python,6.33926114,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,2.00000001,Python,6.46863233,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,2.99999999,Python,5.78041622,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,2.99999999,Python,5.76760051,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2.99999999,Python,5.7662023,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2.99999999,Python,5.74834872,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2.99999999,Python,4.98343973,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2.99999999,Python,4.96514805,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,2.99999999,Python,5.22156179,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,2.99999999,Python,5.20495646,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,3,Python,5.77400836,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,3,Python,5.75727551,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,3,Python,4.97429389,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,3,Python,5.21325912,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,4,Python,5.42315518,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,4,Python,5.47610816,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,4,Python,4.631724,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,4,Python,4.85877113,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,4.00000001,Python,5.43023946,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,4.00000001,Python,5.41607089,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,4.00000001,Python,5.48566735,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,4.00000001,Python,5.46654898,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,4.00000001,Python,4.64210006,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,4.00000001,Python,4.62134795,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,4.00000001,Python,4.86783402,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,4.00000001,Python,4.84970824,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,5,Python,5.1546265,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,5,Python,5.3065409,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,5,Python,4.40010921,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,5,Python,4.59325996,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,5.00000001,Python,5.16240553,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,5.00000001,Python,5.14684747,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,5.00000001,Python,5.31643238,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,5.00000001,Python,5.29664944,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,5.00000001,Python,4.41153907,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,5.00000001,Python,4.38867937,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,5.00000001,Python,4.60336958,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,5.00000001,Python,4.58315034,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,6,Python,5.06424809,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,6,Python,5.25745692,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,6,Python,4.31330814,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,6,Python,4.50426186,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,6,Python,5.0726702,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,6,Python,5.05582598,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6,Python,5.26768324,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6,Python,5.2472306,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6,Python,4.32491861,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6,Python,4.30169767,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,6,Python,4.51510177,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,6,Python,4.49342195,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,6.99999999,Python,5.01906886,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,6.99999999,Python,5.00197178,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6.99999999,Python,5.23810911,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6.99999999,Python,5.2174426,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6.99999999,Python,4.27696006,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6.99999999,Python,4.25326539,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,6.99999999,Python,4.457852,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,6.99999999,Python,4.43541268,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,7,Python,5.01052031,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,7,Python,5.22777586,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,7,Python,4.26511273,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,7,Python,4.44663234,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,7.99999999,Python,4.99598871,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,7.99999999,Python,4.97874836,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,7.99999999,Python,5.22689276,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,7.99999999,Python,5.20603491,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,7.99999999,Python,4.25017016,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,7.99999999,Python,4.22603914,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,7.99999999,Python,4.43044652,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,7.99999999,Python,4.40785321,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,8,Python,4.98736854,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,8,Python,5.21646383,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,8,Python,4.23810465,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,8,Python,4.41914987,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9,Python,4.97634255,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9,Python,5.21035002,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9,Python,4.2243493,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9,Python,4.40139655,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,9.00000001,Python,4.98508763,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,9.00000001,Python,4.96759746,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,9.00000001,Python,5.22072526,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,9.00000001,Python,5.19997477,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,9.00000001,Python,4.23658682,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,9.00000001,Python,4.21211179,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,9.00000001,Python,4.41272653,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,9.00000001,Python,4.39006656,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9.99999999,Python,4.97158865,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9.99999999,Python,5.20683585,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9.99999999,Python,4.21591073,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9.99999999,Python,4.39234413,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,10,Python,4.98037237,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,10,Python,4.96280493,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,10,Python,5.21721588,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,10,Python,5.19645582,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,10,Python,4.22821486,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,10,Python,4.2036066,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,10,Python,4.403723,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,10,Python,4.38096527,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,1,-0.2246600180945,Java,7.9657193823411,Raw,darkslategray,#155f58
+1,1,band-upper,Human,0,2,Java,6.21613374,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,2,Java,6.19359245,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2,Java,5.83051607,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2,Java,5.81215303,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2,Java,5.48540483,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2,Java,5.46998092,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,2,Java,5.76919236,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,2,Java,5.74601563,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,2.00000001,Java,6.20486309,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,2.00000001,Java,5.82133454,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,2.00000001,Java,5.47769288,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,2.00000001,Java,5.75760399,Raw,mediumpurple,#9b8ed6
+1,1,filled-square,OpenAI GPT,1,2.7749959973483,Java,7.9657193823411,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,Human,0,2.99999999,Java,5.07877756,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,2.99999999,Java,5.05132574,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2.99999999,Java,4.75086386,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2.99999999,Java,4.72868441,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2.99999999,Java,4.17942335,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2.99999999,Java,4.15736771,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,2.99999999,Java,4.76638693,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,2.99999999,Java,4.73794539,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,3,Java,5.06505164,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,3,Java,4.73977414,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,3,Java,4.16839554,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,3,Java,4.75216616,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,4,Java,4.65490755,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,4,Java,4.3812092,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,4,Java,3.75779837,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,4,Java,4.34700481,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,4.00000001,Java,4.66920026,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,4.00000001,Java,4.64061483,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,4.00000001,Java,4.39255722,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,4.00000001,Java,4.3698612,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,4.00000001,Java,3.76962782,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,4.00000001,Java,3.74596891,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,4.00000001,Java,4.3614154,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,4.00000001,Java,4.33259422,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,5,Java,4.42958303,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,5,Java,4.21866961,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,5,Java,3.55319211,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,5,Java,4.16724057,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,5.00000001,Java,4.44473843,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,5.00000001,Java,4.41442765,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,5.00000001,Java,4.23046269,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,5.00000001,Java,4.20687652,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,5.00000001,Java,3.56476074,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,5.00000001,Java,3.5416235,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,5.00000001,Java,4.18166549,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,5.00000001,Java,4.15281566,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,6,Java,4.32703707,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,6,Java,4.13614836,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,6,Java,3.43482176,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,6,Java,4.07245875,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,6,Java,4.34288015,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,6,Java,4.31119398,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6,Java,4.14844416,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6,Java,4.12385255,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6,Java,3.44608759,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6,Java,3.42355593,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,6,Java,4.08735627,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,6,Java,4.05756125,Raw,mediumpurple,#9b8ed6
+1,1,filled-triangle,DSC,1,6.6797285553235,Java,7.9657193823411,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Human,0,6.99999999,Java,4.27817132,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,6.99999999,Java,4.24587596,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6.99999999,Java,4.10038612,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6.99999999,Java,4.07551066,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6.99999999,Java,3.38768632,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6.99999999,Java,3.36507711,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,6.99999999,Java,4.03509934,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,6.99999999,Java,4.00528454,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,7,Java,4.26202364,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,7,Java,4.08794838,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,7,Java,3.37638172,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,7,Java,4.02019195,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,7.99999999,Java,4.24752525,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,7.99999999,Java,4.21476341,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,7.99999999,Java,4.07446453,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,7.99999999,Java,4.04935572,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,7.99999999,Java,3.34735513,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,7.99999999,Java,3.32448236,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,7.99999999,Java,4.00854289,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,7.99999999,Java,3.97855836,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,8,Java,4.23114433,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,8,Java,4.06191013,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,8,Java,3.33591874,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,8,Java,3.99355062,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9,Java,4.21448773,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9,Java,4.0503863,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9,Java,3.31833565,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9,Java,3.97945893,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,9.00000001,Java,4.23111217,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,9.00000001,Java,4.19786328,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,9.00000001,Java,4.06301891,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,9.00000001,Java,4.03775368,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,9.00000001,Java,3.32969586,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,9.00000001,Java,3.30697543,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,9.00000001,Java,3.99445193,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,9.00000001,Java,3.96446593,Raw,mediumpurple,#9b8ed6
+1,1,filled-diamond,Qwen,1,9.1669211402915,Java,7.9657193823411,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9.99999999,Java,4.20683656,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9.99999999,Java,4.04323359,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9.99999999,Java,3.30345353,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9.99999999,Java,3.97156211,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,10,Java,4.22355451,Raw,darkslategray,#155f58
+1,1,band-lower,Human,0,10,Java,4.19011861,Raw,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,10,Java,4.05597286,Raw,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,10,Java,4.03049432,Raw,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,10,Java,3.31487506,Raw,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,10,Java,3.29203199,Raw,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,10,Java,3.98664996,Raw,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,10,Java,3.95647424,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,2.00000001,C,6.95901551,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,2.00000001,C,6.27061293,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,2.00000001,C,5.44504649,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,2.00000001,C,6.57671325,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,2.0000031,C,6.95901348,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,2.0000031,C,6.27060973,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,2.0000031,C,5.4450485,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,2.0000031,C,6.57670968,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,3,C,5.7200946,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,3,C,5.2413852,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,3,C,4.38508382,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,3,C,5.43385578,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,3.00000282,C,5.72009177,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,3.00000282,C,5.24138202,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,3.00000282,C,4.38508577,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,3.00000282,C,5.43385195,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,4,C,5.06073302,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,4,C,4.73525651,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,4,C,3.96767555,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,4,C,4.93022794,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,4.00000254,C,5.06073057,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,4.00000254,C,4.73525418,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,4.00000254,C,3.9676758,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,4.00000254,C,4.93022591,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,5,C,4.78970545,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,5,C,4.5074179,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,5,C,3.78921642,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,5,C,4.72351588,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,5.00000226,C,4.78970459,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,5.00000226,C,4.50741744,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,5.00000226,C,3.78921629,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,5.00000226,C,4.72351482,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,6,C,4.61039049,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,6,C,4.35620964,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,6,C,3.68613825,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,6,C,4.59304276,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,6.00000199,C,4.61039,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,6.00000199,C,4.35620931,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,6.00000199,C,3.68613807,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,6.00000199,C,4.59304232,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,7,C,4.52393971,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,7,C,4.27054002,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,7,C,3.63408539,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,7,C,4.53347369,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,7.00000171,C,4.52393956,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,7.00000171,C,4.27053992,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,7.00000171,C,3.63408529,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,7.00000171,C,4.53347354,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,8,C,4.47934862,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,8,C,4.22620273,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,8,C,3.59613906,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,8,C,4.49531606,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,8.00000143,C,4.47934857,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,8.00000143,C,4.22620272,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,8.00000143,C,3.59613903,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,8.00000143,C,4.49531601,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9,C,4.45618414,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9,C,4.20326342,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9,C,3.57819224,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9,C,4.475734,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,9.00000115,C,4.45618411,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,9.00000115,C,4.20326341,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,9.00000115,C,3.57819223,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,9.00000115,C,4.475734,Raw,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9.99999999,C,4.44500153,Raw,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9.99999999,C,4.1894356,Raw,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9.99999999,C,3.56581887,Raw,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9.99999999,C,4.46445899,Raw,mediumpurple,#9b8ed6
+1,1,line,Human,0,10.00000087,C,4.44500152,Raw,darkslategray,#155f58
+1,1,line,OpenAI GPT,0,10.00000087,C,4.1894356,Raw,mediumturquoise,#45c1b0
+1,1,line,DSC,0,10.00000087,C,3.56581887,Raw,darkslateblue,#3d55a5
+1,1,line,Qwen,0,10.00000087,C,4.46445899,Raw,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,2,Python,2.078329001,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2,Python,2.070887757,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2,Python,1.984174238,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2,Python,1.978858753,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-circle,Human,0,2.00000001,Python,2.00231319,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,2.00000001,Python,2.07460838,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,2.00000001,Python,1.981516496,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,2.00000001,Python,2.066938568,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,2.99999999,Python,1.539634771,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2.99999999,Python,1.53459962,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2.99999999,Python,1.475045061,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2.99999999,Python,1.472816077,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-circle,Human,0,3,Python,1.445458903,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,3,Python,1.537117192,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,3,Python,1.47393057,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,3,Python,1.460337965,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,4,Python,1.382425101,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,4,Python,1.460603133,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,4,Python,1.396012897,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,4,Python,1.372920438,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,4.00000001,Python,1.462905211,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,4.00000001,Python,1.458301057,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,4.00000001,Python,1.396923134,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,4.00000001,Python,1.395102655,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-circle,Human,0,5,Python,1.17619365,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,5,Python,1.127330524,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,5,Python,1.055906474,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,5,Python,1.092405899,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,5.00000001,Python,1.129591222,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,5.00000001,Python,1.125069833,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,5.00000001,Python,1.057135806,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,5.00000001,Python,1.054677143,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-circle,Human,0,6,Python,1.115033365,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,6,Python,1.033482018,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,6,Python,0.964850856,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,6,Python,1.012234038,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,6,Python,1.035652141,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6,Python,1.031311898,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6,Python,0.966212642,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6,Python,0.96348907,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,OpenAI GPT,0,6.99999999,Python,0.966770327,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6.99999999,Python,0.962046928,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6.99999999,Python,0.89751333,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6.99999999,Python,0.894712333,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-circle,Human,0,7,Python,1.058846283,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,7,Python,0.964408627,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,7,Python,0.896112829,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,7,Python,0.944669918,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,7.99999999,Python,0.916963737,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,7.99999999,Python,0.911914985,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,7.99999999,Python,0.851011037,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,7.99999999,Python,0.848111506,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-circle,Human,0,8,Python,1.033481911,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,8,Python,0.914439361,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,8,Python,0.849561271,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,8,Python,0.912182653,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9,Python,0.984812054,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9,Python,0.861049788,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9,Python,0.784091117,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9,Python,0.860416686,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,9.00000001,Python,0.863610038,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,9.00000001,Python,0.858489542,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,9.00000001,Python,0.785593449,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,9.00000001,Python,0.782588787,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-circle,Human,0,9.99999999,Python,0.955396308,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9.99999999,Python,0.826988609,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9.99999999,Python,0.750739519,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9.99999999,Python,0.826195509,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,OpenAI GPT,0,10,Python,0.829577542,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,10,Python,0.824399684,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,10,Python,0.752339155,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,10,Python,0.749139882,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Human,0,2,Java,1.946428904,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,2,Java,1.944952189,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2,Java,1.95100778,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2,Java,1.947083674,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-circle,Human,0,2.00000001,Java,1.945690545,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,2.00000001,Java,1.949045727,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,2.00000001,Java,2.005864347,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,2.00000001,Java,1.971639979,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,2.99999999,Java,1.401157509,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,2.99999999,Java,1.400057539,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2.99999999,Java,1.299876418,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2.99999999,Java,1.295481124,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-circle,Human,0,3,Java,1.400607522,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,3,Java,1.297678775,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,3,Java,1.258765245,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,3,Java,1.305743939,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,4,Java,1.325815827,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,4,Java,1.20413633,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,4,Java,1.162724758,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,4,Java,1.206558998,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,4.00000001,Java,1.326371979,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,4.00000001,Java,1.325259675,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,4.00000001,Java,1.206202103,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,4.00000001,Java,1.202070558,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-circle,Human,0,5,Java,1.121901741,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,5,Java,0.965904501,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,5,Java,0.932982814,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,5,Java,0.993807102,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,5.00000001,Java,1.12253404,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,5.00000001,Java,1.121269439,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,5.00000001,Java,0.967845737,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,5.00000001,Java,0.96396327,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-circle,Human,0,6,Java,0.999942983,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,6,Java,0.845289711,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,6,Java,0.817971358,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,6,Java,0.873343526,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,6,Java,1.000788962,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,6,Java,0.999097004,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6,Java,0.847064214,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6,Java,0.8435152,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,Human,0,6.99999999,Java,0.913400609,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,6.99999999,Java,0.911958727,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6.99999999,Java,0.772796761,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6.99999999,Java,0.769592724,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-circle,Human,0,7,Java,0.912679665,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,7,Java,0.771194742,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,7,Java,0.741406573,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,7,Java,0.796249582,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,7.99999999,Java,0.878799506,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,7.99999999,Java,0.877289719,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,7.99999999,Java,0.738325447,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,7.99999999,Java,0.734946377,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-circle,Human,0,8,Java,0.878044613,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,8,Java,0.736635912,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,8,Java,0.70313784,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,8,Java,0.763656502,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9,Java,0.834896654,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9,Java,0.703562628,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9,Java,0.667982968,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9,Java,0.726777998,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,9.00000001,Java,0.8356643,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,9.00000001,Java,0.834129009,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,9.00000001,Java,0.70501942,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,9.00000001,Java,0.702105839,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-circle,Human,0,9.99999999,Java,0.803071951,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9.99999999,Java,0.678253932,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9.99999999,Java,0.642356035,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9.99999999,Java,0.703195441,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,10,Java,0.803962008,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,10,Java,0.802181891,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,10,Java,0.67955853,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,10,Java,0.676949331,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,Human,0,2,C,1.987570352,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,2,C,1.985751491,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2,C,1.981699133,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2,C,1.978669454,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2,C,2.127553995,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2,C,2.12460949,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,2,C,1.985379474,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,2,C,1.982471062,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,2.00000001,C,1.986660922,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,2.00000001,C,1.980184292,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,2.00000001,C,2.126081741,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,2.00000001,C,1.983925269,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,2.99999999,C,1.438813749,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,2.99999999,C,1.435735464,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,2.99999999,C,1.403033659,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,2.99999999,C,1.400663092,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,2.99999999,C,1.318202099,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,2.99999999,C,1.314289463,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,2.99999999,C,1.425024533,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,2.99999999,C,1.42166879,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,3,C,1.437274606,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,3,C,1.401848373,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,3,C,1.316245781,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,3,C,1.42334666,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,4,C,1.313309148,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,4,C,1.266400857,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,4,C,1.168333373,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,4,C,1.272916592,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,4.00000001,C,1.31471512,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,4.00000001,C,1.311903182,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,4.00000001,C,1.267634943,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,4.00000001,C,1.265166769,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,4.00000001,C,1.170393454,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,4.00000001,C,1.166273289,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,4.00000001,C,1.274392391,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,4.00000001,C,1.271440793,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,5,C,1.165163444,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,5,C,1.089466712,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,5,C,0.96632665,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,5,C,1.08843287,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,5.00000001,C,1.166602247,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,5.00000001,C,1.163724642,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,5.00000001,C,1.090688188,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,5.00000001,C,1.088245238,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,5.00000001,C,0.96832036,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,5.00000001,C,0.964332941,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,5.00000001,C,1.089659702,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,5.00000001,C,1.087206037,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,6,C,1.042056771,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,6,C,0.956106098,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,6,C,0.835795037,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,6,C,0.945577449,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,6,C,1.043343291,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,6,C,1.040770256,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6,C,0.957229402,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6,C,0.954982798,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6,C,0.837697,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6,C,0.833893073,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,6,C,0.946746001,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,6,C,0.944408901,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,6.99999999,C,0.969423053,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,6.99999999,C,0.967114513,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,6.99999999,C,0.871584947,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,6.99999999,C,0.869427851,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,6.99999999,C,0.750862098,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,6.99999999,C,0.746729699,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,6.99999999,C,0.86271811,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,6.99999999,C,0.860344181,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,7,C,0.968268784,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,7,C,0.870506399,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,7,C,0.7487959,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,7,C,0.861531145,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,7.99999999,C,0.927939262,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,7.99999999,C,0.925490946,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,7.99999999,C,0.825693636,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,7.99999999,C,0.823662086,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,7.99999999,C,0.705597402,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,7.99999999,C,0.702039389,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,7.99999999,C,0.81019452,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,7.99999999,C,0.807775473,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,8,C,0.926715103,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,8,C,0.824677859,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,8,C,0.703818395,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,8,C,0.808984999,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9,C,0.892825664,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9,C,0.791241979,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9,C,0.667582337,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9,C,0.771615432,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,9.00000001,C,0.894015151,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,9.00000001,C,0.891636178,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,9.00000001,C,0.792136535,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,9.00000001,C,0.79034742,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,9.00000001,C,0.669284025,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,9.00000001,C,0.665880648,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,9.00000001,C,0.772912122,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,9.00000001,C,0.770318734,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,filled-circle,Human,0,9.99999999,C,0.857354513,Identifier-normalized,darkslategray,#155f58
+1,1,filled-square,OpenAI GPT,0,9.99999999,C,0.746489551,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,filled-triangle,DSC,0,9.99999999,C,0.634622241,Identifier-normalized,darkslateblue,#3d55a5
+1,1,filled-diamond,Qwen,0,9.99999999,C,0.735704383,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-upper,Human,0,10,C,0.858567058,Identifier-normalized,darkslategray,#155f58
+1,1,band-lower,Human,0,10,C,0.85614197,Identifier-normalized,darkslategray,#155f58
+1,1,band-upper,OpenAI GPT,0,10,C,0.747291824,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-lower,OpenAI GPT,0,10,C,0.745687279,Identifier-normalized,mediumturquoise,#45c1b0
+1,1,band-upper,DSC,0,10,C,0.636300583,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-lower,DSC,0,10,C,0.632943905,Identifier-normalized,darkslateblue,#3d55a5
+1,1,band-upper,Qwen,0,10,C,0.73708633,Identifier-normalized,mediumpurple,#9b8ed6
+1,1,band-lower,Qwen,0,10,C,0.734322441,Identifier-normalized,mediumpurple,#9b8ed6

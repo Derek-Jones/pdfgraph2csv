@@ -142,6 +142,7 @@
         "legend": {"$ref": "#/$defs/legend"},
         "colour_bar": {"type": "object"},
         "value_name": {"type": "string"},
+        "legend_parts": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
         "sample_size": {"type": "integer", "minimum": 0},
         "err_kind": {"enum": ["sd", "se", "ci95", "range"]},
         "points": {

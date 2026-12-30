@@ -1,4 +1,5 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,x_coord_high,y_coord_low,y_coord_high
+1,1,line,kT (300),0,1940.74867,3.00884e-21,darkblue,#04208d,,,1.738e-21,5.20892e-21
 1,1,filled-diamond,Landauer 1988,0,1941.011153,1.455995e-03,black,#000000,,,8.410303e-04,2.520624e-03
 1,1,filled-diamond,Landauer 1988,0,1941.99811,1.455995e-03,black,#000000,,,8.410303e-04,2.520624e-03
 1,1,filled-diamond,Landauer 1988,0,1944.992137,6.62073e-05,black,#000000,,,3.82435e-05,1.14618e-04
@@ -81,3 +82,4 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_coord_low,
 1,1,open-square,ITRS,0,2025.97929,1.287969e-18,crimson,#bd2f52,,,7.439729e-19,2.229736e-18
 1,1,open-square,ITRS,0,2026.998094,1.055291e-18,crimson,#bd2f52,,,6.095708e-19,1.826924e-18
 1,1,open-square,ITRS,0,2027.985182,8.36073e-19,crimson,#bd2f52,,,4.82943e-19,1.44741e-18
+1,1,line,kT (300),0,2039.984568,3.00884e-21,darkblue,#04208d,,,1.738e-21,5.20892e-21

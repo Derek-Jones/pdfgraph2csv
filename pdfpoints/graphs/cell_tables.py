@@ -60,7 +60,7 @@ def _holds_bars(box: Box, ups: Sequence[float], rows: Sequence[float], size: flo
     n = 0
     at: set[int] = set()                   # (the rows they stand in)
     for r in filled_rects(page):
-        b, rgb = r["box"], r["path"].fill_rgb
+        b, rgb = r.box, r.path.fill_rgb
         if rgb is None or min(rgb) > _PALE or b[3] - b[1] < size or b[2] - b[0] < size or \
                 not (box[0] - _SAME_PT <= b[0] and b[2] <= box[2] + _SAME_PT and box[1] <= b[1] and b[3] <= box[3]):
             continue

@@ -79,15 +79,15 @@ def _thin_frame(r: RectPart) -> bool:
     """Is a filled rectangle's outline thin, at most a tenth of its smaller
     side (the cell frames of 2016syllogisms-indvl-diffs-003's grey tables,
     each cell filled and outlined in one path, 0.16 pt round 6 x 5.4 pt)?"""
-    lw = r["path"].line_width
-    return lw is not None and lw <= _TILE_FRAME_MAX * min(r["w"], r["h"])
+    lw = r.path.line_width
+    return lw is not None and lw <= _TILE_FRAME_MAX * min(r.w, r.h)
 
 
-def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> list[Symbol]:
+def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None, colours: int = partsmod._TILE_COLOURS_MIN) -> list[Symbol]:
     """The tiles of a heat map in graph g: a small map's full grid
     (parts._full_grid) on the plot box, else fifty or more filled rectangles
     (no outline), upright, of one size (within 5%), centred inside the
-    plot, in three or more colours, half of them or more beside another
+    plot, in `colours` or more, half of them or more beside another
     one tile away; tiles just past the box (within 5% of its size) that
     join on to them count too.  Returns [tile symbol] or [].  (Sizes,
     counts and neighbours as parts.py reads them.)"""
@@ -98,24 +98,24 @@ def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> li
     # middle to the last's (2602.04824v1-010's 5 x 5 maps)
     if parts is not None:
         for block in parts.tiles:
-            if len(block) < partsmod._TILES_MIN and all(x0 - _ON_BOX_PT <= r["cx"] <= x1 + _ON_BOX_PT and
-                                                        y0 - _ON_BOX_PT <= r["cy"] <= y1 + _ON_BOX_PT for r in block):
+            if len(block) < partsmod._TILES_MIN and all(x0 - _ON_BOX_PT <= r.cx <= x1 + _ON_BOX_PT and
+                                                        y0 - _ON_BOX_PT <= r.cy <= y1 + _ON_BOX_PT for r in block):
                 return [tile_symbol(r) for r in block]
     cands, edge = [], []
     mx, my = _TILE_EDGE_FRAC * (x1 - x0), _TILE_EDGE_FRAC * (y1 - y0)
     # (the page's upright rectangles, read once: parts.py)
     rects = parts.rects if parts is not None else Parts(paths).rects
     for r in rects:
-        if not r["filled"] or (r["stroked"] and not white_edge(r) and not _thin_frame(r)):
+        if not r.filled or (r.stroked and not white_edge(r) and not _thin_frame(r)):
             continue                    # (a white edge parts cells: parts.white_edge; a thin frame outlines one)
-        if x0 < r["cx"] < x1 and y0 < r["cy"] < y1:
+        if x0 < r.cx < x1 and y0 < r.cy < y1:
             cands.append(r)
-        elif x0 - mx < r["cx"] < x1 + mx and y0 - my < r["cy"] < y1 + my:
+        elif x0 - mx < r.cx < x1 + mx and y0 - my < r.cy < y1 + my:
             edge.append(r)
     if len(cands) < partsmod._TILES_MIN:
         return []
-    tw = median(r["w"] for r in cands)
-    th = median(r["h"] for r in cands)
+    tw = median(r.w for r in cands)
+    th = median(r.h for r in cands)
     # (a fifth of the plot one way at most - a map of three rows has tall
     # tiles, its 35 columns narrow: 3030207.3030221-007's table (a) - and
     # half of it either way)
@@ -130,21 +130,21 @@ def heat_tiles(g: GraphOut, paths: list[Path], parts: Parts | None = None) -> li
     # madsk-mysql-on-itanium-020's)
     if len(tiles) >= partsmod._TILES_MIN:
         tiles += partsmod.split_runs([r for r in cands if not tile_sized(r, tw, th)], tw, th, tiles)
-    if len(tiles) < partsmod._TILES_MIN or len({r["path"].fill_rgb for r in tiles}) < partsmod._TILE_COLOURS_MIN:
+    if len(tiles) < partsmod._TILES_MIN or len({r.path.fill_rgb for r in tiles}) < colours:
         return []
     # (a spreadsheet's columns differ in width: cells of the tiles' height,
     # up to a quarter wider or narrower, side by side with a tile on its
     # row - 3030207.3030221-007's "remove 1M" column 5.3 pt wide, the
     # others 6.1)
     have = {id(r) for r in tiles}
-    odd = [r for r in cands if id(r) not in have and abs(r["h"] - th) <= partsmod._TILE_SAME * th and
-           abs(r["w"] - tw) <= _TILE_COLUMN_FRAC * tw]
+    odd = [r for r in cands if id(r) not in have and abs(r.h - th) <= partsmod._TILE_SAME * th and
+           abs(r.w - tw) <= _TILE_COLUMN_FRAC * tw]
     grew = True
     while odd and grew:
         grew = False
         for r in list(odd):
-            if any(abs(t["cy"] - r["cy"]) <= _TILE_ABUT_PT and
-                   min(abs((t["cx"] - t["w"] / 2) - (r["cx"] + r["w"] / 2)), abs((t["cx"] + t["w"] / 2) - (r["cx"] - r["w"] / 2)))
+            if any(abs(t.cy - r.cy) <= _TILE_ABUT_PT and
+                   min(abs((t.cx - t.w / 2) - (r.cx + r.w / 2)), abs((t.cx + t.w / 2) - (r.cx - r.w / 2)))
                    <= _TILE_ABUT_PT for t in tiles):
                 tiles.append(r)
                 odd.remove(r)
@@ -432,7 +432,7 @@ def _framed_cells(tiles: list[Symbol], parts: Parts | None) -> bool:
     rectangle - as a table of shaded cells is (rationality-handbook-244)?"""
     if parts is None:
         return False
-    boxes = list(parts.rings) + [r["box"] for r in parts.rects if r["stroked"]]
+    boxes = list(parts.rings) + [r.box for r in parts.rects if r.stroked]
     if not boxes:
         return False
     tw = median(t.wide for t in tiles)
@@ -466,6 +466,18 @@ def _marked_cells(tiles: list[Symbol]) -> list[Symbol]:
     return marked
 
 
+_ABUT_PT = 0.5  # Derex_etal_NatHumBeh_2019-004: the quarters of a map share their sides within 0.5 pt (0.0)
+
+
+def _abutting(g: GraphOut, graphs: list[GraphOut]) -> list[GraphOut]:
+    """The graphs whose plots share a whole side with g's: the other
+    quarters of one map."""
+    a = g["rect"]
+    return [h for h in graphs if h is not g and any(
+        all(abs(p - q) <= _ABUT_PT for p, q in ((a[i], h["rect"][i]), (a[i + 2], h["rect"][i + 2]))) and
+        min(abs(a[1 - i] - h["rect"][3 - i]), abs(a[3 - i] - h["rect"][1 - i])) <= _ABUT_PT for i in (0, 1))]
+
+
 def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], strips: list[ColourStrip], texts: list[Text],
                    pictures: Sequence[Picture] = (), parts: Parts | None = None) -> None:
     """Heat maps: for each graph with heat tiles, its other marks on the
@@ -479,8 +491,11 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
     more = rect_strips(parts.rects if parts is not None else Parts(paths).rects)
     bars = colour_bars(list(strips) + more, texts) if strips or more else []
     keys: list[Key] | None = None
+    tiled = {id(g): heat_tiles(g, paths, parts) for g in graphs}
     for g in graphs:
-        tiles = heat_tiles(g, paths, parts) or hex_tiles(g, paths)
+        # (a map all of one colour, a quarter of a larger one)
+        tiles = tiled[id(g)] or (heat_tiles(g, paths, parts, 1) if any(tiled[id(h)] for h in _abutting(g, graphs)) else []) or \
+            hex_tiles(g, paths)
         # (the dashes of lines read already, their outlines rectangles of
         # one size: PhysRevA.104.012214-007)
         lined = {s.idx for s in symbols if s.shape == "line"} if tiles else set()
@@ -496,7 +511,7 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
         if not tiles:
             continue
         bar = graph_bar(g, bars, graphs) or _level_bar(g, bars, tiles) or _only_bar(g, bars, tiles) or \
-            _inner_bar(g, bars, tiles)
+            _inner_bar(g, bars, tiles) or next((b for h in _abutting(g, graphs) if (b := graph_bar(h, bars, graphs))), None)
         # (a picture between number scales, with nothing to read its colours
         # by, is a photograph or a map of shades: its pixels are no data, and
         # the picture is warned of - variability-ibm-2006-004's three

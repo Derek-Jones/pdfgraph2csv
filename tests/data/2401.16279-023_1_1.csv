@@ -12,7 +12,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,bar,tRCD,0,51659.33827637,2.2500000047659e+01,steelblue,#1f77b4
 1,1,bar,CAS Latency,0,59320.89534141,7.750000075903e+01,darkorange,#ff7f0e
 1,1,bar,tRAS,0,68118.73209216,1.5000000015886e+02,forestgreen,#2ca02c
-1,1,bar,tRC,0,78221.36930231,2.6000000283749e+02,crimson,#d62728
+1,1,bar,tRC,0,78221.36930231,2.6000000283748e+02,crimson,#d62728
 1,1,bar,tRCD,0,205938.43745566,2.4999999747166e+01,steelblue,#1f77b4
 1,1,bar,CAS Latency,0,236481.01006879,7.50000007575e+01,darkorange,#ff7f0e
 1,1,bar,tRAS,0,271553.32514648,1.2000000025579e+02,forestgreen,#2ca02c

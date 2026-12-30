@@ -1,9 +1,9 @@
-page 1 graph 1: stacked_panels; x: ticks, linear, 10 labels; y: ticks, linear, 5 labels; y2: ticks, linear, 0 labels, shared
-page 1 graph 1: grid_cell_graphs; x: ticks, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 0 labels, shared
-page 1 graph 1: stacked_panels; x: ticks, linear, 10 labels; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 5 labels
-page 1 graph 1: stacked_panels; x: ticks, linear, 10 labels; y: ticks, linear, 5 labels; y2: ticks, linear, 0 labels, shared
-page 1 graph 1: grid_cell_graphs; x: ticks, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 0 labels, shared
-page 1 graph 1: stacked_panels; x: ticks, linear, 10 labels; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 5 labels
+page 1 graph 1: in_line_pairs; x: ticks, linear, 10 labels; y: ticks, linear, 5 labels; y2: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: ticks, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 0 labels, shared
+page 1 graph 1: in_line_pairs; x: ticks, linear, 10 labels; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 5 labels
+page 1 graph 1: in_line_pairs; x: ticks, linear, 10 labels; y: ticks, linear, 5 labels; y2: ticks, linear, 0 labels, shared
+page 1 graph 1: shared_panels; x: ticks, linear, 0 labels, shared; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 0 labels, shared
+page 1 graph 1: in_line_pairs; x: ticks, linear, 10 labels; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 5 labels
 page 1 graph 1: corner_pairs; x: ticks, linear, 10 labels; y: ticks, linear, 5 labels; y2: ticks, linear, 0 labels, shared
 page 1 graph 1: corner_pairs; x: ticks, linear, 10 labels; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 0 labels, shared
 page 1 graph 1: corner_pairs; x: ticks, linear, 10 labels; y: ticks, linear, 0 labels, shared; y2: ticks, linear, 5 labels

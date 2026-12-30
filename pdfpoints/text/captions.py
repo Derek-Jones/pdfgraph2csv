@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import bisect
 import re
-from typing import TypedDict
+from typing import NamedTuple, TypedDict
 
 from ..geometry import (
     exact_sum,
@@ -12,6 +12,8 @@ from ..geometry import (
 from ..model import Box, Pt, Text, text_of
 
 _PARA_LINES = 2         # a paragraph's line: two lines above it
+_LINE_NUMBER = re.compile(r"\d+\s")
+_LINE_NUMBER_EMS = 3.0  # up to three font sizes before the line (1.8)
 _PARA_GAP_EMS = 1.0     # each within a font size of the next
 _PARA_SIZE_FRAC = 0.1   # in its size within 10%
 _PARA_EDGE_EMS = 0.5    # starting where it starts, and of one width, within half a font size
@@ -28,7 +30,10 @@ def in_paragraph(t: Text, span: tuple[float, float], lines: list[PageLine]) -> b
     found: list[PageLine] = []
     for _ in range(_PARA_LINES):
         above = [ln for ln in lines if abs(ln["size"] - s) <= _PARA_SIZE_FRAC * s and
-                 0 <= ln["bbox"][1] - top <= _PARA_GAP_EMS * s and abs(ln["bbox"][0] - left) <= _PARA_EDGE_EMS * s]
+                 0 <= ln["bbox"][1] - top <= _PARA_GAP_EMS * s and
+                 # (or a line number before it, set in the margin: Maj-Petr_PhD-154's "379 JavaScript be more")
+                 (abs(ln["bbox"][0] - left) <= _PARA_EDGE_EMS * s or
+                  bool(_LINE_NUMBER.match(ln["text"])) and 0 < left - ln["bbox"][0] <= _LINE_NUMBER_EMS * s)]
         if not above:
             return False
         ln = min(above, key=lambda u: u["bbox"][1] - top)
@@ -38,7 +43,7 @@ def in_paragraph(t: Text, span: tuple[float, float], lines: list[PageLine]) -> b
 
 
 _SUPPLEMENT = r"(?:(?:Supplement(?:ary|al)|Suppl?\.|Extended Data)\s+)?"   # 1707.08356v2-018: "Supplementary Figure S6:"
-FIGURE_RE = re.compile(rf"^\s*{_SUPPLEMENT}(?:Fig(?:ure)?|FIG(?:URE)?|fig(?:ure)?)\.?\s*((?:[A-Z]\.?)?\d+(?:[.\-–]\d+)*[a-z]?)"
+FIGURE_RE = re.compile(rf"^\s*{_SUPPLEMENT}(?:Fig(?:ure)?|FIG(?:URE)?|fig(?:ure)?)\.?\s*((?:[A-Z]{{1,2}}\.?)?\d+(?:[.\-–]\d+)*[a-z]?)"
                         r"\s*(?:[.:|–—-]\s*)?(.*)$", re.DOTALL)
 
 
@@ -50,6 +55,7 @@ _REFERS_RE = re.compile(r"^\s*(?:Fig(?:ure)?|FIG(?:URE)?)\.?\s*\d+(?:[.\-–]\d+
 _LINES_LEVEL_EMS = 0.3  # text lines: baselines within 0.3 of a font size
 _SPACE_EMS = 0.15       # a gap over 0.15 of a font size is a space
 _LINE_SIZE = 0.15       # ESEUR-161: items across a space join only within 15% in size
+_LINE_OFF_EMS = 0.1      # or in another font and off its baseline by a tenth of a font size (ESEUR-227: 0.17)
 _LINE_MARK_CHARS = 4    # (unless one has at most 4 characters: a script, a footnote mark)
 _LINE_GUTTER_EMS = 0.5  # (and over half a font size apart, wider than a word space: ESEUR-161, 0.86)
 _BRIDGE_EMS = 3.0       # ESEUR-161: a gap up to 3 font sizes filled by a stacked script
@@ -64,8 +70,9 @@ class PageLine(TypedDict):
     size: float                  # the size of most of its text
 
 
-class CaptionHead(PageLine):
+class CaptionHead(NamedTuple):
     """A caption's first line (_caption_head)."""
+    line: PageLine               # the whole of it
     parts: list[PageLine]        # the lines joined into it
 
 
@@ -83,9 +90,11 @@ def _other_size(a: Text, b: Text, gap: Pt) -> bool:
     caption line "struction on ... val-" and the 10 pt body line "battery
     power). ..." 6.9 pt (0.86 em) right of it, 1.3 pt off its baseline.  A
     word in another font a space away stays (ESEUR-slowpages'
-    "smoothScatter", cbook1_2-1507's "#include")."""
+    "smoothScatter", cbook1_2-1507's "#include") - on its line: not the
+    code beside the user's ESEUR-227's margin caption, 1.3 pt off it."""
     sa, sb = max(a.size, 1e-6), max(b.size, 1e-6)
-    return gap > _LINE_GUTTER_EMS * min(sa, sb) and abs(sa - sb) > _LINE_SIZE * min(sa, sb) and \
+    return gap > _LINE_GUTTER_EMS * min(sa, sb) and \
+        (abs(sa - sb) > _LINE_SIZE * min(sa, sb) or a.font != b.font and abs(a.p0[1] - b.p0[1]) > _LINE_OFF_EMS * min(sa, sb)) and \
         len(text_of(a).strip()) > _LINE_MARK_CHARS and len(text_of(b).strip()) > _LINE_MARK_CHARS
 
 
@@ -205,9 +214,9 @@ def _caption_head(ln: PageLine, m: re.Match[str], lines: list[PageLine]) -> Capt
     1." in bold, a wide space, then the caption) forms a line of its own;
     when nothing follows the number, the text further along the same
     baseline is joined to it."""
-    head: CaptionHead = {**ln, "parts": [ln]}
+    head = ln.copy()
     if m.group(2).strip():
-        return head
+        return CaptionHead(head, [ln])
     s = max(ln["size"], 1e-6)
     # (the text after the label is one line already: only it is joined,
     # never a caption beyond it - 640000.640010-007's "Figure 5:" took the
@@ -227,9 +236,8 @@ def _caption_head(ln: PageLine, m: re.Match[str], lines: list[PageLine]) -> Capt
             b = head["bbox"]
             head["bbox"] = (b[0], min(b[1], o["bbox"][1]), max(b[2], o["bbox"][2]),
                             max(b[3], o["bbox"][3]))
-            head["parts"].append(o)
-            break
-    return head
+            return CaptionHead(head, [ln, o])
+    return CaptionHead(head, [ln])
 
 
 _CAPTION_OTHER_GAPS = 4        # a caption nearer another graph by 4 times
@@ -247,6 +255,8 @@ _SPACING_MAX_EMS = 2.6         # to 2.6 font sizes apart
 
 
 _CAPTION_TOP_EMS = 2    # a caption over its graph: its last line within 2 font sizes above the top (UCL_PhD_LusineTarkhanyan_2015-162: 1.2)
+_CAPTION_TOP_ALONE_EMS = 3   # within 3 where the label has a line of its own (2023-78840-001-010: 2.1)
+_CAPTION_LETTERED_EMS = 3   # over a plot's lettered title within 3 of its size (AER-2022-0522_app-094: 2.1)
 _CAPTION_TOP_LINES = 6  # its first line at most 6 font sizes higher (UCL_PhD_LusineTarkhanyan_2015-162: two lines)
 _CAPTION_SIDE_EMS = 3   # a caption beside a graph starts within 3 font sizes right of it
 
@@ -313,9 +323,15 @@ def _caption_over(rect: Box, lines: list[PageLine], graph_rects: list[Box]) -> t
         m = FIGURE_RE.match(line["text"])
         if not m or m.group(2)[:1] in (")", "]", ",", ";"):
             continue
-        ln = _caption_head(line, m, lines)
+        ln, joined = _caption_head(line, m, lines)
         bx0, by0, bx1, by1 = ln["bbox"]
         s = max(ln["size"], 1e-6)
+        # (a label on a line of its own is as wide as the line under it: the
+        # APA style's "Figure 3" over its title, 2023-78840-001-010)
+        alone = not m.group(2).strip() and len(joined) == 1
+        if alone:
+            bx1 = max([q["bbox"][2] for q in lines if q is not ln and abs(q["size"] - ln["size"]) <= _CAPTION_SIZE * s and
+                       abs(q["bbox"][0] - bx0) <= s and 0 <= by0 - q["bbox"][3] <= s] + [bx1])
         if bx1 <= x0 or bx0 >= x1 or by0 < y1 or by0 - y1 > _CAPTION_TOP_LINES * s:
             continue
         low = min([q["bbox"][1] for q in lines
@@ -327,13 +343,17 @@ def _caption_over(rect: Box, lines: list[PageLine], graph_rects: list[Box]) -> t
         # Figure 8's caption)
         roof = max([q["bbox"][3] for q in lines if q["size"] < (1 - _CAPTION_SIZE) * ln["size"] and 0 <= q["bbox"][1] - y1 <= q["size"] and
                     q["bbox"][0] < x1 and q["bbox"][2] > x0 and q["bbox"][3] <= low], default=y1)
-        if low - roof > _CAPTION_TOP_EMS * s:
+        # (or in its size and lettered: AER-2022-0522_app-094's "(a) Software
+        # per Unit of Labor" under "Figure OA.11: ...")
+        roof = max([q["bbox"][3] for q in lines if SUBFIG_RE.match(q["text"]) and 0 <= q["bbox"][1] - y1 <= _CAPTION_LETTERED_EMS * q["size"] and
+                    q["bbox"][0] < x1 and q["bbox"][2] > x0 and q["bbox"][3] <= low], default=roof)
+        if low - roof > (_CAPTION_TOP_ALONE_EMS if alone else _CAPTION_TOP_EMS) * s:
             continue
         if any(r != rect and r[2] > bx0 and r[0] < bx1 and by1 <= r[1] <= by1 + max(2.0 * (r[3] - r[1]), _CAPTION_MIN_REACH_PT)
                for r in graph_rects):
             continue        # (within reach under another graph: its caption)
         if best is None or gap < best[0]:
-            best = (gap, ln, m)
+            best = (gap, CaptionHead(ln, joined), m)
     return best
 
 
@@ -356,7 +376,7 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
         m = FIGURE_RE.match(line["text"])
         if not m or m.group(2)[:1] in (")", "]", ",", ";") or (pointed and _REFERS_RE.match(line["text"])):
             continue                           # none, or a reference: "(see Fig. 2)."
-        ln = _caption_head(line, m, lines)
+        ln, joined = _caption_head(line, m, lines)
         bx0, by0_, bx1, by1 = ln["bbox"]
         gap = y0 - by1
         if bx1 <= x0 or bx0 >= x1:
@@ -368,7 +388,7 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
             if 0 <= d <= _CAPTION_SIDE_EMS * ln["size"] and y0 <= by1 <= y1 + ln["size"] and \
                     not any(r != rect and r[0] >= x1 and r[2] <= bx0 and r[1] < by1 and by0_ < r[3] for r in graph_rects) and \
                     (side is None or d < side[0]):
-                side = (d, ln, m)
+                side = (d, CaptionHead(ln, joined), m)
             continue                           # not across the graph's width
         if any(r != rect and 0 <= by0_ - r[3] <= ln["size"] and _CAPTION_OTHER_GAPS * (by0_ - r[3]) <= gap and
                min(r[2], bx1) - max(r[0], bx0) >= _CAPTION_OVERLAP * min(r[2] - r[0], bx1 - bx0)
@@ -382,7 +402,7 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
         if not (-_CAPTION_ABOVE_EMS * ln["size"] <= gap <= max(2.0 * h, _CAPTION_MIN_REACH_PT) + _CAPTION_BETWEEN * between):
             continue
         if best is None or gap < best[0]:
-            best = (gap, ln, m)
+            best = (gap, CaptionHead(ln, joined), m)
     # (a caption over the graph, under no other graph within a caption's
     # reach, when there is none under it - Ernkvist_PhD-090's "FIGURE 22:
     # ..." - or the one under it is nearer and heads sub-figures of its
@@ -391,21 +411,21 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
     # plot, Figure 8's caption under it over three maps a), b), c); not
     # the caption of the figure above, ESEUR-intro's 1.19 over 1.20)
     over = _caption_over(rect, lines, graph_rects)
-    if over is not None and (best is None or (over[0] < best[0] and _heads_subfigures(best[1], lines))):
+    if over is not None and (best is None or (over[0] < best[0] and _heads_subfigures(best[1].line, lines))):
         best = over
     if best is None:
         best = side
     if best is None:
         return "", ""
-    _, first, m = best
+    _, (first, joined), m = best
     if where is not None:
         where["box"] = first["bbox"]
-        where["boxes"] = [ln["bbox"] for ln in first["parts"]]
+        where["boxes"] = [ln["bbox"] for ln in joined]
     s = max(first["size"], 1e-6)
     fm = FIGURE_RE.match(first["text"])
     assert fm is not None                # (first was chosen because it matches)
     parts = [fm.group(2).strip()]
-    prev: PageLine = first
+    prev = first
     spacing = None
     # the following lines of the paragraph: same size, same column, one
     # line spacing further down (the first step sets the spacing: single
@@ -416,7 +436,7 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
             break
         nxt = None
         for row in lines:
-            if row is prev or row in first["parts"] or abs(row["size"] - first["size"]) > _CAPTION_SIZE * s:
+            if row is prev or row in joined or abs(row["size"] - first["size"]) > _CAPTION_SIZE * s:
                 continue
             dy = prev["y"] - row["y"]
             ok = _SPACING_LO * spacing < dy < _SPACING_HI * spacing if spacing else _SPACING_MIN_EMS * s < dy < _SPACING_MAX_EMS * s
@@ -435,7 +455,8 @@ def find_figure_caption(rect: Box, lines: list[PageLine], graph_rects: list[Box]
                     row["bbox"][0] >= first["bbox"][0] - 2 * s and (starts or centred) and \
                     (nxt is None or dy < nxt[0]):
                 nxt = (dy, row)
-        if nxt is None or FIGURE_RE.match(nxt[1]["text"]):
+        # (nor a plot's lettered title: AER-2022-0522_app-094)
+        if nxt is None or FIGURE_RE.match(nxt[1]["text"]) or best is over and SUBFIG_RE.match(nxt[1]["text"]):
             break
         if spacing is None and _tighter_below(nxt[1], nxt[0], lines):
             # (the first line after the caption's first is set more

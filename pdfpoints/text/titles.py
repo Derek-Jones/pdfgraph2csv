@@ -25,6 +25,7 @@ from ..geometry import (
     inside_rect,
     mid_x,
     mid_y,
+    overlap_area,
 )
 from ..model import (
     Box,
@@ -314,8 +315,8 @@ def _bar_tops(rect: Box, page: Page) -> list[float]:
     last label (boxer 16)."""
     x0, y0, x1, y1 = rect
     foot = y0 + _BAR_FOOT_FRAC * (y1 - y0)
-    return [r["box"][3] for r in parts_of(page).rects if r["filled"] and x0 <= r["cx"] <= x1 and
-            y0 - 1 <= r["box"][1] <= foot and r["box"][3] > y1 and r["w"] < x1 - x0]
+    return [r.box[3] for r in parts_of(page).rects if r.filled and x0 <= r.cx <= x1 and
+            y0 - 1 <= r.box[1] <= foot and r.box[3] > y1 and r.w < x1 - x0]
 
 
 _CALLOUT_GAP_EMS = 1.0    # a leader's end beside a text: within a font size of its side
@@ -523,8 +524,6 @@ def _title_candidate(ts: _TitleSearch, t: Text) -> _Candidate | None:
     return _Candidate((-round(s, 1), gap), txt, s, t, lead, words)      # (biggest font first, then closest)
 
 
-_SAMPLE_NAME_EMS = 1.5         # a line sample ends within 1.5 sizes left of its name (2609.37725v1-026: 0.8)
-_SAMPLE_LONG_EMS = (1.0, 6.0)  # one to six sizes long (2.7)
 PART_LETTER_RE = re.compile(r"\(?[A-Za-z][.)]$")   # "A.", "b)"
 
 
@@ -577,18 +576,13 @@ def _no_title_word(ts: _TitleSearch, t: Text, txt: str) -> bool:
     # "h/2" and "h", no two hours)
     named = any(ch.isalpha() for ch in txt) and (any(encloses(b, t.bbox, 1) for b in page.graph_facts.strips) or
                                                  is_number(t) and not t.rotated and _row_of_titles(ts, t) and _over_middle(ts, t))
-    if not txt or is_number(t) and not named or t.rotated or id(t) in ts.headers:
+    if not txt or is_number(t) and not named or t.rotated or id(t) in ts.headers or (t.text, t.bbox) in page.text_facts.legend_words:
         return True
     # (one of several letters along the plot's top, each marking a part of
     # it: 2309.04414v1-003's "A." to "D." over plot E's braces)
     if PART_LETTER_RE.match(txt) and any(
             o is not t and PART_LETTER_RE.match(o.text.strip()) and abs(o.center[1] - t.center[1]) <= t.size and
             rect[0] <= o.center[0] <= rect[2] and rect[0] <= t.center[0] <= rect[2] for o in ts.texts):
-        return True
-    # (the name of a legend's line sample, just left of it: 2609.37725v1-
-    # 026's "CLM" over its figure 21)
-    if any(0 <= t.bbox[0] - hi <= _SAMPLE_NAME_EMS * t.size and _SAMPLE_LONG_EMS[0] * t.size <= hi - lo <= _SAMPLE_LONG_EMS[1] * t.size
-           for lo, hi, _p in ts.levels.between(t.center[1] - 0.5 * t.size, t.center[1] + 0.5 * t.size)):
         return True
     if not any(ch.isalnum() for ch in txt):
         return True                   # (stars of significance over bars: boxer 3's "***")
@@ -654,6 +648,14 @@ def _row_top(ts: _TitleSearch) -> float:
 _NAME_NUMBER_RE = re.compile(r"\s*\d+$")   # the number ending a name ("Project P1")
 
 
+def _scripted(t: Text, texts: list[Text]) -> str:
+    """A text with the subscript right after it (ArianeWuerbach-Phd-219's
+    titles: a rho each, a small 1 to 19 after it)."""
+    return t.text.strip() + "".join(
+        o.text.strip() for o in texts if o.size < _SUB_SIZE * t.size and -_SUB_BACK_EMS * t.size <= o.bbox[0] - t.bbox[2] < _SUB_GAP_EMS * t.size and
+        abs(o.center[1] - t.center[1]) < _SUB_LEVEL_EMS * t.size)
+
+
 def _titled_as_top_row(ts: _TitleSearch, t: Text) -> bool:
     """Does t stand over its plot as the titles of the plots with none
     above them stand over theirs: centred, as large, as far?  Then it is a
@@ -682,8 +684,8 @@ def _titled_as_top_row(ts: _TitleSearch, t: Text) -> bool:
         return False
 
     def alike(r: Sequence[float]) -> bool:
-        return any(abs(o.size - size) <= 0.05 * size and o.text.strip() != t.text.strip() and
-                   (gap := gap_over(o, r)) is not None and (
+        return any(abs(o.size - size) <= 0.05 * size and o is not t and
+                   (gap := gap_over(o, r)) is not None and _scripted(o, ts.texts) != _scripted(t, ts.texts) and (
                        abs(gap - own) <= _TOP_ROW_GAP_PT if not numbered else
                        _NAME_NUMBER_RE.sub("", o.text.strip()) == words and 0 <= gap <= _TITLE_REACH_EMS * size) for o in ts.texts)
     # (or as the title of the highest of three plots or more in its own
@@ -752,7 +754,6 @@ def _axis_title_above(ts: _TitleSearch, t: Text) -> bool:
 _ABOVE_NEAR_RATIO = 3.0   # (an axis title three times nearer the labels above than the plot below)
 
 
-_PATCH_EMS = 1.5   # a legend patch: no taller than 1.5 text sizes, the words within 1.5 sizes right of it
 
 
 _SUB_CAPTION_RE = re.compile(SUBFIG_LABEL + r"\s*\S")
@@ -798,11 +799,45 @@ def _below_gap(o: Text, page: Page) -> float:
                 if r[3] <= o.bbox[1] and r[0] <= (o.bbox[0] + o.bbox[2]) / 2 <= r[2]), default=math.inf)
 
 
+def _above_gap(o: Text, page: Page) -> float:
+    """How far a text stands under the nearest plot over it."""
+    return min((r[1] - o.bbox[3] for r in page.graph_facts.graph_rects
+                if o.bbox[3] <= r[1] and r[0] <= (o.bbox[0] + o.bbox[2]) / 2 <= r[2]), default=math.inf)
+
+
+_HEADED_MIN = 4        # AER-2022-0522_app-094: four lettered lines or more, each over a plot (6)
+
+
+@once_a_page
+def _lettered_lines(texts: list[Text]) -> list[Text]:
+    """The page's lines that begin with a letter in brackets."""
+    return [t for t in texts if not t.rotated and _SUB_CAPTION_RE.match(t.text.strip())]
+
+
+def _headed_by_captions(texts: list[Text], page: Page) -> bool:
+    """Do the page's lettered lines ("(a) Software per Unit of Labor") each
+    stand over a plot, the first row of them with no plot above, and none
+    under the lowest plots?  They are titles, set over their plots."""
+    rects = page.graph_facts.graph_rects
+    first = 0
+    lines = _lettered_lines(texts)
+    if len(lines) < _HEADED_MIN or len(lines) != len(rects):
+        return False
+    for t in lines:
+        column = [r for r in rects if r[0] <= mid_x(t.bbox) <= r[2]]
+        if not any(r[3] <= t.bbox[1] for r in column):
+            return False
+        first += not any(r[1] >= t.bbox[3] for r in column)
+    return first > 0
+
+
 def _own_title_gap(ts: _TitleSearch, t: Text, txt: str, gap: Pt, row: bool) -> float | None:
     """The title's gap, unless the words are a sub-caption of the graph above."""
     texts, rect, x0, y0, x1, y1 = ts.texts, ts.rect, ts.x0, ts.y0, ts.x1, ts.y1
     bx0, by0, bx1, by1 = t.bbox
     letter = bool(_LETTER_ONLY_RE.match(txt))
+    if _SUB_CAPTION_RE.match(txt) and _headed_by_captions(texts, ts.page):
+        return gap
 
     def above(r: Box) -> float:
         under = [o.bbox[1] for o in texts if letter and o is not t and o.text.strip() and by1 <= o.bbox[1] and
@@ -883,14 +918,6 @@ def _title_gap(ts: _TitleSearch, t: Text, txt: str) -> float | None:
            y0 - o.bbox[3] <= _OWN_AXIS_TITLE_EMS * o.size and
            x0 <= (o.bbox[0] + o.bbox[2]) / 2 <= x1 and y0 - o.bbox[3] < _below_gap(o, ts.page) for o in _by_words(texts).get(txt, ())):
         return None
-    # (nor a legend's entry: words just right of a patch of their own
-    # height, level with it - 3650212.3652114-010's "Doop" inside the top
-    # of a panel, its patch read as a bar)
-    if any(sy.tall <= _PATCH_EMS * t.size and
-           abs(sy.cy - t.center[1]) <= _LEVEL_EMS * t.size and
-           0 <= bx0 - (sy.cx + (sy.w or 0.0) / 2) <= _PATCH_EMS * t.size
-           for sy in ts.bars):
-        return None
     # (bars rising past the plot's top tick: from the tallest, below
     # the title - boxer 16, R's barplot of months up to 60 on a scale
     # labelled to 50)
@@ -953,7 +980,7 @@ def _title_gap(ts: _TitleSearch, t: Text, txt: str) -> float | None:
     row = 0 <= gap <= t.size and x0 - _ROW_TITLE_LEFT_EMS * t.size <= bx0 <= x0 and \
         bx1 - bx0 >= _ROW_TITLE_WIDTH_FRAC * w and _row_of_titles(ts, t)
     if not (-_TITLE_ABOVE_EMS * t.size <= gap <= reach or inside_top) or \
-            (abs(mid - (x0 + x1) / 2) > _TITLE_OFF_CENTRE_FRAC * w and not left and not row):
+            (abs(mid - (x0 + x1) / 2) > _TITLE_OFF_CENTRE_FRAC * w and not left and not row and not _on_chart_middle(ts, mid, gap, t.size)):
         return None
     # (unless it stands within a font size of this graph and at least
     # four times as far from the one above: VaskeBeaman2006-Lessons-
@@ -967,6 +994,19 @@ def _title_gap(ts: _TitleSearch, t: Text, txt: str) -> float | None:
     # (for a panel letter alone: VaskeBeaman2006-Lessonslearned-003's
     # "Figure 1e. ..." titles stand under the x labels of the graphs above)
     return _own_title_gap(ts, t, txt, gap, row)
+
+
+_CHART_CENTRED_FRAC = 0.02   # a title on the middle of its chart, the plot and its labels, within 2% of its width (2017-sqj-024: 0.005)
+
+
+def _on_chart_middle(ts: _TitleSearch, mid: float, gap: float, size: float) -> bool:
+    """Is a line over the plot on the middle of the plot and its labels
+    together, as Excel sets a chart's title (the user's 2017-sqj-024, long
+    names left of its bars)?"""
+    b = ts.page.graph_facts.labelled.get(tuple(ts.rect))
+    # (its own labels, not those a panel shares with the ones beside it:
+    # pdf-stress seed 24's b444bd2fd4ae, "Experiment 2" over the third)
+    return b is not None and gap >= -_TITLE_ABOVE_EMS * size and all(overlap_area(b, r) <= 0 for r in ts.others) and abs(mid - mid_x(b)) <= _CHART_CENTRED_FRAC * (b[2] - b[0])
 
 
 def _crowded_title(ts: _TitleSearch, t: Text, s: float) -> bool:
@@ -1110,8 +1150,11 @@ def _complete_title(ts: _TitleSearch, best: _Candidate, used: list[Text]) -> tup
                     not t.text.strip() or is_number(t) and not _line_among_words(t, ts.by_foot, s):
                 continue
             gap = t.bbox[1] - top.bbox[3]
-            if 0 <= gap <= _TITLE_LINE_GAP_EMS * s and abs(t.center[0] - (x0 + x1) / 2) <= _TITLE_LINE_CENTRE_FRAC * w and \
-                    not _CAPTION_RE.match(t.text.strip()) and \
+            if 0 <= gap <= _TITLE_LINE_GAP_EMS * s and \
+                    (abs(t.center[0] - (x0 + x1) / 2) <= _TITLE_LINE_CENTRE_FRAC * w or _on_chart_middle(ts, t.center[0], gap, s)) and \
+                    (not _CAPTION_RE.match(t.text.strip()) or
+                     # (a title's own letter, no plot near over it: 2017-sqj-024's "(b) Do the ecosystem adopt")
+                     SUBFIG_RE.match(t.text) and _above_gap(t, ts.page) >= _NEXT_GRAPH_GAPS * (t.bbox[1] - ts.y1)) and \
                     (prv is None or gap < prv[0]):
                 prv = (gap, t)
         if prv is None:
@@ -1147,7 +1190,7 @@ def _caption_below(ts: _TitleSearch, used: list[Text]) -> tuple[str, float]:
     below: tuple[float, str, float, Text] | None = None     # (gap, text, size, item)
     for t in texts:
         txt = t.text.strip()
-        if t.rotated or not _CAPTION_RE.match(txt):
+        if t.rotated or not _CAPTION_RE.match(txt) or _SUB_CAPTION_RE.match(txt) and _headed_by_captions(texts, ts.page):
             continue
         gap = y0 - t.bbox[3]
         # (a sub-caption starts its line: "(B) Model comparison ..." in the

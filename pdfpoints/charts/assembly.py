@@ -18,6 +18,7 @@ from ..observe import found
 from ..parts import parts_of, untiled
 from ..spatial import DisjointSets
 from . import find_bars, find_line_series, find_stems
+from .bar_rules import printed_zeros
 from .line_legend import legend_for_lines
 from .strokemarks import censor_ticks, short_strokes, tick_symbols
 
@@ -118,6 +119,7 @@ class Assembly:
                 b.clip = g["rect"]
                 return True
             self.found[id(g)] = [b for b in find_bars(g, self.plain) if not full_stop(b) and owned(b)]
+            self.found[id(g)] += printed_zeros(g, self.found[id(g)], self.texts)
         return [b.copy() for b in self.found[id(g)]]
 
     def paths_near(self, g: GraphOut) -> list[Path]:
@@ -130,17 +132,20 @@ class Assembly:
         return [p for k, p in enumerate(self.near_paths)
                 if a[4 * k] <= hx and a[4 * k + 2] >= lx and a[4 * k + 1] <= hy and a[4 * k + 3] >= ly]
 
-    def line_series(self, g: GraphOut) -> list[LineSeries]:
+    def line_series(self, g: GraphOut, among: list[Path] | None = None) -> list[LineSeries]:
         """The graph's data lines (charts.lines.find_line_series), less
         those inside the plot of a graph found within it (an inset), and
         never of a heat map's tiles (2510.06844v1-047: cells of one colour
-        down a column chained into "dashed lines")."""
+        down a column chained into "dashed lines"); `among`: of these
+        paths only."""
         x0, y0, x1, y1 = g["rect"]
         insets = [h["rect"] for h in self.graphs if h is not g and
                   x0 <= h["rect"][0] and h["rect"][2] <= x1 and y0 <= h["rect"][1] and h["rect"][3] <= y1 and
                   rect_area(h["rect"]) < rect_area(g["rect"])]
         tiles = parts_of(self.page).tile_paths
-        paths = [p for p in self.paths if p.idx not in tiles] if tiles else self.paths
+        paths = self.paths if among is None else among
+        if tiles:
+            paths = [p for p in paths if p.idx not in tiles]
         return find_line_series(g, paths, insets)
 
     def stems_of(self, g: GraphOut, marks: Sequence[Symbol]) -> tuple[list[Symbol], set[int]]:

@@ -417,9 +417,12 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
                 print(f'[debug] {orient}-axis: powers of ten placed on the decades of the minor ticks: log scale', file=sys.stderr)
             m, pairs = dec
     if line is None and m is not None and m["kind"] != "nominal" and (
-            m["n"] < FIT_MIN_TICKS):
+            m["n"] < FIT_MIN_TICKS or m["kind"] == "func" and m["n"] < len(g["pos"])):
         # without an axis line, short parallel strokes (e.g. of '+'
         # markers) easily pass for ticks: demand a convincing labelling
+        # (nor any curve through three labels: the boxes of a diagram in the
+        # plot, near 0.4, 0.6 and 0.8 of the scale - cellBiologyByThe
+        # NumbersJuly2015-174)
         m = None
     if m is not None and line is not None and m["kind"] == "linear" and m["n"] < len(g["pos"]) and \
             has_clock_times(page):

@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) VMB,6,"Chunk-size distributions for target chunk size µ = 1024 truncated at [0, 4µ].",,R (ggplot2),5787,0,4000,0,1

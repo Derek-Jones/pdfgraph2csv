@@ -1,4 +1,5 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,"Random,WELL-FORMEDNESS",0,-0.9499999,0.5,silver,#c2c2c2
 1,1,filled-polygon,"Laguna-XS.2 (Verified),WELL-FORMEDNESS",0,1.0000001,0.501776677,royalblue,#1565c0
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),WELL-FORMEDNESS",0,1.0000001,0.499151527,firebrick,#bf360c
 1,1,filled-polygon,"Laguna-XS.2 (Pro),WELL-FORMEDNESS",0,1.0000001,0.759866564,cornflowerblue,#64b5f6
@@ -19,6 +20,8 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),WELL-FORMEDNESS",0,40,0.583942047,firebrick,#bf360c
 1,1,filled-polygon,"Laguna-XS.2 (Pro),WELL-FORMEDNESS",0,40,0.758877585,cornflowerblue,#64b5f6
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),WELL-FORMEDNESS",0,40,0.737046328,salmon,#ff8a65
+1,1,line,"Random,WELL-FORMEDNESS",0,41.95,0.5,silver,#c2c2c2
+1,1,line,"Random,FULL CORRECTNESS",0,-0.9499999,0.5,silver,#c2c2c2
 1,1,filled-polygon,"Laguna-XS.2 (Verified),FULL CORRECTNESS",0,1.0000001,0.59084075,royalblue,#1565c0
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),FULL CORRECTNESS",0,1.0000001,0.647642879,firebrick,#bf360c
 1,1,filled-polygon,"Laguna-XS.2 (Pro),FULL CORRECTNESS",0,1.0000001,0.586865219,cornflowerblue,#64b5f6
@@ -39,7 +42,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-polygon,"Laguna-XS.2 (Verified),FULL CORRECTNESS",0,40,0.649032819,royalblue,#1565c0
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),FULL CORRECTNESS",0,40,0.750635081,firebrick,#bf360c
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),FULL CORRECTNESS",0,40,0.777405083,salmon,#ff8a65
+1,1,line,"Random,FULL CORRECTNESS",0,41.95,0.5,silver,#c2c2c2
 1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",1,-18.653673435283,0.21476737919438,royalblue,#1565c0
+1,1,line,"Random,PARTIAL CORRECTNESS",0,-0.9499999,0.5,silver,#c2c2c2
 1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",0,1.0000001,0.61475479,royalblue,#1565c0
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),PARTIAL CORRECTNESS",0,1.0000001,0.646498029,firebrick,#bf360c
 1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",0,1.0000001,0.654562884,cornflowerblue,#64b5f6
@@ -62,6 +67,9 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",0,40,0.665079225,cornflowerblue,#64b5f6
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",0,40,0.792242908,salmon,#ff8a65
 1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",1,41.423737999072,0.21476737859564,cornflowerblue,#64b5f6
+1,1,line,"Random,PARTIAL CORRECTNESS",0,41.95,0.5,silver,#c2c2c2
+1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",1,65.218228875972,0.21476737919438,salmon,#ff8a65
+1,1,line,"Random,REGRESSION",0,-0.9499999,0.5,silver,#c2c2c2
 1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,1.0000001,0.547603349,royalblue,#1565c0
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,1.0000001,0.533180038,firebrick,#bf360c
 1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,1.0000001,0.682356603,cornflowerblue,#64b5f6
@@ -70,7 +78,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,11,0.594239632,firebrick,#bf360c
 1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,11,0.736487647,cornflowerblue,#64b5f6
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",0,11,0.777654243,salmon,#ff8a65
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",1,19.463268008413,0.21476737919438,salmon,#ff8a65
 1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,21,0.677989453,royalblue,#1565c0
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,21,0.720597975,firebrick,#bf360c
 1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,21,0.736624487,cornflowerblue,#64b5f6
@@ -83,3 +90,4 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,40,0.602797451,royalblue,#1565c0
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,40,0.680502516,firebrick,#bf360c
 1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",0,40,0.73227181,salmon,#ff8a65
+1,1,line,"Random,REGRESSION",0,41.95,0.5,silver,#c2c2c2

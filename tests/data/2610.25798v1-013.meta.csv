@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,9,"AoD estimation performance using distinct resource allocation approaches with N = 36, βr = {0.3, 0.7}, and L = {16, 64, 128}.",,MATLAB,35,15,40,0,1.6e-07
+1,2,,10,AoD estimation performance of the proposed ISAC system using DL-ADMM with different combinations of the PS factor βr and the communication-sensing trade-off coefficient ζ.,,MATLAB,35,15,40,0,1e-08

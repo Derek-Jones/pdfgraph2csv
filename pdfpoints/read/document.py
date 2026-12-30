@@ -31,6 +31,7 @@ from .. import scope
 from ..producers.recorded import document_record
 from ..untrusted import tolerate
 from .code_map import CodeMap, pack_codes
+from .images import PNG_PREDICTORS
 from .page_cache import cache_dir as page_cache_dir
 
 # pdfminer reports every oddity of a file through logging; the program
@@ -65,6 +66,9 @@ def _salvage_flate(obj: Any, names: list[str]) -> bytes:
         return b""
 
 
+_PREDICTOR_BITS = 8    # a predictor's pixels have 8 bits unless it says so (the PDF reference, 7.4.4.4)
+
+
 def _predicted_image(obj: Any) -> bool:
     """Is stream obj an image whose data carry a predictor (/DecodeParms
     with /Predictor 2 or more)?"""
@@ -81,6 +85,25 @@ def _predicted_image(obj: Any) -> bool:
         return pred is not None and int(pred) >= 2
     except (TypeError, ValueError, pikepdf.PdfError):
         return False
+
+
+def _mend_predictor(obj: Any) -> None:
+    """Give an image's /DecodeParms the bits of its pixels where they are
+    left out and its rows are as long as those bits make them: matplotlib
+    writes a picture of 16 colours or fewer (a small heat map) with 1, 2 or
+    4 bits a pixel and leaves the predictor at its default of 8, and each
+    row is read further off (pdf-stress seed 25's 8228f1089cda, 317 x 265
+    pixels of 4 bits: slanted cells)."""
+    parms = obj.get("/DecodeParms")
+    try:
+        if not isinstance(parms, pikepdf.Dictionary) or "/BitsPerComponent" in parms or int(parms.get("/Predictor", 1)) < PNG_PREDICTORS:
+            return
+        bits, w, h = (int(obj.get(k, 0)) for k in ("/BitsPerComponent", "/Width", "/Height"))
+        if 0 < bits < _PREDICTOR_BITS and int(parms.get("/Colors", 1)) == 1 and \
+                len(zlib.decompress(obj.read_raw_bytes())) == ((w * bits + 7) // 8 + 1) * h:
+            parms["/BitsPerComponent"] = bits
+    except (TypeError, ValueError, zlib.error, pikepdf.PdfError):
+        return
 
 
 class Document:
@@ -199,8 +222,11 @@ class Document:
             if not all(n in _DECODABLE for n in names):
                 continue
             try:
+                predicted = names in (["/FlateDecode"], ["/Fl"]) and _predicted_image(obj)
+                if predicted:
+                    _mend_predictor(obj)
                 data = obj.read_bytes()
-                if names in (["/FlateDecode"], ["/Fl"]) and _predicted_image(obj):
+                if predicted:
                     # an image with a PNG or TIFF predictor, its predictor
                     # undone here by qpdf and stored again without one:
                     # pdfminer would undo it in Python, byte by byte

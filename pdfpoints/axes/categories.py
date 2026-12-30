@@ -253,8 +253,8 @@ def _on_bars(cs: CatSearch, places: list[float]) -> bool:
     pos, lo, hi = cs.pos, cs.lo, cs.hi
     # (bars on this line, within its span: s10664-023-10339-2-027's "#3"
     # stood over a bar of the chart beside)
-    feet = [b for r in parts_of(cs.page).rects if r["filled"]
-            for b in (r["box"],)
+    feet = [b for r in parts_of(cs.page).rects if r.filled
+            for b in (r.box,)
             if min(abs(b[1] - pos), abs(b[3] - pos)) <= _BAR_FOOT_PT and lo <= (b[0] + b[2]) / 2 <= hi]
     under = [next((k for k, b in enumerate(feet) if abs(c - (b[0] + b[2]) / 2) <= _ON_BAR_FRAC * (b[2] - b[0])), None)
              for c in places]
@@ -272,7 +272,7 @@ def _ticks_on(places: list[float], line: Line, page: Page) -> int:
     pos = line[2]
     # (not a bar's side: Seongmin-PhD-036's R barplot, its bars' edges on
     # the line between slanted names)
-    sides = sorted(x for r in parts_of(page).rects for x in (r["box"][0], r["box"][2]))
+    sides = sorted(x for r in parts_of(page).rects for x in (r.box[0], r.box[2]))
     ups = [u for u in page.axis_facts.all_lines[1]
            if not any(abs(x - u[2]) <= _TICK_ON_PT for x in sides[bisect.bisect_left(sides, u[2] - _TICK_ON_PT):
                                                                 bisect.bisect_right(sides, u[2] + _TICK_ON_PT)])]
@@ -338,7 +338,7 @@ def _framed_words(texts: list[Label], orient: Orient, line: Line, page: Page) ->
     pt = parts_of(page)
     cs = [(mid_x(t.bbox), mid_y(t.bbox)) for t in texts]
     # (stroked frames, and outlines drawn as filled bands: the mission list's)
-    for x0, y0, x1, y1 in [r["box"] for r in pt.frames] + list(pt.rings):
+    for x0, y0, x1, y1 in [r.box for r in pt.frames] + list(pt.rings):
         if not all(x0 <= cx <= x1 and y0 <= cy <= y1 for cx, cy in cs):
             continue
         a0, a1, b0, b1 = (x0, x1, y0, y1) if orient == "y" else (y0, y1, x0, x1)

@@ -1,4 +1,7 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,label
-1,1,bar,,0,A,1,salmon,#f8766d,1.0
-1,1,bar,,0,B,1.00002,limegreen,#00ba38,
-1,1,bar,,0,C,1.00002,cornflowerblue,#619cff,
+1,1,bar,A,0,A,1,salmon,#f8766d,1.0
+1,1,filled-square,A,1,A,0.0704147,salmon,#f8766d,
+1,1,filled-square,B,1,A,0.022245,limegreen,#00ba38,
+1,1,filled-square,C,1,A,-0.0259246,cornflowerblue,#619cff,
+1,1,bar,B,0,B,1.00002,limegreen,#00ba38,
+1,1,bar,C,0,C,1.00002,cornflowerblue,#619cff,

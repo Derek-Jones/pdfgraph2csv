@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from ..geometry import median, mid_x, mid_y, swap_xy, width
 from ..model import Axis, Box, Label, Line, Orient, Text, is_nominal
 from ..model.basic import resolve_named_tuple
-from ..parts import filled_rects
+from ..parts import filled_rects, flat_fills
 from ..spatial import SortedIndex
 from .build import axes_from_group
 from .group_tools import label_tick_group, labels_in_use
@@ -86,7 +86,7 @@ def _detect(s: AxisSearch, lying: bool) -> None:
     places = "y" if lying else "x"
     along = [a for a in s.axes if a["orient"] == places]
     taken = labels_in_use(along + [a for a in s.axes if a["orient"] != places and any(_meet(a, b) for b in along)])
-    f = _Frame([b for r in filled_rects(s.page) if (b := swap_xy(r["box"], lying))[2] - b[0] >= _BARE_WIDTH_PT and b[3] > b[1]],
+    f = _Frame([b for q in [*(r.box for r in filled_rects(s.page)), *flat_fills(s.page, lying)] if (b := swap_xy(q, lying))[2] - b[0] >= _BARE_WIDTH_PT],
                [_Num(t, swap_xy(t.bbox, lying), t.size) for t in s.numeric if id(t) not in taken], lying)
     by_foot: dict[int, list[Box]] = {}
     for b in f.rects:
@@ -188,8 +188,12 @@ def _make_axes(s: AxisSearch, box: Box, places: list[float], nums: list[_Num], l
     values: Orient = "x" if lying else "y"
     names: Orient = "y" if lying else "x"
     xlo, foot, xhi, top = box
-    at = [mid_y(n.box) for n in nums]
     size = median(n.size for n in nums)
+    # (the number level with the bars' feet is theirs, and the others as far
+    # off: matplotlib sets a number's digits 1 pt under its tick - pdf-
+    # stress seed 25, 44e5282113b8)
+    off = min((foot - mid_y(n.box) for n in nums), key=abs)
+    at = [mid_y(n.box) + off for n in nums]
     n0 = len(axes)
     line = Line(min(foot, at[0]), max(top, at[-1]), xlo)
     g = label_tick_group(line, at, size, extended=True)
@@ -203,6 +207,11 @@ def _make_axes(s: AxisSearch, box: Box, places: list[float], nums: list[_Num], l
         return False
     n1 = len(axes)
     line = Line(xlo, xhi, foot)
+    if (marked := _edge_numbers(s, places, foot, lying)) and \
+            axes_from_group(label_tick_group(line, [e for e, _t in marked], size, extended=True), names, line, [t for _e, t in marked], axes, debug, page=page) and \
+            any(a["orient"] == names and not is_nominal(a) and a["map"].get("n", 0) >= _BARE_LABELS_MIN for a in axes[n1:]):
+        return True
+    del axes[n1:]
     made = axes_from_group(label_tick_group(line, places, size, extended=True), names, line, [], axes, debug, page=page)
     if not made and (pair := _two_names(s, places, foot, lying)):
         g = label_tick_group(line, [c for c, _ in pair], size, extended=True)
@@ -212,6 +221,28 @@ def _make_axes(s: AxisSearch, box: Box, places: list[float], nums: list[_Num], l
         del axes[n0:]
         return False
     return True
+
+
+_EDGE_BELOW_EMS = 4.0  # base R sets its numbers up to 4 sizes under the feet (7497c5001aea: 3.2)
+_EDGE_FRAC = 0.1    # pdf-stress seed 25, 7497c5001aea: a number at the side of a bin within 10% of its width (0.0)
+
+
+def _edge_numbers(s: AxisSearch, places: list[float], foot: float, lying: bool) -> list[tuple[float, Text]]:
+    """The numbers of a histogram's scale, set under the sides its bins
+    share and at none's middle: (side, number), three or more; else nothing."""
+    step = min((b - a for a, b in zip(places, places[1:])), default=0.0)
+    if step <= 0 or not all(abs(b - a - step) <= _BARE_THICK_FRAC * step for a, b in zip(places, places[1:])):
+        return []
+    sides = [places[0] - step / 2 + i * step for i in range(len(places) + 1)]
+    out: list[tuple[float, Text]] = []
+    for t in s.numeric:
+        b = swap_xy(t.bbox, lying)
+        if 0 <= foot - b[3] <= _EDGE_BELOW_EMS * t.size and sides[0] - step / 4 <= mid_x(b) <= sides[-1] + step / 4:
+            side = min(sides, key=lambda e: abs(e - mid_x(b)))
+            if abs(side - mid_x(b)) > _EDGE_FRAC * step:
+                return []
+            out.append((side, t))
+    return sorted(out, key=lambda e: e[0]) if len(out) >= _BARE_LABELS_MIN else []
 
 
 _BARE_NAMES_FRAC = 0.25    # stress-r-barh-names: a name within a quarter of a column's step of its middle (0.03)

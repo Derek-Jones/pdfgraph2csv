@@ -1,2 +1,2 @@
 page 1 graph 1: corner_pairs; x: ticks, linear, 6 labels; y: ticks, nominal, 25 labels
-page 1 graph 2: corner_pairs; x: ticks, linear, 5 labels; y: ticks, nominal, 25 labels; checks: 5 of 25 points outside the plot
+page 1 graph 2: corner_pairs; x: ticks, linear, 5 labels; y: ticks, nominal, 25 labels

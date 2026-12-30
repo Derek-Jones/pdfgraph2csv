@@ -25,6 +25,7 @@ from .model import (
     Box,
     Label,
     Line,
+    Orient,
     PartKey,
     Path,
     Point,
@@ -47,6 +48,7 @@ class TextFacts:
         "clock_times",
         "hiding_paths",
         "joined_labels",
+        "legend_words",
         "minus_paths",
         "nominal_blobs",
         "nominal_labels",
@@ -82,6 +84,10 @@ class TextFacts:
         # labels set close together and read as one (label_lines.words_on_places
         # splits them when each word lies on a tick - zheng-phd-143)
         self.joined_labels: list[Text] = []
+        # the words of the legends found before the axes, each with its box
+        # (charts.early_legends): not in nominal_labels, no titles
+        # (text.titles) and no descriptions of axes (stages.report)
+        self.legend_words: set[tuple[str, Box]] = set()
         # ids of the small numbers joined as subscripts to the words before
         # them in nominal_labels ("N" + "2": text.join_subscripts); read by
         # axes.find_axes (no tick numbers)
@@ -93,7 +99,7 @@ class TextFacts:
 
 class AxisFacts:
     """The page facts set by axes.find_axes."""
-    __slots__ = ("all_lines", "bare_axes", "dark_lines", "number_maps", "tick_colours")
+    __slots__ = ("all_lines", "bare_axes", "dark_lines", "free_panels", "number_maps", "tick_colours")
 
     def __init__(self) -> None:
         # axis lines with ticks but no labels: {orient, pos, lo, hi, tick_pos};
@@ -103,6 +109,9 @@ class AxisFacts:
         # ([(lo, hi, pos)], [(lo, hi, pos)]); read by graphs
         self.dark_lines: tuple[list[Line], list[Line]] = ([], [])
         self.all_lines: tuple[list[Line], list[Line]] = ([], [])
+        # the panels of facets of free space: each box, the way its strip
+        # names it, the name (axes.free_space); read by graphs.lattice
+        self.free_panels: list[tuple[Box, Orient, str]] = []
         # the boxes of heat maps drawn as pictures under their printed values
         # (axes.segments.number_maps)
         self.number_maps: list[Box] = []
@@ -114,12 +123,14 @@ class AxisFacts:
 
 class GraphFacts:
     """The page facts set by stages.graphs.find_page_graphs."""
-    __slots__ = ("axes", "chart_frames", "graph_rects", "label_size", "leaders", "strips", "xlabel_zones")
+    __slots__ = ("axes", "chart_frames", "expected_lines", "graph_rects", "label_size", "labelled", "leaders", "strips", "xlabel_zones")
 
     def __init__(self) -> None:
         # rectangles of all graphs found on the page; read by legend, titles,
         # pipeline (captions, rebuilt circles)
         self.graph_rects: list[Box] = []
+        # graph rect -> the plot and its axes' labels; read by titles
+        self.labelled: dict[tuple[float, ...], Box] = {}
         # the axes found (stages.graphs), for the charts of upright axes
         # side by side that no graph pairs (graphs.radial: parallel
         # coordinates)
@@ -133,12 +144,15 @@ class GraphFacts:
         # (graphs.set_graph_backgrounds); read by titles._find_title
         self.chart_frames: dict[tuple[float, ...], Box] = {}
         # facet strips cut off the panels of a lattice
-        # (graphs.shared_panels.trim_strips); read by titles._find_title
+        # (graphs.panels.trim_strips); read by titles._find_title
         self.strips: list[Box] = []
         # the two ends of each short open stroke of one to three upright or
         # level segments: the leader lines of callouts (stages.graphs);
         # read by titles._find_title
         self.leaders: list[tuple[Point, Point]] = []
+        # the ids of the line vertices written because a legend names the line
+        # (charts.expected_lines); read by stages.naming, which looks again
+        self.expected_lines: set[int] = set()
 
 
 class SymbolFacts:

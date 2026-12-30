@@ -17,7 +17,14 @@ from collections.abc import Sequence
 from typing import Any
 
 import dims
-from compare import OUTLINING_ROUTES
+from compare import symlog
+from lattice_rules import (
+    NO_LATTICE_LAYOUTS,
+    OUTLINING_ROUTES,
+    SAME_TITLE,
+    TITLES,
+    lattice_joined,
+)
 
 Row = dict[str, Any]
 
@@ -41,6 +48,9 @@ def _sig(v: float, digits: int) -> float:
 
 
 ZERO_SHARE = 1 / 3      # values=zeros: a third of the values are 0
+SYMLOG_ZEROS = 1 / 6    # scale=symlog: a sixth of them, the rest from 0.1 to 1000
+TWO_DECADES = (0.7, 2.5)    # ticks=two-labels: values from 5 to 320, a label at 10 and at 100
+TWO_LABEL_ENDS = [3.0, 500.0]   # and the axis from 3 to 500
 
 
 class Gen:
@@ -58,7 +68,11 @@ class Gen:
     def value(self, scale: str | None = None) -> float:
         a, r = self.a, self.r
         scale = scale or a["scale"]
-        if scale == "log":
+        if scale == "log" and a["ticks"] == "two-labels":
+            return _sig(10 ** r.uniform(*TWO_DECADES), 3)
+        if scale == "symlog" and r.random() < SYMLOG_ZEROS:
+            return 0.0
+        if scale in ("log", "symlog"):
             return _sig(10 ** r.uniform(-1, 3), 3)
         if scale == "pct":
             return round(r.uniform(2, 98), 1)
@@ -214,12 +228,6 @@ def n_graphs(layout: str) -> int:
             "grid2x6": 12, "row-headings": 6, "facet-free": 3}[layout]
 
 
-# panels of their own sizes or names, with no lattice expected of them
-# (pdfpoints reads row-headings per row, facet-free as a grid of free
-# columns: pdf-stress compares their values and words only)
-NO_LATTICE_LAYOUTS = ("inset", "row-headings", "facet-free")
-
-
 def _marker_symbol(a: dict[str, str], route: str) -> str:
     shape = a["shape"]
     if shape in ("plus", "cross"):
@@ -288,7 +296,7 @@ def _graph(g: Gen, a: dict[str, str], route: str, gi: int) -> tuple[dict[str, An
     if yscale == "date":
         gd["yscale"] = "lin"
     x_axis = "category" if lay in ("cat", "grid") else ("date" if gd["xscale"] == "date" else "numeric")
-    y_axis = "category" if lay in ("hcat", "grid") else ("log" if yscale == "log" else "numeric")
+    y_axis = "category" if lay in ("hcat", "grid") else yscale if yscale in ("log", "symlog") else "numeric"
     if kind in ("hbar", "arrow", "dumbbell"):
         x_axis, y_axis = ("log" if yscale == "log" else "numeric"), "category"
     sym = _marker_symbol(a, route)
@@ -552,6 +560,8 @@ def _graph(g: Gen, a: dict[str, str], route: str, gi: int) -> tuple[dict[str, An
             for i in range(n):
                 put({"symbol": "tile", "x": cats[i], "y": rnames[j], "value": mat[j][i]})
         gd["vrange"] = [0.0, 10.0]
+    if a["ticks"] == "two-labels" and yscale == "log":
+        gd["vlim"] = TWO_LABEL_ENDS
     gd["names"] = names
     gd["x_axis"], gd["y_axis"] = x_axis, y_axis
     truth: dict[str, Any] = {"kind": kind, "rows": rows,
@@ -572,6 +582,10 @@ def _graph(g: Gen, a: dict[str, str], route: str, gi: int) -> tuple[dict[str, An
             truth["legend_keys"] = list(names)
     if a["overlay"] in TITLES:
         gd["title"] = truth["title"] = "Panel {}".format("ABCDEFGHIJKL"[gi])
+    elif a["overlay"] == SAME_TITLE:
+        # (one title on every panel names none of them: seed 24's
+        # adf6c7ce0be3 - no title is expected of the reading)
+        gd["title"] = "Results"
     if a["layout"] == "row-headings":
         # (each row under a heading, each panel titled by its column)
         gd["title"] = truth["title"] = f"Experiment {gi % 3 + 1}"
@@ -602,7 +616,10 @@ def tolerances(truth: dict[str, Any], tol_frac: float) -> dict[str, float]:
                     vals += [float(x) for x in v if isinstance(x, (int, float))]
         if not vals:
             continue
-        if truth["axes"].get(ax[0]) == "log":
+        if truth["axes"].get(ax[0]) == "symlog":
+            sl = [symlog(v) for v in vals]
+            out[ax] = tol_frac * max(max(sl) - min(sl), 1.0)
+        elif truth["axes"].get(ax[0]) == "log":
             lv = [math.log10(v) for v in vals if v > 0]
             span = (max(lv) - min(lv)) if lv else 1.0
             out[ax] = tol_frac * max(span, 1.0)
@@ -701,61 +718,6 @@ def _share_limits(graphs: list[dict[str, Any]], truths: list[dict[str, Any]], of
                 r["y_low"], r["y_high"] = (min(max(r[end], lo), hi) for end in ("y_low_whole", "y_high_whole"))
 
 
-TITLES = ("title-in", "title-left", "title-above")     # overlay: a title to each panel
-GRID_LAYOUTS = ("grid2x2", "grid3x3", "grid2x6")
-UNDESCRIBED_MIN = 6     # titled panels with no axis descriptions: six or more (pdfpoints' _FREE_TITLED_MIN)
-
-
-def lattice_joined(a: dict[str, str], route: str, truths: list[dict[str, Any]]) -> bool | None:
-    """Are the panels one lattice by the user's rules, as README.md and
-    pdfpoints' graphs/lattice.py have them (None: neither reading is
-    wrong)?  Each rule has a case in stress.selftest_lattice: a rule changed
-    there is changed here.
-
-    - ggplot2's strips name the panels: on number scales whatever their
-      ranges (2026-12-17), on shared category axes, a row sharing its y
-      scale, a column its x scale.
-    - matplotlib's sharex and sharey: panels labelled on the outer ones
-      only are numbered, on category axes side by side, on number scales in
-      any layout (2026-12-19).
-    - Titled panels on the same scales, two or more (2026-12-19).
-    - Titled panels on scales of their own in rows and columns, one x and
-      one y description for them all (2026-12-26), or with none six panels
-      or more on one x scale.  (Two side by side, or one over the other,
-      stay apart: three or more in one row or column are one.)"""
-    fam, lay = dims.ROUTES[route][0], dims.KINDS[a["kind"]][1]
-    mpl = fam in ("matplotlib", "seaborn")
-    fixed = a.get("scales", "free") == "fixed"
-    grid = a["layout"] in GRID_LAYOUTS
-    rows, cols = grid or a["layout"] == "side2", grid or a["layout"] == "stack2"
-    # (names that are numbers are drawn for each panel: often other numbers,
-    # but the same 25 years in both panels of seed 13's fcbc757cadd6 - and
-    # a heat map's rows are names of one set always)
-    one_set = all(t.get("categories") == truths[0].get("categories") for t in truths)
-    alike = lay == "grid" and not cols or a.get("names") != "numeric" or one_set
-    shared = fixed or alike and (not rows or lay in ("hcat", "grid")) and (not cols or lay in ("cat", "grid"))
-    if fam == "ggplot2":
-        return shared or lay in ("xy", "cat", "hcat")
-    numbered = fixed and mpl and lay == "xy"
-    # (titles that can be read: outlined ones are not - seed 18's 7f2275d17e80)
-    titled = a.get("overlay") in TITLES and a.get("tx") != "outlined" and route not in OUTLINING_ROUTES
-    if titled and not numbered and a.get("legend") == "above" and mpl:
-        # (the legend printed over the title: named or not as the letters
-        # can be told - seed 21's 9bf9a4d1506e)
-        return None
-    if numbered or fixed and (titled or mpl and lay == "cat" and int(a["n"]) >= 2 and rows):
-        return True
-    described = a["titles"] != "none"
-    return titled and grid and (lay == "xy" or lay in ("cat", "hcat") and one_set) and \
-        (described or lay == "xy" and len(truths) >= UNDESCRIBED_MIN and _one_x_scale(truths))
-
-
-def _one_x_scale(truths: list[dict[str, Any]]) -> bool:
-    """Do the panels' points run over the same x values, end to end?"""
-    ends = {(min(xs), max(xs)) for t in truths if (xs := [r["x"] for r in t["rows"] if isinstance(r["x"], (int, float))])}
-    return len(ends) == 1
-
-
 def build(a: dict[str, str], seed: int, set_name: str, tol_frac: float = 0.005,
           scenario: dict[str, str] | None = None) -> dict[str, Any]:
     """The case (case.json) for assignment A (every factor and "route")."""
@@ -772,6 +734,10 @@ def build(a: dict[str, str], seed: int, set_name: str, tol_frac: float = 0.005,
         gd, tr = _graph(g, a, route, gi)
         graphs.append(gd)
         truths.append(tr)
+    page = dims.KINDS[a["kind"]][1] == "page"
+    if page:
+        truths = []             # (no graph on it)
+        graphs = [{"seed": g.r.randrange(2 ** 31)}]
     if a.get("scales", "free") == "fixed" and dims.ROUTES[route][0] in ("matplotlib", "seaborn"):
         _share_limits(graphs, truths)
     elif a.get("special") == "clip" and dims.ROUTES[route][0] == "ggplot2":
@@ -826,8 +792,10 @@ def build(a: dict[str, str], seed: int, set_name: str, tol_frac: float = 0.005,
             "shared_titles": ["Time (s)", "Response"] if a["titles"] == "shared" else None,
             "caption": "Figure 1: Stress case {}.".format(a["kind"])}
     warnings: list[str] = []
-    no_rows = a["kind"] == "rast"
-    if no_rows:
+    no_rows = page or a["kind"] == "rast"
+    if page:
+        warnings.append("No vector graphics found")
+    elif no_rows:
         warnings.append("image covers")
     # (the output rules this case relies on: the comparer reports each one
     # it uses as an EXPECTED_LIMIT, so that a change of rule shows as a

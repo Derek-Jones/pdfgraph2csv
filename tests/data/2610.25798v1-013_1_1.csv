@@ -1,0 +1,36 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,open-triangle,"DL-ADMM, = 0.7, L = 128",0,15.000014113,9.78515316e-09,fuchsia,#ff00ff
+1,1,open-thin-diamond,"DL-ADMM, = 0.3, L = 16",0,15.000037735,5.502266608e-08,blue,#0000ff
+1,1,cross,"DL-ADMM, = 0.7, L = 64",0,15.000044178,1.981102948e-08,black,#000000
+1,1,open-square,Unsupervised learning (RIS),0,15.000044178,1.5917915295e-07,red,#ff0000
+1,1,open-circle,"DL-ADMM, = 0.7, L = 16",0,15.000077603,7.755324063e-08,darkcyan,#0072bd
+1,1,open-triangle,"DL-ADMM, = 0.7, L = 128",0,20.000002454,3.09090714e-09,fuchsia,#ff00ff
+1,1,open-square,Unsupervised learning (RIS),0,20.00002393,1.0579403797e-07,red,#ff0000
+1,1,open-thin-diamond,"DL-ADMM, = 0.3, L = 16",0,20.00002393,1.742811046e-08,blue,#0000ff
+1,1,cross,"DL-ADMM, = 0.7, L = 64",0,20.00002393,6.2602991e-09,black,#000000
+1,1,open-circle,"DL-ADMM, = 0.7, L = 16",0,20.000105954,2.454472841e-08,darkcyan,#0072bd
+1,1,open-square,Unsupervised learning (RIS),0,24.999977911,4.831571255e-08,red,#ff0000
+1,1,cross,"DL-ADMM, = 0.7, L = 64",0,24.999977911,1.9759538e-09,black,#000000
+1,1,open-thin-diamond,"DL-ADMM, = 0.3, L = 16",0,25.000042337,5.51247091e-09,blue,#0000ff
+1,1,open-triangle,"DL-ADMM, = 0.7, L = 128",0,25.000042337,9.7589026e-10,fuchsia,#ff00ff
+1,1,open-circle,"DL-ADMM, = 0.7, L = 16",0,25.000109014,7.7498363e-09,darkcyan,#0072bd
+1,1,open-square,Unsupervised learning (RIS),1,29.360184147,1.5081726399e-07,red,#ff0000
+1,1,open-thin-diamond,"DL-ADMM, = 0.3, L = 16",1,29.360184147,1.3354044832e-07,blue,#0000ff
+1,1,cross,"DL-ADMM, = 0.7, L = 64",1,29.360184147,1.2428032996e-07,black,#000000
+1,1,open-triangle,"DL-ADMM, = 0.7, L = 128",1,29.360248573,1.1501968938e-07,fuchsia,#ff00ff
+1,1,open-circle,"DL-ADMM, = 0.7, L = 16",1,29.360261403,1.4280099721e-07,darkcyan,#0072bd
+1,1,open-square,Unsupervised learning (RIS),0,29.999996318,1.602854374e-08,red,#ff0000
+1,1,open-thin-diamond,"DL-ADMM, = 0.3, L = 16",0,29.999996318,1.76288543e-09,blue,#0000ff
+1,1,open-triangle,"DL-ADMM, = 0.7, L = 128",0,29.999996318,3.1022569e-10,fuchsia,#ff00ff
+1,1,cross,"DL-ADMM, = 0.7, L = 64",0,30.000060744,6.2860971e-10,black,#000000
+1,1,open-circle,"DL-ADMM, = 0.7, L = 16",0,30.000112075,2.46543396e-09,darkcyan,#0072bd
+1,1,open-square,Unsupervised learning (RIS),0,34.9999503,5.6665277e-09,red,#ff0000
+1,1,open-triangle,"DL-ADMM, = 0.7, L = 128",0,34.999993251,2.0195075e-10,fuchsia,#ff00ff
+1,1,open-thin-diamond,"DL-ADMM, = 0.3, L = 16",0,35.000014726,1.25528138e-09,blue,#0000ff
+1,1,cross,"DL-ADMM, = 0.7, L = 64",0,35.000014726,4.0927463e-10,black,#000000
+1,1,open-circle,"DL-ADMM, = 0.7, L = 16",0,35.000051909,1.62276156e-09,darkcyan,#0072bd
+1,1,open-triangle,"DL-ADMM, = 0.7, L = 128",0,39.999947232,2.0195075e-10,fuchsia,#ff00ff
+1,1,open-square,Unsupervised learning (RIS),0,39.999968707,1.77959668e-09,red,#ff0000
+1,1,open-thin-diamond,"DL-ADMM, = 0.3, L = 16",0,39.999968707,1.26102587e-09,blue,#0000ff
+1,1,cross,"DL-ADMM, = 0.7, L = 64",0,39.999968707,4.0927463e-10,black,#000000
+1,1,open-circle,"DL-ADMM, = 0.7, L = 16",0,40.000118195,1.62222924e-09,darkcyan,#0072bd

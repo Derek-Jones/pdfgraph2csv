@@ -22,13 +22,16 @@ from typing import Any, Callable, Union, cast
 from ..geometry import exact_sum, median
 from ..model import (
     Axis,
+    Bar,
     GraphGeometry,
+    GraphOut,
     Label,
     LinearMap,
     LogMap,
     Path,
     Point,
     ScaleAxis,
+    is_nominal,
 )
 from .profiles import Profile
 
@@ -186,3 +189,25 @@ def tick_figures(g: GraphGeometry, prof: Profile | None, guess: str, paths: list
                     warn("graphs written by {}{}: tick marks {}up to {:.2g} pt from the places of their values: the values read through "
                          "them are no better than that".format(
                              prof.producer, f" (Creator {prof.creator})" if prof.creator else "", "on whole pixels, " if seen else "", acc / 2))
+
+
+_FEET_MIN = 3          # three bars or more on one foot (pdf-stress seed 2612, 43ac902a034e: 14)
+_FEET_LEVEL_PT = 0.05  # level within 0.05 pt (0.0)
+_FEET_OFF_EMS = 0.3    # a number's middle off the feet it names by under 0.3 of its size (0.12: matplotlib's in another font than the one measured)
+
+
+def feet_shift(g: GraphOut, bars: list[Bar]) -> None:
+    """The y scale of a graph without tick marks, read from the middles of
+    its numbers, moved to the feet of its bars, where one of the numbers
+    stands beside them: how far a program sets its numbers off their places
+    changes with the font."""
+    y = g["y"]
+    if is_nominal(y) or y["map"]["kind"] != "linear" or not y.get("label_ticks") or y.get("label_shift") is not None or not y["labels"]:
+        return
+    feet = [b.base for b in bars if b.base is not None and not b.horizontal]
+    if len(feet) < _FEET_MIN or max(feet) - min(feet) > _FEET_LEVEL_PT:
+        return
+    (at, _v), t = min(y["labels"], key=lambda e: abs(e[0][0] - feet[0]))
+    shift = at - feet[0]
+    if abs(shift) <= _FEET_OFF_EMS * t.size:
+        y["map"], y["label_shift"] = _moved(y["map"], shift), shift

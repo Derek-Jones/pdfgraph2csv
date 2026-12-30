@@ -635,8 +635,8 @@ def _axis_lines(axes: list[Axis], orient: Orient, g0: TickGroup, sub: list[float
              abs(a["lo"] - g0["lo"]) <= t and abs(a["hi"] - g0["hi"]) <= t]
     if not any(abs(a["pos"] - q) <= t for a in other for q in sub):
         return False              # (no labelled axis among them: no frames sought)
-    frames = [r["box"] for r in parts_of(page).rects
-              if r["filled"] and abs(r["box"][1 - k] - g0["lo"]) <= t and abs(r["box"][3 - k] - g0["hi"]) <= t]
+    frames = [r.box for r in parts_of(page).rects
+              if r.filled and abs(r.box[1 - k] - g0["lo"]) <= t and abs(r.box[3 - k] - g0["hi"]) <= t]
     sides: list[int] = []
     for q in sub:
         if any(abs(a["pos"] - q) <= t for a in other):
@@ -1051,4 +1051,5 @@ def _steps_back(parts: list[Axis]) -> bool:
     vals = [[float(v) for (_p, v), _tx in sorted(a["labels"], key=lambda lab: lab[0][0])]
             for a in parts if not is_nominal(a)]
     vals = [v for v in vals if v]
-    return all(b[0] < a[-1] for a, b in zip(vals, vals[1:]))
+    # (or run the other way: Derex_etal_NatHumBeh_2019-004's 12 to 1, then 1 to 12)
+    return all(b[0] < a[-1] or (a[-1] - a[0]) * (b[-1] - b[0]) < 0 for a, b in zip(vals, vals[1:]))

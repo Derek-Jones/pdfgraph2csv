@@ -1,10 +1,9 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,4,filled-triangle,,0,0.26700000342391,21.0500000019905,indianred,#b9617d
-1,4,filled-triangle,W/o FLOPs Reward,0,0.37435641206207,49.383544990398,dimgray,#555555
+1,4,filled-triangle,,0,0.37435641206207,49.383544990398,dimgray,#555555
 1,4,filled-triangle,,0,1.08299999943464,21.0500000019905,palevioletred,#c87c95
 1,4,filled-circle,,0,1.274,46.14999999,midnightblue,#19457e
 1,4,filled-circle,,0,1.424,48.19999999,midnightblue,#03306b
-1,4,filled-square,W/o FLOPs Reward,1,1.43218446981262,55.684900970657,dimgray,#555555
 1,4,filled-circle,,0,1.449,27.47,lightskyblue,#9cc3f5
 1,4,filled-square,,0,1.449,27.47,lightskyblue,#9cc3f5
 1,4,filled-circle,,0,1.481,48.43999999,darkslateblue,#2f5a93

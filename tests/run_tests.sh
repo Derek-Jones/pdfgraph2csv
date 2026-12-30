@@ -1203,16 +1203,16 @@ t_thresholds() {
 
 # t_records: the record of why each graph exists names the step behind a
 # change: the small bar charts sharing one y scale gone, their lines (made
-# by row_scale_graphs) are what the record misses
+# by shared_panels) are what the record misses
 t_records() {
-    local name='the record of why each graph exists (PDFPOINTS_WHY): with the row of small bar charts no longer sharing a scale (graphs.sharing._ROW_STEP=0), the difference from 2411.16433v1-066.why names the step that made them, row_scale_graphs'
+    local name='the record of why each graph exists (PDFPOINTS_WHY): with the row of small bar charts no longer sharing a scale (graphs.sharing._ROW_STEP=0), the difference from 2411.16433v1-066.why names the step that made them, shared_panels'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
     PDFPOINTS_SET="graphs.sharing._ROW_STEP=0" PDFPOINTS_WHY="$TMP/record_set" "$PYTHON" -I "$PROGRAM" \
         -o "$TMP/records.csv" "$DATA/2411.16433v1-066.pdf" 2>/dev/null
     diff "$TMP/record_set" "$DATA/2411.16433v1-066.why" >"$TMP/record_diff"
-    if grep -qF '> page 1 graph 1: row_scale_graphs; x: tickless, nominal, 4 labels; y: ticks, linear, 0 labels, shared' \
-            "$TMP/record_diff" && ! grep -q '^<.*row_scale_graphs' "$TMP/record_diff"; then
+    if grep -qF '> page 1 graph 1: shared_panels; x: tickless, nominal, 4 labels; y: ticks, linear, 0 labels, shared' \
+            "$TMP/record_diff" && ! grep -q '^<.*shared_panels' "$TMP/record_diff"; then
         passed=$((passed + 1))
         [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
     else
@@ -1286,6 +1286,27 @@ t_cases() {
 "
         printf 'FAIL  %4ds  %s\n' 0 "$name"
         sed 's/^/      /' "$TMP/why"
+    fi
+}
+
+# t_together: pages of different kinds in one document (tests/check_together.py)
+t_together() {
+    local name='pages read together: eight pages (three y scales, heat maps, a legend of two parts, a ternary plot ...) in one document, in both orders and from the kept stages, give the CSV and JSON each gives alone' f
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    set --
+    for f in 770400a167-006 2308.04785-006 2411.16433v1-211 month-axis mpl-ternary mpl-errorbars mpl-varwidth mpl-twin-axes; do
+        set -- "$@" "$DATA/$f.pdf"
+    done
+    if "$PYTHON" -I "$HERE/check_together.py" "$PROGRAM" "$@" >"$TMP/why" 2>&1; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        sed 's/^/      /' "$TMP/why" | head -20
     fi
 }
 
@@ -2103,6 +2124,7 @@ t_inspect
 t_producers
 t_thresholds
 t_records
+t_together
 t_no_vectors
 t_ruled_form
 t_range_zero

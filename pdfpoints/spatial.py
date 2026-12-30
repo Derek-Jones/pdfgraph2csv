@@ -274,6 +274,12 @@ class PageIndex:
         for name in [k for k, (of, _n, _index) in self._built.items() if of is source]:
             del self._built[name]
 
+    def drop(self, name: str) -> None:
+        """Let go of an index no step needs again, or only on few pages (it
+        is made anew when asked for): the memory of a page of 230 000
+        markers (Estimating_ANS_Acuity page 9)."""
+        self._built.pop(name, None)
+
     def last(self, name: str, kind: type[_T]) -> _T | None:
         """The index `name` built last, whatever collection it was built
         from (None if none, or not of class `kind`): what a new one may

@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import traceback
+from fractions import Fraction
 from typing import Any, Callable, get_args
 
 from hypothesis import HealthCheck, assume, example, given, settings
@@ -54,14 +55,16 @@ def load(root: str) -> None:
     sys.path.insert(0, root)
     from pdfpoints import geometry as g
     from pdfpoints import parse
-    from pdfpoints.funcscales import FUNC_SCALES, ParamScale, func_fit
-    from pdfpoints.model import AnyAxis, Bar, Blob, Path, Symbol, Text
+    from pdfpoints.funcscales import FUNC_SCALES, ParamScale, ScaleFits, func_fit
+    from pdfpoints.model import AnyAxis, Bar, Blob, Path, Segs, Subpath, Symbol, Text
     from pdfpoints.model.axes import CategoryChanges, ScaleChanges
     from pdfpoints.model.basic import QUARTERS, TURN_BACK, Side
     from pdfpoints.model.checks import _value_check
     from pdfpoints.model.drawing import PathChanges
     from pdfpoints.model.labels import BlobChanges, TextChanges
     from pdfpoints.model.marks import BarChanges, MarkChanges
+    from pdfpoints.normalise.dotted_rules import _rectangle
+    from pdfpoints.normalise.runs import runs, with_lines
     from pdfpoints.read.code_map import CodeMap
     from pdfpoints.scales import day_to_year, year_to_day
 
@@ -200,6 +203,66 @@ def load(root: str) -> None:
     def packed(m: dict[int, str], c: int) -> None:
         q = CodeMap(m)
         assert dict(q.items()) == m and len(q) == len(m) and q.get(c) == m.get(c) and (c in q) == (c in m)
+
+    # --- runs of small pieces, lines fitted
+
+    @rule("the runs of a list are its stretches in order, none over another, each as long as asked",
+          st.lists(st.integers(0, 3), max_size=30), st.integers(1, 4))
+    def stretches(vals: list[int], least: int) -> None:
+        # (0 is no piece; a piece follows its like)
+        paths: Any = vals
+        found = list(runs(paths, lambda v: v or None, lambda run, v: v == run[0], least))
+        at = 0
+        for r in found:
+            assert at <= r.start and r.stop - r.start >= least and vals[r.start:r.stop] == r.pieces
+            at = r.stop
+        assert at <= len(vals)
+        want: list[int] = []
+        k = 0
+        spans = {r.start: r.stop for r in found}
+        while k < len(vals):
+            want.append(-1 if k in spans else vals[k])
+            k = spans.get(k, k + 1)
+        line: Any = -1
+        assert with_lines(paths, {r.start: (r.stop, line) for r in found}) == want
+
+    whole = st.integers(-1000, 1000)
+
+    @rule("LineFits gives the least-squares line worked out in fractions", st.lists(st.tuples(whole, whole), min_size=2, max_size=8),
+          examples=(([(3, 1), (1, 2), (3, 4)],), ([(5, 1), (5, 2)],)))
+    def fitted(pts: list[tuple[int, int]]) -> None:
+        got = g.LineFits([float(x) for x, _y in pts]).line([float(y) for _x, y in pts])
+        n = len(pts)
+        sx, sy = sum(x for x, _ in pts), sum(y for _, y in pts)
+        under = n * sum(x * x for x, _ in pts) - sx * sx
+        if not under:
+            assert got is None
+            return
+        a = Fraction(n * sum(x * y for x, y in pts) - sx * sy, under)
+        b = (sy - a * sx) / n
+        assert got is not None
+        assert math.isclose(got[0], a, rel_tol=1e-9, abs_tol=1e-9) and math.isclose(got[1], b, rel_tol=1e-9, abs_tol=1e-6)
+
+    @rule("as many values as places, or an error", st.integers(1, 5), st.integers(1, 5))
+    def as_many(n: int, m: int) -> None:
+        for fit in (g.LineFits([float(k) for k in range(n)]).line, ScaleFits([float(k) for k in range(n)]).fit):
+            try:
+                fit([float(k) for k in range(m)])
+            except ValueError:
+                assert n != m
+            else:
+                assert n == m
+
+    side = st.floats(0.1, 1.5)
+
+    @rule("a square dot is an upright rectangle: no triangle, diamond or path that turns back", point, side, side)
+    def dot(at: Point, w: float, h: float) -> None:
+        def outline(*pts: Point) -> Any:
+            q = [(at[0] + u * w, at[1] + v * h) for u, v in pts]
+            return Subpath(q[0], Segs([("l", p) for p in [*q[1:], q[0]]]), True)
+        assert _rectangle(outline((0, 0), (1, 0), (1, 1), (0, 1))) is not None
+        for pts in (((0, 0), (1, 0), (.5, 1)), ((.5, 0), (1, .5), (.5, 1), (0, .5)), ((0, 0), (1, 0), (1, 1), (1, 0))):
+            assert _rectangle(outline(*pts)) is None
 
     # --- records
 

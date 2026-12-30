@@ -41,6 +41,7 @@ from ...model import (
     Shape,
     Symbol,
     Text,
+    text_of,
 )
 from ...spatial import BoxGrid, PointGrid, SortedIndex
 from ...text.items import WORD_RE
@@ -320,6 +321,29 @@ _RULE_FILL = 0.25     # (and a quarter of its places or more taken: 48 dots of 1
 _RULE_LONG_MIN = 12   # near a plot: 12 or more, every gap a whole number of spacings (evolution-debian-linux-software-net-005)
 
 
+_FIGURE_WORD = re.compile(r"(?i)\s*fig(?:ure|\.)\s*$")   # or its first word, the number set apart
+_FIGURE_NUMBER = re.compile(r"\s*\d")
+_FIGURE_NUMBER_EMS = 1.0  # within a text size after it (BehavioralNetworkScience-298: 0.28)
+
+
+def _caption_heads(texts: Sequence[Label]) -> list[Label]:
+    """The texts that begin a figure's caption: "Figure 5 ...", or "Figure"
+    with "17.1" after it (the user's BehavioralNetworkScience-298)."""
+    flat = [t for t in texts if t.text is not None and not t.rotated]
+    return [t for t in flat if _FIGURE_LINE.match(text_of(t)) or _FIGURE_WORD.match(text_of(t)) and any(
+        _FIGURE_NUMBER.match(text_of(u)) and 0 <= u.bbox[0] - t.bbox[2] <= _FIGURE_NUMBER_EMS * t.size and
+        abs(u.center[1] - t.center[1]) <= t.size / 2 for u in flat)]
+
+
+def _caption_line(head: Label, texts: Sequence[Label]) -> tuple[float, float]:
+    """How far the first line of a caption runs, from its head on."""
+    x0, x1 = head.bbox[0], head.bbox[2]
+    for u in sorted((u for u in texts if not u.rotated and abs(u.center[1] - head.center[1]) <= head.size / 2), key=lambda u: u.bbox[0]):
+        if 0 <= u.bbox[0] - x1 <= _FIGURE_NUMBER_EMS * head.size:
+            x1 = u.bbox[2]
+    return x0, x1
+
+
 def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: Sequence[Label]) -> list[Symbol]:
     """Shapes outside every graph and far from all of them (farther than
     half the nearest graph's smaller side, and than 30 pt) that are like
@@ -386,7 +410,7 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
     # below it, are another figure's: Fuchs_PhD-062's diagram over
     # "Figure 3.12: ...", its box behind "C0" 81 pt above the scatter plot
     # of Figure 3.13)
-    caps = [t for t in texts if t.text is not None and not t.rotated and _FIGURE_LINE.match(t.text)]
+    caps = [(t.center[1], *_caption_line(t, texts)) for t in _caption_heads(texts)]
     if caps:
         for sy in symbols:
             if in_a_plot(graphs, sy.cx, sy.cy):
@@ -398,7 +422,7 @@ def drop_far_symbols(symbols: list[Symbol], graphs: list[GraphGeometry], texts: 
             g = min(graphs, key=lambda g: rect_distance(g["rect"], sy.cx, sy.cy))
             x0, y0, x1, y1 = g["rect"]
             lo, hi = (y1, sy.cy) if sy.cy > y1 else (sy.cy, y0) if sy.cy < y0 else (0.0, 0.0)
-            if hi > lo and any(lo < t.center[1] < hi and t.bbox[0] < x1 and t.bbox[2] > x0 for t in caps):
+            if hi > lo and any(lo < at < hi and c0 < x1 and c1 > x0 for at, c0, c1 in caps):
                 rules.add(id(sy))
     return [s for s in symbols if id(s) not in rules and (
         s.shape in ("square", "rectangle") or symbol_signature(s) in inside or
@@ -411,7 +435,7 @@ def drop_caption_marks(symbols: list[Symbol], graphs: list[GraphGeometry], texts
     caption's mark, no points nor keys: Maj-Petr_PhD-135's gold square
     before "Figure 5 TypeScript over time" (LIPIcs) was a legend key
     named by the caption."""
-    heads = [t for t in texts if t.text is not None and not t.rotated and _FIGURE_LINE.match(t.text) is not None]
+    heads = _caption_heads(texts)
     if not graphs or not heads:
         return symbols
 

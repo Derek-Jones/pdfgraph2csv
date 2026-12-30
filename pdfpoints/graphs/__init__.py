@@ -9,21 +9,20 @@ The steps of building graphs (GRAPH_STEPS) run in order on one search
   lined_axes        axes with lines preferred (pairing.py)
   corner_pairs      axes meeting at corners; an axis borrowed along a row
                     or column when it shares the scale (pairing.py)
-  stacked_panels    stacked panels on the bottom one's x axis (sharing.py)
-  row_panels        a row of panels on the first one's y axis (sharing.py)
+  in_line_pairs     an axis left over in line with a graph's takes its other
+                    axis: stacks, rows (sharing.py)
   crossing_pairs    axes crossing inside the plot (pairing.py)
   pair_graphs       each pair a graph with its plot box (pairing.py)
   twin_graphs       one plot with two scales joined; reading order (twins.py)
   stacked_band_graphs  one frame divided into bands, a scale each (bands.py)
-  panel_graphs      panels of small multiples, framed or open (shared_panels.py)
+  shared_panels     the panels that have not both scales beside them: small
+                    multiples labelled along the outer ones (sharing.py)
   same_plot_graphs  one plot found twice (panels.py)
   broken_axis_graphs  two stretches of one broken axis joined (broken.py)
   facet_graphs      the cells of facet grids, named by their strips (facets.py)
-  row_scale_graphs  small multiples on one y scale (sharing.py)
-  frame_twin_graphs  a frame beside a graph, of its size, on its scales (sharing.py)
-  strip_cell_graphs  a frame under a strip, on its column's and row's scales (sharing.py)
-  grid_cell_graphs  a grid's cell with no labels of its own (sharing.py)
   twin_rows         a row of panels on two scales, labelled at its ends (twins.py)
+  matrix_graphs     the panels of a scatter plot matrix, named by its
+                    diagonal (scatter_matrix.py)
   no_table_graphs   tables and text are no graphs (nongraphs.py)
   resolve_graphs    the proposals made one consistent set (resolve.py)
 
@@ -31,7 +30,7 @@ same_plot_graphs, broken_axis_graphs and twin_graphs propose alternatives
 that the resolver settles (resolve.settle), each rejection noted on the
 graph kept; resolve_graphs, last, settles the whole set.  The plot boxes
 (plotboxes.py), found before any pairing, are evidence in corner_pairs and
-panel_graphs.  `--debug` reports the axes, pairs and graphs after each step
+shared_panels.  `--debug` reports the axes, pairs and graphs after each step
 that changes them.  lookup.py answers questions about the graphs once built: reading
 order, turned graphs, plot backgrounds, the graph of a symbol.
 """
@@ -59,15 +58,8 @@ from .lookup import set_graph_backgrounds as set_graph_backgrounds
 from .pairing import corner_pairs, crossing_pairs, lined_axes, pair_graphs, strip_sides
 from .panels import same_plot_graphs
 from .plotboxes import find_plot_boxes, match_plot_boxes
-from .shared_panels import panel_graphs
-from .sharing import (
-    frame_twin_graphs,
-    grid_cell_graphs,
-    row_panels,
-    row_scale_graphs,
-    stacked_panels,
-    strip_cell_graphs,
-)
+from .scatter_matrix import matrix_graphs
+from .sharing import in_line_pairs, shared_panels
 from .twins import twin_graphs, twin_rows
 from .unread import unread_scale_graphs
 
@@ -125,8 +117,8 @@ def no_table_graphs(s: GraphSearch) -> None:
 # the steps of building graphs, in order (each sees what those before made)
 GraphStep = Step[Callable[[GraphSearch], None]]
 GRAPH_STEPS: list[GraphStep] = [Step(f.__name__, f, f.__doc__) for f in (
-    strip_sides, lined_axes, corner_pairs, stacked_panels, row_panels, crossing_pairs, pair_graphs, twin_graphs, panel_graphs,
-    stacked_band_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, row_scale_graphs, frame_twin_graphs, strip_cell_graphs, grid_cell_graphs, twin_rows, unread_scale_graphs,
+    strip_sides, lined_axes, corner_pairs, in_line_pairs, crossing_pairs, pair_graphs, twin_graphs, shared_panels,
+    stacked_band_graphs, same_plot_graphs, broken_axis_graphs, facet_graphs, twin_rows, unread_scale_graphs, matrix_graphs,
     no_table_graphs,
     resolve_graphs)]
 

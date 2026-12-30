@@ -1,0 +1,115 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,5,filled-square,Isol. CPU-CG (2 cores),1,-4.1024206,1679.11739,white,#ffffff
+1,5,filled-diamond,Isol. CPU-CG (10 cores),1,-4.1024206,1497.72659,white,#ffffff
+1,5,box-min,GPU-resident,0,-1.6500001,17.40799,orchid,#bc80bd
+1,5,box-q1,GPU-resident,0,-1.6500001,17.40799,orchid,#bc80bd
+1,5,box-median,GPU-resident,0,-1.6500001,17.40799,orchid,#bc80bd
+1,5,box-q3,GPU-resident,0,-1.6500001,17.40799,orchid,#bc80bd
+1,5,box-max,GPU-resident,0,-1.6500001,17.40799,orchid,#bc80bd
+1,5,box-min,Isol. CPU-CG (2 cores),0,-0.55,84.146,darkslateblue,#3a4f8a
+1,5,box-q1,Isol. CPU-CG (2 cores),0,-0.55,84.146,darkslateblue,#3a4f8a
+1,5,box-median,Isol. CPU-CG (2 cores),0,-0.55,84.317,darkslateblue,#3a4f8a
+1,5,box-q3,Isol. CPU-CG (2 cores),0,-0.55,89.354,darkslateblue,#3a4f8a
+1,5,box-max,Isol. CPU-CG (2 cores),0,-0.55,89.354,darkslateblue,#3a4f8a
+1,5,box-min,Isol. CPU-CG (6 cores),0,0.5499999,85.198,skyblue,#80b1d3
+1,5,box-q1,Isol. CPU-CG (6 cores),0,0.5499999,85.198,skyblue,#80b1d3
+1,5,box-median,Isol. CPU-CG (6 cores),0,0.5499999,85.348,skyblue,#80b1d3
+1,5,box-q3,Isol. CPU-CG (6 cores),0,0.5499999,85.53799,skyblue,#80b1d3
+1,5,box-max,Isol. CPU-CG (6 cores),0,0.5499999,85.53799,skyblue,#80b1d3
+1,5,filled-polygon,Isol. CPU-CG (6 cores),0,0.5499999,85.90891,white,#ffffff
+1,5,filled-diamond,Isol. CPU-CG (10 cores),0,1.6499999,86.31599,white,#ffffff
+1,5,box-min,Isol. CPU-CG (10 cores),0,1.6499999,85.75899,lightsteelblue,#a6c8e0
+1,5,box-q1,Isol. CPU-CG (10 cores),0,1.6499999,85.75899,lightsteelblue,#a6c8e0
+1,5,box-median,Isol. CPU-CG (10 cores),0,1.6499999,85.899,lightsteelblue,#a6c8e0
+1,5,box-q3,Isol. CPU-CG (10 cores),0,1.6499999,86.079,lightsteelblue,#a6c8e0
+1,5,box-max,Isol. CPU-CG (10 cores),0,1.6499999,86.079,lightsteelblue,#a6c8e0
+1,5,box-min,GPU-resident,0,3.3499999,18.43199,orchid,#bc80bd
+1,5,box-q1,GPU-resident,0,3.3499999,18.43199,orchid,#bc80bd
+1,5,box-median,GPU-resident,0,3.3499999,19.456,orchid,#bc80bd
+1,5,box-q3,GPU-resident,0,3.3499999,20.48,orchid,#bc80bd
+1,5,box-max,GPU-resident,0,3.3499999,20.48,orchid,#bc80bd
+1,5,box-min,Isol. CPU-CG (2 cores),0,4.45,289.26399,darkslateblue,#3a4f8a
+1,5,box-q1,Isol. CPU-CG (2 cores),0,4.45,289.26399,darkslateblue,#3a4f8a
+1,5,box-median,Isol. CPU-CG (2 cores),0,4.45,292.799,darkslateblue,#3a4f8a
+1,5,box-q3,Isol. CPU-CG (2 cores),0,4.45,293.391,darkslateblue,#3a4f8a
+1,5,box-max,Isol. CPU-CG (2 cores),0,4.45,293.391,darkslateblue,#3a4f8a
+1,5,filled-polygon,Isol. CPU-CG (6 cores),0,5.5499999,318.69574,white,#ffffff
+1,5,box-min,Isol. CPU-CG (6 cores),0,5.55,317.046,skyblue,#80b1d3
+1,5,box-q1,Isol. CPU-CG (6 cores),0,5.55,317.046,skyblue,#80b1d3
+1,5,box-median,Isol. CPU-CG (6 cores),0,5.55,319.05,skyblue,#80b1d3
+1,5,box-q3,Isol. CPU-CG (6 cores),0,5.55,320.04,skyblue,#80b1d3
+1,5,box-max,Isol. CPU-CG (6 cores),0,5.55,320.04,skyblue,#80b1d3
+1,5,filled-diamond,Isol. CPU-CG (10 cores),0,6.65,320.77927,white,#ffffff
+1,5,box-min,Isol. CPU-CG (10 cores),0,6.65,317.91699,lightsteelblue,#a6c8e0
+1,5,box-q1,Isol. CPU-CG (10 cores),0,6.65,317.91699,lightsteelblue,#a6c8e0
+1,5,box-median,Isol. CPU-CG (10 cores),0,6.65,320.191,lightsteelblue,#a6c8e0
+1,5,box-q3,Isol. CPU-CG (10 cores),0,6.65,322.71399,lightsteelblue,#a6c8e0
+1,5,box-max,Isol. CPU-CG (10 cores),0,6.65,329.845,lightsteelblue,#a6c8e0
+1,5,box-min,GPU-resident,0,8.35,19.456,orchid,#bc80bd
+1,5,box-q1,GPU-resident,0,8.35,19.456,orchid,#bc80bd
+1,5,box-median,GPU-resident,0,8.35,23.552,orchid,#bc80bd
+1,5,box-q3,GPU-resident,0,8.35,25.59999,orchid,#bc80bd
+1,5,box-max,GPU-resident,0,8.35,34.81599,orchid,#bc80bd
+1,5,filled-polygon,Isol. CPU-CG (6 cores),1,9.2501221,1679.11739,white,#ffffff
+1,5,filled-triangle,GPU-resident,1,9.2501221,1497.72659,white,#ffffff
+1,5,box-min,Isol. CPU-CG (2 cores),0,9.45,568.81399,darkslateblue,#3a4f8a
+1,5,box-q1,Isol. CPU-CG (2 cores),0,9.45,568.81399,darkslateblue,#3a4f8a
+1,5,box-median,Isol. CPU-CG (2 cores),0,9.45,571.968,darkslateblue,#3a4f8a
+1,5,box-q3,Isol. CPU-CG (2 cores),0,9.45,573.32,darkslateblue,#3a4f8a
+1,5,box-max,Isol. CPU-CG (2 cores),0,9.45,580.07001,darkslateblue,#3a4f8a
+1,5,box-min,Isol. CPU-CG (6 cores),0,10.55,581.25299,skyblue,#80b1d3
+1,5,box-q1,Isol. CPU-CG (6 cores),0,10.55,581.25299,skyblue,#80b1d3
+1,5,box-median,Isol. CPU-CG (6 cores),0,10.55,582.194,skyblue,#80b1d3
+1,5,box-q3,Isol. CPU-CG (6 cores),0,10.55,583.017,skyblue,#80b1d3
+1,5,box-max,Isol. CPU-CG (6 cores),0,10.55,583.017,skyblue,#80b1d3
+1,5,filled-polygon,Isol. CPU-CG (6 cores),0,10.55,582.22662,white,#ffffff
+1,5,filled-diamond,Isol. CPU-CG (10 cores),0,11.65,638.41229,white,#ffffff
+1,5,box-min,Isol. CPU-CG (10 cores),0,11.65,627.12199,lightsteelblue,#a6c8e0
+1,5,box-q1,Isol. CPU-CG (10 cores),0,11.65,636.886,lightsteelblue,#a6c8e0
+1,5,box-median,Isol. CPU-CG (10 cores),0,11.65,638.78899,lightsteelblue,#a6c8e0
+1,5,box-q3,Isol. CPU-CG (10 cores),0,11.65,643.476,lightsteelblue,#a6c8e0
+1,5,box-max,Isol. CPU-CG (10 cores),0,11.65,653.361,lightsteelblue,#a6c8e0
+1,5,box-min,GPU-resident,0,13.35,19.456,orchid,#bc80bd
+1,5,box-q1,GPU-resident,0,13.35,19.456,orchid,#bc80bd
+1,5,box-median,GPU-resident,0,13.35,24.576,orchid,#bc80bd
+1,5,box-q3,GPU-resident,0,13.35,27.648,orchid,#bc80bd
+1,5,box-max,GPU-resident,0,13.35,38.91199,orchid,#bc80bd
+1,5,box-min,Isol. CPU-CG (2 cores),0,14.45,1129.015,darkslateblue,#3a4f8a
+1,5,box-q1,Isol. CPU-CG (2 cores),0,14.45,1136.966,darkslateblue,#3a4f8a
+1,5,box-median,Isol. CPU-CG (2 cores),0,14.45,1141.00199,darkslateblue,#3a4f8a
+1,5,box-q3,Isol. CPU-CG (2 cores),0,14.45,1142.274,darkslateblue,#3a4f8a
+1,5,box-max,Isol. CPU-CG (2 cores),0,14.45,1150.196,darkslateblue,#3a4f8a
+1,5,box-min,Isol. CPU-CG (6 cores),0,15.55,1140.344,skyblue,#80b1d3
+1,5,box-q1,Isol. CPU-CG (6 cores),0,15.55,1146.823,skyblue,#80b1d3
+1,5,box-median,Isol. CPU-CG (6 cores),0,15.55,1153.26199,skyblue,#80b1d3
+1,5,box-q3,Isol. CPU-CG (6 cores),0,15.55,1155.255,skyblue,#80b1d3
+1,5,box-max,Isol. CPU-CG (6 cores),0,15.55,1165.19899,skyblue,#80b1d3
+1,5,filled-polygon,Isol. CPU-CG (6 cores),0,15.55,1151.63388,white,#ffffff
+1,5,filled-diamond,Isol. CPU-CG (10 cores),0,16.6500001,1154.55707,white,#ffffff
+1,5,box-min,Isol. CPU-CG (10 cores),0,16.6500001,1146.671,lightsteelblue,#a6c8e0
+1,5,box-q1,Isol. CPU-CG (10 cores),0,16.6500001,1152.54201,lightsteelblue,#a6c8e0
+1,5,box-median,Isol. CPU-CG (10 cores),0,16.6500001,1155.20601,lightsteelblue,#a6c8e0
+1,5,box-q3,Isol. CPU-CG (10 cores),0,16.6500001,1156.45699,lightsteelblue,#a6c8e0
+1,5,box-max,Isol. CPU-CG (10 cores),0,16.6500001,1162.325,lightsteelblue,#a6c8e0
+1,5,box-min,GPU-resident,0,18.3500001,16.384,orchid,#bc80bd
+1,5,box-q1,GPU-resident,0,18.3500001,22.52799,orchid,#bc80bd
+1,5,box-median,GPU-resident,0,18.3500001,26.62399,orchid,#bc80bd
+1,5,box-q3,GPU-resident,0,18.3500001,29.69599,orchid,#bc80bd
+1,5,box-max,GPU-resident,0,18.3500001,39.936,orchid,#bc80bd
+1,5,box-min,Isol. CPU-CG (2 cores),0,19.4500001,1137.91899,darkslateblue,#3a4f8a
+1,5,box-q1,Isol. CPU-CG (2 cores),0,19.4500001,1144.408,darkslateblue,#3a4f8a
+1,5,box-median,Isol. CPU-CG (2 cores),0,19.4500001,1150.58599,darkslateblue,#3a4f8a
+1,5,box-q3,Isol. CPU-CG (2 cores),0,19.4500001,1153.212,darkslateblue,#3a4f8a
+1,5,box-max,Isol. CPU-CG (2 cores),0,19.4500001,1164.329,darkslateblue,#3a4f8a
+1,5,filled-polygon,Isol. CPU-CG (6 cores),0,20.55,1156.70944,white,#ffffff
+1,5,box-min,Isol. CPU-CG (6 cores),0,20.55,1143.637,skyblue,#80b1d3
+1,5,box-q1,Isol. CPU-CG (6 cores),0,20.55,1153.68299,skyblue,#80b1d3
+1,5,box-median,Isol. CPU-CG (6 cores),0,20.55,1155.586,skyblue,#80b1d3
+1,5,box-q3,Isol. CPU-CG (6 cores),0,20.55,1160.60099,skyblue,#80b1d3
+1,5,box-max,Isol. CPU-CG (6 cores),0,20.55,1170.706,skyblue,#80b1d3
+1,5,filled-diamond,Isol. CPU-CG (10 cores),0,21.6500001,1166.61322,white,#ffffff
+1,5,box-min,Isol. CPU-CG (10 cores),0,21.6500001,1148.835,lightsteelblue,#a6c8e0
+1,5,box-q1,Isol. CPU-CG (10 cores),0,21.6500001,1156.406,lightsteelblue,#a6c8e0
+1,5,box-median,Isol. CPU-CG (10 cores),0,21.6500001,1163.01699,lightsteelblue,#a6c8e0
+1,5,box-q3,Isol. CPU-CG (10 cores),0,21.6500001,1166.21199,lightsteelblue,#a6c8e0
+1,5,box-max,Isol. CPU-CG (10 cores),0,21.6500001,1180.913,lightsteelblue,#a6c8e0

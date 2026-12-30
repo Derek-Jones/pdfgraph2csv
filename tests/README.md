@@ -187,7 +187,6 @@ later:
 | 564-010.pdf | a table of numbers ruled with thin filled rectangles: its rules, row names (t14 ... t28) and the squares at the rule joints look like axes, tick labels and points, but a grid of numbers is no graph |
 | prob-book-038.pdf | a page of mathematics: shaded definition boxes ruled above and below, bracket glyphs drawn as outlines and numbers in the prose look like axes, but a box full of running text is no graph |
 | jordan-teh-026.pdf | four MATLAB stem plots (Dirichlet process draws) of 100, 100, 100 and 99 atoms: each atom a vertical stroke rising from the x axis, its mass on a 0 to 0.5 y axis; atoms of almost no mass drawn as strokes of no length or as 0.43 pt dots on the axis; stems of one length standing on the axis like tick marks (they must not make axes); a blue density curve (not reported: the stems are the data) |
-| cumulative-evol-hollywood-film-crews-007.pdf | a journal figure of three panels in a row (Acrobat Distiller), each a log-scale scatter of 1000 films (years 1910 to 2010, crew sizes 3 to 3000) with semi-transparent grey points over blue bands and a pink band; the axes, grid and tick labels are outlined glyphs drawn up to four times over in the same place; 19 MB of drawing instructions (about a minute) |
 | 2401.16279-023.pdf | a journal page (pdfTeX, matplotlib figures): two scatter plots of DRAM currents whose log y axes label one tick only (10^2), with minor ticks at 2 to 9 times each power of ten; the lower one has a log x axis labelled 10^-2 ... 10^4, the minus signs drawn as filled bars; above them a log bar chart whose error bars run off the page, clipped (its bars are not found: 0 points) |
 | sarroRE15-008.pdf | a journal page (pdfTeX) of eight R box plots, eight boxes each (categories NM ... SM): grey boxes with outlines, thick medians, dashed whiskers with caps, boxes of no height (just a median line) and boxes without whiskers; outlier circles drawn in an embedded ZapfDingbatsITC subset that gives the circle code 33, stroked (open circles) |
 | 2308.04785-006.pdf | a journal page (pdfTeX, seaborn figures) with two correlation matrices: 19 category labels on each axis, 91 and 95 coloured squares at crossings of the category grid, each with its coefficient printed in it (symmetric, 1.00 on the diagonal); neighbouring values close enough to run together; colour bars as images |
@@ -244,7 +243,6 @@ later:
 | no.ntnu_inspera_146721987_149459097-040.pdf | matplotlib scatter plot coloured by a colour bar (Library), labels in a Type 3 font of 2048 units to the em; each point valued by the colour bar |
 | Keynote_LuigiLavazza_EmpiricalSoftEng-003.pdf | slide with a background of fine lines (thousands of inline image tiles), no graph |
 | BehavioralNetworkScience-319.pdf | nine grids of coloured squares (spatial prisoner's dilemma), no tick labels, axis titles or legend: no graph |
-| BehavioralNetworkScience-305.pdf | Network diagram drawn as filled outlines (names and edges), no graph |
 | 2411.16433v1-066.pdf | Thesis page (Figs. 3.2, 3.3): 4 graphs - twelve small bar charts in a row sharing one y scale (one lattice), six scatter plots side by side (one lattice), two bar charts; category names with subscripts |
 | 2411.16433v1-066.pdf (with --debug) | the ways of finding axes, run in order, and the axes each adds |
 | 2411.16433v1-066.pdf (with --debug) | the steps of building graphs, run in order, and the graphs each makes |
@@ -672,6 +670,7 @@ later:
 | stress-gnuplot-number-names.pdf | pdf-stress seed 23, 1d5ea143f371: gnuplot pdfcairo: five series named 5 to 1 in a legend flush right; expected CSV and meta file |
 | stress-tikz-black-dots.pdf | pdf-stress seed 23, e6ef99de28b6: pgfplots: three series of the same black dots, a boxed legend over points of the data; expected CSV and meta file |
 | stress-gnuplot-latex-keys.pdf | pdf-stress seed 23, 41fc6ec48623: gnuplot cairolatex: two series, names before their keys, a point of the data just before one; expected CSV and meta file |
+| stress-gnuplot-point-by-key.pdf | pdf-stress seed 21, 52a2d44c64c8: three series of black dots, a framed legend whose keys follow its names, a point of the data 3 pt under the first key |
 | stress-lattice-constant-boxes.pdf | pdf-stress seed 23, 01c4a8b74a28: lattice bwplot(): boxes of one value repeated, a dot for each median; expected CSV and meta file |
 | stress-tikz-constant-boxes.pdf | pdf-stress seed 23, 4d44606fa56e: pgfplots: boxes of one value repeated, each cap drawn in two halves; expected CSV and meta file |
 | stress-gg-svg-log-bars.pdf | pdf-stress seed 23, 958ef5b62922: ggplot2 SVG: lying bars with long names on a log scale, bars from 1 outwards; expected CSV and meta file |
@@ -710,6 +709,14 @@ later:
 | stress-word-by-word-name.pdf | pdf-stress seed 24, 05d9e99bb2bd: a box whose long name is set word by word: the whole name; expected CSV and meta file |
 | stress-top-axis-titles.pdf | pdf-stress seed 24, adf6c7ce0be3: 3 x 3 scatter plots on shared scales, the axis title over each: one lattice, no titles; expected CSV and meta file |
 | stress-one-note-each.pdf | pdf-stress seed 24, f8df080324f4: 3 x 3 grouped bars on shared scales, the same note at the top of each plot: one lattice; expected CSV and meta file |
+| stress-symlog-one-sided.pdf | pdf-stress seed 1, ffec897533f6: matplotlib symlog scale from 0 up, labelled 0, 1, 10, 100, 1000: linear to 1, not a log scale with a stray 0; expected CSV and meta file |
+| stress-lone-box-ruled.pdf | pdf-stress seed 1, 05194d5c6f39: one matplotlib box of 0.15 of the plot on grid lines with no axis: read, its name found; expected CSV and meta file |
+| stress-lone-bar-ruled.pdf | pdf-stress seed 1, 016f7eb40d89: one base R bar on grid lines with no axis, its name 2.5 sizes under the plot: read; expected CSV and meta file |
+| stress-lone-bar-upright.pdf | pdf-stress seed 1, f699e4e2cf08: one pgfplots bar standing below the lowest labelled grid line, an upright grid line at its name: read; expected CSV and meta file |
+| stress-twin-corner-ticks.pdf | pdf-stress seed 1, 17aeea5fa16c: gnuplot plot of two y scales, the left axis line run on by the corner ticks at both ends: both scales read; expected CSV and meta file |
+| stress-tex-words-hbar.pdf | pdf-stress seed 1, 8cfdfb4783fc: names of lying bars set word by word in Computer Modern, 0.354 of a size apart: whole names; expected CSV and meta file |
+| dot-row-squares.pdf | 16 small grey squares in a level row, a path each: points of a series, no dotted grid line (independent review, 2026-12-28) |
+| dot-row-triangles.pdf | 16 small grey triangles, as wide as tall, in a level row: points, no dotted grid line (independent review, 2026-12-28) |
 | mpl-symlog-one-side.pdf | matplotlib symlog scales labelled 0, 1, 10 and 0, -1, -10 (linthresh 2): the points under 0 are read as those over it, 0.5, 1.5, 3 and 7; expected CSV and meta file |
 | Fuchs_PhD-121.pdf | from the user: two flow charts, no graph: their arrowheads and round corners are letters at no slant; the page took 1.3 GB and two minutes; no output, under a memory limit |
 | 3368089.3417046-005.pdf | from the user: diagrams of small figures, no graph: 854 plain bars and dots, each tried as a letter of 45 fonts, took 1.4 GB; no output, under a memory limit |
@@ -731,7 +738,6 @@ later:
 | 2609.12708v2-033.pdf | from the user, 2026-12-24: three charts of lying stacked bars over one x axis, one legend: one lattice; expected CSV and meta file |
 | 2607.05188v1-008.pdf | from the user, 2026-12-24: a 2 x 2 grid of line-and-marker plots, a mark before each title, one legend under them: one lattice; expected CSV and meta file |
 | green-fuzzing-011.pdf | from the user, 2026-12-25: a 7 x 8 ggplot2 grid of bar charts, a dot before each bar, and a 2 x 2 grid of box plots: two lattices; expected CSV and meta file |
-| apiace-msr2024-apistic-007.pdf | from the user, 2026-12-25: a table, five violins and three box plots with 173,000 outliers; counts and meta file |
 | Rodrigues_PhD-169.pdf | from the user, 2026-12-25: six scatter plots with the same legend in each: one lattice named by the y descriptions; expected CSV and meta file |
 | zheng-phd-182.pdf | from the user, 2026-12-25: an SPSS box plot of two series, its legend outside; expected CSV and meta file |
 | cellBiologyByTheNumbersJuly2015-154.pdf | from the user, 2026-12-25: six line graphs drawn as pictures: warned of, nothing written; meta file |
@@ -749,7 +755,6 @@ later:
 | griffiths11a-030.pdf | from the user, 2026-12-26: three matrices of 100 rows drawn as pictures of a pixel to a cell, the first one inline: the black cells as filled squares; expected CSV and meta file |
 | 770400a167-006.pdf | from the user, 2026-12-26: eight matplotlib scatter plots in two columns, each with three y scales in the colours of their points, the third on a line of its own: one lattice, the third scale in a column of its own; expected CSV and meta file |
 | opeq-012.pdf | from the user, 2026-12-26: a 2 x 2 grid of scatter plots of seven series of 51 points, one legend in the first, triangles up and down two series, one y scale of the four a log one: one lattice; expected CSV and meta file |
-| Estimating_ANS_Acuity-009.pdf | from the user, 2026-12-26: two rows of three scatter plots of 38,400 points each, a heading over the middle one of each row, every plot its own descriptions: six graphs (point counts only) |
 | fmcad-2016-proceedings-083.pdf | from the user, 2026-12-26: Excel lines smoothed, copied by Word: a cumulative count of 2408 curves running back a little along x (the page failed: min() of nothing, a path of curves alone), a dashed and a dotted line each one path of round-capped outlines, clipped to the plot; all three named by the legend; expected CSV and meta file |
 | phd-thesis-101.pdf | from the user, 2026-12-26: Thesis page: a ggplot2 chart of three horizontal stacked bars, legend at the right, totals printed at the bars' ends; expected CSV and meta file |
 | 460-016.pdf | from the user, 2026-12-26: Page of twelve R scatter plots whose points were flattened into about a hundred pictures; expected: no CSV, a warning for each plot |
@@ -783,6 +788,61 @@ later:
 | 2011.11942v1-014.pdf | from the user, 2026-12-27: two LaTeX tables, the larger open at its sides, its column rules cut line by line: no graph; no output |
 | 2101.10789-010.pdf | from the user, 2026-12-27: two rows of two histograms with a fitted curve, linear and log: the row label over the left one is both panels title, the legend in the right one names both; accents set over their letters; expected CSV and meta file |
 | 220222_2-166.pdf | from the user, 2026-12-27: a curve in the colour of the left scale (carbon dioxide) and dots in that of the right one (temperature): both read, each on its own scale; the 2 of CO2 is no tick label; expected CSV and meta file |
+| 2023-78840-001-010.pdf | from the user, 2026-12-28: a row of four line plots, a description over each and one legend in the first, one lattice; at their right a picture of a scatter plot (not read) |
+| 460-282.pdf | from the user, 2026-12-28: a 3 x 5 grid of line plots, a boxed description in each at the top right: one lattice |
+| 61676858-107.pdf | from the user, 2026-12-28: two line plots of seven curves each, a legend in each and a description over it: one lattice (point counts only) |
+| 2607.25361v1-005.pdf | from the user, 2026-12-28: a 2 x 3 grid of filled line plots, a description in each at the top right, one legend underneath: a lattice a row |
+| embeddedsystems-study-181105_en-136.pdf | from the user, 2026-12-28: stacked bars of amounts of money (70 b€), the years in groups named under them, a long legend at the right |
+| Maj-Petr_PhD-084.pdf | from the user, 2026-12-28: a histogram on a log axis, a dashed vertical line, a legend at the right |
+| cellBiologyByTheNumbersJuly2015-174.pdf | from the user, 2026-12-28: two line charts, diagrams inside the right one, the legends outlined glyphs (series unnamed) |
+| AER-2022-0522_app-094.pdf | from the user, 2026-12-28: a 2 x 3 grid of scatter plots with error bars, cohort years as names, a legend at the lower right: one lattice |
+| ArianeWuerbach-Phd-240.pdf | from the user, 2026-12-28: a turned grid of 22 histograms, a title over each: one lattice |
+| 2609.12708v2-024.pdf | from the user, 2026-12-28: a 3 x 2 grid of scatter plots with one legend, one lattice; under it a row of three heat maps, each with its own colour bar, one lattice |
+| Derex_etal_NatHumBeh_2019-004.pdf | from the user, 2026-12-28: four maps of four quarters each, scales running out from the middle, one lattice; four heat maps, a row of colour bars one picture; bars with dots of several sizes up their middles |
+| Multitasking_Mind-202.pdf | from the user, 2026-12-28: a scatter plot whose axis numbers are all stored as 0: no points |
+| tacl_a_00596-012.pdf | from the user, 2026-12-28: page 12 of the paper: six panels in two columns and three rows, error bars drawn as thin filled shapes behind their markers (`--errbars`); two are wholly hidden by theirs. Its caption stopped the page under typeguard |
+| 16016-061.pdf | from the user, 2026-12-29: a page of a regression table: two rules across, one upright: no graph |
+| 2001.10488v4-126.pdf | from the user, 2026-12-29: three rows of three closed curves, each named by the number in its middle: one lattice |
+| 2017-sqj-024.pdf | from the user, 2026-12-29: two figures of two lying bar charts each, a legend under the lower ones |
+| 2605.17119v1-008.pdf | from the user, 2026-12-29: two charts of grouped bars, their legends over them with one blue at two to four opacities |
+| 2303.07071-007.pdf | from the user, 2026-12-29: a scatter plot of 36 points; the violin beside it, its x axis described but with no category, is left out |
+| 460-196.pdf | from the user, 2026-12-29: a scatter plot matrix of five variables, 20 panels of 500 circles set in a symbol font |
+| zheng-phd-095.pdf | from the user, 2026-12-29: two scatter plots, a name over the left end of each; one lattice |
+| zheng-phd-097.pdf | from the user, 2026-12-29: a turned five by four grid of scatter plots, named over the columns and left of the rows; one lattice |
+| yang2010-002.pdf | from the user, 2026-12-29: a scatter plot with fitted lines, drawn as one picture; a vector legend of two columns, each name with an outlined theta; nothing written, warnings and meta file |
+| ESEUR-227.pdf | from the user, 2026-12-29: three scatter plot matrices, a lattice each, the third with notched box plots down its diagonal |
+| Maj-Petr_PhD-154.pdf | from the user, 2026-12-29: three histograms of dates at half opacity on a pseudo-log scale |
+| WorkFragDevInteractiondata-019.pdf | from the user, 2026-12-29: two rows of three box plots under a ruled table, a lattice each |
+| 2607.13438v1-005.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: six panels of bands and lines, one legend in the first; a name of the four missed for its line drawn a little unlike its sample |
+| 2607.13438v1-007.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: nine panels, a legend of black solid and dashed lines naming blue and red ones by their dashes alone; two scales each |
+| 2609.02753v3-015.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: two histograms drawn as step lines, their legend empty boxes above the plot |
+| 2610.13704v1-008.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: four panels of eight lines by colour and dashes, one legend in a row under them |
+| 2610.13708v1-010.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: three panels of markers told apart by fill, their legend in a row above; three more with two lines each |
+| 2610.13809v1-010.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: four figures, each with its own legend of two rows, colours used again from one to the next: box plots, markers, bars |
+| 2610.25546v1-003.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: three black step lines, solid, dashed and dotted, beginning at the tick labels T1, T2 and T5: named by the legend |
+| 2610.25798v1-013.pdf | from arXiv, 2026-12-29, read for the first time in the work on legends: two line charts of five markers; legend names with a Greek letter that has no text and a subscript |
+| stress-tiny-panels-unread-keys.pdf | pdf-stress seed 23, a371d1aa6eec: 24 panels drawn very small, legend keys whose names cannot be read: the page once stopped at the second look (KeyError). The values are not checked |
+| stress-inset-legend-over.pdf | pdf-stress seed 20, 1639d245fb57: an inset whose legend lies over the main plot's, the same names and colours: the keys of both are keys, none of them points |
+| stress-inset-legend-over-scales.pdf | pdf-stress seed 20, 19e102a55037: a plot and its inset with a scale on each side, a legend of eight in each: the series are read on both scales |
+| stress-mpl-group-zeros.pdf | pdf-stress zeros set, 83d1cb84005b: matplotlib: grouped bars of two series, six of value 0: each a bar of its series at 0 |
+| stress-lo-every-other-name.pdf | pdf-stress zeros set, 28036b114b73: LibreOffice: 25 categories, each second name left out for want of room, the names slanted: a bar without a name is #2, #4 ..., not its neighbours |
+| stress-lo-twice-size.pdf | pdf-stress zeros set, 9603f87615dd: LibreOffice bars on a page at twice its size: the ticks at the ends of the x axis are no sides of the plot (no graph was found) |
+| stress-baser-heat-names-left-out.pdf | pdf-stress seed 25, 4a33854c69bf: base R: a heat map of 25 columns, seven names left out: their tiles are written, numbered by place |
+| stress-gg-heat-name-of-sibling.pdf | pdf-stress seed 25, fdb2c4773d73: ggplot2: four heat maps of 25 columns, one name lost in one panel, taken from the others |
+| stress-gnuplot-plus-short-bar.pdf | pdf-stress seed 25, 696784c21619: gnuplot: plus signs with error bars, one bar as short as its plus: its white halo is no point |
+| stress-baser-star-line.pdf | pdf-stress seed 25, 9801d5ae297c: base R: stars of four strokes on the corners of a line: their level and upright rays are no markers |
+| stress-mpl-small-palette.pdf | pdf-stress seed 25, 8228f1089cda: matplotlib: a heat map of nine colours, an image of 4 bits a pixel whose predictor does not say so (its cells came out slanted) |
+| stress-gg-facets-no-ticks.pdf | pdf-stress seed 25, 5687db7c3c6f: ggplot2: 3 x 3 heat maps without tick marks: the names between two panels are of the panel they stand next to |
+| stress-mpl-violins-log.pdf | pdf-stress seed 25, aa6c29fe613b: matplotlib: violins holding box plots on a log scale: a whisker over half the body long is not the violins own bar |
+| stress-mpl-floating-and-foot.pdf | pdf-stress seed 25, 8023fd6af437: matplotlib: two floating bars and one from the foot of the plot: all three are floating |
+| stress-pgf-slanted-bin-numbers.pdf | pdf-stress seed 25, 61c015ab5dc4: pgfplots: a histogram with 26 slanted numbers: read in twos they are no names |
+| stress-mpl-dumbbell-big.pdf | pdf-stress seed 25, e5c1fff7722e: matplotlib through cairo: large round markers of many edges are no violins |
+| stress-gg-violins-minimal.pdf | pdf-stress seed 25, 6e2e0a90dec6: ggplot2 theme_minimal: four panels of violins under names with no strip, one violin past the last grid line: one lattice |
+| stress-gg-dumbbell-minimal.pdf | pdf-stress seed 25, a7f7daf6dfb6: ggplot2 theme_minimal: two dumbbell charts, a point past the last grid line |
+| stress-baser-bins-bare.pdf | pdf-stress seed 25, 7497c5001aea: base R: a histogram with no axis lines, its numbers under the sides of the bins |
+| stress-mpl-titles-left.pdf | pdf-stress seed 2612, 760976f6db85: seaborn: two bar charts titled at the left, sharing their scales: each its own title, one lattice |
+| stress-mpl-feet-no-ticks.pdf | pdf-stress seed 2612, 43ac902a034e: matplotlib through pgf: bars, no tick marks, the numbers in another font: the scale stands on the feet of the bars |
+| stress-pgf-bar-keys.pdf | pdf-stress seed 2612, b6997f5e65eb: pgfplots: a legend over the feet of the bars, two little bars to each key: none is a bar |
 | gg-huge-points.pdf | ggplot2, two see-through points 107 pt across, running out of the plot |
 | gg-facets-lone-names.pdf | ggplot2 facets of one category each: the strips' names as x_top |
 | gg-violin-dodged-outlines.pdf | ggplot2 violins dodged by a colour: white, told apart and keyed by their outlines |
@@ -797,7 +857,6 @@ later:
 | 2604.20779v1-027.pdf | Paper page (Figs. 24, 25): a seaborn bar chart with names turned 30 degrees about their middles; a stacked area chart on a date axis (dates with minus signs), clipped to its plot, with two purple lines on the purple right scale; expected CSVs and meta file |
 | Flexible-learning-002.pdf | Journal page (Fig. 1): two ggplot panels flattened into 9000 slivers and seven pictures; axes read, no points, a warning for each; meta file |
 | apiace-jwe-2024-033.pdf | Journal page (127 KB): a pgfplots bar chart of ten series in four groups, values printed turned at the bar tops, small ones in powers of ten, legend keys of two little bars each; expected CSV and meta file |
-| UCL_PhD_LusineTarkhanyan_2015-162.pdf | Thesis page (5 MB): an SPSS box plot of three categories, ticks and whiskers short of their lines, asterisk outliers; caption over the plot; three maps (no graphs); expected CSV and meta file |
 | Fine_grainedDataSetAndAnalysi-033.pdf | Journal page (354 KB): three matplotlib line panels of translucent lines flattened into slivers, one lattice (the third's five lines read, and of the others the lines that meet no other of their colour), and a bar chart with outlined names; expected CSVs and meta file |
 | tsai2013-002.pdf | Journal page (105 KB): a line chart of four series with an inset (outlined labels, read), one legend for both, dotted lines drawn as tiny dots; expected CSV and meta file |
 | ARTEAGA_PhD-056.pdf | Thesis page (83 KB): three Vega-Lite stacked bar charts with one shared legend under the middle one, counts printed on white backing boxes; expected CSVs and meta file |
@@ -831,6 +890,7 @@ later:
 | pg2c-turned-names-up.pdf, pg2c-turned-lines-up.pdf | from the coverage tests' handoff (pg2c), 2026-12-25: the same turned anticlockwise; expected CSVs and meta files |
 | json/*.json | snapshots of the --json output of eight cases (mpl-kaplan-meier, mpl-forest with --errbars --internal, RAPL_in_Action_Experiences-013, mpl-twin-axes, mpl-polar-bars, mpl-tick-currency, month-axis, mpl-hexbin): `tests/check_json.py` validates each against docs/output.schema.json, checks its points against the CSV of the same run and compares it with its snapshot |
 | (no PDF: `tests/check_layers.py`) | the package layering: every run-time import of pdfpoints goes down its layers (records and geometry, scales, read, text, axes, graphs, marks, charts, naming, output, stages, pipeline, command line); and a named tuple that other modules use has its field types read in its own module, so that typeguard finds them |
+| (no PDF: `tests/check_together.py`) | eight pages of different kinds in one document, in both orders and from the kept stages: each graph's CSV and JSON as from its page alone |
 | (no PDF: `tests/enlarged.txt`) | 29 of the PDFs above, one of each kind of axis and graph, read half, 1.25 times and twice as large: the same points (`tests/check_enlarged.py --sample`; needs pikepdf, skipped without it) |
 | (no PDF: `pdf-stress/src/stress.py --selftest`) | pdf-stress.sh (pdf-stress/SPEC.md): its comparer and reporter find each fault injected into a fake pdfgraph2csv output as its difference class, at the pdfgraph2csv step behind it (two kinds failing at one step make one signature); the CSV, meta and numbering checks, legend keys, exact duplicates and self-checks find their injected faults; its copies of pdf-habits.sh's run_p2c.py and extract.py, and its README's Options (made from `--help`), are current (`pdf-stress/sync.py --check`) |
 | boxer-1.pdf ... boxer-45.pdf | eleven small bar charts (cairo, R, Excel, LibreOffice) supplied with the values used to draw them: no x axis line (16, 25, 29, 45) or no y axis line (1), two categories (1, 3, 31), rotated names drawn as outlines (22), grid lines for ticks (15), a legend left of the y axis title (28), large error bars (3), ranges as labels written min,max (29, 32, 45, in um) |

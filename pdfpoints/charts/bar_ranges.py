@@ -39,7 +39,7 @@ def _longest_of_a_width(rects: list[PaintedRect], same: Ratio) -> list[PaintedRe
 
 
 def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rect: Box, tol: Pt,
-                     least: int = _COLUMNS_MIN) -> list[Bar]:
+                     least: int = _COLUMNS_MIN, standing: Sequence[Bar] = ()) -> list[Bar]:
     """Upright bars that each span a stretch of the scale, standing on
     nothing, in a chart with no bar on its baseline: matplotlib's
     bar(bottom=...) - the user's matplotlib-pdf-styles page 28, five
@@ -87,7 +87,9 @@ def floating_columns(loose: list[PaintedRect], cs: list[float], step: float, rec
     # box alone is measured - 1-s2.0-S0166497225000653-main page 18, where
     # typeguard caught the six-number tuple passed as a Box)
     wd = median(width(r.box) for r in cols)
-    hs = [height(r.box) for r in cols]
+    # (the bars standing among them, as wide, count for the heights: pdf-stress
+    # seed 25's 8023fd6af437, 119 and 106 pt, and 9 pt from the plot's foot)
+    hs = [height(r.box) for r in cols] + [abs(b.cy - b.foot()) for b in standing if abs(b.size - wd) <= BAR_WIDTH_SAME * wd and b.cy != b.foot()]
     if min(hs) <= 0 or (max(hs) < COLUMNS_UNEVEN * min(hs) and median(hs) < _COLUMNS_LONG * wd):
         return []
     if step > 0 and any(min(abs(c - mid_x(r.box)) for c in cs) > CATEGORY_CENTRED_FRAC * step
@@ -169,7 +171,9 @@ def time_ranges(every: list[PaintedRect], loose: list[PaintedRect], lo: float, h
     Only rectangles within the plot across (lo .. hi) count: the pieces of
     names drawn as outlines beside it are none; of those, the bars are the
     ones of one thickness covering the most length.  A white bar framed by
-    a band drawn as a filled outline (within 2 pt) has the band's colour."""
+    a band drawn as a filled outline (within 2 pt) has the band's colour, and
+    is open; another keeps its own, the band's its outline (the Mini-Disc,
+    grey in a blue frame)."""
     every = [r for r in every if lo <= r[1] and r[3] <= hi]
     if len(every) < _SPANS_MIN:
         return []
@@ -189,7 +193,7 @@ def time_ranges(every: list[PaintedRect], loose: list[PaintedRect], lo: float, h
     # band's colour: the atomic and molecular media, white boxes framed in
     # grey and black - outlined_strokes.ring_box)
     rings = []
-    for q in paths if any(r.rgb and min(r.rgb) >= _SPAN_WHITE for r in every) else ():
+    for q in paths:
         if q.fill and not q.stroke and q.fill_rgb is not None:
             b = ring_box(q)
             if b is not None:
@@ -201,13 +205,14 @@ def time_ranges(every: list[PaintedRect], loose: list[PaintedRect], lo: float, h
         if key in seen:
             continue
         seen.add(key)
-        if rgb and min(rgb) >= _SPAN_WHITE:
-            for b, ring_rgb in rings:
-                if b[0] - _SPAN_FRAME_PT <= rx0 and rx1 <= b[2] + _SPAN_FRAME_PT and \
-                        abs(b[1] - ry0) <= _SPAN_FRAME_PT and abs(b[3] - ry1) <= _SPAN_FRAME_PT:
-                    rgb = ring_rgb
-                    break
-        out.append(_floating(PaintedRect(rx0, ry0, rx1, ry1, p, rgb)))
+        frame = next((c for b, c in rings if b[0] - _SPAN_FRAME_PT <= rx0 and rx1 <= b[2] + _SPAN_FRAME_PT and
+                      abs(b[1] - ry0) <= _SPAN_FRAME_PT and abs(b[3] - ry1) <= _SPAN_FRAME_PT), None)
+        white = frame is not None and rgb is not None and min(rgb) >= _SPAN_WHITE
+        bar = _floating(PaintedRect(rx0, ry0, rx1, ry1, p, frame if white else rgb))
+        bar.filled = not white
+        if not white and frame != rgb:
+            bar.outline_rgb = frame
+        out.append(bar)
     return out
 
 

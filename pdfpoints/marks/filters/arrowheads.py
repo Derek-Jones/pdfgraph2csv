@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from typing import Callable
 
 from ...geometry import (
+    axis_aligned,
     exact_sum,
     line_strokes,
     single_line,
@@ -20,6 +21,8 @@ from .drawn import FRAME_MIN_PT
 _ARROW_CELL_PT = 5.0      # symbols filed in cells of 5 pt
 _SHAFT_REACH_SIZES = 0.7  # a shaft starts within 0.7 of the triangle's size of its centre
 _SHAFT_ANGLE_DEG = 25     # and points through its farthest corner within 25 degrees
+_ELBOW_SEGS = 6           # a shaft with bends: six pieces at most (cellBiologyByTheNumbersJuly2015-174: 3 and 6)
+_ELBOW_BASE_SIZES = 0.25  # and it ends at the head's base, a quarter of its size from its middle or more (0.42; a line through markers 0)
 _SHAFT_END_MIN_PT = 1.0   # no symbol at the shaft's other end: within 1 pt
 _SHAFT_END_SIZES = 0.7    # or 0.7 of that symbol's size
 _SHAFT_END_PT = 5         # (symbols looked for within 5 pt of the end)
@@ -190,6 +193,14 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple
             seg = None if sp.closed else single_line(sp)
             if seg is not None:
                 yield seg
+            elif not sp.closed and s.filled and p.stroke_rgb == s.rgb and len(sp.segs) <= _ELBOW_SEGS and not joins_others(p, s):
+                # (or an elbow, level and upright, its last leg into the head:
+                # the arrows of the diagrams in cellBiologyByTheNumbersJuly2015-
+                # 174's plot)
+                q = list(dict.fromkeys(vertices(sp)))
+                if len(q) > 2 and axis_aligned(q[0], q[1]) and axis_aligned(q[-1], q[-2]):
+                    yield from (e for e in ((q[0], q[1]), (q[-1], q[-2]))
+                                if _ELBOW_BASE_SIZES * s.size <= math.dist(e[0], (s.cx, s.cy)) <= _SHAFT_REACH_SIZES * s.size)
         p = by_idx.get(s.idx)
         if p is not None and p.fill and len(p.subpaths) > 1:
             yield from _own_shafts(s, p, frames)

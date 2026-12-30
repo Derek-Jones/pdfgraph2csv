@@ -224,7 +224,12 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   its outline draws the zero (2309.13638-013, geom_col with a black
   outline). Rectangles of no height not outlined, or outlined in white
   (four corners: matplotlib's empty bins and bars, seaborn's white bar
-  edges in 2403.16218v4-016) are not read so. In a panel of one or
+  edges in 2403.16218v4-016) are not read so, but for these: one at the
+  middle of its category where every bar stands at the middle of its own;
+  one with no outline, in a group of bars of two colours or more each at its
+  own place in the groups, at the place of its colour (stress-mpl-group-zeros);
+  one at a tick whose number names the bar, the bars apart
+  (`numbered_places`). In a panel of one or
   two bars (a facet panel) a zero bar must also be filled in a bar's
   colour (2309.13638-013: each panel's Rare and Common).
 * **Event timelines** (CPP-11-06-004: Scientific-Atlanta's ERP
@@ -252,7 +257,12 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   emse-20-perf-bugs-033), every one is a span: a point at its right end,
   its left end in base_x (x_coord "start,end"). A white bar framed by a
   band drawn as a filled outline (within 2 pt) has the band's colour (the
-  atomic and molecular media, framed in grey and black).
+  atomic and molecular media, framed in grey and black) and counts as open;
+  a bar of another colour keeps it, the band's being its outline (the
+  Mini-Disc, grey in a blue frame). A legend of discs and rings names such
+  bars by colour, and those of one colour by the disc's ring and by whether
+  it is open: grey is "Optical", grey in blue "Magneto-Optical", a grey
+  frame round white "Atomic".
 * **Floating upright bars** (matplotlib's bar(bottom=...): the user's
   matplotlib-pdf-styles page 28, five ranges): in a chart on a category
   axis where no bar stands on the baseline, three or more rectangles of
@@ -634,13 +644,9 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   outlines drawn as open strokes). A stroke with a dash pattern is a
   dashed line, a series apart from the solid ones of its colour (that
   page's dotted "Actual Output" curves). **Reference lines named
-  by a legend** are reported beside markers too: a stroked level (or
-  upright) line with a dash pattern, inside the plot and across 90% of it
-  or more, whose legend sample (a level stroke 3 to 30 pt long within a
-  quarter of the graph's size of it, a word that is no number just to its
-  right) has its colour, width (within 0.05 pt) and dash pattern (within
-  0.05 pt), the only such sample: its two ends are points named by the
-  sample's label (agentic-compiler-auto-tuning-reinforcement-learning-008's
+  by a legend** are reported beside markers too (`expected_lines`, section 13):
+  their two ends are points named by the sample's label
+  (agentic-compiler-auto-tuning-reinforcement-learning-008's
   GRPO-1.5B, -3B and -7B baselines, 3.87, 5.12 and 8.46; 2308.04748-008's
   "seed" coverage in three panels). The interpreter records each stroke's
   dash pattern (`dash`, in page points). Failing a legend sample, a level dashed line
@@ -959,6 +965,20 @@ of its own rectangle, the rectangles are bars, those of no height included
 (value 0), beside the dots (`marker_charts._bars_under_dots`,
 green-fuzzing-011: 672 bars and 516 dots in 56 plots).
 
+**Bars of 0 not drawn** (`bar_rules.printed_zeros`, 2017-sqj-024): in
+groups of bars, each colour at its own place in them and every bar's value
+printed at its end, a "0" printed where a missing bar would end is a bar
+of 0.
+
+**See-through bars** (`bars._seen_through`, Maj-Petr_PhD-154): a bar on
+just the place of another, both painted at an opacity under 0.95 and in
+different colours, is a second series, not the first one painted over.
+
+**A contour is no violin** (2001.10488v4-126): an outline mirrored top to
+bottom as well as left to right.  **Notched boxes** (ESEUR-227): the median
+may be a quartile, its notch then past the box; a notched outline is a box
+wherever its median lies.
+
 ### 12.1 Error bars (`--errbars`)
 
 An error bar is a straight line through a marker's centre along a page
@@ -1073,6 +1093,16 @@ its own value for the other side.
   maps beside them. The bottom colour reads a little under the bar's
   lowest label (half a sample: −0.0001 on 0 ... 0.04).
 
+* **Colour bars in one picture**: a level strip with stretches of white
+  between its colours is a bar for each stretch (`colourbar._parted`,
+  Derex_etal_NatHumBeh_2019-004), the title over the first theirs all; a
+  bar cut so starts white at its first label. Quarters of a map sharing a
+  side share the bar of the one beside it, and a quarter all of one colour
+  is read as the others are.
+* **Dots up the bars** (the same page's graph i): where each bar of one
+  width has a round marker or more on its middle line, and every round
+  marker is on one, bars and markers are both written
+  (`marker_charts._bars_under_dots`) - not the boxes of a box plot.
 * **Framed cells with no colour bar** (rationality-handbook-244, at the
   user's request: "if there is a colour bar, extract the data; if there is
   no colour bar but the cells are framed, extract the data"): when 80% of
@@ -1469,9 +1499,8 @@ range (85-90 ... 00-05).
 * **Lines behind a legend**: a line with three vertices or more, and half of
   all, in the open plot is read whole though others lie under a box in it
   (`lines/stroked._behind_a_box`, pdf-stress seed 23).
-* **Series of constant values** (`reflines.constant_series`): level lines from
-  side to side too when in colour, their samples named on either side, the
-  sample and the line in one path or two.
+* **Series of constant values**: level lines from side to side in colour,
+  named by their samples in a legend (`expected_lines`, section 13).
 * **Bars of 0** (`bar_rules.zero_bars`): a rectangle of no height at the
   middle of its category, where every bar stands at the middle of its own,
   is a bar of 0; one of a group is left out as before.

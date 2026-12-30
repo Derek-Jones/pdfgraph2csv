@@ -132,7 +132,7 @@ def detect_tile_column_names(s: AxisSearch) -> None:
     if len(slanted) < _COLUMNS_MIN:
         return
     for (x0, y0, x1, _y1), block in zip(pt.tile_boxes, pt.tiles):
-        columns = sorted({(round(r["box"][0], 1), round(r["box"][2], 1)) for r in block})
+        columns = sorted({(round(r.box[0], 1), round(r.box[2], 1)) for r in block})
         n = len(columns)
         wide = (x1 - x0) / max(n, 1)
         if n < _COLUMNS_MIN or any(abs(b - a - wide) > max(_COLUMN_SAME_FRAC * wide, 0.1) for a, b in columns):

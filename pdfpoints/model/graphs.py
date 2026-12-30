@@ -10,6 +10,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from typing import (
     TYPE_CHECKING,
     Any,
+    NamedTuple,
     Optional,
     TypedDict,
     Union,
@@ -27,7 +28,19 @@ else:
     # value passes for it - typeguard checks the graph records' other keys)
     Profile = Any
 from .axes import Axis, LinearMap, LogMap
-from .basic import RGB, Box, Clip, Count, DrawStep, Extent, Matrix, Orient, Point, Turn
+from .basic import (
+    RGB,
+    Box,
+    Clip,
+    Count,
+    DrawStep,
+    Extent,
+    Matrix,
+    Orient,
+    Point,
+    Turn,
+    resolve_named_tuple,
+)
 from .drawing import Path, Subpath
 from .marks import Symbol
 
@@ -117,6 +130,7 @@ class FacetInfo(TypedDict, total=False):
     names: Required[list[str]]
     title: Required[str]
     series: bool            # a bar's series is written between (titled panels: lattice.find_lattices)
+    matrix: bool            # a panel of a scatter plot matrix: one graph whatever its scales (graphs.scatter_matrix)
     x_names: list[str]      # the name in its strip on top, a strip grid's: a second x value (output.rows)
     x_group: str            # the group named over that strip (output.rows' x_top_group)
     y_names: list[str]      # the name in its strip at its side: a second y value
@@ -161,20 +175,40 @@ class ColourBar(TypedDict, total=False):
     label_values: Required[list[float]]
 
 
-class RectPart(TypedDict):
+class RectPart:
     """An upright rectangle among the page's drawing (parts.Parts.rects):
-    a subpath that is one, with its path."""
+    a subpath that is one, with its path.  (Its size and middle are made as
+    they are asked for: kept, they and a dict for each took 400 bytes a box,
+    of Estimating_ANS_Acuity page 9's 230 000.)"""
+
+    __slots__ = ("box", "fill", "filled", "path", "sp", "stroked")
+
     box: Box
-    sp: Subpath             # the subpath (its drawn corners: not kept, 500 bytes each for
-                            # Estimating_ANS_Acuity's 230 000 framed boxes on page 9)
-    w: Extent
-    h: Extent
-    cx: float
-    cy: float
+    sp: Subpath             # the subpath (its drawn corners: not kept)
     path: Path
     filled: bool            # filled with a colour (not a pattern)
     fill: RGB | None        # that colour (None when not filled so)
     stroked: bool
+
+    def __init__(self, box: Box, sp: Subpath, path: Path, filled: bool, fill: RGB | None, stroked: bool) -> None:
+        self.box, self.sp, self.path = box, sp, path
+        self.filled, self.fill, self.stroked = filled, fill, stroked
+
+    @property
+    def w(self) -> Extent:
+        return self.box[2] - self.box[0]
+
+    @property
+    def h(self) -> Extent:
+        return self.box[3] - self.box[1]
+
+    @property
+    def cx(self) -> float:
+        return (self.box[0] + self.box[2]) / 2
+
+    @property
+    def cy(self) -> float:
+        return (self.box[1] + self.box[3]) / 2
 
 
 # an event timeline's tick: (x, y on the page, its date as a decimal year,
@@ -252,6 +286,17 @@ class _GraphText(_GraphGeometry, total=False):
     producer_guess: dict[str, Any]         # --json, --habits, no profile: the likeliest routes (producers.fingerprint)
 
 
+class LegendParts(NamedTuple):
+    """The two parts of a legend that names shapes and colours apart: their
+    headings, and the names from each of every series ("" for a key of the
+    other part)."""
+    heads: tuple[str, str]
+    of: dict[str, tuple[str, str]]
+
+
+resolve_named_tuple(LegendParts, globals())
+
+
 class _GraphOut(_GraphText, total=False):
     """A graph as the chart and naming steps and the writers see it: what
     they add for the output (twin scales, the colour-bar column's name)."""
@@ -262,6 +307,7 @@ class _GraphOut(_GraphText, total=False):
     twin_map: dict[str, str] # series name -> the scale it is read against
     twin_unsure: set[str]   # the series whose scale is not known (warned about)
     value_name: str         # the colour-bar column's name
+    legend_parts: LegendParts  # its legend's two parts, a column each (naming.legend.two_parts)
 
 
 class AnyGraph(TypedDict, total=False):
@@ -307,6 +353,7 @@ class AnyGraph(TypedDict, total=False):
     twin_map: dict[str, str]
     twin_unsure: set[str]
     value_name: str
+    legend_parts: LegendParts
 
 
 assert set(AnyGraph.__annotations__) == set(_GraphOut.__annotations__), "AnyGraph must declare every graph key"

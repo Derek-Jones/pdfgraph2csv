@@ -13,14 +13,14 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 
 from pdfminer.pdftypes import PDFStream, resolve1
 
 _PS_MAX_OPS = 200       # a calculator program of at most 200 tokens
 _PS_TOKEN_RE = re.compile(r"[{}]|[^\s{}]+")
 
-TintFunction = Callable[[float], "list[float] | None"]
+TintFunction = Callable[[float], Optional[list[float]]]
 
 
 def numbers_of(v: Any) -> list[float] | None:

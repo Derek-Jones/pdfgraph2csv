@@ -51,14 +51,15 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-circle,"w/o AF customization,automotive_bitcount (C1)",0,1000.00128,1.192996981,darkorange,#ff7f0e
 1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",0,1000.00128,1.199997409,forestgreen,#2ca02c
 1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",0,1000.00128,1.159996631,crimson,#d62728
+1,1,filled-triangle,"w/o task scheduler,automotive_bitcount (C1)",1,1415.726641,1.474421166,forestgreen,#2ca02c
+1,1,filled-triangle,"w/o module specific optimization,automotive_bitcount (C1)",1,1415.726641,1.39147329,crimson,#d62728
+1,1,filled-square,"Citroen (ours),automotive_bitcount (C1)",1,2514.961819,1.474422332,mediumpurple,#9467bd
 1,1,filled-square,"Citroen (ours),security_sha (C22)",0,99.994633,1.149625875,mediumpurple,#9467bd
 1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,99.995024,1.037001166,darkorange,#ff7f0e
 1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,99.997157,1.025001296,steelblue,#1f77b4
 1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,199.998934,1.035002591,steelblue,#1f77b4
 1,1,filled-square,"Citroen (ours),security_sha (C22)",0,199.999254,1.161793502,mediumpurple,#9467bd
 1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,199.999645,1.041004794,darkorange,#ff7f0e
-1,1,filled-triangle,"w/o task scheduler,security_sha (C22)",1,203.280291,1.392025136,forestgreen,#2ca02c
-1,1,filled-triangle,"w/o module specific optimization,security_sha (C22)",1,203.280291,1.322901011,crimson,#d62728
 1,1,filled-square,"Citroen (ours),security_sha (C22)",0,299.996766,1.161793502,mediumpurple,#9467bd
 1,1,filled-circle,"w/o AF customization,security_sha (C22)",0,299.997157,1.04300013,darkorange,#ff7f0e
 1,1,filled-polygon,"w/o compilation statistics,security_sha (C22)",0,299.997867,1.040001296,steelblue,#1f77b4
@@ -88,7 +89,6 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,99.99862,1.170004956,forestgreen,#2ca02c
 1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,99.99862,1.15,crimson,#d62728
 1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",0,100.001691,1.232893739,mediumpurple,#9467bd
-1,1,filled-square,"Citroen (ours),telecom_gsm (C26)",1,117.881878,1.620320063,mediumpurple,#9467bd
 1,1,filled-circle,"w/o AF customization,telecom_gsm (C26)",0,199.996894,1.209998348,darkorange,#ff7f0e
 1,1,filled-triangle,"w/o task scheduler,telecom_gsm (C26)",0,199.996894,1.229999174,forestgreen,#2ca02c
 1,1,filled-triangle,"w/o module specific optimization,telecom_gsm (C26)",0,199.996894,1.179999174,crimson,#d62728

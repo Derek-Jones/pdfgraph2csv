@@ -18,7 +18,7 @@ _SAMPLE_LEVEL_PT = 0.05  # a line sample is level within 0.05 pt
 _SAMPLE_MAX_PT = 60      # and under 60 pt long
 _STROKE_MIN_PT = 0.6     # a stroked sample over 0.6 pt long (Liyanage_PhD-075's ggplot keys of 0.87 pt, 1.07 pt wide)
 _DASH_FILL_PT = 2.0          # a filled dash is under 2 pt thick (Ernkvist_PhD-109: 1.54)
-_SAMPLE_SEGS = 3             # a stroked sample: up to 3 straight segments
+_SAMPLE_SEGS = 4             # a stroked sample: up to 4 straight segments (2607.25361v1-005: matplotlib step lines)
 _DASH_MAX_PT = 10            # and 1 to 10 pt long
 _BAND_MAX_PT = 3             # a band sample is under 3 pt thick
 _BAND_MIN_PT = 10            # and 10 to 60 pt long
@@ -54,7 +54,7 @@ resolve_named_tuple(Sample, globals())
 
 def sample_piece(p: Path, sp: Subpath) -> Sample | None:
     """The legend sample piece a subpath is, or None:
-      * a level stroke of up to three segments (straight, or curves whose
+      * a level stroke of up to four segments (straight, or curves whose
         control points are level too), 1 to 60 pt long: matplotlib draws
         each sample as two segments through its middle (2406.11717v3-011),
         pgfplots as two "c" segments (BanditAlgorithms_book-102) or three
