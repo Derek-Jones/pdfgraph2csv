@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from ..geometry import exact_sum, polyline_distance, single_line, tolerance
+from ..geometry import exact_sum, median, polyline_distance, single_line, tolerance
 from ..marks.stroke_markers import Stroke, straight_stroke
 from ..model import Box, GraphOut, LineSeries, Path, Symbol
 
@@ -81,7 +81,7 @@ def censor_ticks(line: LineSeries, strokes: list[Stroke], rect: Box) -> list[Str
             found.append(s)
     if len(found) < _CENSOR_MIN:
         return []
-    ref = sorted(s.length for s in found)[len(found) // 2]
+    ref = median(s.length for s in found)
     found = [s for s in found if abs(s.length - ref) <= _SAME_LENGTH * ref]
     return found if len(found) >= _CENSOR_MIN else []
 

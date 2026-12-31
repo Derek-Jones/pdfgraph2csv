@@ -13,11 +13,21 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
-from ...geometry import bbox_of, exact_sum, height, principal_axis, union_box, width
+from ...geometry import (
+    bbox_of,
+    exact_sum,
+    height,
+    longer_side,
+    median,
+    mid_point,
+    principal_axis,
+    union_box,
+    width,
+)
 from ...letterforms import forms_like, moments
-from ...model import Box, PartKey, Point, Text, above_0
-from .common import CAP_HEIGHT, READ_QUALITY, WORD_MAX, readable
-from .digits import read_word
+from ...model import Box, PartKey, Point, Text
+from .common import READ_QUALITY, WORD_MAX, readable
+from .digits import placed_word, read_word
 from .glyphs import is_upright_poly
 from .records import Glyph
 
@@ -35,12 +45,12 @@ _DOT_SIZE_FRAC = 0.45  # a decimal point inside a slanted word: at most 0.45 of 
 
 def _size(gl: Glyph) -> float:
     b = gl["box"]
-    return max(b[2] - b[0], b[3] - b[1])
+    return longer_side(b)
 
 
 def _mid(gl: Glyph) -> Point:
     b = gl["box"]
-    return ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+    return mid_point(b)
 
 
 def _turn(q: Point, c: float, s: float) -> Point:
@@ -66,7 +76,7 @@ def _common_slant(runs: list[list[Glyph]]) -> float | None:
     raw = [(a, run) for run in runs if _SLANT_LO <= abs(a := _raw_slant(run)) <= _SLANT_HI]
     if len(raw) < _COMMON_MIN:
         return None
-    mid = sorted(a for a, _ in raw)[len(raw) // 2]
+    mid = median(a for a, _ in raw)
     like = [(a, run) for a, run in raw if abs(a - mid) <= _COMMON_DEG]
     if len(like) < _COMMON_MIN or all(_slant(run) is not None for _, run in like):
         return None
@@ -250,7 +260,7 @@ def _short_words(glyphs: list[Glyph], words: list[tuple[list[Glyph], Text]],
     if len(slants) != 1:
         return []
     like = [t for a, t in found if a == slants[0]]
-    size = sorted(t.size for t in like)[len(like) // 2]
+    size = median(t.size for t in like)
     used = {id(gl) for run, _ in words for gl in run}
     out = []
     for run in _runs([gl for gl in glyphs if id(gl) not in used], 1):
@@ -280,7 +290,7 @@ def slanted_strays(glyphs: list[Glyph], words: list[Text]) -> list[tuple[list[Gl
     like = [t for t, a in zip(words, slants) if a == common]
     if len(like) < _STRAY_AS_MIN:
         return []
-    size = sorted(t.size for t in like)[len(like) // 2]
+    size = median(t.size for t in like)
     out = []
     for run in _runs(glyphs, 1):
         got = _read_turned(run, float(common))
@@ -345,15 +355,7 @@ def _read_turned(run: list[Glyph], ang: float) -> Text | None:
         return None
     if wb[3] <= wb[1]:
         return None                     # (of no height: no text has a size of 0)
-    return _text_item(run, text, wb, math.cos(math.radians(ang)), math.sin(math.radians(ang)))
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    return placed_word(run, text, wb, lambda q: _turn(q, c, s))
 
 
-def _text_item(word: list[Glyph], text: str, wb: Box, c: float, s: float) -> Text:
-    """A text item for a word read level in the frame turned back by the
-    slant (cosine c, sine s): its points turned onto the page."""
-    p0 = _turn((wb[0], wb[1]), c, s)
-    p1 = _turn((wb[2], wb[1]), c, s)
-    top = _turn((wb[0], wb[3]), c, s)
-    return Text(text=text, p0=p0, p1=p1, up=(top[0] - p0[0], top[1] - p0[1]),
-            size=above_0((wb[3] - wb[1]) / CAP_HEIGHT), idx=min(gl["path"] for gl in word),
-            rgb=word[0].get("rgb"), outlined=True)

@@ -10,7 +10,7 @@ from collections.abc import Iterable, Sequence
 from typing import NamedTuple
 
 from ..colours import color_name
-from ..geometry import path_bbox, vertices
+from ..geometry import longer_side, path_bbox, vertices
 from ..model import (
     RGB,
     Axis,
@@ -95,7 +95,7 @@ def _data_lines(c: Chart, paths: list[Path], texts: Sequence[Text] = ()) -> list
         # pdftocairo-outlines matplotlib-pdf-kinds page 6)
         def outline(p: Path) -> bool:
             b = path_bbox(p)
-            mx, my, d = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, max(b[2] - b[0], b[3] - b[1])
+            mx, my, d = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, longer_side(b)
             return any(math.dist((mx, my), (s.cx, s.cy)) <= max(_ON_MARK_PT, 0.25 * s.size) and
                        d <= _OUTLINE_SIZE * max(s.size, _ON_MARK_PT) for s in c.symbols)
         out = [(p, pts) for p, pts in out

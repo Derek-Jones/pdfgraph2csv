@@ -82,7 +82,7 @@ drew and measured.
 
 {
   "format": "pdfgraph2csv-json",                                   [new]
-  "schema_version": 3,                                             [new]
+  "schema_version": 4,                                             [new]
 
   "source": {
     "file": "plot.pdf",                                            [now]
@@ -148,9 +148,15 @@ drew and measured.
   "page": 1                            PDF page number             [now]
   "graph": 1                           graph number within the page [now]
   "graph_on_page": 1                   count of the page's records  [derive]
-                                       (differs from graph only for the
-                                       cells of a facet grid, which share
-                                       one graph number)
+                                       (differs from graph where a graph
+                                       before it, or this one, is a lattice:
+                                       its panels share one graph number)
+  "lattice": "1_1"                     the lattice this record is a panel
+                                       of, named as its CSV file is,
+                                       PAGE_GRAPH; no such field in a graph
+                                       by itself.  Each panel has a record,
+                                       with its own axes and its own points;
+                                       a panel with no points has none [now]
   "title": "Effect of size"            title above the plot        [now]
   "figure": "3b"                       figure number or letter     [now]
   "caption": "Figure 3. …"             caption text                [now]
@@ -468,7 +474,8 @@ side, a colour bar's scale).
     "x_printed":            number printed at a bar's end where it is
                             not the measured x (CSV x_printed)     [now]
     "x_top":                reading on the top x scale, or the name in
-                            a facet strip on top (CSV x_top_coord, or
+                            a facet strip on top, or a panel's title
+                            or number (CSV x_top_coord, or
                             the top axis's description)            [now]
     "top_group":            the group named over that strip, for strips
                             in groups (CSV x_top_group)            [now]
@@ -476,7 +483,8 @@ side, a colour bar's scale).
     "x_digits", "y_digits": significant digits                     [internal]
     "y_right":              value read on the right-hand scale when
                             the series' scale is not known, or the name
-                            in a facet strip at the side (CSV
+                            in a facet strip at the side, or a row
+                            of panels' heading or description (CSV
                             y_right_coord, or the right axis's
                             description)                           [now]
     "axis":                 which scale the value is read against  [now]
@@ -585,7 +593,7 @@ side, a colour bar's scale).
 
 {
   "format": "pdfgraph2csv-json",
-  "schema_version": 3,
+  "schema_version": 4,
   "source": {"file": "plot.pdf", "pages": 3, "sha256": "9f2c…",
              "producer": "Matplotlib pdf backend v3.4.2"},
   "extractor": {"name": "pdfgraph2csv", "version": "2026-12-07",

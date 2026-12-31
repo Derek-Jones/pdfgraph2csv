@@ -47,7 +47,10 @@ from ..geometry import (
     encloses,
     height,
     in_a_plot,
+    inside_rect,
+    longer_side,
     median,
+    mid_point,
     mid_x,
     mid_y,
     path_bbox,
@@ -60,6 +63,7 @@ from ..marks.symbols import symbol_signature
 from ..model import Box, GraphOut, Legend, Point, Pt, Symbol, Text, text_copy
 from ..spatial import BoxGrid, PointGrid, SortedIndex
 from ..typing_compat import Required
+from .legend.page import described_plots
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -93,7 +97,7 @@ def _in_bar(box: Box, s: Symbol) -> bool:
     between its base and its top)."""
     if s.shape != "bar" or s.base is None:
         return False
-    cx, cy = mid_x(box), mid_y(box)
+    cx, cy = mid_point(box)
     if s.horizontal:                # (across is y, along is x)
         lo, hi = sorted((s.foot(), s.cx))
         return abs(cy - s.cy) <= s.size / 2 and lo <= cx <= hi
@@ -165,7 +169,7 @@ def _beyond_foot(box: Box, s: Symbol, em: float = 0.0) -> bool:
     if s.shape != "bar" or s.base is None:
         return False
     k = 0 if s.horizontal else 1
-    c = (mid_x(box), mid_y(box))
+    c = mid_point(box)
     across = s.cy if k == 0 else s.cx
     if abs(c[1 - k] - across) > 0.5 * s.size + _FOOT_EMS * em:
         return True
@@ -376,7 +380,7 @@ def _in_badges(ln: LabelLine, graphs: list[GraphOut], page: Page) -> bool:
         return False
     em = ln["size"]
     for t in ln["items"]:
-        x, y = mid_x(t.bbox), mid_y(t.bbox)
+        x, y = mid_point(t.bbox)
         if in_a_plot(graphs, x, y):
             return False
         if not any(p.fill and len(p.subpaths) == 1 and p.subpaths[0].segs.has_curves() and
@@ -654,7 +658,7 @@ _SAME_LEVEL_PT = 0.5   # a tick label printed again: its middle at the same heig
 
 def _axes_own(graphs: list[GraphOut], texts: list[Text]) -> set[int]:
     """The ids of the texts that label the axes."""
-    own = {i for g in graphs for i in axis_label_ids(g)}
+    own = {i for g in graphs for i in axis_label_ids(g)} | {id(t) for t in described_plots(texts, graphs)}
     # (and the same labels printed again beside another panel of the row,
     # read on this one's scale: ICSE24_Extrapolation-007's last map, its
     # "25", "50" and "75" just left of the cells' values)
@@ -694,7 +698,7 @@ def _note_boxes(symbols: list[Symbol], is_marker: Callable[[Symbol], bool], boxe
                    and not any(abs(mid_y(b) - y) < _BAR_END_PT and
                                min(abs(b[2] - x), abs(b[0] - x)) < _BAR_END_PT for x, y in bar_ends)
                    and not any(abs(mid_x(b) - x) < _BAR_END_PT and abs(mid_y(b) - y) < _BAR_END_PT
-                               and abs(max(width(b), height(b)) - sz) < 1.0
+                               and abs(longer_side(b) - sz) < 1.0
                                for x, y, sz in marker_spots.near(b))
                    and not any(_band(b, g["rect"]) for g in graphs)
                    # (nor a figure's frame round a whole plot: 3674805.3686691-005's
@@ -722,7 +726,7 @@ def _swatches(tiles: _Spots, bar_syms: list[Symbol], boxes: list[Box]) -> list[B
     bar_boxes = SortedIndex([q for s in bar_syms if (q := _bar_box(s)) is not None], key=lambda q: q[0])
     swatches = [b for b in boxes if not any(same_box(b, q, _BAR_BOX_PT) for q in bar_boxes.between(b[0] - 2 * _BAR_BOX_PT, b[0] + 2 * _BAR_BOX_PT)) and
                 not any(abs(mid_x(b) - x) <= sz / 4 and abs(mid_y(b) - y) <= sz / 4 and
-                        abs(max(width(b), height(b)) - sz) <= sz / 4
+                        abs(longer_side(b) - sz) <= sz / 4
                         for x, y, sz in tiles.near(b))]
     return swatches
 
@@ -731,7 +735,7 @@ def _centred_on(ln: LabelLine, grid: BoxGrid[int], symbols: list[Symbol]) -> lis
     """The mark each text of a line is centred on, if any."""
     on = []
     for t in ln["items"]:
-        tc = (mid_x(t.bbox), mid_y(t.bbox))
+        tc = mid_point(t.bbox)
         hit = [k for k in grid.near((tc[0], tc[1], tc[0], tc[1]), 0.0)
                if abs(symbols[k].cx - tc[0]) <= symbols[k].size / 2
                and abs(symbols[k].cy - tc[1]) <= symbols[k].size / 2]
@@ -795,7 +799,7 @@ def _place(queue: list[LabelLine], grid: BoxGrid[int], symbols: list[Symbol], ti
         # close its neighbours: 2610.03095v1-019's 4 pt values in 8 pt
         # cells, each within reach of four)
         if tiles and _NUMERIC.fullmatch(ln["text"]):
-            lc = (mid_x(ln["bbox"]), mid_y(ln["bbox"]))
+            lc = mid_point(ln['bbox'])
             cell = [k for k in grid.near((lc[0], lc[1], lc[0], lc[1]), 0.0)
                     if symbols[k].shape == "tile" and abs(symbols[k].cx - lc[0]) <= symbols[k].size / 4
                     and abs(symbols[k].cy - lc[1]) <= symbols[k].size / 4]
@@ -838,7 +842,7 @@ def _place(queue: list[LabelLine], grid: BoxGrid[int], symbols: list[Symbol], ti
             # markers, 3368089.3409714-004 - is that marker's, nearest
             # centre first, as the pieces of a joined line are)
             b = ln["bbox"]
-            tc = (mid_x(b), mid_y(b))
+            tc = mid_point(b)
             centred = [r for _, r in ranked if r not in keys and symbols[r].shape != "bar" and
                   abs(symbols[r].cx - tc[0]) <= symbols[r].size / 2 and
                   abs(symbols[r].cy - tc[1]) <= symbols[r].size / 2]
@@ -925,9 +929,8 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
             continue                       # a graph's title ("E5" over its bars)
         if notes.hold(ln):
             continue
-        cx, cy = mid_x(ln["bbox"]), mid_y(ln["bbox"])
-        if any(g["rect"][0] - em <= cx <= g["rect"][2] + em and
-               g["rect"][1] - em <= cy <= g["rect"][3] + em for g in graphs) or any(
+        cx, cy = mid_point(ln['bbox'])
+        if any(inside_rect(g['rect'], cx, cy, em) for g in graphs) or any(
                 abs(cx - bx) <= 0.5 * bw and 0 <= ln["bbox"][1] - by <= _OVER_BAR_EMS * em
                 for bx, by, bw in tall_bars):
             # (or set on top of a bar rising above its plot box:

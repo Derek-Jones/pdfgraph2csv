@@ -1,0 +1,4 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,Treatment arm alpha (long name),0,1.000001,63.0001,steelblue,#1f77b4
+1,1,line,Treatment arm alpha (long name),0,1.5,9.9998,steelblue,#1f77b4
+1,1,line,Treatment arm alpha (long name),0,1.999999,89.9998,steelblue,#1f77b4

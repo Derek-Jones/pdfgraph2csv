@@ -8,7 +8,15 @@ import math
 from collections.abc import Sequence
 
 from ...colours import is_coloured
-from ...geometry import bbox_of, exact_sum, flatten_subpath, median, vertices
+from ...geometry import (
+    bbox_of,
+    exact_sum,
+    flatten_subpath,
+    median,
+    mid_point,
+    steps_between,
+    vertices,
+)
 from ...model import RGB, GraphOut, LineSeries, Path, Point, Seg
 from .outlined import centre_across
 from .shared import simplify
@@ -105,7 +113,7 @@ def _steps(lines: list[list[Point]]) -> list[float]:
     at = [median([x for x, _k in r]) for r, n in zip(runs, shared) if n >= least]
     if len(at) < _STEPS_MIN:
         return []
-    step = median([q - p for p, q in zip(at, at[1:])])
+    step = median(steps_between(at))
     n = round((at[-1] - at[0]) / step)
     step = (at[-1] - at[0]) / max(n, 1)
     grid = [at[0] + i * step for i in range(n + 1)]
@@ -242,7 +250,7 @@ def _dashes(p: Path, graph: GraphOut) -> tuple[list[Point], float] | None:
         if b[2] - b[0] <= _DASH_WIDTHS * width:
             # (a dash: its middle, its ends' corners rounded too coarsely -
             # but the first one's start and the last one's end)
-            mid = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+            mid = mid_point(b)
             line.append((b[0], mid[1]) if k == 0 else (b[2], mid[1]) if k == len(pieces) - 1 else mid)
             continue
         for v in centre_across(q, b, max(w, _WIDTH_PT[0]), width):

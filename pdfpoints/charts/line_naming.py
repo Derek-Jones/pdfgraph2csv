@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Optional
 
 from ..colours import is_grey
 from ..context import PRODUCER
-from ..geometry import encloses, inside_rect, mid_x, mid_y, polyline_distance
+from ..geometry import encloses, inside_rect, mid_point, mid_x, mid_y, polyline_distance
 from ..model import (
     RGB,
     Box,
@@ -232,7 +232,7 @@ def _markers_hidden(ln: LineSeries, marks: list[Symbol], rect: Box, *, page: Pag
         keys = [m for m in marks if m.idx > r.path.idx and b[0] < m.cx < b[2] and b[1] < m.cy < b[3]]
         if len(keys) < _HIDDEN_KEYS_MIN or not any(m.rgb == ln["rgb"] for m in keys):
             continue
-        if all(b[0] <= x <= b[2] and b[1] <= y <= b[3] or
+        if all(inside_rect(b, x, y) or
                min(x - rect[0], rect[2] - x, y - rect[1], rect[3] - y) <= _CUT_END_PT or
                any(m.rgb == ln["rgb"] and math.hypot(m.cx - x, m.cy - y) <= tol for m in marks) for x, y in ln["points"]):
             return True
@@ -320,7 +320,7 @@ def text_tagged_lines(a: Assembly, c: Chart, marks: list[Symbol]) -> bool:
                 name in titles or sum(1 for ch in name if ch.isalnum()) < 2 or "=" in name:
             continue
         b = t.bbox
-        q = (mid_x(b), mid_y(b))
+        q = mid_point(b)
         if not (x0 <= q[0] <= x1 and y0 <= q[1] <= y1):
             continue
         size = t.size
@@ -378,7 +378,7 @@ def name_tagged_curves(a: Assembly, g: GraphOut, series: list[LineSeries]) -> No
         if not name or t.value is not None or t.rotated or len(name) > _TAG_MAX_CHARS or name in titles or \
                 sum(1 for ch in name if ch.isalnum()) < 2 or "=" in name or not any(ch.isalpha() for ch in name):
             continue
-        q = (mid_x(t.bbox), mid_y(t.bbox))
+        q = mid_point(t.bbox)
         if not (x0 <= q[0] <= x1 and y0 <= q[1] <= y1):
             continue
         dist = {k: polyline_distance(q, series[k]["points"]) for k in unnamed}

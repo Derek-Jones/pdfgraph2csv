@@ -14,7 +14,7 @@ from ...geometry import rect_distance
 from ...marks.symbols import symbol_signature
 from ...model import BAND_SHAPES, RGB, Box, GraphOut, Legend, Symbol
 from ...parse import parse_number
-from .homes import LegendHomes, like_panels
+from .homes import LegendHomes, by_colour, like_panels
 
 _K = TypeVar("_K")
 GNo = int                                # a graph number (model.GraphOut's "no")
@@ -66,6 +66,7 @@ _KEY_SIZE_SAME = 0.1     # keys of one size within 10%
 _WHITE = 0.97            # channels over 0.97: white
 _BARS_NAMED_MIN = 3      # bar colours named: 3 bars or more
 _BARS_NAMED_FRAC = 0.75  # with names for 75% of them
+_FORM_COLOURS_MIN = 3    # marks of one shape along a colour scale: three colours or more (horowitz2014-004: 3 squares, 4 triangles)
 _SAME_COLOUR = 0.001     # keys this near each other are of one colour
 _SWATCH_COLOUR = 0.03    # a colour matching a swatch within 0.03
 
@@ -87,6 +88,7 @@ class SeriesNamer:
         self.by_shape: _Names[tuple[GNo, str, str]] = _Names()   # (graph no, shape, colour) -> label (image markers)
         # graph no -> {(shape, filled): label} when the keys' shapes differ
         self.form_keys: dict[GNo, dict[tuple[str, bool], str]] = {}
+        self._form_colours: dict[tuple[GNo, tuple[str, bool]], int] = {}      # the colours of a graph's marks of a form
         self.figure: list[tuple[RGB, Signature, str, Symbol]] = []  # (rgb, signature, label, key) of keys outside all graphs
         self.by_outline: _Names[tuple[GNo, str, str]] = _Names()  # (graph no, shape, outline colour) -> label (white keys)
         self.keyed: set[GNo] = set()  # numbers of the graphs with legend keys of their own
@@ -290,14 +292,18 @@ class SeriesNamer:
         return ans
 
     def _by_form(self, g: GraphOut, s: Symbol) -> str:
-        """A chart that colours its points along a colour bar (by year,
-        say) keeps the legend's shapes but not its colours: when every
-        legend key of the graph has a different shape, a point takes the
-        name of the key with its shape."""
-        keys = self.form_keys.get(g["no"])
-        if not keys:
-            return ""
-        return keys.get((s.shape, bool(s.filled))) or ""
+        """A chart that colours its points along a scale (by year, say)
+        keeps the legend's shapes but not its colours: when every legend key
+        of the graph has a different shape, and the marks of this one's shape
+        are in three colours or more, a point takes the name of the key with
+        its shape (horowitz2014-004)."""
+        form = (s.shape, bool(s.filled))
+        named = self.form_keys.get(g["no"], {}).get(form, "")
+        if named and (g["no"], form) not in self._form_colours:
+            x0, y0, x1, y1 = g["rect"]
+            self._form_colours[g["no"], form] = len({o.rgb for o in self.symbols if (o.shape, bool(o.filled)) == form and
+                                                     x0 <= o.cx <= x1 and y0 <= o.cy <= y1})
+        return named if named and self._form_colours[g["no"], form] >= _FORM_COLOURS_MIN else ""
 
     def _figure_series(self, s: Symbol, g: GraphOut) -> str:
         """(cached: the answer depends only on the colour, the marker and
@@ -321,15 +327,15 @@ class SeriesNamer:
         # (nor by the legend of another numbered figure: the user's
         # 2017-sqj-024, Figure 15's grey bars over Figure 16's legend)
         fig = self.figure_of.get(g["no"]) or ""
-        figure = [(rgb, sig, label, self.figure_of.get(h["no"]) or "") for rgb, sig, label, k in self.figure
+        figure = [(rgb, sig, label, self.figure_of.get(h["no"]) or "", k) for rgb, sig, label, k in self.figure
                   if not self.homes.parted(k.cx, k.cy, h := self.homes.of(k), g)]
         if s.shape == "line" or not figure:
             return ""
         rgb = s.rgb
-        same = {label for _, sig, label, _ in figure if sig == symbol_signature(s)}
+        same = {label for _, sig, label, *_ in figure if sig == symbol_signature(s)}
         if len(same) == 1:                 # the same marker as one key
             return same.pop()
-        keys = [(max(abs(a - b) for a, b in zip(rgb or (), k)), label, of) for k, _, label, of in figure]
+        keys = [(max(abs(a - b) for a, b in zip(rgb or (), k)), label, of) for k, _, label, of, _key in figure]
         near = [(d, label) for d, label, _ in keys]
         d, label = min(near)
         if d > max(_SWATCH_COLOUR, PRODUCER.colour_tolerance):
@@ -344,5 +350,10 @@ class SeriesNamer:
             label = own.pop()
         # keys of that colour with other markers: only one may match
         if len({lb for dd, lb in near if dd <= max(_SWATCH_COLOUR, PRODUCER.colour_tolerance)}) > 1 and s.shape not in ("line", "bar", "stem", "tick") and not s.shape.startswith("box-"):
+            return ""
+        # (its colour alone last: a marker's only from a key that stands for its colour)
+        key = next(k for *_, lb, _of, k in figure if lb == label)
+        if s.shape not in ("bar", "stem", "tick", "area") and not s.shape.startswith(("box-", "band-")) and \
+                not by_colour(key, [k for *_, k in self.figure if self.homes.of(k) is self.homes.of(key)]):
             return ""
         return label

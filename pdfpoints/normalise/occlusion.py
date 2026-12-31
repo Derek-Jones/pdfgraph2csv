@@ -11,7 +11,18 @@ import math
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..geometry import exact_sum, height, path_bbox, rect_area, rect_of, width
+from ..geometry import (
+    bbox_of,
+    encloses,
+    exact_sum,
+    height,
+    inside_rect,
+    path_bbox,
+    rect_area,
+    rect_of,
+    shorter_side,
+    width,
+)
 from ..model import (
     RGB,
     Box,
@@ -26,6 +37,7 @@ from ..model import (
 )
 from ..parse import parse_number
 from ..read.images import read_image
+from ..spatial import BoxGrid
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -183,7 +195,7 @@ def drop_hidden_glyphs(texts: list[Text], covers: list[tuple], *, page: Page,
         # 8f5a8d1e31a9; under a box of the text's own size it is edited:
         # broken-axes's "140", its end covered and written anew)
         if all(keep) or exact_sum(keep) >= _NUMBER_HALF * len(keep) and parse_number(t.text.strip()) is not None and \
-                all(min(b[2] - b[0], b[3] - b[1]) >= _GROUND_EMS * t.size for b, i in covers if i in under):
+                all(shorter_side(b) >= _GROUND_EMS * t.size for b, i in covers if i in under):
             out.append(t)
             continue
         # rebuild the visible runs of glyphs as separate texts
@@ -325,8 +337,7 @@ def drop_clipped_texts(texts: list[Text]) -> list[Text]:
     rows = _cut_names(texts)
 
     def inside(x: float, y: float, c: Box | None) -> bool:
-        return c is None or (c[0] - _CLIP_SLACK_PT <= x <= c[2] + _CLIP_SLACK_PT and
-                             c[1] - _CLIP_SLACK_PT <= y <= c[3] + _CLIP_SLACK_PT)
+        return c is None or (inside_rect(c, x, y, _CLIP_SLACK_PT))
     for t in texts:
         places = [t.center] if has_centre(t) else [t.p0]
         if not has_centre(t) and t.up is not None:
@@ -352,9 +363,6 @@ def drop_clipped_texts(texts: list[Text]) -> list[Text]:
 
 
 
-from typing import TYPE_CHECKING
-
-from ..geometry import bbox_of
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -389,6 +397,9 @@ def drop_text_halos(paths: list[Path], texts: list[Text]) -> list[Path]:
         boxes.append((bbox_of(pts), s))
     if not boxes:
         return paths
+    written: BoxGrid[tuple[Box, float]] = BoxGrid(max(s for _b, s in boxes))
+    for box, s in boxes:
+        written.add((box, s), box)
 
     def look(p: Path) -> tuple[object, ...]:
         b = path_bbox(p)
@@ -401,20 +412,11 @@ def drop_text_halos(paths: list[Path], texts: list[Text]) -> list[Path]:
         x0, y0, x1, y1 = path_bbox(p)
         cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
         lw = p.line_width or 0.0
-        halo = False
-        for b, size in boxes:
-            r = _HALO_REACH_EMS * size + lw
-            # (and covering the text: most of its width, half its height -
-            # not a tick mark or a small marker beside a tick label)
-            if b[0] <= cx <= b[2] and b[1] <= cy <= b[3] and \
-                    b[0] - r <= x0 and x1 <= b[2] + r and b[1] - r <= y0 and y1 <= b[3] + r and \
-                    x1 - x0 >= _HALO_COVER_W * (width(b)) and y1 - y0 >= _HALO_COVER_H * size:
-                halo = True
-                break
-        if halo:
-            halos.append(p)
-        else:
-            others.append(p)
+        # (and covering the text: most of its width, half its height -
+        # not a tick mark or a small marker beside a tick label)
+        (halos if any(b[0] <= cx <= b[2] and b[1] <= cy <= b[3] and encloses(b, (x0, y0, x1, y1), _HALO_REACH_EMS * size + lw) and
+                      x1 - x0 >= _HALO_COVER_W * width(b) and y1 - y0 >= _HALO_COVER_H * size
+                      for b, size in written.near((cx, cy, cx, cy))) else others).append(p)
     # (a shape stroked where no text stands too is a marker, a data label
     # printed over it here: Rodrigues_PhD-169's circles under the "4" and
     # "8" of their neighbours, 5 of 24)

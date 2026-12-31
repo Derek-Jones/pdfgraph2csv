@@ -12,7 +12,7 @@ import sys
 from typing import TYPE_CHECKING
 
 from ..colours import is_grey
-from ..geometry import median
+from ..geometry import median, steps_between
 from ..model import (
     Axis,
     Label,
@@ -256,7 +256,7 @@ def _named_groups(axes: list[Axis], bars: list[RectPart], y0: float, debug: bool
                 abs(a["pos"] - y0) > _FEET_PT or len(a["ticks"]) < _SKIPS_MIN:
             continue
         at = sorted(c for c, _ in a["ticks"])
-        step = min((q - p for p, q in zip(mids, mids[1:])), default=0.0)
+        step = min(steps_between(mids), default=0.0)
         if step <= 0 or (at[1] - at[0]) / step < 2 - _SKIPS_ON_FRAC or \
                 any(min(abs(m - c) for m in mids) > _SKIPS_ON_FRAC * step for c in at):
             continue

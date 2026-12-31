@@ -21,7 +21,9 @@ from ...geometry import (
     bbox_of,
     exact_sum,
     flatten_subpath,
+    longer_side,
     median,
+    shorter_side,
     subpath_bbox,
     union_box,
 )
@@ -71,6 +73,16 @@ _MONO_RE = re.compile(r"Mono|Courier|CMTT|Typewriter", re.IGNORECASE)
 _GAP_EMS = 0.75           # and at most 0.75 em after it: a line of words
 _SPACE_EMS = 0.18         # a gap over 0.18 em is a space (0.25 to 0.33; 0a3fb792a0de, letters of 2.3 pt placed to 0.1 pt: 0.15)
 _WORD_LETTERS = 3         # a line of three letters or more tells its font and size; shorter ones need such a line
+_INDEXED_LETTERS = 8      # pellegrin2021-042: an index after a line of eight letters or more (20)
+_INDEX_LOW = 0.05         # it reaches a twentieth of the size below the baseline or more (0.18)
+_INDEX_LAP = 0.1          # and starts at its end or up to a tenth of the size before (0.03)
+_GREEK = re.compile("[\u0391-\u03c9]")
+_GREEK_BASE = 0.1         # pellegrin2021-042: on the word's baseline within a tenth of its size (0.0)
+_GREEK_GAP = 0.6          # and up to 0.6 of it after its end (0.28)
+_GREEK_SIZE = 0.2         # as large as it within 20% (another font's: 7%)
+_LETTERED_RE = re.compile(r"\([a-z]\)")
+_LETTERED_GLYPHS = 3      # its brackets and it, one shape each
+_LETTERED_MIN = 2         # two different ones or more (pellegrin2021-042: 8)
 _SHORT_CAPITALS = 2         # a short word of loosely matched letters: two capitals, no more, no fewer
 _STRAY_EMS = 0.08         # an unread shape 0.08 em or more across in the line's way: another font's word, left unread
 _LINE_LOW_EMS, _LINE_HIGH_EMS = 0.22, 0.75   # the line's way: from 0.22 em under the baseline to 0.75 over
@@ -130,7 +142,7 @@ def _glyphs(paths: Sequence[Path], covers: Sequence[Cover], *, page: Page | None
         for k, sp in enumerate(p.subpaths):
             if sp.segs:
                 b = subpath_bbox(sp)
-                if _LETTER_MIN_PT < max(b[2] - b[0], b[3] - b[1]) <= _LETTER_MAX_PT and min(b[2] - b[0], b[3] - b[1]) > 0:
+                if _LETTER_MIN_PT < longer_side(b) <= _LETTER_MAX_PT and shorter_side(b) > 0:
                     shapes.append((p, k, sp))
         if len(shapes) > _PARTS_MAX:
             return []
@@ -614,6 +626,7 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
     frames: dict[int, dict[int, Box]] = {}
     holes = [len(gl["polys"]) - 1 for gl in glyphs]
     known: dict[tuple[float, ...], list[Form]] = {}
+    letter_at: dict[tuple[int, int, int], str] = {}      # (turn, glyph, font) -> the letter it would be
     for turn in turns:
         by_font = _hits(found, holes, turn, taken, known, _centres(good) if loose else None)
         if not by_font:
@@ -630,6 +643,7 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
                 of_colour.setdefault(glyphs[h.glyph]["rgb"], []).append(h)
             for same in of_colour.values():
                 lines += _lines(same, turn)
+            letter_at.update({(turn, h.glyph, h.form.font): h.form.char for h in hits if h.form.parts == 1})
     lines.sort(key=lambda ln: (-len(ln.hits), abs(ln.turn)))
     out: list[tuple[list[Glyph], Text]] = []
     # (the letters of slanted names set closer than they are tall, each in
@@ -638,17 +652,15 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
     beside: dict[int, list[tuple[int, int, float, float]]] = collections.defaultdict(list)
     for ln in lines:
         if ln.turn not in QUARTERS and ln.letters >= _WORD_LETTERS:
-            z = sorted(h.size for h in ln.hits)[len(ln.hits) // 2]
-            foot = sorted(h.base for h in ln.hits)[len(ln.hits) // 2]
+            z, foot = median(h.size for h in ln.hits), median(h.base for h in ln.hits)
             for h in ln.hits:
                 beside[h.glyph].append((ln.turn, h.form.font, z, foot))
 
-    def take(ln: _Line, reach: Pt = _RAISED_REACH_EMS) -> None:
+    def take(ln: _Line, reach: Pt = _RAISED_REACH_EMS, *, alone: bool = False) -> None:
         mine = {h.glyph for h in ln.hits}
         if mine & taken:
             return
-        size = sorted(h.size for h in ln.hits)[len(ln.hits) // 2]
-        base = sorted(h.base for h in ln.hits)[len(ln.hits) // 2]
+        size, base = median(h.size for h in ln.hits), median(h.base for h in ln.hits)
         x0, x1 = min(h.x for h in ln.hits), max(h.x + h.form.advance * size for h in ln.hits)
         low, high = base - _LINE_LOW_EMS * size, base + _LINE_HIGH_EMS * size
         # (no shape of the word's colour unread among its letters: a word
@@ -656,8 +668,9 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
         rgb = glyphs[ln.hits[0].glyph]["rgb"]
         gap = _END_GAP_EMS if ln.letters else _DIGIT_GAP_EMS
         bars: list[int] = []
+        index: list[tuple[int, str]] = []
         for k, b in frames[ln.turn].items():
-            if k not in mine and glyphs[k]["rgb"] == rgb and max(b[2] - b[0], b[3] - b[1]) >= _STRAY_EMS * size and \
+            if not alone and k not in mine and glyphs[k]["rgb"] == rgb and longer_side(b) >= _STRAY_EMS * size and \
                     b[2] >= x0 - gap * size and b[0] <= x1 + gap * size and \
                     x0 - reach * size <= 0.5 * (b[0] + b[2]) <= x1 + reach * size and \
                     low <= 0.5 * (b[1] + b[3]) <= high and b[3] - b[1] <= size:
@@ -669,6 +682,13 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
                 if ln.letters and k not in taken and x0 < b[0] and b[2] < x1 and \
                         _hyphen(b if ln.turn in QUARTERS else _turned_box(glyphs[k], ln.turn), base, size):
                     bars.append(k)
+                    continue
+                # (the index of its last letter, lower than the line: the same
+                # PDF's "Number of left clicks c" and its "L")
+                below = letter_at.get((ln.turn, k, ln.hits[0].form.font))
+                if below is not None and ln.letters >= _INDEXED_LETTERS and not index and k not in taken and \
+                        b[0] >= x1 - _INDEX_LAP * size and b[1] <= base - _INDEX_LOW * size:
+                    index = [(k, below)]
                     continue
                 return
             # (nor, by a number, a power's exponent over its end or the ten
@@ -683,6 +703,9 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
         if bars:
             ln = ln._replace(text=_with_hyphens(ln, [frames[ln.turn][k] if ln.turn in QUARTERS else _turned_box(glyphs[k], ln.turn) for k in bars], size))
             mine |= set(bars)
+        if index:
+            ln = ln._replace(text=ln.text + index[0][1])
+            mine.add(index[0][0])
         c, s = math.cos(math.radians(ln.turn)), math.sin(math.radians(ln.turn))
 
         def back(x: float, y: float) -> tuple[float, float]:
@@ -720,6 +743,32 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
             # Productivity-078)
             short.append(ln)
     _take_short(short, good, take)
+    # (panels' letters, "(a)" and "(b)", two or more of one font and size:
+    # a letter between brackets on its baseline - pellegrin2021-042)
+    lettered: dict[tuple[int, int], list[_Line]] = {}
+    for ln in lines:
+        if not loose and ln.turn == 0 and len(ln.hits) == _LETTERED_GLYPHS and _LETTERED_RE.fullmatch(ln.text.replace(" ", "")):
+            lettered.setdefault((ln.hits[0].form.font, round(math.log(ln.hits[0].size) / _SIZE_TOL)), []).append(ln._replace(text=ln.text.replace(" ", "")))
+    for key, group in lettered.items():
+        near = [ln for d in (-1, 0, 1) for ln in lettered.get((key[0], key[1] + d), [])]
+        if len({ln.text for ln in near}) >= _LETTERED_MIN:
+            for ln in group:
+                take(ln)
+    # (a Greek letter of the Symbol font after a word on its baseline, no
+    # letter or digit of any other font like it: gnuplot's "Duration δ(sec)"
+    # and "key strokes κ", the same PDF)
+    if not loose:
+        single: dict[tuple[int, int], list[_Line]] = {}
+        for ln in lines:
+            if len(ln.hits) == 1 and ln.hits[0].glyph not in taken:
+                single.setdefault((ln.turn, ln.hits[0].glyph), []).append(ln)
+        words = [(t, t.size) for _g, t in out if len(t.text) >= _WORD_LETTERS]
+        for (turn, _k), alike in single.items():
+            h = alike[0].hits[0]
+            if turn == 0 and _GREEK.fullmatch(alike[0].text) and all(ln.text == alike[0].text for ln in alike) and \
+                    any(abs(t.p0[1] - h.base) <= _GREEK_BASE * z and 0 <= h.x - t.p1[0] <= _GREEK_GAP * z and
+                        abs(h.size - z) <= _GREEK_SIZE * z for t, z in words):
+                take(alike[0], alone=True)
     # (numbers in the fonts of the names read: the short ones of a size a
     # longer one has)
     fonts = {f for f, _k in good}

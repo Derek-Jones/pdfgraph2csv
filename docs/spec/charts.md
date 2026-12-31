@@ -214,6 +214,15 @@ the edge of a bar of almost 0, 2020.01.30.927558.full-023):
   plot's box (2612.13254v1-029: matplotlib's white axes boxes of the top
   row, whose x axis is the bottom row's, were read as three bars under
   the bottom panels' titles).
+* **Long even rows** (`bar_rules.even_row`, libprobe-ease-25-009): on a
+  number axis, 20 filled rectangles or more of one paint and width at even
+  steps on one foot, each half to 95% of its step wide and not all of one
+  height, are bars however thin (0.01 pt), those of no height values of 0.
+  (Bins side by side are a histogram's: an empty one is no data.)
+* **A bar cut off by the plot's side** (`bar_rules.uncut_ends`,
+  pellegrin2021-042): the last or first of a row with gaps between the bars,
+  narrower than the others and ending on the plot's side, has its value at
+  the middle the whole bar would have (30, not 29.6).
 * **Upright bars of 0** (s10664-022-10192-9-032): on a category axis,
   among three bars or more, a filled line of no height (level within
   0.001 pt, three vertices at most: drawn there and back) on a baseline,
@@ -1172,7 +1181,8 @@ middle column is the gradient), or such an image painted by a pattern
 whose content is only "q 3 0 0 21 0 0 cm /x9 Do Q"; the pattern matrix
 places the image in the space of the stream using the pattern, and the
 image is cut to the clip box - across to its width, along to the pixels
-whose centres it shows, the padding rows at each end dropped), with two or
+whose centres it shows, the padding rows at each end dropped; an image drawn plainly under a
+clip smaller than itself is cut the same way: stress-gg-clipped-colour-bars), with two or
 more numeric labels along one long side (within 3 label sizes, within its
 length), fitted to a linear or log scale as for an axis; its title is the
 text just above it ("count"), which names the value column (the meta

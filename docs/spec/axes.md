@@ -995,6 +995,14 @@ Further rules on which texts are labels:
   of a shaded band over the plot - and is dropped (2411.16433v1-066's
   chart B: the band's lower edge, nearer the names than the axis line,
   took four of the eight).
+* Names that are ranges in words, "0 to 0.5", are a name each, however close
+  they stand and though each holds two numbers (`parse.RANGES_RE`,
+  stress-r-range-boxes); four words or more set at even places are names, not
+  one line of words (`normalise.words.split_even_names`).
+* A plot known by its white ground alone, labelled by two numbers only, has a
+  scale of its own, not the panel's beside it (`bare_labels._two_labels`,
+  stress-pgf-two-number-grounds); names under such a ground are its
+  categories (stress-seaborn-names-on-ground).
 * Category names set close (under 0.6 em apart) are joined as pieces of
   one word only when one of them is a single character or unread: two
   names read as text are two names ("N2", "P1", "DT3", "N3", under 0.1 em
@@ -1234,6 +1242,20 @@ ticks as rows of whole numbers are.
   once the bars are known (`producers.tick_figures.feet_shift`, three bars or more, the
   number within 0.3 of its size). Numbers under the sides of touching bins,
   none at a middle, are a scale (`bare_bars._edge_numbers`, stress-baser-bins-bare).
+  Box plots beside a scale with no line, tick or name under them stand on
+  categories numbered #1, #2 (`detect_bare_box_axes`, ESEUR-slowpages).
+
+**An axis the user adds** (`--add-axis x 0,100`; `axes/added.py`, called by
+`stages.graphs` after the detectors): where a plot has a scale the one way
+and the axis line the other way carries neither numbers nor names, that line
+is a linear scale from the lower value at its left end (or foot) to the
+upper one at the other. The lines level with it in the same row, half as
+long as the longest or more, are the same axis for the panels there, and a
+panel between those at the ends of the row gets a copy of its y scale
+without labels (and of the right-hand one, `facets.twin_rows`):
+libprobe-ease-25-009, 4 by 4 panels. A plot with a scale or two names of its
+own that way is left as it is; where every plot of a page has one, a warning
+says so.
 
 **ggplot2's pseudo-log scale** (`funcscales._pseudo_log`,
 Maj-Petr_PhD-154): labels 0 and four decades or more that fit asinh(v / 2)

@@ -10,7 +10,7 @@ import sys
 from collections.abc import Sequence
 from typing import cast
 
-from ..geometry import height, mid_y, overlap_area, rect_area, width
+from ..geometry import height, mid_y, overlap_area, rect_area, steps_between, width
 from ..graphs import graph_rotation
 from ..model import (
     Box,
@@ -263,7 +263,7 @@ def _top_spans(g: GraphGeometry, texts: list[Text], tile_boxes: Sequence[Box] = 
     cols = sorted(c for c, _ in xm["ticks"])
     if len(cols) < 2 * _SPAN_COLS_MIN:
         return [], set()
-    step = min(b - a for a, b in zip(cols, cols[1:]))
+    step = min(steps_between(cols))
     x0, _y0, x1, y1 = g["rect"]
     # (a heat map's names stand over its tiles, within the frame its y line
     # may draw round them and their heading row)

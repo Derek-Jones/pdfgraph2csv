@@ -5,6 +5,7 @@ the numbers, and every point stands at one of them (numbers_at_points).
 from __future__ import annotations
 
 from ..axes.numbers_as_names import named_axis
+from ..geometry import marks_in, steps_between
 from ..model import Axis, GraphOut, Symbol, text_of
 from ..scales import map_number
 
@@ -40,14 +41,14 @@ def numbers_at_points(graphs: list[GraphOut], symbols: list[Symbol]) -> None:
     as 1.002, 3.001 and 5.001; the user's rule)."""
     for g in graphs:
         x0, y0, x1, y1 = g["rect"]
-        inside = [s for s in symbols if x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
+        inside = marks_in((x0, y0, x1, y1), symbols)
         if len(inside) < _POINTS_MIN:
             continue
         for a, places in ((g["x"], [s.cx for s in inside]), (g["y"], [s.cy for s in inside])):
             if not _strays(a):
                 continue
             ticks = sorted(float(c) for (c, _v), _t in a["labels"])
-            near = _AT_TICK_FRAC * min(q - p for p, q in zip(ticks, ticks[1:]))
+            near = _AT_TICK_FRAC * min(steps_between(ticks))
             at = {min(ticks, key=lambda t: abs(t - c)) for c in places}
             if len(at) < _POINTS_MIN or any(min(abs(t - c) for t in ticks) > near for c in places):
                 continue

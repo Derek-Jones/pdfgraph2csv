@@ -1,3 +1,3 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
 1,1,Edits / minute,12,"Boxplots showing the relation between the number of editions and selections per minute, the edit ratio, and the number of interruptions.",R Software,R,1470,none,>7,0,12
-1,2,Edit / minute,13,"Boxplots showing the relation between the number of edits and selections per minute, the edit ratio and interruption duration",R Software,R,256,none,>32,0,10
+1,2,,13,"Boxplots showing the relation between the number of edits and selections per minute, the edit ratio and interruption duration",R Software,R,256,none,>32,0,10

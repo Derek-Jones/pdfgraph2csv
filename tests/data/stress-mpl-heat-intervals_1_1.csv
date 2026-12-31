@@ -270,7 +270,7 @@ page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,value,color,colo
 1,1,tile,,0,1 to 1.5,7,#6,7.75,mediumseagreen,#6ccd5a,7.75
 1,1,tile,,0,1 to 1.5,7,#4,7.8,yellowgreen,#6ece58,7.8
 1,1,tile,,0,1.5 to 2,7,#3,9.34,gold,#d5e21a,9.34
-1,1,tile,,0,1.5 to 2,7,#5,-0.0323615,indigo,#440154,
+1,1,tile,,0,1.5 to 2,7,#5,0.0254231,indigo,#440154,
 1,1,tile,,0,1.5 to 2,7,#2,9.7,gold,#ece51b,9.7
 1,1,tile,,0,1.5 to 2,7,#1,1.4,darkslateblue,#46307e,1.4
 1,1,tile,,0,1.5 to 2,7,#6,6.64,mediumseagreen,#34b679,6.64

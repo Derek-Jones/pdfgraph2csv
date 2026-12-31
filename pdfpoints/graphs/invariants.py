@@ -18,17 +18,12 @@ from __future__ import annotations
 import math
 
 from ..geometry import box_area, encloses, overlap_area
-from ..model import Axis, GraphGeometry
+from ..model import GraphGeometry, axes_of
 from .figures import grouped, page_figures
 
-_AXIS_KEYS = ("x", "y", "x2", "y2", "y3")
 _OVERLAP_FRAC = 0.5     # two plots over each other: more than half the smaller's area
 _REACH_FRAC = 0.5       # an axis reaching past its plot by more than half the plot's length
 _REACH_PT = 20.0        # (and more than 20 pt)
-
-
-def _axes(g: GraphGeometry) -> list[tuple[str, Axis]]:
-    return [(k, g[k]) for k in _AXIS_KEYS if g.get(k)]  # type: ignore[literal-required]
 
 
 def _finite(*vs: object) -> bool:
@@ -45,7 +40,7 @@ def strict_problems(graphs: list[GraphGeometry]) -> list[str]:
         x0, y0, x1, y1 = g["rect"]
         if not (_finite(x0, y0, x1, y1) and x1 > x0 and y1 > y0):
             out.append(f"graph {n}: plot box {g['rect']} has no area")
-        for k, a in _axes(g):
+        for k, a in axes_of(g):
             if a["orient"] != k[0]:
                 out.append(f"graph {n}: its {k} axis runs along {a['orient']}")
             m = a["map"]
@@ -74,7 +69,7 @@ def soft_problems(graphs: list[GraphGeometry]) -> dict[int, list[str]]:
     # a label is one axis's, or one scale's lent to others
     owner: dict[int, tuple[int, str, int]] = {}
     for i, g in enumerate(graphs):
-        for k, a in _axes(g):
+        for k, a in axes_of(g):
             if a.get("shared"):
                 continue
             for _tv, tx in a["labels"]:
@@ -94,7 +89,7 @@ def soft_problems(graphs: list[GraphGeometry]) -> dict[int, list[str]]:
             small = min(box_area(r), box_area(q))
             if small > 0 and overlap_area(r, q) > _OVERLAP_FRAC * small:
                 out.setdefault(i, []).append(f"plot over graph {j + 1}'s")
-        for k, a in _axes(g):
+        for k, a in axes_of(g):
             if a.get("shared") or i in cells:
                 continue
             lo, hi = (r[0], r[2]) if k[0] == "x" else (r[1], r[3])

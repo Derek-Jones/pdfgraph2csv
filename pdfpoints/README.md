@@ -418,7 +418,7 @@ shares stays at the top of the package:
 | File | What it does |
 |---|---|
 | `outlined_strokes.py` | Strokes drawn as filled outlines (thin rectangles, slanted bars, rings), told and turned back into strokes in one place for every step that needs them (`thin_stroke`, `long_strokes`, `paired_rings`, `as_strokes`). |
-| `panel_grid.py` | Panels of small multiples in rows and columns: one model of their arrangement and of what they share (`arrange`, `stretches`, `borrowed`). |
+| `panel_grid.py` | Panels of small multiples in rows and columns: one model of their arrangement and of what they share (`arrange`, `stretches`, `borrowed`; `lend_scales`: the one rule for a panel without a scale of its own). |
 | `geometry.py` | Bounding boxes (a subpath's worked out once: `subpath_bbox`; of points: `bbox_of`; of boxes: `union_box`; `width`, `height`, `mid_x`, `mid_y`), tolerances (`tolerance(pt, frac, span)`), single straight strokes (`single_line`), Bezier flattening, axis-aligned segments and rectangles, areas, distances, frame rotations. |
 | `model/axes.py` | An axis is one of two kinds for mypy: `ScaleAxis` (a scale map, ticks with numbers) or `CategoryAxis` (a nominal map, ticks with names); `Axis` is either, `AnyAxis` the record at run time. Build one with `new_axis`, copy one with `axis_copy`, narrow one with `as_scale` / `as_category`. |
 | `spatial.py` | Spatial indexes and grouping: grids of boxes and points, sorted indexes, disjoint sets, the page's shared indexes. |

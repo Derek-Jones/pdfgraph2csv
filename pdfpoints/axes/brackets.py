@@ -9,7 +9,7 @@ import collections
 import sys
 from typing import TYPE_CHECKING
 
-from ..geometry import median, mid_x, mid_y, union_box
+from ..geometry import median, mid_point, mid_y, union_box
 from ..model import Box, Label, Line, Text, above_0, is_nominal, text_copy, text_of
 
 Piece = tuple[float, float, float]   # a straight stroke: (low end, high end, place across)
@@ -145,7 +145,7 @@ def _bracket_axis(s: AxisSearch, brs: list[Box], side: int) -> None:
             size = above_0(median(w.size for w in block))
             # (the first word's keys, its text, box and place the name's)
             label = text_copy(block[0], text=name, bbox=b, size=size, value=None, rotated=False, angle=0.0,
-                              center=(mid_x(b), mid_y(b)), parts=block)
+                              center=mid_point(b), parts=block)
             pairs.append((mid_y(b), label))
     pairs.sort(key=lambda p: p[0])
     line = Line(brs[0][0], brs[-1][1], x)

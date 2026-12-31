@@ -10,9 +10,22 @@ from typing import TYPE_CHECKING
 
 from ..colours import is_coloured
 from ..geometry import height, median, mid_x, mid_y, path_bbox, width
-from ..model import Axis, Box, Line, Orient, Text
+from ..model import (
+    Axis,
+    Box,
+    Line,
+    NumberLabel,
+    Orient,
+    ScaleTicks,
+    Text,
+    is_nominal,
+    new_axis,
+)
+from ..panel_grid import lend_scales
 from ..parts import parts_of
-from .group_tools import FRAME_MIN_PT, axes_on, unlabelled_copy
+from ..scales import fit_axis
+from .categories import category_label_ticks_axis
+from .group_tools import FRAME_MIN_PT, advance_centre, axes_on
 from .labelled import label_ticks_axis
 
 if TYPE_CHECKING:
@@ -128,12 +141,44 @@ _GROUND_CLIP_PT = 0.5    # that something is clipped to: sides within 0.5 pt (pd
 _GROUND_NEAR_PT = 1.0    # with no axis on its sides, within 1 pt
 
 
+_LABEL_LEVEL_PT = 0.5    # two numbers as far from their plot's side as its neighbours' labels, within 0.5 pt (pdf-stress seed 26, 594f73adf23d: 0.2)
+
+
+def _two_labels(k: Orient, b: Box, read: dict[Box, list[Axis]], numeric: list[Text]) -> Axis | None:
+    """The scale of a ground with two numbers only along its foot (at its
+    left), as far off as those of the other grounds, or None: not the scale
+    of the panel over or under it (pdf-stress seed 26's 594f73adf23d, 5 and
+    10 over 1990 ... 2000)."""
+    i = 0 if k == "x" else 1
+    edge = 3 if k == "x" else 2         # (the labels' side next to the plot)
+    for q, found in read.items():
+        for a in found:
+            if a["orient"] != k or is_nominal(a) or not a["labels"] or abs(a["pos"] - q[1 - i]) > _GROUND_NEAR_PT:
+                continue
+            first = a["labels"][0][1]
+            two = sorted((t for t in numeric if abs((b[1 - i] - t.bbox[edge]) - (q[1 - i] - first.bbox[edge])) <= _LABEL_LEVEL_PT and
+                          not t.rotated and t.month is None and b[i] <= t.center[i] <= b[i + 2]), key=lambda t: t.center[i])
+            values = [t.value for t in two if t.value is not None]
+            if len(two) == _TWO_LABELS == len(set(values)):
+                at = [advance_centre(t) if k == "x" else t.center[1] for t in two]
+                pairs = ScaleTicks(list(zip(at, values)), [0.0] * _TWO_LABELS, two)
+                labels: list[NumberLabel] = [((p, v), t) for p, v, t in zip(at, values, two)]
+                m = fit_axis(pairs)
+                if m is not None:
+                    return new_axis({"orient": k, "pos": b[1 - i], "lo": b[i], "hi": b[i + 2], "ticks": pairs, "tick_pos": at,
+                                     "tick_len": 0.0, "labels": labels, "map": m, "has_line": False})
+    return None
+
+
+_TWO_LABELS = 2
+
+
 def detect_ground_label_axes(s: AxisSearch) -> None:
     """A plot's white ground, its marks clipped to it, with numbers along
     its foot and beside its left side, or its right: the scales stand on
     its sides (pdf-stress seed 13's 7be5f26fd738: matplotlib's histograms,
     four panels with no axis lines, ticks or grid).  Both scales must be
-    read, each from three labels or more or from the panel labelled in its
+    read, one of them in numbers, each from three labels or more or from the panel labelled in its
     row or column, and the ground have no axis yet."""
     grounds = sorted({r.box for r in parts_of(s.page).rects if r.fill is not None and min(r.fill) >= _GROUND_WHITE and
                       not r.stroked and min(r.w, r.h) >= FRAME_MIN_PT})
@@ -151,25 +196,21 @@ def detect_ground_label_axes(s: AxisSearch) -> None:
         for lines in (sides[:1], sides[1::2]):
             for k, line in lines:
                 trial = [*s.axes, *found]
-                if label_ticks_axis(k, line, s.numeric, trial, s.debug, page=s.page):
+                # (or by names: pdf-stress seed 26's 2cfda2b3bfbf, seaborn's
+                # box plots with no axis lines)
+                if label_ticks_axis(k, line, s.numeric, trial, s.debug, page=s.page) or \
+                        category_label_ticks_axis(k, line, trial, s.debug, page=s.page):
                     found = trial[len(s.axes):]
                     break
         read[b] = found
     # (a grid of them, the outer ones labelled only: matplotlib's sharex and
     # sharey - pdf-stress seed 13's 6ee5deb8ffbd, two rows of two)
     for b, found in read.items():
-        bare = [q for q in read if q != b]
-        have = {a["orient"] for a in found}
-        for k, i in (("x", 0), ("y", 1)):
-            if k in have:
-                continue
-            lent = [a for q in bare if abs(q[i] - b[i]) <= _GROUND_CLIP_PT and abs(q[i + 2] - b[i + 2]) <= _GROUND_CLIP_PT
-                    for a in read[q] if a["orient"] == k and not a.get("shared")]
-            if len(lent) == 1:
-                # (on the side the lender's stands on)
-                q = next(q for q in bare if any(a is lent[0] for a in read[q]))
-                side = 1 - i if abs(lent[0]["pos"] - q[1 - i]) <= _GROUND_NEAR_PT else 3 - i
-                found.append(unlabelled_copy(lent[0], b[side]))
+        for k in ("x", "y"):
+            if not any(a["orient"] == k for a in found) and (own := _two_labels(k, b, read, s.numeric)) is not None:
+                found.append(own)
+    for b, lent in lend_scales([a for found in read.values() for a in found], read, _GROUND_CLIP_PT):
+        read[b].append(lent)
     for found in read.values():
-        if {a["orient"] for a in found} == {"x", "y"}:
+        if {a["orient"] for a in found} == {"x", "y"} and not all(is_nominal(a) for a in found):
             s.axes += found

@@ -7,8 +7,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..geometry import distinct_places, exact_sum, path_bbox, vertices
-from ..model import Box, Path, Text
+from ..geometry import distinct_places, exact_sum, median, path_bbox, vertices
+from ..model import Box, LineWay, Path, Text
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -70,12 +70,12 @@ def _holds_bars(box: Box, ups: Sequence[float], rows: Sequence[float], size: flo
     return n >= _BARS_MIN and len(at) > 1
 
 
-def _rules(paths: Sequence[Path], page: Page) -> dict[str, list[tuple[float, float, float]]]:
+def _rules(paths: Sequence[Path], page: Page) -> dict[LineWay, list[tuple[float, float, float]]]:
     """The page's level and upright rules, the pieces drawn a cell each
     joined: {"h" or "v": [(low end, high end, place)]}."""
     from ..axes import page_segments
     _, segs, _ = page_segments(paths, page=page)
-    out: dict[str, list[tuple[float, float, float]]] = {}
+    out: dict[LineWay, list[tuple[float, float, float]]] = {}
     for k in ("h", "v"):
         by_pos: dict[int, list[tuple[float, float, float]]] = {}
         for lo, hi, pos in segs[k]:
@@ -136,7 +136,7 @@ def cell_tables(paths: Sequence[Path], texts: list[Text], *, page: Page) -> list
         inside = [t for t in texts if t.text.strip() and lo < t.center[0] < hi and y0 < t.center[1] < y1]
         if not inside:
             continue
-        size = sorted(t.size for t in inside)[len(inside) // 2]
+        size = median(t.size for t in inside)
         rows = distinct_places(ps, _JOIN_PT)
         # (rows of a few lines of words each, no charts in frames, their
         # labels the words: ab-testing-p-hacking-029)

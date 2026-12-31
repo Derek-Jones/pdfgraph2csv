@@ -185,6 +185,46 @@ def unread_aliases(root: str) -> list[str]:
 _GENERICS = {"tuple", "list", "dict", "set", "frozenset", "Callable", "Union", "Optional", "Sequence", "Mapping", "Iterable"}
 
 
+def strict_records(root: str) -> list[str]:
+    """Functions whose types are written with one stage's graph record
+    (_GraphGeometry, not GraphGeometry): typeguard refuses a graph of a
+    later stage, "has unexpected extra key(s)" (axes_of given a GraphText:
+    the user's run on 2000_005_001_13754, 2026-12-30)."""
+    out: list[str] = []
+    for dirpath, _dirs, files in os.walk(os.path.join(root, "pdfpoints")):
+        for f in sorted(files):
+            if not f.endswith(".py"):
+                continue
+            path = os.path.join(dirpath, f)
+            with open(path, encoding="utf-8") as fh:
+                tree = ast.parse(fh.read())
+            for n in ast.walk(tree):
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    a = n.args
+                    said = [x.annotation for x in (*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg) if x is not None] + [n.returns]
+                    out += [f"{os.path.relpath(path, root)}:{n.lineno}: {n.name} is annotated with {x}: write {x[1:]}"
+                            for t in said if t is not None for x in _STRICT if x in ast.unparse(t)]
+    return out
+
+
+def named_twice(root: str) -> list[str]:
+    """Module constants given a value twice: the second takes the place of
+    the first in every function (panel_names' _WORD_RE, 2026-12-30)."""
+    out: list[str] = []
+    for dirpath, _dirs, files in os.walk(os.path.join(root, "pdfpoints")):
+        for f in sorted(files):
+            if f.endswith(".py"):
+                path = os.path.join(dirpath, f)
+                with open(path, encoding="utf-8") as fh:
+                    names = [(t.id, n.lineno) for n in ast.parse(fh.read()).body if isinstance(n, ast.Assign) for t in n.targets if isinstance(t, ast.Name)]
+                first: dict[str, int] = {}
+                out += [f"{os.path.relpath(path, root)}:{ln}: {name} has a value already, line {first[name]}" for name, ln in names if first.setdefault(name, ln) != ln]
+    return out
+
+
+_STRICT = ("_GraphGeometry", "_GraphText", "_GraphOut")
+
+
 def unread_tuples(root: str) -> list[str]:
     """Named tuples another module imports whose fields are written with
     names of their own module (Point, RGB) and are not read in it by
@@ -222,7 +262,7 @@ def main() -> int:
     """Upward imports, private helpers imported across modules, what old
     Pythons do otherwise and tuples typeguard cannot read; exit status 1 if there are any."""
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    found = upward_imports(root) + old_pythons(root) + unread_tuples(root) + unread_aliases(root)
+    found = upward_imports(root) + old_pythons(root) + strict_records(root) + named_twice(root) + unread_tuples(root) + unread_aliases(root)
     for line in found:
         print(line)
     return 1 if found else 0

@@ -11,8 +11,10 @@ from typing import TYPE_CHECKING, cast
 
 from ..geometry import (
     median,
+    mid_point,
     mid_x,
     mid_y,
+    steps_between,
     union_box,
 )
 from ..model import (
@@ -195,7 +197,7 @@ def _join_lines_at(pairs: list[Placed], orient: Orient, apos: float | None, gap_
         else:
             words = f"{up_s} {low_s}"
         joined = text_copy(tx, text=words, pair=pair,
-                           bbox=(min(b[0], c[0]), min(b[1], c[1]), max(b[2], c[2]), max(b[3], c[3])))
+                           bbox=union_box((b, c)))
         out.append((place, joined, d))
     # (one line joined to one name of three or more, centred on the middle
     # of the axis, is the axis title under the middle name, not its second
@@ -318,7 +320,7 @@ def words_on_places(labels: list[Label], places: list[float], orient: Orient, jo
     long to be labels, are added only so split, three words or more."""
     if orient != "x" or len(places) < 2:
         return labels
-    spacing = min(b - a for a, b in zip(places, places[1:]))
+    spacing = min(steps_between(places))
     if spacing <= 0:
         return labels
     out: list[Label] = []
@@ -387,7 +389,7 @@ def joined_word_runs(labels: list[Label]) -> list[Label]:
             gone.update(id(t) for t in run)
             b = union_box(t.bbox for t in run)
             words = " ".join(text_of(t).strip() for t in run)
-            out.append(cast(Label, text_copy(run[0], text=words, value=None, bbox=b, center=(mid_x(b), mid_y(b)), glyphs=[g for t in run for g in cast(Text, t).glyphs or []])))
+            out.append(cast(Label, text_copy(run[0], text=words, value=None, bbox=b, center=mid_point(b), glyphs=[g for t in run for g in cast(Text, t).glyphs or []])))
     for t in level:
         if run:
             o = run[-1]

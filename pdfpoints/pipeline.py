@@ -14,6 +14,7 @@ from typing import Any, Callable, NamedTuple
 from pdfminer.pdfpage import PDFPage
 
 from . import observe
+from .axes.added import warn_not_added
 from .axes.logs import warn_not_log
 from .charts.frame import turned_paths
 from .context import PRODUCER, SETTINGS
@@ -32,7 +33,6 @@ from .model import CHECKING, Bar, Box, GraphOut, Point, Turn, check_step, label_
 from .normalise.outlined_text import outlined_text
 from .normalise.outlined_text.letters import quarter_words
 from .options import Options
-from .output.jsonout import graph_records
 from .output.legend_check import legend_differs
 from .output.meta import RunInfo, graph_meta
 from .output.row_record import Row
@@ -267,6 +267,7 @@ def _start_worker(setup: _Setup) -> None:
     apply_overrides()
     memory.set_memory_limit(setup.max_memory, 1.0 / setup.jobs)
     memory.reserve()
+    memory.collect_seldom()
     with open(setup.path, "rb") as f:
         _WORKER.pdf = Document(f.read(), setup.password)
     _WORKER.page_list = _WORKER.pdf.pages()
@@ -585,11 +586,13 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
         why = info.page_why.get(pno, []) + why
     warn_twin_unsure(pno, described, rows, pdf.warnings)
     warn_not_log(pno, described, pdf.warnings)
+    warn_not_added(pno, described, pdf.warnings)
     info.meta.extend(graph_meta(pno, described, rows))
-    if info.habits:
-        info.page_rules[pno] = list(run.tracer.fired)
-        info.habit_graphs.extend(graph_records(pno, described, info, page=page, habit=True))
-    if info.json:
+    if info.json:                      # (as with --habits)
+        from .output.jsonout import graph_records  # (10 ms to load)
+        if info.habits:
+            info.page_rules[pno] = list(run.tracer.fired)
+            info.habit_graphs.extend(graph_records(pno, described, info, page=page, habit=True))
         info.page_why[pno] = why
         info.json_graphs.extend(graph_records(pno, described, info, page=page))
     return rows

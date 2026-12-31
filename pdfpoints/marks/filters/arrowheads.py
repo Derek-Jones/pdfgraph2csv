@@ -10,6 +10,8 @@ from ...geometry import (
     axis_aligned,
     exact_sum,
     line_strokes,
+    rectilinear,
+    shorter_side,
     single_line,
     vertices,
 )
@@ -48,7 +50,7 @@ def _frames(paths: list[Path]) -> list[Box]:
             continue
         for sp in p.subpaths:
             b = upright_rect(sp)
-            if b is not None and min(b[2] - b[0], b[3] - b[1]) >= FRAME_MIN_PT:
+            if b is not None and shorter_side(b) >= FRAME_MIN_PT:
                 out.append(b)
     return out
 
@@ -101,7 +103,7 @@ def _own_shafts(s: Symbol, p: Path, frames: Callable[[], list[Box]]) -> Iterator
         # far thinner than the head, its sides parallel
         # Employee_Retention_and_Turnover-239's callout arrows, 1.1 to 1.5
         # pt shafts under 3.7 pt heads)
-        if not all(abs(u[0] - v[0]) < 1e-3 or abs(u[1] - v[1]) < 1e-3 for u, v in zip(q, q[1:] + q[:1])):
+        if not rectilinear(q):
             d1 = (q[1][0] - q[0][0], q[1][1] - q[0][1])
             d3 = (q[2][0] - q[3][0], q[2][1] - q[3][1])
             if min(e1, e2) > _SHAFT_SLANT_FRAC * s.size or \
@@ -185,7 +187,7 @@ def drop_arrowheads(symbols: list[Symbol], paths: list[Path], arrows: list[tuple
                 # next to the head: that page's survival-curve callouts)
                 q = vertices(sp)
                 if not sp.segs.has_curves() and len(q) == 4 and \
-                        not all(abs(u[0] - v[0]) < 1e-3 or abs(u[1] - v[1]) < 1e-3 for u, v in zip(q, q[1:] + q[:1])):
+                        not rectilinear(q):
                     yield from (e for e in _thin_shaft(q, s.size) if _from_box(e, (s.cx, s.cy), frames()))
                 continue
             if not p.stroke or p.fill:

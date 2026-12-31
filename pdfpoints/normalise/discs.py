@@ -6,7 +6,15 @@ the drawing.
 
 from __future__ import annotations
 
-from ..geometry import bbox_of, exact_sum, is_polygon, polygon_area, union_box, vertices
+from ..geometry import (
+    bbox_of,
+    exact_sum,
+    is_polygon,
+    longer_side,
+    polygon_area,
+    union_box,
+    vertices,
+)
 from ..model import Box, Path, Point, Pt
 from ..shapes import disc_subpath
 from ..spatial import PointGrid
@@ -63,13 +71,13 @@ def _strip_disc_runs(paths: list[Path]) -> list[tuple[list[tuple[Path, list[Poin
             if is_polygon(sp):
                 v = vertices(sp)
                 b = bbox_of(v)
-                if _STRIP_PIECE_MIN_CORNERS <= len(v) <= _STRIP_PIECE_MAX_CORNERS and max(b[2] - b[0], b[3] - b[1]) <= _STRIP_PIECE_MAX_PT:
+                if _STRIP_PIECE_MIN_CORNERS <= len(v) <= _STRIP_PIECE_MAX_CORNERS and longer_side(b) <= _STRIP_PIECE_MAX_PT:
                     piece = (p, v, b)
         if piece and cur and box is not None and cur[-1][0].idx == piece[0].idx - 1 and \
                 cur[-1][0].fill_rgb == piece[0].fill_rgb and _touch(box, piece[2]):
             cur.append(piece)
             pb = piece[2]
-            box = (min(box[0], pb[0]), min(box[1], pb[1]), max(box[2], pb[2]), max(box[3], pb[3]))
+            box = union_box((box, pb))
             if _is_cap_box(piece[2]) and not all(_is_cap_box(b) for _, _, b in cur):
                 # a flat end piece after the disc's body closes it: the
                 # next disc, touching or overlapping it, starts afresh
@@ -137,7 +145,7 @@ def _pixel_piece(p: Path) -> Box | None:
     if len(sp.segs) != 1 or sp.segs.has_curves():
         return None
     b = bbox_of([sp.start, sp.segs[0][-1]])
-    return b if max(b[2] - b[0], b[3] - b[1]) <= _ROW_PIECE_MAX_PT else None
+    return b if longer_side(b) <= _ROW_PIECE_MAX_PT else None
 
 
 def _line_width(p: Path) -> float:

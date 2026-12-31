@@ -3,7 +3,7 @@ user's 2001.10488v4-210: "n" just past the x axis's right end, level with
 it; "MS(4)" just over the y axis's top): the words of a graph's x
 description beyond its x axis, and of its y description over its y axis.
 They describe the axes: no series is named by them (charts.assemble.
-_name_slope_lines), no panel (graphs.lattice_names._corner_names), and a graph
+_name_slope_lines), no panel (graphs.panel_names), and a graph
 with one at its x axis's end takes no title from under its labels
 (text.titles).
 """

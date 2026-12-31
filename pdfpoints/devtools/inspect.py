@@ -56,7 +56,7 @@ _AXIS_FILTERS = [
     "pdfpoints.axes.checks:drop_duplicate_axes",
     "pdfpoints.axes.checks:merge_tickless_labels",
 ]
-_LATTICE = ["pdfpoints.graphs.lattice:panels_identity", "pdfpoints.graphs.lattice:_accepts"]
+_LATTICE = ["pdfpoints.graphs.panel_names:names_of", "pdfpoints.graphs.lattice:_answers"]
 _MATCH_PT = 0.5      # an axis matched to a graph's: its line and ends within 0.5 pt
 _SERIES_SHOWN = 8    # a graph's series: the 8 with the most rows, then a count of the rest
 _NEAR_PATHS = 40     # --near: the first 40 paths
@@ -245,10 +245,12 @@ def _report(pno: int, r: _Record, rows: list[Any], near: tuple[float, ...] | Non
         p(f"     rows {sum(series.values())}: " + ", ".join(f"{n} {c}" for n, c in top) +  # whole numbers
           (f", and {rest} more series" if rest > 0 else "") + (f"; legend keys {keys[g['no']]}" if keys[g["no"]] else ""))
     if r.lattice:
-        p("lattice decisions (graphs.lattice: panels_identity, None if nothing names the panels apart; _accepts):")
+        p("lattice decisions (graphs.lattice: names_of, what tells the panels apart; _answers, to the five questions of the table):")
         for name, titles, value in r.lattice:
+            # (the names by panel: their object numbers mean nothing here)
+            said = f"{value.way} {[' / '.join(filter(None, n)) for n in value.names.values()]}" if name == "names_of" else repr(value)
             p(f"  {name}({len(titles)} panels: {', '.join(repr(t) for t in titles[:6])}"
-              f"{', ...' if len(titles) > 6 else ''}) -> {value!r}")
+              f"{', ...' if len(titles) > 6 else ''}) -> {said}")
     if near is not None and run is not None:
         x0, y0, x1, y1 = near
         p(f"near {_box(near)}:")

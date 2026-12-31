@@ -10,7 +10,17 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ...geometry import frame_symbols, frame_texts, height, rect_distance, union_box
+from ...geometry import (
+    frame_symbols,
+    frame_texts,
+    height,
+    inside_rect,
+    mid_point,
+    mid_x,
+    rect_distance,
+    union_box,
+    width,
+)
 from ...graphs.nongraphs import labelled_box
 from ...marks.symbols import symbol_signature
 from ...model import BAND_SHAPES, Blob, Box, GraphOut, Line, Path, Symbol, Text
@@ -24,7 +34,6 @@ from .keys import (
     find_legend,
     legend_line_samples,
     numbered_legend,
-    numbered_row,
     numeric_legend,
     sample_runs,
 )
@@ -53,9 +62,23 @@ def find_page_legend(symbols: list[Symbol], texts: list[Text], blobs: list[Blob]
     # a small box plot - Seongmin-PhD-044 - not alone: pdf-stress seed 21's
     # 0b85bd4aea62, a violin's box-max left of the note "peak load")
     whole = {symbols[shown[i]].idx for i in keys if symbols[shown[i]].shape == "box-median"}
+    # (nor are the names of the parts of one box plot, each beside its part,
+    # all at the place of a category: ESEUR-slowpages' "Third quartile",
+    # "Median", "Potential Outliers")
+    parts = {x for g in graphs if g["x"]["map"]["kind"] == "nominal" for x, _n in g["x"]["map"]["ticks"]
+             if any(s.shape == "box-median" and abs(s.cx - x) <= _PART_PT and _inside(s, g["rect"]) for s in (symbols[shown[i]] for i in keys))}
+    keys = {i: n for i, n in keys.items() if not any(abs(symbols[shown[i]].cx - x) <= _PART_PT for x in parts)}
     return {shown[i]: clean_label(name) for i, name in keys.items()
             if not symbols[shown[i]].shape.startswith(("box-", "lv-")) or symbols[shown[i]].shape == "box-median" or
             symbols[shown[i]].idx in whole}
+
+
+_PART_PT = 0.5       # ESEUR-slowpages: the marks of a box plot within 0.5 pt of its category's place (0.0)
+
+
+def _inside(s: Symbol, r: Box) -> bool:
+    """Does a mark's centre lie in a plot?"""
+    return r[0] <= s.cx <= r[2] and r[1] <= s.cy <= r[3]
 
 
 _CAPTION_START = re.compile(r"(?i)(?:supplement(?:ary|al)\s+)?(fig(ure|\.)|table)\s*(?:[a-z]\.?)?[0-9]")
@@ -96,8 +119,6 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
     legend.update(sample_runs(symbols, texts, blobs))
     for i, label in numbered_legend(symbols, texts).items():
         legend.setdefault(i, label)
-    for i, label in numbered_row(symbols, texts, hlines).items():
-        legend.setdefault(i, label)
     _name_first_of_range(legend, symbols, texts)
     keys, heads = numeric_legend(symbols, texts, legend, hlines)
     for i, label in keys.items():
@@ -128,7 +149,7 @@ def _legend_keys(symbols: list[Symbol], texts: list[Text], blobs: list[Blob], gr
         # bundle of 2026-12-16, seed 11, e1d8a896c31c - keys 1, 2, 3 on a
         # page turned upside down)
         nkeys, _heads = numeric_legend(fs, ft, legend)
-        for i, label in {**numbered_legend(fs, ft), **numbered_row(fs, ft), **nkeys}.items():
+        for i, label in {**numbered_legend(fs, ft), **nkeys}.items():
             legend.setdefault(i, label)
         if all(g["rot"] == rot for g in graphs):
             _take_corner_keys(legend, fs, ft, graphs)
@@ -239,7 +260,7 @@ def _take_corner_keys(legend: dict[int, str], symbols: list[Symbol], texts: list
     keys_of, names_of = corner_keys(symbols, texts, graphs)
     if len(graphs) == 1 and (len(set(keys_of.values())) < _CORNER_NAMES or len(set(legend.values())) >= _CORNER_NAMES):
         return
-    if keys_of and all(any(g["rect"][0] <= t.center[0] <= g["rect"][2] and g["rect"][1] <= t.center[1] <= g["rect"][3] for t in names_of)
+    if keys_of and all(any(inside_rect(g['rect'], t.center[0], t.center[1]) for t in names_of)
                        for g in graphs):
         legend.clear()
         _take_repeated(legend, symbols, keys_of, names_of)
@@ -259,7 +280,7 @@ def _take_boxed(legend: dict[int, str], symbols: list[Symbol], boxed: list[list[
             if x0 <= s.cx <= x1 and legend.get(i) in names:
                 del legend[i]
         for t, k in entries:
-            cx, cy = 0.5 * (k[0] + k[2]), 0.5 * (k[1] + k[3])
+            cx, cy = mid_point(k)
             for i, s in by_y.between(cy - _BOXED_AT_PT, cy + _BOXED_AT_PT):
                 if abs(s.cx - cx) <= _BOXED_AT_PT:
                     legend[i] = t.text.strip()
@@ -294,19 +315,46 @@ def _keys_at_page_edge(symbols: list[Symbol], legend: dict[int, str], media: Box
 _NOTE_PANELS = 3    # pdf-stress seed 21, f8b1b270fab6: a note in three plots or more (12), a point beside it in under half of them (1)
 
 
+_UNDER_EMS = 2.0    # libprobe-ease-25-009: the description of an x axis within two of its sizes under the plot (1.0)
+_UNDER_MIDDLE = 0.05    # on its middle within a twentieth of its width (0.0)
+
+
+def described_plots(texts: list[Text], graphs: list[GraphOut]) -> list[Text]:
+    """The words set alike in the middle under three plots or more: what
+    their x axes are described as."""
+    under: dict[str, dict[int, Text]] = {}
+    if len(graphs) < _NOTE_PANELS:
+        return []
+    for t in texts:
+        if t.value is None and any(ch.isalpha() for ch in t.text):
+            for k, g in enumerate(graphs):
+                r = g["rect"]
+                if 0 <= r[1] - t.center[1] <= _UNDER_EMS * t.size and abs(t.center[0] - mid_x(r)) <= _UNDER_MIDDLE * width(r):
+                    under.setdefault(t.text.strip(), {})[k] = t
+    return [t for by_plot in under.values() if len(by_plot) >= _NOTE_PANELS for t in by_plot.values()]
+
+
 def _drop_repeated_notes(legend: dict[int, str], symbols: list[Symbol], texts: list[Text], graphs: list[GraphOut]) -> None:
     """A note repeated in the plots of a grid names no series where a point
     happens to stand just before it: a legend repeated in every plot has
     its keys in every plot (pdf-stress seed 21's f8b1b270fab6, "peak load"
-    in twelve plots, a point before one of them)."""
+    in twelve plots, a point before one of them).  Nor does one under the
+    plots, a mark in a plot before it: it describes their x axes (the user's
+    libprobe-ease-25-009's "API", points of value 0 just above it)."""
     if len(graphs) < _NOTE_PANELS or len(set(legend.values())) != 1:
         return                      # (a name among a legend's others: 1209.1411v2-012)
 
     def plot(x: float, y: float) -> int | None:
         return next((k for k, g in enumerate(graphs) if g["rect"][0] < x < g["rect"][2] and g["rect"][1] < y < g["rect"][3]), None)
+
     for label in set(legend.values()):    # (the one)
         where = {plot(*t.center) for t in texts if t.text.strip() == label} - {None}
         keyed = [i for i, lab in legend.items() if lab == label]
+        if any(t.text.strip() == label for t in described_plots(texts, graphs)) and all(any(rect_distance(g["rect"], symbols[i].cx, symbols[i].cy) < symbols[i].size / 2 for g in graphs)
+                                              for i in keyed):
+            for i in keyed:
+                del legend[i]
+            continue
         if len(where) >= _NOTE_PANELS and all(plot(symbols[i].cx, symbols[i].cy) is not None for i in keyed) and \
                 2 * len({plot(symbols[i].cx, symbols[i].cy) for i in keyed}) < len(where):
             for i in keyed:

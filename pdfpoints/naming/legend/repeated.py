@@ -109,7 +109,7 @@ def names_first(symbols: list[Symbol], texts: list[Text], graphs: Sequence[Graph
     used: list[Text] = []
 
     def in_plot(x: float, y: float) -> GraphOut | None:
-        return next((g for g in graphs if g["rect"][0] <= x <= g["rect"][2] and g["rect"][1] <= y <= g["rect"][3]), None)
+        return next((g for g in graphs if inside_rect(g['rect'], x, y)), None)
     for run in _columns([t for t in names if in_plot(*t.center) is None], 0):
         rows = sorted((t for _, t in run), key=lambda t: t.center[1])
         if any(b.center[1] - a.center[1] > _AFTER_PITCH_EMS * a.size for a, b in zip(rows, rows[1:])):

@@ -1,161 +1,321 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,line,,0,"1,3",1515,darkcyan,#009e73
-1,1,line,,0,"1,3",108.99,darkcyan,#009e73
-1,1,line,,0,"1,3",61,darkcyan,#009e73
-1,1,line,,0,"1,3",22,chocolate,#d55e00
-1,1,line,,0,"1,3",12.001,chocolate,#d55e00
-1,1,line,,0,"1,3",292.01,darkcyan,#009e73
-1,1,line,,0,"1,3",553.03,darkcyan,#009e73
-1,1,line,,0,"1,3",10.999,chocolate,#d55e00
-1,1,line,,0,"1,3",10,chocolate,#d55e00
-1,1,line,,0,"1,3",152.99,darkcyan,#009e73
-1,1,line,,0,"1,3",50.999,chocolate,#d55e00
-1,1,line,,0,"1,3",50.999,chocolate,#d55e00
-1,1,line,,0,"1,3",199.99,darkcyan,#009e73
-1,1,line,,0,"1,3",26.999,chocolate,#d55e00
-1,1,line,,0,"1,3",13.001,chocolate,#d55e00
-1,1,line,,0,"1,3",69,darkcyan,#009e73
-1,1,line,,0,"1,3",17.001,chocolate,#d55e00
-1,1,line,,0,"1,3",67,darkcyan,#009e73
-1,1,line,,0,"1,3",4.9998,chocolate,#d55e00
-1,1,line,,0,"1,3",348.98,darkcyan,#009e73
-1,1,line,,0,"4,6",1629,darkcyan,#009e73
-1,1,line,,0,"4,6",17.999,darkcyan,#009e73
-1,1,line,,0,"4,6",63,darkcyan,#009e73
-1,1,line,,0,"4,6",10,chocolate,#d55e00
-1,1,line,,0,"4,6",10.999,chocolate,#d55e00
-1,1,line,,0,"4,6",252,darkcyan,#009e73
-1,1,line,,0,"4,6",437.97,darkcyan,#009e73
-1,1,line,,0,"4,6",17.999,chocolate,#d55e00
-1,1,line,,0,"4,6",43.003,chocolate,#d55e00
-1,1,line,,0,"4,6",115.99,darkcyan,#009e73
-1,1,line,,0,"4,6",39,chocolate,#d55e00
-1,1,line,,0,"4,6",26.999,chocolate,#d55e00
-1,1,line,,0,"4,6",270,darkcyan,#009e73
-1,1,line,,0,"4,6",21.001,chocolate,#d55e00
-1,1,line,,0,"4,6",50,chocolate,#d55e00
-1,1,line,,0,"4,6",52.002,darkcyan,#009e73
-1,1,line,,0,"4,6",7,chocolate,#d55e00
-1,1,line,,0,"4,6",17.999,darkcyan,#009e73
-1,1,line,,0,"4,6",15.999,chocolate,#d55e00
-1,1,line,,0,"4,6",339.01,darkcyan,#009e73
-1,1,line,,0,"7,9",1340.1,darkcyan,#009e73
-1,1,line,,0,"7,9",60,darkcyan,#009e73
-1,1,line,,0,"7,9",63,darkcyan,#009e73
-1,1,line,,0,"7,9",15.999,chocolate,#d55e00
-1,1,line,,0,"7,9",7,chocolate,#d55e00
-1,1,line,,0,"7,9",129.99,darkcyan,#009e73
-1,1,line,,0,"7,9",411.97,darkcyan,#009e73
-1,1,line,,0,"7,9",3.9998,chocolate,#d55e00
-1,1,line,,0,"7,9",41.999,chocolate,#d55e00
-1,1,line,,0,"7,9",224.99,darkcyan,#009e73
-1,1,line,,0,"7,9",19,chocolate,#d55e00
-1,1,line,,0,"7,9",17.001,chocolate,#d55e00
-1,1,line,,0,"7,9",316.01,darkcyan,#009e73
-1,1,line,,0,"7,9",13.001,chocolate,#d55e00
-1,1,line,,0,"7,9",17.999,chocolate,#d55e00
-1,1,line,,0,"7,9",54.996,darkcyan,#009e73
-1,1,line,,0,"7,9",6,chocolate,#d55e00
-1,1,line,,0,"7,9",50.999,darkcyan,#009e73
-1,1,line,,0,"7,9",0.6909,chocolate,#d55e00
-1,1,line,,0,"7,9",81,darkcyan,#009e73
-1,1,line,,0,"10,12",1282,darkcyan,#009e73
-1,1,line,,0,"10,12",48.001,darkcyan,#009e73
-1,1,line,,0,"10,12",72,darkcyan,#009e73
-1,1,line,,0,"10,12",68,chocolate,#d55e00
-1,1,line,,0,"10,12",4.9998,chocolate,#d55e00
-1,1,line,,0,"10,12",233,darkcyan,#009e73
-1,1,line,,0,"10,12",460.99,darkcyan,#009e73
-1,1,line,,0,"10,12",6,chocolate,#d55e00
-1,1,line,,0,"10,12",22,chocolate,#d55e00
-1,1,line,,0,"10,12",155,darkcyan,#009e73
-1,1,line,,0,"10,12",17.999,chocolate,#d55e00
-1,1,line,,0,"10,12",2.0001,chocolate,#d55e00
-1,1,line,,0,"10,12",318.01,darkcyan,#009e73
-1,1,line,,0,"10,12",28.999,chocolate,#d55e00
-1,1,line,,0,"10,12",7,chocolate,#d55e00
-1,1,line,,0,"10,12",54.001,darkcyan,#009e73
-1,1,line,,0,"10,12",13.001,chocolate,#d55e00
-1,1,line,,0,"10,12",29.999,darkcyan,#009e73
-1,1,line,,0,"10,12",8,chocolate,#d55e00
-1,1,line,,0,"10,12",172.01,darkcyan,#009e73
-1,1,line,,0,"13,15",1135,darkcyan,#009e73
-1,1,line,,0,"13,15",103.99,darkcyan,#009e73
-1,1,line,,0,"13,15",41.999,darkcyan,#009e73
-1,1,line,,0,"13,15",3.9998,chocolate,#d55e00
-1,1,line,,0,"13,15",0.6909,chocolate,#d55e00
-1,1,line,,0,"13,15",235.01,darkcyan,#009e73
-1,1,line,,0,"13,15",365.02,darkcyan,#009e73
-1,1,line,,0,"13,15",8,chocolate,#d55e00
-1,1,line,,0,"13,15",34.998,chocolate,#d55e00
-1,1,line,,0,"13,15",341.98,darkcyan,#009e73
-1,1,line,,0,"13,15",6,chocolate,#d55e00
-1,1,line,,0,"13,15",0.6909,chocolate,#d55e00
-1,1,line,,0,"13,15",143.01,darkcyan,#009e73
-1,1,line,,0,"13,15",7,chocolate,#d55e00
-1,1,line,,0,"13,15",13.001,chocolate,#d55e00
-1,1,line,,0,"13,15",40,darkcyan,#009e73
-1,1,line,,0,"13,15",6,chocolate,#d55e00
-1,1,line,,0,"13,15",32,darkcyan,#009e73
-1,1,line,,0,"13,15",0.6909,chocolate,#d55e00
-1,1,line,,0,"13,15",158,darkcyan,#009e73
-1,1,line,,0,"16,18",1088,darkcyan,#009e73
-1,1,line,,0,"16,18",66,darkcyan,#009e73
-1,1,line,,0,"16,18",68,darkcyan,#009e73
-1,1,line,,0,"16,18",61,chocolate,#d55e00
-1,1,line,,0,"16,18",3.9998,chocolate,#d55e00
-1,1,line,,0,"16,18",327.01,darkcyan,#009e73
-1,1,line,,0,"16,18",287,darkcyan,#009e73
-1,1,line,,0,"16,18",28.999,chocolate,#d55e00
-1,1,line,,0,"16,18",3.9998,chocolate,#d55e00
-1,1,line,,0,"16,18",244.98,darkcyan,#009e73
-1,1,line,,0,"16,18",3.9998,chocolate,#d55e00
-1,1,line,,0,"16,18",10,chocolate,#d55e00
-1,1,line,,0,"16,18",502.02,darkcyan,#009e73
-1,1,line,,0,"16,18",12.001,chocolate,#d55e00
-1,1,line,,0,"16,18",10,chocolate,#d55e00
-1,1,line,,0,"16,18",72,darkcyan,#009e73
-1,1,line,,0,"16,18",3.0002,chocolate,#d55e00
-1,1,line,,0,"16,18",65,darkcyan,#009e73
-1,1,line,,0,"16,18",17.001,chocolate,#d55e00
-1,1,line,,0,"16,18",366.98,darkcyan,#009e73
-1,1,line,,0,"19,21",1266.9,darkcyan,#009e73
-1,1,line,,0,"19,21",102,darkcyan,#009e73
-1,1,line,,0,"19,21",110,darkcyan,#009e73
-1,1,line,,0,"19,21",0.6909,chocolate,#d55e00
-1,1,line,,0,"19,21",4.9998,chocolate,#d55e00
-1,1,line,,0,"19,21",310.01,darkcyan,#009e73
-1,1,line,,0,"19,21",531.98,darkcyan,#009e73
-1,1,line,,0,"19,21",31,chocolate,#d55e00
-1,1,line,,0,"19,21",9,chocolate,#d55e00
-1,1,line,,0,"19,21",222.01,darkcyan,#009e73
-1,1,line,,0,"19,21",0.6909,chocolate,#d55e00
-1,1,line,,0,"19,21",7,chocolate,#d55e00
-1,1,line,,0,"19,21",425,darkcyan,#009e73
-1,1,line,,0,"19,21",3.9998,chocolate,#d55e00
-1,1,line,,0,"19,21",13.001,chocolate,#d55e00
-1,1,line,,0,"19,21",62,darkcyan,#009e73
-1,1,line,,0,"19,21",10,chocolate,#d55e00
-1,1,line,,0,"19,21",33.998,darkcyan,#009e73
-1,1,line,,0,"19,21",10.999,chocolate,#d55e00
-1,1,line,,0,"19,21",224,darkcyan,#009e73
-1,1,line,,0,"22,24",614,darkcyan,#009e73
-1,1,line,,0,"22,24",118,darkcyan,#009e73
-1,1,line,,0,"22,24",188.01,darkcyan,#009e73
-1,1,line,,0,"22,24",0.6909,chocolate,#d55e00
-1,1,line,,0,"22,24",0.6909,chocolate,#d55e00
-1,1,line,,0,"22,24",227.98,darkcyan,#009e73
-1,1,line,,0,"22,24",343.98,darkcyan,#009e73
-1,1,line,,0,"22,24",0.6909,chocolate,#d55e00
-1,1,line,,0,"22,24",3.0002,chocolate,#d55e00
-1,1,line,,0,"22,24",115.99,darkcyan,#009e73
-1,1,line,,0,"22,24",4.9998,chocolate,#d55e00
-1,1,line,,0,"22,24",1,chocolate,#d55e00
-1,1,line,,0,"22,24",363.01,darkcyan,#009e73
-1,1,line,,0,"22,24",0.6909,chocolate,#d55e00
-1,1,line,,0,"22,24",0.6909,chocolate,#d55e00
-1,1,line,,0,"22,24",53,darkcyan,#009e73
-1,1,line,,0,"22,24",2.0001,chocolate,#d55e00
-1,1,line,,0,"22,24",74,darkcyan,#009e73
-1,1,line,,0,"22,24",0.6909,chocolate,#d55e00
-1,1,line,,0,"22,24",166.99,darkcyan,#009e73
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,line,,0,"1,3",(a) Commits,1515,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,108.99,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,61,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,22,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,12.001,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,292.01,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,553.03,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,10.999,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,10,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,152.99,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,50.999,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,50.999,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,199.99,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,26.999,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,13.001,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,69,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,17.001,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,67,darkcyan,#009e73
+1,1,line,,0,"1,3",(a) Commits,4.9998,chocolate,#d55e00
+1,1,line,,0,"1,3",(a) Commits,348.98,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,1629,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,17.999,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,63,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,10,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,10.999,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,252,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,437.97,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,17.999,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,43.003,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,115.99,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,39,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,26.999,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,270,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,21.001,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,50,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,52.002,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,7,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,17.999,darkcyan,#009e73
+1,1,line,,0,"4,6",(a) Commits,15.999,chocolate,#d55e00
+1,1,line,,0,"4,6",(a) Commits,339.01,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,1340.1,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,60,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,63,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,15.999,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,7,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,129.99,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,411.97,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,3.9998,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,41.999,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,224.99,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,19,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,17.001,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,316.01,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,13.001,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,17.999,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,54.996,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,6,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,50.999,darkcyan,#009e73
+1,1,line,,0,"7,9",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"7,9",(a) Commits,81,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,1282,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,48.001,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,72,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,68,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,4.9998,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,233,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,460.99,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,6,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,22,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,155,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,17.999,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,2.0001,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,318.01,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,28.999,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,7,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,54.001,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,13.001,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,29.999,darkcyan,#009e73
+1,1,line,,0,"10,12",(a) Commits,8,chocolate,#d55e00
+1,1,line,,0,"10,12",(a) Commits,172.01,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,1135,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,103.99,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,41.999,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,3.9998,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,235.01,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,365.02,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,8,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,34.998,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,341.98,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,6,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,143.01,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,7,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,13.001,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,40,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,6,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,32,darkcyan,#009e73
+1,1,line,,0,"13,15",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"13,15",(a) Commits,158,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,1088,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,66,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,68,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,61,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,3.9998,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,327.01,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,287,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,28.999,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,3.9998,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,244.98,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,3.9998,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,10,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,502.02,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,12.001,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,10,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,72,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,3.0002,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,65,darkcyan,#009e73
+1,1,line,,0,"16,18",(a) Commits,17.001,chocolate,#d55e00
+1,1,line,,0,"16,18",(a) Commits,366.98,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,1266.9,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,102,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,110,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,4.9998,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,310.01,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,531.98,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,31,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,9,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,222.01,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,7,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,425,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,3.9998,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,13.001,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,62,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,10,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,33.998,darkcyan,#009e73
+1,1,line,,0,"19,21",(a) Commits,10.999,chocolate,#d55e00
+1,1,line,,0,"19,21",(a) Commits,224,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,614,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,118,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,188.01,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,227.98,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,343.98,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,3.0002,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,115.99,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,4.9998,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,1,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,363.01,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,53,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,2.0001,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,74,darkcyan,#009e73
+1,1,line,,0,"22,24",(a) Commits,0.6909,chocolate,#d55e00
+1,1,line,,0,"22,24",(a) Commits,166.99,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,135.01,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,40.997,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,10,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,14,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,182.99,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,247.99,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,10,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,38.998,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,14,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,111,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,50.001,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,13,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,8.001,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,47.001,darkcyan,#009e73
+1,1,line,,0,"1,3",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"1,3",(b) Issues,53.003,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,162.99,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,38.998,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,19,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,14,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,207.01,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,221.01,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,19,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,28,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,8.001,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,128.99,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,53.003,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,9,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,38,darkcyan,#009e73
+1,1,line,,0,"4,6",(b) Issues,1,chocolate,#d55e00
+1,1,line,,0,"4,6",(b) Issues,53.999,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,166,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,35.001,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,19.999,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,128.99,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,199.01,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,15.999,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,40.997,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,113,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,38.998,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,14,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,26.001,darkcyan,#009e73
+1,1,line,,0,"7,9",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"7,9",(b) Issues,40.997,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,167.99,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,38,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,10,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,49.001,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,170,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,261,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,14,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,19,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,61,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,1,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,116,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,44.998,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,17.001,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,7,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,17.001,darkcyan,#009e73
+1,1,line,,0,"10,12",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"10,12",(b) Issues,57.004,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,172.01,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,43.997,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,17.001,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,7,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,7,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,140.99,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,259.99,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,15,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,15.999,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,90,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,105.99,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,40,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,17.001,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,4.0002,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,13,darkcyan,#009e73
+1,1,line,,0,"13,15",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"13,15",(b) Issues,51,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,178,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,29,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,19,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,8.001,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,10,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,182.99,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,210.99,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,10,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,98,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,1,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,128.99,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,52.003,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,19.999,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,9,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,15,darkcyan,#009e73
+1,1,line,,0,"16,18",(b) Issues,8.001,chocolate,#d55e00
+1,1,line,,0,"16,18",(b) Issues,48.001,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,147,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,33,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,23,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,9,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,4.0002,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,225.01,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,273.99,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,10,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,9,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,93,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,0.708,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,9,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,119.99,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,36.002,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,10,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,13,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,15.999,darkcyan,#009e73
+1,1,line,,0,"19,21",(b) Issues,3.0003,chocolate,#d55e00
+1,1,line,,0,"19,21",(b) Issues,63.999,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,158,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,46.002,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,19.999,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,8.001,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,176,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,244.99,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,5.0004,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,105.99,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,5.9998,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,131,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,40,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,2.0001,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,11.001,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,8.001,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,37.001,darkcyan,#009e73
+1,1,line,,0,"22,24",(b) Issues,1,chocolate,#d55e00
+1,1,line,,0,"22,24",(b) Issues,58,darkcyan,#009e73

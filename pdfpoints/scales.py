@@ -21,7 +21,9 @@ from .geometry import (
     even_step,
     height,
     least_squares,
+    longer_side,
     median,
+    steps_between,
     width,
 )
 from .model import (
@@ -382,7 +384,7 @@ def rounded_repeats(pairs: Sequence[Point], unit: float) -> LinearMap | None:
     if len(ps) < _ROUNDED_MIN or unit <= 0:
         return None
     vs = [v for _, v in ps]
-    ups = [b - a for a, b in zip(vs, vs[1:])]
+    ups = steps_between(vs)
     if even_step([c for c, _v in ps], _EVEN_FRAC) is None or 0 not in ups or \
             min(ups) < 0 < max(ups):
         return None
@@ -552,14 +554,14 @@ def find_break_marks(paths: list[Path]) -> list[Box]:
         if not p.stroke or p.fill:
             continue
         for sp in p.subpaths:
-            if sp.closed or not sp.segs or any(seg[0] != "c" for seg in sp.segs):
+            if sp.closed or not sp.segs or sp.segs.curves() < len(sp.segs):
                 continue
             pts = control_points(sp)
             b = bbox_of(pts)
             ends = math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1])
             # an open stroke whose ends are well apart (not a circle)
             if width(b) < _BREAK_MAX_PT and height(b) < _BREAK_MAX_PT and \
-                    ends > _BREAK_ENDS * max(width(b), height(b)):
+                    ends > _BREAK_ENDS * longer_side(b):
                 out.append(b)
     return out
 

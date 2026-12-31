@@ -100,6 +100,7 @@ from .basic import (
     LetterShape,
     Line,
     LineSeg,
+    LineWay,
     MarkerShape,
     Matrix,
     Orient,
@@ -141,6 +142,7 @@ from .graphs import (
     StrokePiece,
     TimelineEvent,
     TwinInfo,
+    axes_of,
 )
 from .labels import (
     BAND_SHAPES,
@@ -226,6 +228,7 @@ __all__ = [
     "LinePiece",
     "LineSeg",
     "LineSeries",
+    "LineWay",
     "LinearMap",
     "LogMap",
     "MapKind",
@@ -271,6 +274,7 @@ __all__ = [
     "above_0",
     "as_category",
     "as_scale",
+    "axes_of",
     "axis_copy",
     "axis_of_names",
     "axis_of_numbers",

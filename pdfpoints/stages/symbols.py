@@ -5,7 +5,7 @@ described, GRAPH_RULES once they are known.
 from __future__ import annotations
 
 from ..colours import is_coloured
-from ..geometry import distinct_places, vertices
+from ..geometry import distinct_places, inside_rect, steps_between, vertices
 from ..marks.filters import (
     add_dash_markers,
     drop_arrowheads,
@@ -81,16 +81,18 @@ _LETTER_CELL_PT = 10.0       # letters filed in cells of 10 pt (legends-octave-g
 _LETTER_GAP_HEIGHTS = 0.35  # within 0.35 of their height of it
 
 
+def _letter_like(s: Symbol) -> bool:
+    """May a marker be a letter of outlined text: grey or black?"""
+    return s.shape not in ("line", "bar", "stem", "tick", "tile") and s.size > 0 and not is_coloured(s.rgb or (0.0, 0.0, 0.0))
+
+
 def _flanked_by_letters(s: Symbol, boxes: BoxGrid[Box]) -> bool:
     """Is marker s a letter of an unread word: grey or black like text,
     two of the word's letter boxes (`boxes`) of about its size (0.5 to 1.5
     times their height... their height 0.67 to 2 times its size) within
     0.35 of their height of it, on opposite sides of it?  (Not a yellow
     note pointer among a note's letters: ITRS_2011ExecSum-031.)"""
-    if s.shape in ("line", "bar", "stem", "tick", "tile") or s.size <= 0:
-        return False
-    rgb = s.rgb or (0.0, 0.0, 0.0)
-    if is_coloured(rgb):
+    if not _letter_like(s):
         return False
     near = []
     reach = (0.5 + _LETTER_GAP_HEIGHTS * _LETTER_MAX_SIZES) * s.size
@@ -275,7 +277,7 @@ def _drop_lone_letters(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]
 
     def inside(s: Symbol) -> bool:
         m = _TOUCHES_SIZES * s.size
-        return any(g["rect"][0] - m <= s.cx <= g["rect"][2] + m and g["rect"][1] - m <= s.cy <= g["rect"][3] + m
+        return any(inside_rect(g['rect'], s.cx, s.cy, m)
                    for g in graphs)
 
     def texty(s: Symbol) -> bool:
@@ -346,10 +348,7 @@ def _between_words(s: Symbol, words: list[Text]) -> bool:
     user's matplotlib-svg-libreoffice-sigdigits, 0.4 of the font size from
     each "0..1"; a legend key is 0.8 of a font size or more from its
     name.)"""
-    if s.shape in ("line", "bar", "stem", "tick", "tile") or s.size <= 0:
-        return False
-    rgb = s.rgb or (0.0, 0.0, 0.0)
-    if is_coloured(rgb):
+    if not _letter_like(s):
         return False
     x0, x1 = s.cx - s.size / 2, s.cx + s.size / 2
     left = right = False
@@ -477,7 +476,7 @@ def _drop_hatch_dots(symbols: list[Symbol], ctx: GraphContext) -> list[Symbol]:
         u = distinct_places(vals, _HATCH_PLACE_PT)
         if len(u) < 3:
             return len(u) >= 1
-        d = [b - a for a, b in zip(u, u[1:])]
+        d = steps_between(u)
         # (a tile missing here and there leaves a gap of two or three
         # steps: matplotlib-pgf-pdflatex-styles page 26, whose dot tiles
         # run past their bars, clipped, some taken out by drop_covered)

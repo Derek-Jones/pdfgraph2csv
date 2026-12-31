@@ -1,4 +1,22 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,filled-circle,,0,JHotDraw52,142,black,#000000
-1,2,filled-circle,,0,JHotDraw53,210,black,#000000
-1,2,filled-circle,,0,JHotDraw60,182.999,black,#000000
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,filled-circle,,0,Ant1.1,Threshold for Inh imp,146,black,#000000
+1,2,filled-circle,,0,Ant1.2,Threshold for Inh imp,188,black,#000000
+1,2,filled-circle,,0,Ant1.3,Threshold for Inh imp,184,black,#000000
+1,2,filled-circle,,0,Ant1.4,Threshold for Inh imp,235,black,#000000
+1,2,filled-circle,,0,Ant1.5,Threshold for Inh imp,327,black,#000000
+1,2,filled-circle,,0,Ant1.6,Threshold for Inh imp,592,black,#000000
+1,2,filled-circle,,0,Ant1.7,Threshold for Inh imp,702,black,#000000
+1,2,filled-circle,,0,Ant1.1,Threshold for Inh spec,12.998,black,#000000
+1,2,filled-circle,,0,Ant1.2,Threshold for Inh spec,13.997,black,#000000
+1,2,filled-circle,,0,Ant1.3,Threshold for Inh spec,15.997,black,#000000
+1,2,filled-circle,,0,Ant1.4,Threshold for Inh spec,52.999,black,#000000
+1,2,filled-circle,,0,Ant1.5,Threshold for Inh spec,69.999,black,#000000
+1,2,filled-circle,,0,Ant1.6,Threshold for Inh spec,75,black,#000000
+1,2,filled-circle,,0,Ant1.7,Threshold for Inh spec,110.001,black,#000000
+1,2,filled-circle,,0,Ant1.1,Threshold for Delegation,29.001,black,#000000
+1,2,filled-circle,,0,Ant1.2,Threshold for Delegation,45,black,#000000
+1,2,filled-circle,,0,Ant1.3,Threshold for Delegation,46,black,#000000
+1,2,filled-circle,,0,Ant1.4,Threshold for Delegation,59.001,black,#000000
+1,2,filled-circle,,0,Ant1.5,Threshold for Delegation,77,black,#000000
+1,2,filled-circle,,0,Ant1.6,Threshold for Delegation,80.999,black,#000000
+1,2,filled-circle,,0,Ant1.7,Threshold for Delegation,100.999,black,#000000

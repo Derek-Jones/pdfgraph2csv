@@ -1,93 +1,2909 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-circle,,0,-7.7779e-05,8.37078,red,#ff0000
-1,1,filled-circle,,0,-7.7779e-05,8.37078,red,#ff0000
-1,1,filled-circle,,0,0.0290905,8.355,red,#ff0000
-1,1,filled-circle,,0,0.0858066,8.293,red,#ff0000
-1,1,filled-circle,,0,0.108632,8.22694,red,#ff0000
-1,1,filled-circle,,0,0.245954,8.09707,red,#ff0000
-1,1,filled-circle,,0,0.259474,7.67809,red,#ff0000
-1,1,filled-circle,,0,0.416427,7.38623,red,#ff0000
-1,1,filled-circle,,0,0.421057,7.3801,red,#ff0000
-1,1,filled-circle,,0,0.438465,7.31236,red,#ff0000
-1,1,filled-circle,,0,0.439067,7.2321,red,#ff0000
-1,1,filled-circle,,0,0.439391,7.07303,red,#ff0000
-1,1,filled-circle,,0,1.001922,7.0231,red,#ff0000
-1,1,filled-circle,,0,1.020627,6.54376,red,#ff0000
-1,1,filled-circle,,0,2.158792,6.53495,red,#ff0000
-1,1,filled-circle,,0,2.22875,6.38525,red,#ff0000
-1,1,filled-circle,,0,2.284401,6.30319,red,#ff0000
-1,1,filled-circle,,0,2.329218,6.26408,red,#ff0000
-1,1,filled-circle,,0,2.48682,6.07152,red,#ff0000
-1,1,filled-circle,,0,2.515525,6.07102,red,#ff0000
-1,1,filled-circle,,0,2.555249,5.98163,red,#ff0000
-1,1,filled-circle,,0,2.578121,5.98138,red,#ff0000
-1,1,filled-circle,,0,3.04111,5.97443,red,#ff0000
-1,1,filled-circle,,0,3.067593,5.97412,red,#ff0000
-1,1,filled-circle,,0,3.088705,5.97412,red,#ff0000
-1,1,filled-circle,,0,3.186951,5.96255,red,#ff0000
-1,1,filled-circle,,0,3.229639,5.96236,red,#ff0000
-1,1,filled-circle,,0,3.230009,5.96199,red,#ff0000
-1,1,filled-circle,,0,3.235611,5.9618,red,#ff0000
-1,1,filled-circle,,0,3.274826,5.96112,red,#ff0000
-1,1,filled-circle,,0,3.599196,5.95939,red,#ff0000
-1,1,filled-circle,,0,3.604196,5.95927,red,#ff0000
-1,1,filled-circle,,0,3.6054,5.95902,red,#ff0000
-1,1,filled-circle,,0,3.647347,5.95871,red,#ff0000
-1,1,filled-circle,,0,3.99732,5.95871,red,#ff0000
-1,1,filled-circle,,0,4.007737,5.93687,red,#ff0000
-1,1,filled-circle,,0,4.012089,5.93663,red,#ff0000
-1,1,filled-circle,,0,4.118855,5.9012,red,#ff0000
-1,1,filled-circle,,0,4.15719,5.90022,red,#ff0000
-1,1,filled-circle,,0,4.189136,5.2103,red,#ff0000
-1,1,filled-circle,,0,4.20173,5.1255,red,#ff0000
-1,1,filled-circle,,0,4.219045,5.01095,red,#ff0000
-1,1,filled-circle,,0,4.219045,4.86064,red,#ff0000
-1,1,filled-circle,,0,4.24664,4.60163,red,#ff0000
-1,1,filled-circle,,0,4.271919,4.510843,red,#ff0000
-1,1,filled-circle,,0,4.288864,4.492677,red,#ff0000
-1,1,filled-circle,,0,4.301087,4.484436,red,#ff0000
-1,1,filled-circle,,0,4.325811,4.413964,red,#ff0000
-1,1,filled-circle,,0,4.326829,4.39993,red,#ff0000
-1,1,filled-circle,,0,4.355164,4.390083,red,#ff0000
-1,1,filled-circle,,0,4.373267,4.389536,red,#ff0000
-1,1,filled-circle,,0,4.385073,4.388353,red,#ff0000
-1,1,filled-circle,,0,4.385258,4.307623,red,#ff0000
-1,1,filled-circle,,0,4.409658,4.14315,red,#ff0000
-1,1,filled-circle,,0,4.448225,4.119708,red,#ff0000
-1,1,filled-circle,,0,4.459059,4.097036,red,#ff0000
-1,1,filled-circle,,0,4.608141,4.092958,red,#ff0000
-1,1,filled-circle,,0,4.889638,4.076222,red,#ff0000
-1,1,filled-circle,,0,4.903343,4.049377,red,#ff0000
-1,1,filled-circle,,0,4.905472,2.936526,red,#ff0000
-1,1,filled-circle,,0,4.954364,2.93403,red,#ff0000
-1,1,filled-circle,,0,5.016312,2.927645,red,#ff0000
-1,1,filled-circle,,0,5.057055,2.917429,red,#ff0000
-1,1,filled-circle,,0,5.099742,2.892089,red,#ff0000
-1,1,filled-circle,,0,5.111317,2.887712,red,#ff0000
-1,1,filled-circle,,0,5.115577,2.87877,red,#ff0000
-1,1,filled-circle,,0,5.119003,2.864115,red,#ff0000
-1,1,filled-circle,,0,5.126874,2.860048,red,#ff0000
-1,1,filled-circle,,0,5.133263,2.856549,red,#ff0000
-1,1,filled-circle,,0,5.13817,2.853706,red,#ff0000
-1,1,filled-circle,,0,5.141411,2.850895,red,#ff0000
-1,1,filled-circle,,0,5.147615,2.847969,red,#ff0000
-1,1,filled-circle,,0,5.168635,2.845016,red,#ff0000
-1,1,filled-circle,,0,5.181506,2.843246,red,#ff0000
-1,1,filled-circle,,0,5.241417,2.842126,red,#ff0000
-1,1,filled-circle,,0,5.283178,2.833295,red,#ff0000
-1,1,filled-circle,,0,5.29855,2.832707,red,#ff0000
-1,1,filled-circle,,0,5.313273,2.832149,red,#ff0000
-1,1,filled-circle,,0,5.313643,2.831591,red,#ff0000
-1,1,filled-circle,,0,5.346515,2.830974,red,#ff0000
-1,1,filled-circle,,0,5.759594,2.830358,red,#ff0000
-1,1,filled-circle,,0,5.847376,2.829213,red,#ff0000
-1,1,filled-circle,,0,5.865063,2.827511,red,#ff0000
-1,1,filled-circle,,0,5.876545,2.826778,red,#ff0000
-1,1,filled-circle,,0,6.061555,2.826368,red,#ff0000
-1,1,filled-circle,,0,6.737796,2.825635,red,#ff0000
-1,1,filled-circle,,0,6.811689,2.818521,red,#ff0000
-1,1,filled-circle,,0,6.825023,2.817937,red,#ff0000
-1,1,filled-circle,,0,6.889101,2.817352,red,#ff0000
-1,1,filled-circle,,0,7.076426,2.324421,red,#ff0000
-1,1,filled-circle,,0,7.144949,2.305762,red,#ff0000
-1,1,filled-circle,,0,7.14893,2.302703,red,#ff0000
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,-7.7779e-05,Ants,8.37078,red,#ff0000
+1,1,filled-circle,,0,-7.7779e-05,Ants,8.37078,red,#ff0000
+1,1,filled-circle,,0,0.0290905,Ants,8.355,red,#ff0000
+1,1,filled-circle,,0,0.0858066,Ants,8.293,red,#ff0000
+1,1,filled-circle,,0,0.108632,Ants,8.22694,red,#ff0000
+1,1,filled-circle,,0,0.245954,Ants,8.09707,red,#ff0000
+1,1,filled-circle,,0,0.259474,Ants,7.67809,red,#ff0000
+1,1,filled-circle,,0,0.416427,Ants,7.38623,red,#ff0000
+1,1,filled-circle,,0,0.421057,Ants,7.3801,red,#ff0000
+1,1,filled-circle,,0,0.438465,Ants,7.31236,red,#ff0000
+1,1,filled-circle,,0,0.439067,Ants,7.2321,red,#ff0000
+1,1,filled-circle,,0,0.439391,Ants,7.07303,red,#ff0000
+1,1,filled-circle,,0,1.001922,Ants,7.0231,red,#ff0000
+1,1,filled-circle,,0,1.020627,Ants,6.54376,red,#ff0000
+1,1,filled-circle,,0,2.158792,Ants,6.53495,red,#ff0000
+1,1,filled-circle,,0,2.22875,Ants,6.38525,red,#ff0000
+1,1,filled-circle,,0,2.284401,Ants,6.30319,red,#ff0000
+1,1,filled-circle,,0,2.329218,Ants,6.26408,red,#ff0000
+1,1,filled-circle,,0,2.48682,Ants,6.07152,red,#ff0000
+1,1,filled-circle,,0,2.515525,Ants,6.07102,red,#ff0000
+1,1,filled-circle,,0,2.555249,Ants,5.98163,red,#ff0000
+1,1,filled-circle,,0,2.578121,Ants,5.98138,red,#ff0000
+1,1,filled-circle,,0,3.04111,Ants,5.97443,red,#ff0000
+1,1,filled-circle,,0,3.067593,Ants,5.97412,red,#ff0000
+1,1,filled-circle,,0,3.088705,Ants,5.97412,red,#ff0000
+1,1,filled-circle,,0,3.186951,Ants,5.96255,red,#ff0000
+1,1,filled-circle,,0,3.229639,Ants,5.96236,red,#ff0000
+1,1,filled-circle,,0,3.230009,Ants,5.96199,red,#ff0000
+1,1,filled-circle,,0,3.235611,Ants,5.9618,red,#ff0000
+1,1,filled-circle,,0,3.274826,Ants,5.96112,red,#ff0000
+1,1,filled-circle,,0,3.599196,Ants,5.95939,red,#ff0000
+1,1,filled-circle,,0,3.604196,Ants,5.95927,red,#ff0000
+1,1,filled-circle,,0,3.6054,Ants,5.95902,red,#ff0000
+1,1,filled-circle,,0,3.647347,Ants,5.95871,red,#ff0000
+1,1,filled-circle,,0,3.99732,Ants,5.95871,red,#ff0000
+1,1,filled-circle,,0,4.007737,Ants,5.93687,red,#ff0000
+1,1,filled-circle,,0,4.012089,Ants,5.93663,red,#ff0000
+1,1,filled-circle,,0,4.118855,Ants,5.9012,red,#ff0000
+1,1,filled-circle,,0,4.15719,Ants,5.90022,red,#ff0000
+1,1,filled-circle,,0,4.189136,Ants,5.2103,red,#ff0000
+1,1,filled-circle,,0,4.20173,Ants,5.1255,red,#ff0000
+1,1,filled-circle,,0,4.219045,Ants,5.01095,red,#ff0000
+1,1,filled-circle,,0,4.219045,Ants,4.86064,red,#ff0000
+1,1,filled-circle,,0,4.24664,Ants,4.60163,red,#ff0000
+1,1,filled-circle,,0,4.271919,Ants,4.510843,red,#ff0000
+1,1,filled-circle,,0,4.288864,Ants,4.492677,red,#ff0000
+1,1,filled-circle,,0,4.301087,Ants,4.484436,red,#ff0000
+1,1,filled-circle,,0,4.325811,Ants,4.413964,red,#ff0000
+1,1,filled-circle,,0,4.326829,Ants,4.39993,red,#ff0000
+1,1,filled-circle,,0,4.355164,Ants,4.390083,red,#ff0000
+1,1,filled-circle,,0,4.373267,Ants,4.389536,red,#ff0000
+1,1,filled-circle,,0,4.385073,Ants,4.388353,red,#ff0000
+1,1,filled-circle,,0,4.385258,Ants,4.307623,red,#ff0000
+1,1,filled-circle,,0,4.409658,Ants,4.14315,red,#ff0000
+1,1,filled-circle,,0,4.448225,Ants,4.119708,red,#ff0000
+1,1,filled-circle,,0,4.459059,Ants,4.097036,red,#ff0000
+1,1,filled-circle,,0,4.608141,Ants,4.092958,red,#ff0000
+1,1,filled-circle,,0,4.889638,Ants,4.076222,red,#ff0000
+1,1,filled-circle,,0,4.903343,Ants,4.049377,red,#ff0000
+1,1,filled-circle,,0,4.905472,Ants,2.936526,red,#ff0000
+1,1,filled-circle,,0,4.954364,Ants,2.93403,red,#ff0000
+1,1,filled-circle,,0,5.016312,Ants,2.927645,red,#ff0000
+1,1,filled-circle,,0,5.057055,Ants,2.917429,red,#ff0000
+1,1,filled-circle,,0,5.099742,Ants,2.892089,red,#ff0000
+1,1,filled-circle,,0,5.111317,Ants,2.887712,red,#ff0000
+1,1,filled-circle,,0,5.115577,Ants,2.87877,red,#ff0000
+1,1,filled-circle,,0,5.119003,Ants,2.864115,red,#ff0000
+1,1,filled-circle,,0,5.126874,Ants,2.860048,red,#ff0000
+1,1,filled-circle,,0,5.133263,Ants,2.856549,red,#ff0000
+1,1,filled-circle,,0,5.13817,Ants,2.853706,red,#ff0000
+1,1,filled-circle,,0,5.141411,Ants,2.850895,red,#ff0000
+1,1,filled-circle,,0,5.147615,Ants,2.847969,red,#ff0000
+1,1,filled-circle,,0,5.168635,Ants,2.845016,red,#ff0000
+1,1,filled-circle,,0,5.181506,Ants,2.843246,red,#ff0000
+1,1,filled-circle,,0,5.241417,Ants,2.842126,red,#ff0000
+1,1,filled-circle,,0,5.283178,Ants,2.833295,red,#ff0000
+1,1,filled-circle,,0,5.29855,Ants,2.832707,red,#ff0000
+1,1,filled-circle,,0,5.313273,Ants,2.832149,red,#ff0000
+1,1,filled-circle,,0,5.313643,Ants,2.831591,red,#ff0000
+1,1,filled-circle,,0,5.346515,Ants,2.830974,red,#ff0000
+1,1,filled-circle,,0,5.759594,Ants,2.830358,red,#ff0000
+1,1,filled-circle,,0,5.847376,Ants,2.829213,red,#ff0000
+1,1,filled-circle,,0,5.865063,Ants,2.827511,red,#ff0000
+1,1,filled-circle,,0,5.876545,Ants,2.826778,red,#ff0000
+1,1,filled-circle,,0,6.061555,Ants,2.826368,red,#ff0000
+1,1,filled-circle,,0,6.737796,Ants,2.825635,red,#ff0000
+1,1,filled-circle,,0,6.811689,Ants,2.818521,red,#ff0000
+1,1,filled-circle,,0,6.825023,Ants,2.817937,red,#ff0000
+1,1,filled-circle,,0,6.889101,Ants,2.817352,red,#ff0000
+1,1,filled-circle,,0,7.076426,Ants,2.324421,red,#ff0000
+1,1,filled-circle,,0,7.144949,Ants,2.305762,red,#ff0000
+1,1,filled-circle,,0,7.14893,Ants,2.302703,red,#ff0000
+1,1,filled-circle,,0,-0.000147847,Binpack,7.31564,red,#ff0000
+1,1,filled-circle,,0,-0.000147847,Binpack,7.31564,red,#ff0000
+1,1,filled-circle,,0,0.0642452,Binpack,6.90551,red,#ff0000
+1,1,filled-circle,,0,0.108312,Binpack,5.61706,red,#ff0000
+1,1,filled-circle,,0,0.11154,Binpack,5.58402,red,#ff0000
+1,1,filled-circle,,0,0.135467,Binpack,5.52329,red,#ff0000
+1,1,filled-circle,,0,0.349933,Binpack,5.4861,red,#ff0000
+1,1,filled-circle,,0,0.388078,Binpack,5.48159,red,#ff0000
+1,1,filled-circle,,0,0.42785,Binpack,5.46217,red,#ff0000
+1,1,filled-circle,,0,0.484587,Binpack,5.44443,red,#ff0000
+1,1,filled-circle,,0,0.49323,Binpack,5.36964,red,#ff0000
+1,1,filled-circle,,0,0.563892,Binpack,5.21663,red,#ff0000
+1,1,filled-circle,,0,0.605238,Binpack,5.10111,red,#ff0000
+1,1,filled-circle,,0,0.732503,Binpack,4.61098,red,#ff0000
+1,1,filled-circle,,0,0.735971,Binpack,4.59674,red,#ff0000
+1,1,filled-circle,,0,0.749229,Binpack,4.50491,red,#ff0000
+1,1,filled-circle,,0,0.759658,Binpack,4.45923,red,#ff0000
+1,1,filled-circle,,0,0.767928,Binpack,4.45791,red,#ff0000
+1,1,filled-circle,,0,0.798871,Binpack,3.981799,red,#ff0000
+1,1,filled-circle,,0,0.850353,Binpack,3.899274,red,#ff0000
+1,1,filled-circle,,0,0.861823,Binpack,3.898473,red,#ff0000
+1,1,filled-circle,,0,0.866064,Binpack,3.89536,red,#ff0000
+1,1,filled-circle,,0,0.925469,Binpack,3.888342,red,#ff0000
+1,1,filled-circle,,0,0.947716,Binpack,3.834269,red,#ff0000
+1,1,filled-circle,,0,0.954492,Binpack,3.833043,red,#ff0000
+1,1,filled-circle,,0,0.969163,Binpack,3.825002,red,#ff0000
+1,1,filled-circle,,0,0.990396,Binpack,3.756259,red,#ff0000
+1,1,filled-circle,,0,1.03745,Binpack,3.626178,red,#ff0000
+1,1,filled-circle,,0,1.128038,Binpack,3.591908,red,#ff0000
+1,1,filled-circle,,0,1.179307,Binpack,3.308733,red,#ff0000
+1,1,filled-circle,,0,1.823131,Binpack,2.977024,red,#ff0000
+1,1,filled-circle,,0,2.015937,Binpack,2.957889,red,#ff0000
+1,1,filled-circle,,0,2.083504,Binpack,2.938507,red,#ff0000
+1,1,filled-circle,,0,2.102924,Binpack,2.898768,red,#ff0000
+1,1,filled-circle,,0,2.109459,Binpack,2.844819,red,#ff0000
+1,1,filled-circle,,0,2.198553,Binpack,2.84417,red,#ff0000
+1,1,filled-circle,,0,2.322965,Binpack,2.767826,red,#ff0000
+1,1,filled-circle,,0,2.327606,Binpack,2.754527,red,#ff0000
+1,1,filled-circle,,0,2.329153,Binpack,2.686684,red,#ff0000
+1,1,filled-circle,,0,2.479599,Binpack,2.666461,red,#ff0000
+1,1,filled-circle,,0,2.526734,Binpack,2.662872,red,#ff0000
+1,1,filled-circle,,0,2.935446,Binpack,2.655891,red,#ff0000
+1,1,filled-circle,,0,2.986315,Binpack,2.636893,red,#ff0000
+1,1,filled-circle,,0,3.378702,Binpack,2.636412,red,#ff0000
+1,1,filled-circle,,0,3.866425,Binpack,2.632923,red,#ff0000
+1,1,filled-circle,,0,3.945329,Binpack,2.603668,red,#ff0000
+1,1,filled-circle,,0,3.951624,Binpack,2.58463,red,#ff0000
+1,1,filled-circle,,0,3.982674,Binpack,2.584512,red,#ff0000
+1,1,filled-circle,,0,3.985314,Binpack,2.583421,red,#ff0000
+1,1,filled-circle,,0,3.988115,Binpack,2.57186,red,#ff0000
+1,1,filled-circle,,0,3.991103,Binpack,2.569571,red,#ff0000
+1,1,filled-circle,,0,3.998785,Binpack,2.564093,red,#ff0000
+1,1,filled-circle,,0,4.000812,Binpack,2.554366,red,#ff0000
+1,1,filled-circle,,0,4.011909,Binpack,2.544037,red,#ff0000
+1,1,filled-circle,,0,4.016604,Binpack,2.541513,red,#ff0000
+1,1,filled-circle,,0,4.033729,Binpack,2.499799,red,#ff0000
+1,1,filled-circle,,0,4.04776,Binpack,2.497403,red,#ff0000
+1,1,filled-circle,,0,4.052188,Binpack,2.476654,red,#ff0000
+1,1,filled-circle,,0,4.057897,Binpack,2.453163,red,#ff0000
+1,1,filled-circle,,0,4.191271,Binpack,2.423249,red,#ff0000
+1,1,filled-circle,,0,4.198073,Binpack,2.41012,red,#ff0000
+1,1,filled-circle,,0,4.203168,Binpack,2.395448,red,#ff0000
+1,1,filled-circle,,0,4.209143,Binpack,2.302485,red,#ff0000
+1,1,filled-circle,,0,-0.000177861,Blackbox,7.05579,red,#ff0000
+1,1,filled-circle,,0,-0.000177861,Blackbox,7.05579,red,#ff0000
+1,1,filled-circle,,0,0.626427,Blackbox,7.05401,red,#ff0000
+1,1,filled-circle,,0,0.64532,Blackbox,6.88703,red,#ff0000
+1,1,filled-circle,,0,0.747585,Blackbox,4.51178,red,#ff0000
+1,1,filled-circle,,0,0.82265,Blackbox,4.32532,red,#ff0000
+1,1,filled-circle,,0,1.37546,Blackbox,3.95559,red,#ff0000
+1,1,filled-circle,,0,1.4331,Blackbox,3.89319,red,#ff0000
+1,1,filled-circle,,0,1.46774,Blackbox,3.80845,red,#ff0000
+1,1,filled-circle,,0,1.48025,Blackbox,3.80702,red,#ff0000
+1,1,filled-circle,,0,1.52077,Blackbox,3.76611,red,#ff0000
+1,1,filled-circle,,0,1.62349,Blackbox,3.694266,red,#ff0000
+1,1,filled-circle,,0,1.62719,Blackbox,3.62645,red,#ff0000
+1,1,filled-circle,,0,1.65925,Blackbox,3.596966,red,#ff0000
+1,1,filled-circle,,0,1.68387,Blackbox,3.577826,red,#ff0000
+1,1,filled-circle,,0,1.70965,Blackbox,3.553047,red,#ff0000
+1,1,filled-circle,,0,1.73477,Blackbox,3.423615,red,#ff0000
+1,1,filled-circle,,0,2.37019,Blackbox,3.417091,red,#ff0000
+1,1,filled-circle,,0,2.47514,Blackbox,3.263751,red,#ff0000
+1,1,filled-circle,,0,2.47727,Blackbox,3.193556,red,#ff0000
+1,1,filled-circle,,0,2.49783,Blackbox,3.166198,red,#ff0000
+1,1,filled-circle,,0,2.70667,Blackbox,3.106542,red,#ff0000
+1,1,filled-circle,,0,2.7559,Blackbox,3.093228,red,#ff0000
+1,1,filled-circle,,0,2.81339,Blackbox,3.073281,red,#ff0000
+1,1,filled-circle,,0,3.11461,Blackbox,3.070618,red,#ff0000
+1,1,filled-circle,,0,3.13994,Blackbox,3.070454,red,#ff0000
+1,1,filled-circle,,0,3.18431,Blackbox,3.070454,red,#ff0000
+1,1,filled-circle,,0,3.19044,Blackbox,3.070454,red,#ff0000
+1,1,filled-circle,,0,3.2108,Blackbox,3.069962,red,#ff0000
+1,1,filled-circle,,0,3.46137,Blackbox,3.069021,red,#ff0000
+1,1,filled-circle,,0,3.70622,Blackbox,3.058844,red,#ff0000
+1,1,filled-circle,,0,3.71138,Blackbox,3.058844,red,#ff0000
+1,1,filled-circle,,0,3.71984,Blackbox,3.058681,red,#ff0000
+1,1,filled-circle,,0,3.71984,Blackbox,3.058681,red,#ff0000
+1,1,filled-circle,,0,3.74603,Blackbox,3.057661,red,#ff0000
+1,1,filled-circle,,0,3.92052,Blackbox,3.056642,red,#ff0000
+1,1,filled-circle,,0,4.03479,Blackbox,3.056479,red,#ff0000
+1,1,filled-circle,,0,4.23704,Blackbox,3.053097,red,#ff0000
+1,1,filled-circle,,0,4.41422,Blackbox,3.050817,red,#ff0000
+1,1,filled-circle,,0,4.45282,Blackbox,2.991938,red,#ff0000
+1,1,filled-circle,,0,4.61069,Blackbox,2.984126,red,#ff0000
+1,1,filled-circle,,0,4.65608,Blackbox,2.981261,red,#ff0000
+1,1,filled-circle,,0,4.78706,Blackbox,2.981063,red,#ff0000
+1,1,filled-circle,,0,4.82059,Blackbox,2.981102,red,#ff0000
+1,1,filled-circle,,0,4.8213,Blackbox,2.980347,red,#ff0000
+1,1,filled-circle,,0,4.82171,Blackbox,2.980108,red,#ff0000
+1,1,filled-circle,,0,4.82439,Blackbox,2.979949,red,#ff0000
+1,1,filled-circle,,0,4.8329,Blackbox,2.903322,red,#ff0000
+1,1,filled-circle,,0,4.84308,Blackbox,2.900419,red,#ff0000
+1,1,filled-circle,,0,4.84789,Blackbox,2.898137,red,#ff0000
+1,1,filled-circle,,0,4.8796,Blackbox,2.897982,red,#ff0000
+1,1,filled-circle,,0,4.97189,Blackbox,2.892074,red,#ff0000
+1,1,filled-circle,,0,4.98227,Blackbox,2.889105,red,#ff0000
+1,1,filled-circle,,0,5.00294,Blackbox,2.886717,red,#ff0000
+1,1,filled-circle,,0,5.00729,Blackbox,2.883215,red,#ff0000
+1,1,filled-circle,,0,5.07223,Blackbox,2.873156,red,#ff0000
+1,1,filled-circle,,0,5.93456,Blackbox,2.872658,red,#ff0000
+1,1,filled-circle,,0,5.96288,Blackbox,2.872467,red,#ff0000
+1,1,filled-circle,,0,5.98223,Blackbox,2.868599,red,#ff0000
+1,1,filled-circle,,0,5.98704,Blackbox,2.868255,red,#ff0000
+1,1,filled-circle,,0,6.18356,Blackbox,2.86661,red,#ff0000
+1,1,filled-circle,,0,6.18397,Blackbox,2.866457,red,#ff0000
+1,1,filled-circle,,0,6.25883,Blackbox,2.866113,red,#ff0000
+1,1,filled-circle,,0,6.35704,Blackbox,2.854629,red,#ff0000
+1,1,filled-circle,,0,6.79979,Blackbox,2.852193,red,#ff0000
+1,1,filled-circle,,0,6.98086,Blackbox,2.851242,red,#ff0000
+1,1,filled-circle,,0,6.98107,Blackbox,2.851242,red,#ff0000
+1,1,filled-circle,,0,7.0191,Blackbox,2.846454,red,#ff0000
+1,1,filled-circle,,0,7.0577,Blackbox,2.816579,red,#ff0000
+1,1,filled-circle,,0,7.22206,Blackbox,2.591185,red,#ff0000
+1,1,filled-circle,,0,7.22531,Blackbox,2.590114,red,#ff0000
+1,1,filled-circle,,0,7.54334,Blackbox,2.589975,red,#ff0000
+1,1,filled-circle,,0,7.62358,Blackbox,2.588939,red,#ff0000
+1,1,filled-circle,,0,7.73435,Blackbox,2.569467,red,#ff0000
+1,1,filled-circle,,0,7.75228,Blackbox,2.56933,red,#ff0000
+1,1,filled-circle,,0,7.9329,Blackbox,2.553545,red,#ff0000
+1,1,filled-circle,,0,7.93402,Blackbox,2.438924,red,#ff0000
+1,1,filled-circle,,0,7.93483,Blackbox,2.302571,red,#ff0000
+1,1,filled-circle,,0,6.30397e-05,Blockbuster,7.58673,red,#ff0000
+1,1,filled-circle,,0,6.30397e-05,Blockbuster,7.58673,red,#ff0000
+1,1,filled-circle,,0,0.0122703,Blockbuster,7.51944,red,#ff0000
+1,1,filled-circle,,0,0.0503422,Blockbuster,7.42159,red,#ff0000
+1,1,filled-circle,,0,0.112829,Blockbuster,7.23172,red,#ff0000
+1,1,filled-circle,,0,0.132472,Blockbuster,6.36764,red,#ff0000
+1,1,filled-circle,,0,0.140657,Blockbuster,6.29846,red,#ff0000
+1,1,filled-circle,,0,0.223115,Blockbuster,5.77855,red,#ff0000
+1,1,filled-circle,,0,0.324702,Blockbuster,5.75824,red,#ff0000
+1,1,filled-circle,,0,0.365393,Blockbuster,5.65744,red,#ff0000
+1,1,filled-circle,,0,0.412445,Blockbuster,5.5547,red,#ff0000
+1,1,filled-circle,,0,0.413334,Blockbuster,5.45652,red,#ff0000
+1,1,filled-circle,,0,0.838625,Blockbuster,5.35086,red,#ff0000
+1,1,filled-circle,,0,0.996197,Blockbuster,5.22113,red,#ff0000
+1,1,filled-circle,,0,1.120469,Blockbuster,5.19349,red,#ff0000
+1,1,filled-circle,,0,1.700807,Blockbuster,5.09476,red,#ff0000
+1,1,filled-circle,,0,1.9124,Blockbuster,4.88122,red,#ff0000
+1,1,filled-circle,,0,2.011555,Blockbuster,4.86361,red,#ff0000
+1,1,filled-circle,,0,2.143684,Blockbuster,4.81783,red,#ff0000
+1,1,filled-circle,,0,2.160381,Blockbuster,4.77115,red,#ff0000
+1,1,filled-circle,,0,2.205469,Blockbuster,4.77058,red,#ff0000
+1,1,filled-circle,,0,2.215945,Blockbuster,4.76784,red,#ff0000
+1,1,filled-circle,,0,2.230819,Blockbuster,4.76562,red,#ff0000
+1,1,filled-circle,,0,2.232502,Blockbuster,4.76562,red,#ff0000
+1,1,filled-circle,,0,2.244102,Blockbuster,4.72624,red,#ff0000
+1,1,filled-circle,,0,2.31351,Blockbuster,4.63955,red,#ff0000
+1,1,filled-circle,,0,2.330395,Blockbuster,4.63633,red,#ff0000
+1,1,filled-circle,,0,2.337831,Blockbuster,4.61191,red,#ff0000
+1,1,filled-circle,,0,2.357522,Blockbuster,4.6073,red,#ff0000
+1,1,filled-circle,,0,2.364117,Blockbuster,4.59092,red,#ff0000
+1,1,filled-circle,,0,2.369402,Blockbuster,4.59092,red,#ff0000
+1,1,filled-circle,,0,2.372676,Blockbuster,4.59018,red,#ff0000
+1,1,filled-circle,,0,2.380112,Blockbuster,4.58902,red,#ff0000
+1,1,filled-circle,,0,2.39985,Blockbuster,4.57264,red,#ff0000
+1,1,filled-circle,,0,2.405462,Blockbuster,4.56953,red,#ff0000
+1,1,filled-circle,,0,2.407614,Blockbuster,4.55068,red,#ff0000
+1,1,filled-circle,,0,2.486798,Blockbuster,4.52562,red,#ff0000
+1,1,filled-circle,,0,2.494,Blockbuster,4.52381,red,#ff0000
+1,1,filled-circle,,0,2.51776,Blockbuster,4.52284,red,#ff0000
+1,1,filled-circle,,0,2.534551,Blockbuster,4.52278,red,#ff0000
+1,1,filled-circle,,0,2.535112,Blockbuster,4.52254,red,#ff0000
+1,1,filled-circle,,0,2.564625,Blockbuster,4.5223,red,#ff0000
+1,1,filled-circle,,0,2.564765,Blockbuster,4.51898,red,#ff0000
+1,1,filled-circle,,0,2.62061,Blockbuster,4.51778,red,#ff0000
+1,1,filled-circle,,0,2.643014,Blockbuster,4.50064,red,#ff0000
+1,1,filled-circle,,0,2.719672,Blockbuster,4.50004,red,#ff0000
+1,1,filled-circle,,0,2.789127,Blockbuster,4.49176,red,#ff0000
+1,1,filled-circle,,0,2.80807,Blockbuster,4.48799,red,#ff0000
+1,1,filled-circle,,0,2.821961,Blockbuster,4.48165,red,#ff0000
+1,1,filled-circle,,0,2.885523,Blockbuster,4.47884,red,#ff0000
+1,1,filled-circle,,0,2.890387,Blockbuster,4.47508,red,#ff0000
+1,1,filled-circle,,0,2.908441,Blockbuster,4.45709,red,#ff0000
+1,1,filled-circle,,0,2.916719,Blockbuster,4.45655,red,#ff0000
+1,1,filled-circle,,0,2.918637,Blockbuster,4.45287,red,#ff0000
+1,1,filled-circle,,0,2.92163,Blockbuster,4.4521,red,#ff0000
+1,1,filled-circle,,0,2.935568,Blockbuster,4.44794,red,#ff0000
+1,1,filled-circle,,0,2.94539,Blockbuster,4.44622,red,#ff0000
+1,1,filled-circle,,0,2.962087,Blockbuster,4.44622,red,#ff0000
+1,1,filled-circle,,0,3.031636,Blockbuster,4.44575,red,#ff0000
+1,1,filled-circle,,0,3.055817,Blockbuster,4.44575,red,#ff0000
+1,1,filled-circle,,0,3.08271,Blockbuster,4.44521,red,#ff0000
+1,1,filled-circle,,0,3.097069,Blockbuster,4.44148,red,#ff0000
+1,1,filled-circle,,0,3.098145,Blockbuster,4.43935,red,#ff0000
+1,1,filled-circle,,0,3.099267,Blockbuster,4.43911,red,#ff0000
+1,1,filled-circle,,0,3.172511,Blockbuster,4.43402,red,#ff0000
+1,1,filled-circle,,0,3.208151,Blockbuster,4.43402,red,#ff0000
+1,1,filled-circle,,0,3.213389,Blockbuster,4.43355,red,#ff0000
+1,1,filled-circle,,0,3.218721,Blockbuster,4.42971,red,#ff0000
+1,1,filled-circle,,0,3.268439,Blockbuster,4.42699,red,#ff0000
+1,1,filled-circle,,0,3.268439,Blockbuster,4.42451,red,#ff0000
+1,1,filled-circle,,0,3.268626,Blockbuster,4.42451,red,#ff0000
+1,1,filled-circle,,0,3.268813,Blockbuster,4.40819,red,#ff0000
+1,1,filled-circle,,0,3.284809,Blockbuster,4.37889,red,#ff0000
+1,1,filled-circle,,0,3.285604,Blockbuster,4.37708,red,#ff0000
+1,1,filled-circle,,0,3.311983,Blockbuster,4.37026,red,#ff0000
+1,1,filled-circle,,0,3.311983,Blockbuster,4.3535,red,#ff0000
+1,1,filled-circle,,0,3.344302,Blockbuster,4.35303,red,#ff0000
+1,1,filled-circle,,0,3.35389,Blockbuster,4.35251,red,#ff0000
+1,1,filled-circle,,0,3.381205,Blockbuster,4.34833,red,#ff0000
+1,1,filled-circle,,0,3.399632,Blockbuster,4.34828,red,#ff0000
+1,1,filled-circle,,0,3.409454,Blockbuster,4.34659,red,#ff0000
+1,1,filled-circle,,0,3.414552,Blockbuster,4.34648,red,#ff0000
+1,1,filled-circle,,0,3.420118,Blockbuster,4.34555,red,#ff0000
+1,1,filled-circle,,0,3.450613,Blockbuster,4.34486,red,#ff0000
+1,1,filled-circle,,0,3.459219,Blockbuster,4.34393,red,#ff0000
+1,1,filled-circle,,0,3.506037,Blockbuster,4.34364,red,#ff0000
+1,1,filled-circle,,0,3.554071,Blockbuster,4.34207,red,#ff0000
+1,1,filled-circle,,0,3.570394,Blockbuster,4.33449,red,#ff0000
+1,1,filled-circle,,0,3.587934,Blockbuster,4.33108,red,#ff0000
+1,1,filled-circle,,0,3.594482,Blockbuster,4.32895,red,#ff0000
+1,1,filled-circle,,0,3.595136,Blockbuster,4.3267,red,#ff0000
+1,1,filled-circle,,0,3.596539,Blockbuster,4.3267,red,#ff0000
+1,1,filled-circle,,0,3.596867,Blockbuster,4.32664,red,#ff0000
+1,1,filled-circle,,0,3.726564,Blockbuster,4.32623,red,#ff0000
+1,1,filled-circle,,0,3.732083,Blockbuster,4.32514,red,#ff0000
+1,1,filled-circle,,0,3.741437,Blockbuster,4.32514,red,#ff0000
+1,1,filled-circle,,0,3.741671,Blockbuster,4.32473,red,#ff0000
+1,1,filled-circle,,0,3.741858,Blockbuster,4.3237,red,#ff0000
+1,1,filled-circle,,0,3.745927,Blockbuster,4.32024,red,#ff0000
+1,1,filled-circle,,0,3.774551,Blockbuster,4.28689,red,#ff0000
+1,1,filled-circle,,0,3.782408,Blockbuster,4.28626,red,#ff0000
+1,1,filled-circle,,0,3.782595,Blockbuster,4.2842,red,#ff0000
+1,1,filled-circle,,0,3.805794,Blockbuster,4.28169,red,#ff0000
+1,1,filled-circle,,0,3.808694,Blockbuster,4.28112,red,#ff0000
+1,1,filled-circle,,0,3.808694,Blockbuster,4.2798,red,#ff0000
+1,1,filled-circle,,0,3.963039,Blockbuster,4.27826,red,#ff0000
+1,1,filled-circle,,0,4.245304,Blockbuster,4.27689,red,#ff0000
+1,1,filled-circle,,0,4.266585,Blockbuster,4.23635,red,#ff0000
+1,1,filled-circle,,0,4.286275,Blockbuster,4.21679,red,#ff0000
+1,1,filled-circle,,0,4.29577,Blockbuster,4.21443,red,#ff0000
+1,1,filled-circle,,0,4.324113,Blockbuster,4.20904,red,#ff0000
+1,1,filled-circle,,0,4.324487,Blockbuster,4.20904,red,#ff0000
+1,1,filled-circle,,0,4.353907,Blockbuster,4.20309,red,#ff0000
+1,1,filled-circle,,0,4.353907,Blockbuster,4.1886,red,#ff0000
+1,1,filled-circle,,0,4.397778,Blockbuster,4.18815,red,#ff0000
+1,1,filled-circle,,0,4.405916,Blockbuster,4.18631,red,#ff0000
+1,1,filled-circle,,0,4.472191,Blockbuster,4.18631,red,#ff0000
+1,1,filled-circle,,0,4.483697,Blockbuster,4.1858,red,#ff0000
+1,1,filled-circle,,0,4.49263,Blockbuster,4.18497,red,#ff0000
+1,1,filled-circle,,0,4.598006,Blockbuster,4.18458,red,#ff0000
+1,1,filled-circle,,0,4.859176,Blockbuster,4.18441,red,#ff0000
+1,1,filled-circle,,0,4.864789,Blockbuster,4.18396,red,#ff0000
+1,1,filled-circle,,0,4.930175,Blockbuster,4.18251,red,#ff0000
+1,1,filled-circle,,0,4.970679,Blockbuster,4.18145,red,#ff0000
+1,1,filled-circle,,0,5.053651,Blockbuster,4.18139,red,#ff0000
+1,1,filled-circle,,0,5.054026,Blockbuster,4.18078,red,#ff0000
+1,1,filled-circle,,0,5.101265,Blockbuster,4.16314,red,#ff0000
+1,1,filled-circle,,0,5.10538,Blockbuster,4.15815,red,#ff0000
+1,1,filled-circle,,0,5.113144,Blockbuster,4.15792,red,#ff0000
+1,1,filled-circle,,0,5.129889,Blockbuster,4.15776,red,#ff0000
+1,1,filled-circle,,0,5.204582,Blockbuster,4.1567,red,#ff0000
+1,1,filled-circle,,0,5.34078,Blockbuster,4.07029,red,#ff0000
+1,1,filled-circle,,0,5.342604,Blockbuster,4.01802,red,#ff0000
+1,1,filled-circle,,0,5.343353,Blockbuster,4.01411,red,#ff0000
+1,1,filled-circle,,0,5.34368,Blockbuster,4.00914,red,#ff0000
+1,1,filled-circle,,0,5.367674,Blockbuster,3.88122,red,#ff0000
+1,1,filled-circle,,0,5.371182,Blockbuster,3.85733,red,#ff0000
+1,1,filled-circle,,0,5.378992,Blockbuster,3.83235,red,#ff0000
+1,1,filled-circle,,0,5.439701,Blockbuster,3.83026,red,#ff0000
+1,1,filled-circle,,0,5.460842,Blockbuster,3.82235,red,#ff0000
+1,1,filled-circle,,0,5.460842,Blockbuster,3.76075,red,#ff0000
+1,1,filled-circle,,0,5.480252,Blockbuster,3.738295,red,#ff0000
+1,1,filled-circle,,0,5.530391,Blockbuster,3.730873,red,#ff0000
+1,1,filled-circle,,0,5.530625,Blockbuster,3.655701,red,#ff0000
+1,1,filled-circle,,0,5.591802,Blockbuster,3.627577,red,#ff0000
+1,1,filled-circle,,0,5.666542,Blockbuster,3.52183,red,#ff0000
+1,1,filled-circle,,0,5.79549,Blockbuster,3.517088,red,#ff0000
+1,1,filled-circle,,0,5.881737,Blockbuster,3.514931,red,#ff0000
+1,1,filled-circle,,0,5.926356,Blockbuster,3.503557,red,#ff0000
+1,1,filled-circle,,0,5.939827,Blockbuster,3.501174,red,#ff0000
+1,1,filled-circle,,0,5.99034,Blockbuster,3.489845,red,#ff0000
+1,1,filled-circle,,0,6.004792,Blockbuster,3.481755,red,#ff0000
+1,1,filled-circle,,0,6.021209,Blockbuster,3.321175,red,#ff0000
+1,1,filled-circle,,0,6.054369,Blockbuster,3.317854,red,#ff0000
+1,1,filled-circle,,0,6.054744,Blockbuster,3.316792,red,#ff0000
+1,1,filled-circle,,0,6.098241,Blockbuster,3.315421,red,#ff0000
+1,1,filled-circle,,0,6.131261,Blockbuster,3.315333,red,#ff0000
+1,1,filled-circle,,0,6.133132,Blockbuster,3.313122,red,#ff0000
+1,1,filled-circle,,0,6.142674,Blockbuster,3.311444,red,#ff0000
+1,1,filled-circle,,0,6.143515,Blockbuster,3.306368,red,#ff0000
+1,1,filled-circle,,0,6.143515,Blockbuster,3.303679,red,#ff0000
+1,1,filled-circle,,0,6.166106,Blockbuster,3.275379,red,#ff0000
+1,1,filled-circle,,0,6.177799,Blockbuster,3.275379,red,#ff0000
+1,1,filled-circle,,0,6.271435,Blockbuster,3.274374,red,#ff0000
+1,1,filled-circle,,0,6.287056,Blockbuster,3.272235,red,#ff0000
+1,1,filled-circle,,0,6.29758,Blockbuster,3.261907,red,#ff0000
+1,1,filled-circle,,0,6.362498,Blockbuster,3.261559,red,#ff0000
+1,1,filled-circle,,0,6.450288,Blockbuster,3.260123,red,#ff0000
+1,1,filled-circle,,0,6.480128,Blockbuster,3.25795,red,#ff0000
+1,1,filled-circle,,0,6.488313,Blockbuster,3.257733,red,#ff0000
+1,1,filled-circle,,0,6.505619,Blockbuster,3.256125,red,#ff0000
+1,1,filled-circle,,0,6.510155,Blockbuster,3.252566,red,#ff0000
+1,1,filled-circle,,0,6.515066,Blockbuster,3.250658,red,#ff0000
+1,1,filled-circle,,0,6.526946,Blockbuster,3.166439,red,#ff0000
+1,1,filled-circle,,0,6.53761,Blockbuster,3.160405,red,#ff0000
+1,1,filled-circle,,0,6.539902,Blockbuster,3.158761,red,#ff0000
+1,1,filled-circle,,0,6.540276,Blockbuster,3.158003,red,#ff0000
+1,1,filled-circle,,0,6.540276,Blockbuster,3.155897,red,#ff0000
+1,1,filled-circle,,0,6.542194,Blockbuster,3.155224,red,#ff0000
+1,1,filled-circle,,0,6.542568,Blockbuster,3.153078,red,#ff0000
+1,1,filled-circle,,0,6.588965,Blockbuster,3.152195,red,#ff0000
+1,1,filled-circle,,0,6.589807,Blockbuster,3.148582,red,#ff0000
+1,1,filled-circle,,0,6.908132,Blockbuster,3.097058,red,#ff0000
+1,1,filled-circle,,0,6.916925,Blockbuster,3.090496,red,#ff0000
+1,1,filled-circle,,0,6.940778,Blockbuster,3.082715,red,#ff0000
+1,1,filled-circle,,0,7.035303,Blockbuster,3.081359,red,#ff0000
+1,1,filled-circle,,0,7.075339,Blockbuster,3.068685,red,#ff0000
+1,1,filled-circle,,0,7.085489,Blockbuster,3.005091,red,#ff0000
+1,1,filled-circle,,0,7.08764,Blockbuster,3.004089,red,#ff0000
+1,1,filled-circle,,0,7.097369,Blockbuster,3.003128,red,#ff0000
+1,1,filled-circle,,0,7.108079,Blockbuster,3.001046,red,#ff0000
+1,1,filled-circle,,0,7.14124,Blockbuster,2.996286,red,#ff0000
+1,1,filled-circle,,0,7.149004,Blockbuster,2.962112,red,#ff0000
+1,1,filled-circle,,0,7.19208,Blockbuster,2.933566,red,#ff0000
+1,1,filled-circle,,0,7.203259,Blockbuster,2.930008,red,#ff0000
+1,1,filled-circle,,0,7.212426,Blockbuster,2.927234,red,#ff0000
+1,1,filled-circle,,0,7.213408,Blockbuster,2.925478,red,#ff0000
+1,1,filled-circle,,0,7.224586,Blockbuster,2.92501,red,#ff0000
+1,1,filled-circle,,0,7.228235,Blockbuster,2.890338,red,#ff0000
+1,1,filled-circle,,0,7.246008,Blockbuster,2.847252,red,#ff0000
+1,1,filled-circle,,0,7.268785,Blockbuster,2.805108,red,#ff0000
+1,1,filled-circle,,0,7.292592,Blockbuster,2.788582,red,#ff0000
+1,1,filled-circle,,0,7.315837,Blockbuster,2.761746,red,#ff0000
+1,1,filled-circle,,0,7.3171,Blockbuster,2.758579,red,#ff0000
+1,1,filled-circle,,0,7.321216,Blockbuster,2.607108,red,#ff0000
+1,1,filled-circle,,0,7.322245,Blockbuster,2.452477,red,#ff0000
+1,1,filled-circle,,0,7.322993,Blockbuster,2.402166,red,#ff0000
+1,1,filled-circle,,0,7.326735,Blockbuster,2.302529,red,#ff0000
+1,1,filled-circle,,0,-0.000234583,Color bridge,9.90006,red,#ff0000
+1,1,filled-circle,,0,-0.000234583,Color bridge,9.90006,red,#ff0000
+1,1,filled-circle,,0,0.00621079,Color bridge,9.09719,red,#ff0000
+1,1,filled-circle,,0,0.0822844,Color bridge,7.52919,red,#ff0000
+1,1,filled-circle,,0,0.166165,Color bridge,7.444,red,#ff0000
+1,1,filled-circle,,0,0.184866,Color bridge,6.98113,red,#ff0000
+1,1,filled-circle,,0,0.397926,Color bridge,6.96385,red,#ff0000
+1,1,filled-circle,,0,0.881738,Color bridge,6.89493,red,#ff0000
+1,1,filled-circle,,0,0.900847,Color bridge,6.48182,red,#ff0000
+1,1,filled-circle,,0,0.922997,Color bridge,6.13055,red,#ff0000
+1,1,filled-circle,,0,0.92908,Color bridge,6.12961,red,#ff0000
+1,1,filled-circle,,0,1.232194,Color bridge,6.08923,red,#ff0000
+1,1,filled-circle,,0,1.42846,Color bridge,5.18794,red,#ff0000
+1,1,filled-circle,,0,2.041588,Color bridge,5.15331,red,#ff0000
+1,1,filled-circle,,0,2.064646,Color bridge,5.15285,red,#ff0000
+1,1,filled-circle,,0,2.071545,Color bridge,5.13733,red,#ff0000
+1,1,filled-circle,,0,2.164231,Color bridge,5.13619,red,#ff0000
+1,1,filled-circle,,0,2.174671,Color bridge,5.11801,red,#ff0000
+1,1,filled-circle,,0,2.253014,Color bridge,5.11784,red,#ff0000
+1,1,filled-circle,,0,2.256282,Color bridge,5.11761,red,#ff0000
+1,1,filled-circle,,0,2.263091,Color bridge,5.11733,red,#ff0000
+1,1,filled-circle,,0,2.272532,Color bridge,5.11711,red,#ff0000
+1,1,filled-circle,,0,2.273712,Color bridge,5.11666,red,#ff0000
+1,1,filled-circle,,0,2.28161,Color bridge,5.11666,red,#ff0000
+1,1,filled-circle,,0,2.287329,Color bridge,5.11666,red,#ff0000
+1,1,filled-circle,,0,2.303215,Color bridge,5.11666,red,#ff0000
+1,1,filled-circle,,0,2.307573,Color bridge,5.1162,red,#ff0000
+1,1,filled-circle,,0,2.314744,Color bridge,5.02406,red,#ff0000
+1,1,filled-circle,,0,2.315108,Color bridge,5.02306,red,#ff0000
+1,1,filled-circle,,0,2.315471,Color bridge,5.02256,red,#ff0000
+1,1,filled-circle,,0,2.330268,Color bridge,4.96415,red,#ff0000
+1,1,filled-circle,,0,2.332083,Color bridge,4.86969,red,#ff0000
+1,1,filled-circle,,0,2.426222,Color bridge,4.86969,red,#ff0000
+1,1,filled-circle,,0,2.465575,Color bridge,4.86926,red,#ff0000
+1,1,filled-circle,,0,2.499845,Color bridge,4.76595,red,#ff0000
+1,1,filled-circle,,0,2.499845,Color bridge,4.72944,red,#ff0000
+1,1,filled-circle,,0,2.614227,Color bridge,4.72798,red,#ff0000
+1,1,filled-circle,,0,2.61568,Color bridge,4.72762,red,#ff0000
+1,1,filled-circle,,0,2.624349,Color bridge,4.72309,red,#ff0000
+1,1,filled-circle,,0,2.624349,Color bridge,4.72143,red,#ff0000
+1,1,filled-circle,,0,2.62503,Color bridge,4.71519,red,#ff0000
+1,1,filled-circle,,0,2.625484,Color bridge,4.71498,red,#ff0000
+1,1,filled-circle,,0,2.892105,Color bridge,4.71446,red,#ff0000
+1,1,filled-circle,,0,2.895373,Color bridge,4.69441,red,#ff0000
+1,1,filled-circle,,0,2.928553,Color bridge,4.6942,red,#ff0000
+1,1,filled-circle,,0,2.928553,Color bridge,4.69332,red,#ff0000
+1,1,filled-circle,,0,2.928871,Color bridge,4.69239,red,#ff0000
+1,1,filled-circle,,0,2.929461,Color bridge,4.69198,red,#ff0000
+1,1,filled-circle,,0,3.052694,Color bridge,4.68991,red,#ff0000
+1,1,filled-circle,,0,3.059049,Color bridge,4.68929,red,#ff0000
+1,1,filled-circle,,0,3.197852,Color bridge,4.509855,red,#ff0000
+1,1,filled-circle,,0,3.254407,Color bridge,4.340488,red,#ff0000
+1,1,filled-circle,,0,3.28146,Color bridge,4.171687,red,#ff0000
+1,1,filled-circle,,0,3.287996,Color bridge,4.171457,red,#ff0000
+1,1,filled-circle,,0,3.294441,Color bridge,4.118131,red,#ff0000
+1,1,filled-circle,,0,3.319043,Color bridge,4.117768,red,#ff0000
+1,1,filled-circle,,0,3.35599,Color bridge,4.099981,red,#ff0000
+1,1,filled-circle,,0,3.366294,Color bridge,4.096956,red,#ff0000
+1,1,filled-circle,,0,3.398384,Color bridge,4.094745,red,#ff0000
+1,1,filled-circle,,0,3.411003,Color bridge,4.094384,red,#ff0000
+1,1,filled-circle,,0,3.490072,Color bridge,4.093212,red,#ff0000
+1,1,filled-circle,,0,3.817697,Color bridge,4.093031,red,#ff0000
+1,1,filled-circle,,0,3.890684,Color bridge,4.092671,red,#ff0000
+1,1,filled-circle,,0,4.024584,Color bridge,4.083484,red,#ff0000
+1,1,filled-circle,,0,4.080777,Color bridge,4.080427,red,#ff0000
+1,1,filled-circle,,0,4.081867,Color bridge,4.059267,red,#ff0000
+1,1,filled-circle,,0,4.089038,Color bridge,4.058909,red,#ff0000
+1,1,filled-circle,,0,4.12771,Color bridge,4.019621,red,#ff0000
+1,1,filled-circle,,0,4.13343,Color bridge,4.015948,red,#ff0000
+1,1,filled-circle,,0,4.134882,Color bridge,4.00433,red,#ff0000
+1,1,filled-circle,,0,4.175007,Color bridge,3.999129,red,#ff0000
+1,1,filled-circle,,0,4.17537,Color bridge,3.984662,red,#ff0000
+1,1,filled-circle,,0,4.182178,Color bridge,3.9005,red,#ff0000
+1,1,filled-circle,,0,4.231653,Color bridge,3.9005,red,#ff0000
+1,1,filled-circle,,0,4.241367,Color bridge,3.898481,red,#ff0000
+1,1,filled-circle,,0,4.247177,Color bridge,3.875318,red,#ff0000
+1,1,filled-circle,,0,4.414303,Color bridge,3.868366,red,#ff0000
+1,1,filled-circle,,0,4.442354,Color bridge,3.868195,red,#ff0000
+1,1,filled-circle,,0,4.445622,Color bridge,3.867855,red,#ff0000
+1,1,filled-circle,,0,4.45352,Color bridge,3.867386,red,#ff0000
+1,1,filled-circle,,0,4.459329,Color bridge,3.866875,red,#ff0000
+1,1,filled-circle,,0,4.461145,Color bridge,3.866704,red,#ff0000
+1,1,filled-circle,,0,4.465866,Color bridge,3.866193,red,#ff0000
+1,1,filled-circle,,0,4.468317,Color bridge,3.866023,red,#ff0000
+1,1,filled-circle,,0,4.496095,Color bridge,3.835821,red,#ff0000
+1,1,filled-circle,,0,4.553831,Color bridge,3.835652,red,#ff0000
+1,1,filled-circle,,0,4.560731,Color bridge,3.835483,red,#ff0000
+1,1,filled-circle,,0,5.029518,Color bridge,3.829741,red,#ff0000
+1,1,filled-circle,,0,5.034511,Color bridge,3.826789,red,#ff0000
+1,1,filled-circle,,0,5.03787,Color bridge,3.814668,red,#ff0000
+1,1,filled-circle,,0,5.059476,Color bridge,3.789873,red,#ff0000
+1,1,filled-circle,,0,5.064468,Color bridge,3.789372,red,#ff0000
+1,1,filled-circle,,0,5.082534,Color bridge,3.78883,red,#ff0000
+1,1,filled-circle,,0,5.125836,Color bridge,3.788621,red,#ff0000
+1,1,filled-circle,,0,5.127651,Color bridge,3.788454,red,#ff0000
+1,1,filled-circle,,0,5.143538,Color bridge,3.78812,red,#ff0000
+1,1,filled-circle,,0,5.182119,Color bridge,3.776455,red,#ff0000
+1,1,filled-circle,,0,5.195827,Color bridge,3.776288,red,#ff0000
+1,1,filled-circle,,0,5.291146,Color bridge,3.765903,red,#ff0000
+1,1,filled-circle,,0,5.291691,Color bridge,3.765737,red,#ff0000
+1,1,filled-circle,,0,5.296139,Color bridge,3.763996,red,#ff0000
+1,1,filled-circle,,0,5.542606,Color bridge,3.746209,red,#ff0000
+1,1,filled-circle,,0,5.586271,Color bridge,3.744353,red,#ff0000
+1,1,filled-circle,,0,5.729159,Color bridge,3.743734,red,#ff0000
+1,1,filled-circle,,0,5.941039,Color bridge,3.740107,red,#ff0000
+1,1,filled-circle,,0,5.96092,Color bridge,3.739942,red,#ff0000
+1,1,filled-circle,,0,5.965913,Color bridge,3.739654,red,#ff0000
+1,1,filled-circle,,0,5.984977,Color bridge,3.737471,red,#ff0000
+1,1,filled-circle,,0,6.169079,Color bridge,3.737306,red,#ff0000
+1,1,filled-circle,,0,6.253232,Color bridge,3.719564,red,#ff0000
+1,1,filled-circle,,0,6.257861,Color bridge,3.717434,red,#ff0000
+1,1,filled-circle,,0,6.735636,Color bridge,3.713505,red,#ff0000
+1,1,filled-circle,,0,6.810711,Color bridge,3.713178,red,#ff0000
+1,1,filled-circle,,0,6.815069,Color bridge,3.712851,red,#ff0000
+1,1,filled-circle,,0,6.926183,Color bridge,3.712687,red,#ff0000
+1,1,filled-circle,,0,6.927273,Color bridge,3.712524,red,#ff0000
+1,1,filled-circle,,0,6.935534,Color bridge,3.712196,red,#ff0000
+1,1,filled-circle,,0,6.958319,Color bridge,3.681898,red,#ff0000
+1,1,filled-circle,,0,6.967307,Color bridge,3.675171,red,#ff0000
+1,1,filled-circle,,0,6.981468,Color bridge,3.674362,red,#ff0000
+1,1,filled-circle,,0,6.994359,Color bridge,3.673876,red,#ff0000
+1,1,filled-circle,,0,6.996628,Color bridge,2.302201,red,#ff0000
+1,1,filled-circle,,0,5.52537e-05,Crossword,9.28445,red,#ff0000
+1,1,filled-circle,,0,5.52537e-05,Crossword,9.28445,red,#ff0000
+1,1,filled-circle,,0,0.014408,Crossword,9.28196,red,#ff0000
+1,1,filled-circle,,0,0.0401013,Crossword,8.30419,red,#ff0000
+1,1,filled-circle,,0,0.0816979,Crossword,7.92956,red,#ff0000
+1,1,filled-circle,,0,0.11789,Crossword,7.67233,red,#ff0000
+1,1,filled-circle,,0,0.126395,Crossword,7.52351,red,#ff0000
+1,1,filled-circle,,0,0.150582,Crossword,7.36616,red,#ff0000
+1,1,filled-circle,,0,0.544133,Crossword,7.13625,red,#ff0000
+1,1,filled-circle,,0,0.734617,Crossword,6.94546,red,#ff0000
+1,1,filled-circle,,0,0.788795,Crossword,6.92322,red,#ff0000
+1,1,filled-circle,,0,1.171934,Crossword,6.91562,red,#ff0000
+1,1,filled-circle,,0,1.492835,Crossword,6.63391,red,#ff0000
+1,1,filled-circle,,0,1.502359,Crossword,6.53211,red,#ff0000
+1,1,filled-circle,,0,1.59357,Crossword,6.52478,red,#ff0000
+1,1,filled-circle,,0,2.002802,Crossword,6.52446,red,#ff0000
+1,1,filled-circle,,0,2.086615,Crossword,6.52446,red,#ff0000
+1,1,filled-circle,,0,2.117668,Crossword,6.52415,red,#ff0000
+1,1,filled-circle,,0,2.151823,Crossword,6.52415,red,#ff0000
+1,1,filled-circle,,0,2.156031,Crossword,6.52351,red,#ff0000
+1,1,filled-circle,,0,2.174415,Crossword,6.52351,red,#ff0000
+1,1,filled-circle,,0,2.235193,Crossword,6.52287,red,#ff0000
+1,1,filled-circle,,0,2.361001,Crossword,6.40119,red,#ff0000
+1,1,filled-circle,,0,2.375443,Crossword,6.19762,red,#ff0000
+1,1,filled-circle,,0,2.376506,Crossword,6.19709,red,#ff0000
+1,1,filled-circle,,0,2.381423,Crossword,6.19308,red,#ff0000
+1,1,filled-circle,,0,2.40849,Crossword,5.6827,red,#ff0000
+1,1,filled-circle,,0,2.454826,Crossword,5.68166,red,#ff0000
+1,1,filled-circle,,0,2.705203,Crossword,5.68118,red,#ff0000
+1,1,filled-circle,,0,2.841377,Crossword,5.68118,red,#ff0000
+1,1,filled-circle,,0,3.031862,Crossword,5.67771,red,#ff0000
+1,1,filled-circle,,0,3.132331,Crossword,5.67743,red,#ff0000
+1,1,filled-circle,,0,3.251318,Crossword,5.67453,red,#ff0000
+1,1,filled-circle,,0,3.325562,Crossword,5.67038,red,#ff0000
+1,1,filled-circle,,0,3.327423,Crossword,5.61916,red,#ff0000
+1,1,filled-circle,,0,3.327955,Crossword,5.37975,red,#ff0000
+1,1,filled-circle,,0,3.334334,Crossword,5.37424,red,#ff0000
+1,1,filled-circle,,0,3.343902,Crossword,5.35376,red,#ff0000
+1,1,filled-circle,,0,3.352407,Crossword,5.35318,red,#ff0000
+1,1,filled-circle,,0,3.365121,Crossword,5.35017,red,#ff0000
+1,1,filled-circle,,0,3.376949,Crossword,5.34965,red,#ff0000
+1,1,filled-circle,,0,3.482291,Crossword,5.34861,red,#ff0000
+1,1,filled-circle,,0,3.489424,Crossword,5.34809,red,#ff0000
+1,1,filled-circle,,0,3.958237,Crossword,5.3475,red,#ff0000
+1,1,filled-circle,,0,3.962933,Crossword,5.29229,red,#ff0000
+1,1,filled-circle,,0,3.963642,Crossword,5.28513,red,#ff0000
+1,1,filled-circle,,0,3.971793,Crossword,5.28474,red,#ff0000
+1,1,filled-circle,,0,4.298629,Crossword,5.24173,red,#ff0000
+1,1,filled-circle,,0,4.308197,Crossword,5.24077,red,#ff0000
+1,1,filled-circle,,0,4.315861,Crossword,5.24026,red,#ff0000
+1,1,filled-circle,,0,4.684205,Crossword,5.23879,red,#ff0000
+1,1,filled-circle,,0,4.69023,Crossword,5.23745,red,#ff0000
+1,1,filled-circle,,0,4.712113,Crossword,5.21769,red,#ff0000
+1,1,filled-circle,,0,4.724783,Crossword,5.21724,red,#ff0000
+1,1,filled-circle,,0,4.727574,Crossword,5.20504,red,#ff0000
+1,1,filled-circle,,0,4.728282,Crossword,5.19629,red,#ff0000
+1,1,filled-circle,,0,4.746223,Crossword,5.18964,red,#ff0000
+1,1,filled-circle,,0,4.755703,Crossword,5.18837,red,#ff0000
+1,1,filled-circle,,0,4.780422,Crossword,5.18793,red,#ff0000
+1,1,filled-circle,,0,4.814975,Crossword,5.18748,red,#ff0000
+1,1,filled-circle,,0,4.917039,Crossword,5.1847,red,#ff0000
+1,1,filled-circle,,0,4.967761,Crossword,5.18413,red,#ff0000
+1,1,filled-circle,,0,5.294908,Crossword,5.18116,red,#ff0000
+1,1,filled-circle,,0,5.407249,Crossword,5.15733,red,#ff0000
+1,1,filled-circle,,0,5.847535,Crossword,5.15255,red,#ff0000
+1,1,filled-circle,,0,5.859894,Crossword,5.15205,red,#ff0000
+1,1,filled-circle,,0,6.04967,Crossword,5.15155,red,#ff0000
+1,1,filled-circle,,0,6.078198,Crossword,5.15104,red,#ff0000
+1,1,filled-circle,,0,6.31812,Crossword,5.14056,red,#ff0000
+1,1,filled-circle,,0,6.318829,Crossword,5.13586,red,#ff0000
+1,1,filled-circle,,0,6.332119,Crossword,5.12391,red,#ff0000
+1,1,filled-circle,,0,6.359584,Crossword,5.1095,red,#ff0000
+1,1,filled-circle,,0,6.41385,Crossword,5.10775,red,#ff0000
+1,1,filled-circle,,0,6.521053,Crossword,5.10738,red,#ff0000
+1,1,filled-circle,,0,6.679332,Crossword,5.10284,red,#ff0000
+1,1,filled-circle,,0,6.695235,Crossword,5.04018,red,#ff0000
+1,1,filled-circle,,0,6.717075,Crossword,5.03821,red,#ff0000
+1,1,filled-circle,,0,6.726776,Crossword,5.02067,red,#ff0000
+1,1,filled-circle,,0,6.761152,Crossword,4.97192,red,#ff0000
+1,1,filled-circle,,0,6.766778,Crossword,4.89706,red,#ff0000
+1,1,filled-circle,,0,6.779447,Crossword,4.89634,red,#ff0000
+1,1,filled-circle,,0,6.821354,Crossword,4.89563,red,#ff0000
+1,1,filled-circle,,0,6.887182,Crossword,4.84585,red,#ff0000
+1,1,filled-circle,,0,6.893827,Crossword,4.78582,red,#ff0000
+1,1,filled-circle,,0,6.922931,Crossword,4.7843,red,#ff0000
+1,1,filled-circle,,0,6.931171,Crossword,4.78232,red,#ff0000
+1,1,filled-circle,,0,6.978393,Crossword,4.17437,red,#ff0000
+1,1,filled-circle,,0,6.979766,Crossword,2.312456,red,#ff0000
+1,1,filled-circle,,0,6.98331,Crossword,2.302493,red,#ff0000
+1,1,filled-circle,,0,8.52787e-06,Gene splicing,9.46866,red,#ff0000
+1,1,filled-circle,,0,8.52787e-06,Gene splicing,9.46866,red,#ff0000
+1,1,filled-circle,,0,0.0124138,Gene splicing,9.4499,red,#ff0000
+1,1,filled-circle,,0,0.0379384,Gene splicing,9.28767,red,#ff0000
+1,1,filled-circle,,0,0.114244,Gene splicing,8.85642,red,#ff0000
+1,1,filled-circle,,0,0.145079,Gene splicing,8.8313,red,#ff0000
+1,1,filled-circle,,0,0.168239,Gene splicing,8.58917,red,#ff0000
+1,1,filled-circle,,0,0.184214,Gene splicing,8.52238,red,#ff0000
+1,1,filled-circle,,0,0.311926,Gene splicing,8.40291,red,#ff0000
+1,1,filled-circle,,0,0.582523,Gene splicing,7.50391,red,#ff0000
+1,1,filled-circle,,0,0.59466,Gene splicing,7.43822,red,#ff0000
+1,1,filled-circle,,0,1.134291,Gene splicing,7.41929,red,#ff0000
+1,1,filled-circle,,0,1.148838,Gene splicing,7.36543,red,#ff0000
+1,1,filled-circle,,0,1.333669,Gene splicing,7.28244,red,#ff0000
+1,1,filled-circle,,0,1.336748,Gene splicing,7.20727,red,#ff0000
+1,1,filled-circle,,0,1.869998,Gene splicing,7.19423,red,#ff0000
+1,1,filled-circle,,0,1.882849,Gene splicing,7.19228,red,#ff0000
+1,1,filled-circle,,0,1.883563,Gene splicing,7.19072,red,#ff0000
+1,1,filled-circle,,0,1.900475,Gene splicing,7.19041,red,#ff0000
+1,1,filled-circle,,0,1.909802,Gene splicing,7.1901,red,#ff0000
+1,1,filled-circle,,0,1.988205,Gene splicing,7.17095,red,#ff0000
+1,1,filled-circle,,0,2.089277,Gene splicing,7.17063,red,#ff0000
+1,1,filled-circle,,0,2.165137,Gene splicing,7.16504,red,#ff0000
+1,1,filled-circle,,0,2.179684,Gene splicing,7.16473,red,#ff0000
+1,1,filled-circle,,0,2.192491,Gene splicing,7.16442,red,#ff0000
+1,1,filled-circle,,0,2.201773,Gene splicing,7.16442,red,#ff0000
+1,1,filled-circle,,0,2.201996,Gene splicing,7.1362,red,#ff0000
+1,1,filled-circle,,0,2.202353,Gene splicing,7.08839,red,#ff0000
+1,1,filled-circle,,0,2.202353,Gene splicing,7.02709,red,#ff0000
+1,1,filled-circle,,0,2.210206,Gene splicing,7.02686,red,#ff0000
+1,1,filled-circle,,0,2.224486,Gene splicing,7.02686,red,#ff0000
+1,1,filled-circle,,0,2.240015,Gene splicing,7.02686,red,#ff0000
+1,1,filled-circle,,0,2.243897,Gene splicing,7.02107,red,#ff0000
+1,1,filled-circle,,0,2.27906,Gene splicing,7.00776,red,#ff0000
+1,1,filled-circle,,0,2.282229,Gene splicing,6.98902,red,#ff0000
+1,1,filled-circle,,0,2.287226,Gene splicing,6.98819,red,#ff0000
+1,1,filled-circle,,0,2.441534,Gene splicing,6.92761,red,#ff0000
+1,1,filled-circle,,0,2.445416,Gene splicing,6.92318,red,#ff0000
+1,1,filled-circle,,0,2.445416,Gene splicing,6.92205,red,#ff0000
+1,1,filled-circle,,0,2.556573,Gene splicing,6.92048,red,#ff0000
+1,1,filled-circle,,0,2.611059,Gene splicing,6.9201,red,#ff0000
+1,1,filled-circle,,0,2.61146,Gene splicing,6.9201,red,#ff0000
+1,1,filled-circle,,0,2.638413,Gene splicing,6.9186,red,#ff0000
+1,1,filled-circle,,0,2.72293,Gene splicing,6.91575,red,#ff0000
+1,1,filled-circle,,0,2.822886,Gene splicing,6.91358,red,#ff0000
+1,1,filled-circle,,0,2.878353,Gene splicing,6.89546,red,#ff0000
+1,1,filled-circle,,0,2.88576,Gene splicing,6.89269,red,#ff0000
+1,1,filled-circle,,0,2.918335,Gene splicing,6.87433,red,#ff0000
+1,1,filled-circle,,0,2.934712,Gene splicing,6.8721,red,#ff0000
+1,1,filled-circle,,0,2.978309,Gene splicing,6.86748,red,#ff0000
+1,1,filled-circle,,0,3.067065,Gene splicing,6.85216,red,#ff0000
+1,1,filled-circle,,0,3.155687,Gene splicing,6.85037,red,#ff0000
+1,1,filled-circle,,0,3.156044,Gene splicing,6.84978,red,#ff0000
+1,1,filled-circle,,0,3.260062,Gene splicing,6.84948,red,#ff0000
+1,1,filled-circle,,0,3.26912,Gene splicing,6.81851,red,#ff0000
+1,1,filled-circle,,0,3.273761,Gene splicing,6.81792,red,#ff0000
+1,1,filled-circle,,0,3.319188,Gene splicing,6.78326,red,#ff0000
+1,1,filled-circle,,0,3.332753,Gene splicing,6.78326,red,#ff0000
+1,1,filled-circle,,0,3.377064,Gene splicing,6.76769,red,#ff0000
+1,1,filled-circle,,0,3.421375,Gene splicing,6.75083,red,#ff0000
+1,1,filled-circle,,0,3.719727,Gene splicing,6.75083,red,#ff0000
+1,1,filled-circle,,0,3.721959,Gene splicing,6.75047,red,#ff0000
+1,1,filled-circle,,0,3.731062,Gene splicing,6.74644,red,#ff0000
+1,1,filled-circle,,0,3.772562,Gene splicing,6.73402,red,#ff0000
+1,1,filled-circle,,0,3.773722,Gene splicing,6.73402,red,#ff0000
+1,1,filled-circle,,0,3.773722,Gene splicing,6.73402,red,#ff0000
+1,1,filled-circle,,0,3.795319,Gene splicing,6.72402,red,#ff0000
+1,1,filled-circle,,0,3.799603,Gene splicing,6.72337,red,#ff0000
+1,1,filled-circle,,0,3.804557,Gene splicing,6.70357,red,#ff0000
+1,1,filled-circle,,0,3.822584,Gene splicing,6.70328,red,#ff0000
+1,1,filled-circle,,0,3.826824,Gene splicing,6.70299,red,#ff0000
+1,1,filled-circle,,0,3.857792,Gene splicing,6.69972,red,#ff0000
+1,1,filled-circle,,0,3.860247,Gene splicing,6.69972,red,#ff0000
+1,1,filled-circle,,0,3.866717,Gene splicing,6.69543,red,#ff0000
+1,1,filled-circle,,0,3.891081,Gene splicing,6.69543,red,#ff0000
+1,1,filled-circle,,0,3.896525,Gene splicing,6.69543,red,#ff0000
+1,1,filled-circle,,0,3.907503,Gene splicing,6.69514,red,#ff0000
+1,1,filled-circle,,0,3.950341,Gene splicing,6.69456,red,#ff0000
+1,1,filled-circle,,0,3.964264,Gene splicing,6.69166,red,#ff0000
+1,1,filled-circle,,0,4.00148,Gene splicing,6.69151,red,#ff0000
+1,1,filled-circle,,0,4.0121,Gene splicing,6.69151,red,#ff0000
+1,1,filled-circle,,0,4.050387,Gene splicing,6.67955,red,#ff0000
+1,1,filled-circle,,0,4.062168,Gene splicing,6.67152,red,#ff0000
+1,1,filled-circle,,0,4.080552,Gene splicing,6.66978,red,#ff0000
+1,1,filled-circle,,0,4.087603,Gene splicing,6.66978,red,#ff0000
+1,1,filled-circle,,0,4.102507,Gene splicing,6.66949,red,#ff0000
+1,1,filled-circle,,0,4.180241,Gene splicing,6.66949,red,#ff0000
+1,1,filled-circle,,0,4.284169,Gene splicing,6.65952,red,#ff0000
+1,1,filled-circle,,0,4.290639,Gene splicing,6.65707,red,#ff0000
+1,1,filled-circle,,0,4.297779,Gene splicing,6.65649,red,#ff0000
+1,1,filled-circle,,0,4.304473,Gene splicing,6.6549,red,#ff0000
+1,1,filled-circle,,0,4.460208,Gene splicing,6.65432,red,#ff0000
+1,1,filled-circle,,0,4.463778,Gene splicing,6.65432,red,#ff0000
+1,1,filled-circle,,0,4.464135,Gene splicing,6.65432,red,#ff0000
+1,1,filled-circle,,0,4.724111,Gene splicing,6.38406,red,#ff0000
+1,1,filled-circle,,0,4.731965,Gene splicing,6.38406,red,#ff0000
+1,1,filled-circle,,0,4.782925,Gene splicing,6.30694,red,#ff0000
+1,1,filled-circle,,0,4.787923,Gene splicing,6.30065,red,#ff0000
+1,1,filled-circle,,0,4.802113,Gene splicing,6.30003,red,#ff0000
+1,1,filled-circle,,0,4.807111,Gene splicing,6.29949,red,#ff0000
+1,1,filled-circle,,0,4.812153,Gene splicing,5.96273,red,#ff0000
+1,1,filled-circle,,0,4.826701,Gene splicing,5.96163,red,#ff0000
+1,1,filled-circle,,0,4.829066,Gene splicing,5.95504,red,#ff0000
+1,1,filled-circle,,0,4.831297,Gene splicing,5.94472,red,#ff0000
+1,1,filled-circle,,0,4.840088,Gene splicing,5.93957,red,#ff0000
+1,1,filled-circle,,0,4.841962,Gene splicing,5.93957,red,#ff0000
+1,1,filled-circle,,0,4.843613,Gene splicing,5.93712,red,#ff0000
+1,1,filled-circle,,0,4.849414,Gene splicing,5.93712,red,#ff0000
+1,1,filled-circle,,0,4.85218,Gene splicing,5.49293,red,#ff0000
+1,1,filled-circle,,0,4.891985,Gene splicing,5.44153,red,#ff0000
+1,1,filled-circle,,0,4.89551,Gene splicing,5.2807,red,#ff0000
+1,1,filled-circle,,0,4.908897,Gene splicing,5.27847,red,#ff0000
+1,1,filled-circle,,0,4.937411,Gene splicing,5.26304,red,#ff0000
+1,1,filled-circle,,0,4.950754,Gene splicing,5.26161,red,#ff0000
+1,1,filled-circle,,0,4.96365,Gene splicing,5.25078,red,#ff0000
+1,1,filled-circle,,0,4.96365,Gene splicing,5.23385,red,#ff0000
+1,1,filled-circle,,0,4.970745,Gene splicing,5.21758,red,#ff0000
+1,1,filled-circle,,0,4.972396,Gene splicing,5.20984,red,#ff0000
+1,1,filled-circle,,0,4.979536,Gene splicing,5.20391,red,#ff0000
+1,1,filled-circle,,0,4.996225,Gene splicing,5.18201,red,#ff0000
+1,1,filled-circle,,0,5.052986,Gene splicing,5.16568,red,#ff0000
+1,1,filled-circle,,0,5.059679,Gene splicing,5.14305,red,#ff0000
+1,1,filled-circle,,0,5.080652,Gene splicing,5.14171,red,#ff0000
+1,1,filled-circle,,0,5.216174,Gene splicing,5.14104,red,#ff0000
+1,1,filled-circle,,0,5.217646,Gene splicing,5.13547,red,#ff0000
+1,1,filled-circle,,0,5.218628,Gene splicing,5.13402,red,#ff0000
+1,1,filled-circle,,0,5.300646,Gene splicing,5.13313,red,#ff0000
+1,1,filled-circle,,0,5.301627,Gene splicing,5.12246,red,#ff0000
+1,1,filled-circle,,0,5.337906,Gene splicing,5.11524,red,#ff0000
+1,1,filled-circle,,0,5.345001,Gene splicing,4.97381,red,#ff0000
+1,1,filled-circle,,0,5.385698,Gene splicing,4.97111,red,#ff0000
+1,1,filled-circle,,0,5.414703,Gene splicing,4.96702,red,#ff0000
+1,1,filled-circle,,0,5.46312,Gene splicing,4.966,red,#ff0000
+1,1,filled-circle,,0,5.488644,Gene splicing,4.95567,red,#ff0000
+1,1,filled-circle,,0,5.490474,Gene splicing,4.95427,red,#ff0000
+1,1,filled-circle,,0,5.494311,Gene splicing,4.93775,red,#ff0000
+1,1,filled-circle,,0,5.512072,Gene splicing,4.93139,red,#ff0000
+1,1,filled-circle,,0,5.51698,Gene splicing,4.92797,red,#ff0000
+1,1,filled-circle,,0,5.5359,Gene splicing,4.92711,red,#ff0000
+1,1,filled-circle,,0,5.555356,Gene splicing,4.92695,red,#ff0000
+1,1,filled-circle,,0,5.559595,Gene splicing,4.91282,red,#ff0000
+1,1,filled-circle,,0,5.567315,Gene splicing,4.90877,red,#ff0000
+1,1,filled-circle,,0,5.606495,Gene splicing,4.90728,red,#ff0000
+1,1,filled-circle,,0,5.623005,Gene splicing,4.72219,red,#ff0000
+1,1,filled-circle,,0,5.625683,Gene splicing,4.71973,red,#ff0000
+1,1,filled-circle,,0,5.627289,Gene splicing,4.71927,red,#ff0000
+1,1,filled-circle,,0,5.638624,Gene splicing,4.71645,red,#ff0000
+1,1,filled-circle,,0,5.638624,Gene splicing,4.63805,red,#ff0000
+1,1,filled-circle,,0,5.872539,Gene splicing,4.62465,red,#ff0000
+1,1,filled-circle,,0,5.882535,Gene splicing,4.420732,red,#ff0000
+1,1,filled-circle,,0,5.889139,Gene splicing,4.420396,red,#ff0000
+1,1,filled-circle,,0,5.896234,Gene splicing,4.410773,red,#ff0000
+1,1,filled-circle,,0,5.96732,Gene splicing,4.410582,red,#ff0000
+1,1,filled-circle,,0,5.992487,Gene splicing,4.404083,red,#ff0000
+1,1,filled-circle,,0,6.005205,Gene splicing,4.399882,red,#ff0000
+1,1,filled-circle,,0,6.016495,Gene splicing,4.204466,red,#ff0000
+1,1,filled-circle,,0,6.037557,Gene splicing,4.191448,red,#ff0000
+1,1,filled-circle,,0,6.054425,Gene splicing,4.13117,red,#ff0000
+1,1,filled-circle,,0,6.101279,Gene splicing,4.08343,red,#ff0000
+1,1,filled-circle,,0,6.102038,Gene splicing,4.025054,red,#ff0000
+1,1,filled-circle,,0,6.184323,Gene splicing,4.024705,red,#ff0000
+1,1,filled-circle,,0,6.34644,Gene splicing,4.022262,red,#ff0000
+1,1,filled-circle,,0,6.802402,Gene splicing,4.020082,red,#ff0000
+1,1,filled-circle,,0,6.803116,Gene splicing,4.019515,red,#ff0000
+1,1,filled-circle,,0,6.871212,Gene splicing,3.708521,red,#ff0000
+1,1,filled-circle,,0,6.877593,Gene splicing,3.649287,red,#ff0000
+1,1,filled-circle,,0,6.886116,Gene splicing,3.589365,red,#ff0000
+1,1,filled-circle,,0,6.886473,Gene splicing,3.385021,red,#ff0000
+1,1,filled-circle,,0,6.894282,Gene splicing,3.381939,red,#ff0000
+1,1,filled-circle,,0,6.894282,Gene splicing,3.371322,red,#ff0000
+1,1,filled-circle,,0,6.913381,Gene splicing,3.225188,red,#ff0000
+1,1,filled-circle,,0,6.92409,Gene splicing,3.174225,red,#ff0000
+1,1,filled-circle,,0,6.948499,Gene splicing,3.172917,red,#ff0000
+1,1,filled-circle,,0,6.94966,Gene splicing,3.171335,red,#ff0000
+1,1,filled-circle,,0,6.954568,Gene splicing,3.16546,red,#ff0000
+1,1,filled-circle,,0,6.957379,Gene splicing,3.056884,red,#ff0000
+1,1,filled-circle,,0,6.958807,Gene splicing,2.949185,red,#ff0000
+1,1,filled-circle,,0,6.95912,Gene splicing,2.387792,red,#ff0000
+1,1,filled-circle,,0,6.993569,Gene splicing,2.302492,red,#ff0000
+1,1,filled-circle,,0,0,Gerrymandering,6.69559,red,#ff0000
+1,1,filled-circle,,0,0,Gerrymandering,6.69559,red,#ff0000
+1,1,filled-circle,,0,0.0289518,Gerrymandering,6.050709,red,#ff0000
+1,1,filled-circle,,0,0.0502783,Gerrymandering,5.393591,red,#ff0000
+1,1,filled-circle,,0,0.050933,Gerrymandering,5.355945,red,#ff0000
+1,1,filled-circle,,0,0.104483,Gerrymandering,3.655585,red,#ff0000
+1,1,filled-circle,,0,0.268547,Gerrymandering,3.352234,red,#ff0000
+1,1,filled-circle,,0,0.39529,Gerrymandering,3.351941,red,#ff0000
+1,1,filled-circle,,0,1.060855,Gerrymandering,3.094974,red,#ff0000
+1,1,filled-circle,,0,1.0783,Gerrymandering,3.031849,red,#ff0000
+1,1,filled-circle,,0,1.09696,Gerrymandering,3.01839,red,#ff0000
+1,1,filled-circle,,0,1.124086,Gerrymandering,2.853002,red,#ff0000
+1,1,filled-circle,,0,1.42261,Gerrymandering,2.850641,red,#ff0000
+1,1,filled-circle,,0,1.440803,Gerrymandering,2.831488,red,#ff0000
+1,1,filled-circle,,0,1.702567,Gerrymandering,2.828267,red,#ff0000
+1,1,filled-circle,,0,1.751721,Gerrymandering,2.820399,red,#ff0000
+1,1,filled-circle,,0,1.833005,Gerrymandering,2.781077,red,#ff0000
+1,1,filled-circle,,0,1.846194,Gerrymandering,2.726611,red,#ff0000
+1,1,filled-circle,,0,1.938328,Gerrymandering,2.657217,red,#ff0000
+1,1,filled-circle,,0,1.977006,Gerrymandering,2.6466,red,#ff0000
+1,1,filled-circle,,0,2.026394,Gerrymandering,2.615336,red,#ff0000
+1,1,filled-circle,,0,2.08897,Gerrymandering,2.606068,red,#ff0000
+1,1,filled-circle,,0,2.102673,Gerrymandering,2.577395,red,#ff0000
+1,1,filled-circle,,0,2.174042,Gerrymandering,2.574688,red,#ff0000
+1,1,filled-circle,,0,2.188915,Gerrymandering,2.574299,red,#ff0000
+1,1,filled-circle,,0,2.200139,Gerrymandering,2.573623,red,#ff0000
+1,1,filled-circle,,0,2.201869,Gerrymandering,2.569816,red,#ff0000
+1,1,filled-circle,,0,2.275343,Gerrymandering,2.569652,red,#ff0000
+1,1,filled-circle,,0,2.279272,Gerrymandering,2.569488,red,#ff0000
+1,1,filled-circle,,0,2.2803,Gerrymandering,2.569079,red,#ff0000
+1,1,filled-circle,,0,2.322018,Gerrymandering,2.568752,red,#ff0000
+1,1,filled-circle,,0,2.329361,Gerrymandering,2.567935,red,#ff0000
+1,1,filled-circle,,0,2.329361,Gerrymandering,2.559996,red,#ff0000
+1,1,filled-circle,,0,2.33039,Gerrymandering,2.55261,red,#ff0000
+1,1,filled-circle,,0,2.331278,Gerrymandering,2.540288,red,#ff0000
+1,1,filled-circle,,0,2.331559,Gerrymandering,2.518865,red,#ff0000
+1,1,filled-circle,,0,2.331559,Gerrymandering,2.514859,red,#ff0000
+1,1,filled-circle,,0,2.340118,Gerrymandering,2.513118,red,#ff0000
+1,1,filled-circle,,0,2.349518,Gerrymandering,2.512898,red,#ff0000
+1,1,filled-circle,,0,2.40681,Gerrymandering,2.498618,red,#ff0000
+1,1,filled-circle,,0,2.420045,Gerrymandering,2.498618,red,#ff0000
+1,1,filled-circle,,0,2.427154,Gerrymandering,2.49254,red,#ff0000
+1,1,filled-circle,,0,2.438004,Gerrymandering,2.492381,red,#ff0000
+1,1,filled-circle,,0,2.533178,Gerrymandering,2.485131,red,#ff0000
+1,1,filled-circle,,0,2.546087,Gerrymandering,2.471816,red,#ff0000
+1,1,filled-circle,,0,2.575598,Gerrymandering,2.471599,red,#ff0000
+1,1,filled-circle,,0,2.638314,Gerrymandering,2.469672,red,#ff0000
+1,1,filled-circle,,0,2.642804,Gerrymandering,2.467884,red,#ff0000
+1,1,filled-circle,,0,2.916915,Gerrymandering,2.465705,red,#ff0000
+1,1,filled-circle,,0,3.013539,Gerrymandering,2.465567,red,#ff0000
+1,1,filled-circle,,0,3.081167,Gerrymandering,2.465175,red,#ff0000
+1,1,filled-circle,,0,3.108199,Gerrymandering,2.465038,red,#ff0000
+1,1,filled-circle,,0,3.121715,Gerrymandering,2.464959,red,#ff0000
+1,1,filled-circle,,0,3.124007,Gerrymandering,2.464861,red,#ff0000
+1,1,filled-circle,,0,3.15291,Gerrymandering,2.464861,red,#ff0000
+1,1,filled-circle,,0,3.161422,Gerrymandering,2.464527,red,#ff0000
+1,1,filled-circle,,0,3.16853,Gerrymandering,2.464527,red,#ff0000
+1,1,filled-circle,,0,3.193411,Gerrymandering,2.464371,red,#ff0000
+1,1,filled-circle,,0,3.219508,Gerrymandering,2.463547,red,#ff0000
+1,1,filled-circle,,0,3.236579,Gerrymandering,2.461979,red,#ff0000
+1,1,filled-circle,,0,3.245979,Gerrymandering,2.461332,red,#ff0000
+1,1,filled-circle,,0,3.253836,Gerrymandering,2.45685,red,#ff0000
+1,1,filled-circle,,0,3.276566,Gerrymandering,2.456615,red,#ff0000
+1,1,filled-circle,,0,3.300184,Gerrymandering,2.456439,red,#ff0000
+1,1,filled-circle,,0,3.304627,Gerrymandering,2.456342,red,#ff0000
+1,1,filled-circle,,0,3.319125,Gerrymandering,2.455442,red,#ff0000
+1,1,filled-circle,,0,3.361591,Gerrymandering,2.453899,red,#ff0000
+1,1,filled-circle,,0,3.366081,Gerrymandering,2.453587,red,#ff0000
+1,1,filled-circle,,0,3.378334,Gerrymandering,2.4411,red,#ff0000
+1,1,filled-circle,,0,3.388296,Gerrymandering,2.44011,red,#ff0000
+1,1,filled-circle,,0,3.39938,Gerrymandering,2.439469,red,#ff0000
+1,1,filled-circle,,0,3.424027,Gerrymandering,2.439314,red,#ff0000
+1,1,filled-circle,,0,3.461583,Gerrymandering,2.439081,red,#ff0000
+1,1,filled-circle,,0,3.470469,Gerrymandering,2.438964,red,#ff0000
+1,1,filled-circle,,0,3.483096,Gerrymandering,2.438886,red,#ff0000
+1,1,filled-circle,,0,3.489457,Gerrymandering,2.438421,red,#ff0000
+1,1,filled-circle,,0,3.725966,Gerrymandering,2.437761,red,#ff0000
+1,1,filled-circle,,0,3.728538,Gerrymandering,2.43747,red,#ff0000
+1,1,filled-circle,,0,3.731157,Gerrymandering,2.437024,red,#ff0000
+1,1,filled-circle,,0,3.733402,Gerrymandering,2.436248,red,#ff0000
+1,1,filled-circle,,0,3.752671,Gerrymandering,2.435938,red,#ff0000
+1,1,filled-circle,,0,3.888861,Gerrymandering,2.431463,red,#ff0000
+1,1,filled-circle,,0,3.893818,Gerrymandering,2.431289,red,#ff0000
+1,1,filled-circle,,0,3.898776,Gerrymandering,2.430999,red,#ff0000
+1,1,filled-circle,,0,3.899524,Gerrymandering,2.430999,red,#ff0000
+1,1,filled-circle,,0,3.904856,Gerrymandering,2.430921,red,#ff0000
+1,1,filled-circle,,0,3.911871,Gerrymandering,2.430399,red,#ff0000
+1,1,filled-circle,,0,3.91304,Gerrymandering,2.429935,red,#ff0000
+1,1,filled-circle,,0,3.917437,Gerrymandering,2.42978,red,#ff0000
+1,1,filled-circle,,0,3.918138,Gerrymandering,2.42978,red,#ff0000
+1,1,filled-circle,,0,3.921786,Gerrymandering,2.428775,red,#ff0000
+1,1,filled-circle,,0,3.922207,Gerrymandering,2.428717,red,#ff0000
+1,1,filled-circle,,0,3.925621,Gerrymandering,2.428233,red,#ff0000
+1,1,filled-circle,,0,3.925902,Gerrymandering,2.427769,red,#ff0000
+1,1,filled-circle,,0,3.94344,Gerrymandering,2.426881,red,#ff0000
+1,1,filled-circle,,0,3.959061,Gerrymandering,2.426533,red,#ff0000
+1,1,filled-circle,,0,3.994698,Gerrymandering,2.425799,red,#ff0000
+1,1,filled-circle,,0,3.997364,Gerrymandering,2.42549,red,#ff0000
+1,1,filled-circle,,0,3.99844,Gerrymandering,2.423792,red,#ff0000
+1,1,filled-circle,,0,4.002555,Gerrymandering,2.422654,red,#ff0000
+1,1,filled-circle,,0,4.015978,Gerrymandering,2.422558,red,#ff0000
+1,1,filled-circle,,0,4.026641,Gerrymandering,2.422481,red,#ff0000
+1,1,filled-circle,,0,4.032347,Gerrymandering,2.422481,red,#ff0000
+1,1,filled-circle,,0,4.067704,Gerrymandering,2.421478,red,#ff0000
+1,1,filled-circle,,0,4.072194,Gerrymandering,2.421093,red,#ff0000
+1,1,filled-circle,,0,4.169099,Gerrymandering,2.420977,red,#ff0000
+1,1,filled-circle,,0,4.196037,Gerrymandering,2.420823,red,#ff0000
+1,1,filled-circle,,0,4.210816,Gerrymandering,2.420091,red,#ff0000
+1,1,filled-circle,,0,4.217691,Gerrymandering,2.408964,red,#ff0000
+1,1,filled-circle,,0,4.221947,Gerrymandering,2.408868,red,#ff0000
+1,1,filled-circle,,0,4.222742,Gerrymandering,2.408638,red,#ff0000
+1,1,filled-circle,,0,4.22943,Gerrymandering,2.408638,red,#ff0000
+1,1,filled-circle,,0,4.284336,Gerrymandering,2.408485,red,#ff0000
+1,1,filled-circle,,0,4.314222,Gerrymandering,2.408485,red,#ff0000
+1,1,filled-circle,,0,4.344294,Gerrymandering,2.399835,red,#ff0000
+1,1,filled-circle,,0,4.355004,Gerrymandering,2.397945,red,#ff0000
+1,1,filled-circle,,0,4.358699,Gerrymandering,2.397392,red,#ff0000
+1,1,filled-circle,,0,4.363983,Gerrymandering,2.396495,red,#ff0000
+1,1,filled-circle,,0,4.403035,Gerrymandering,2.378821,red,#ff0000
+1,1,filled-circle,,0,4.409022,Gerrymandering,2.373715,red,#ff0000
+1,1,filled-circle,,0,4.411547,Gerrymandering,2.372865,red,#ff0000
+1,1,filled-circle,,0,4.420714,Gerrymandering,2.372789,red,#ff0000
+1,1,filled-circle,,0,4.428103,Gerrymandering,2.365755,red,#ff0000
+1,1,filled-circle,,0,4.435773,Gerrymandering,2.361278,red,#ff0000
+1,1,filled-circle,,0,4.438299,Gerrymandering,2.359756,red,#ff0000
+1,1,filled-circle,,0,4.529778,Gerrymandering,2.359493,red,#ff0000
+1,1,filled-circle,,0,4.534689,Gerrymandering,2.359042,red,#ff0000
+1,1,filled-circle,,0,4.539974,Gerrymandering,2.358066,red,#ff0000
+1,1,filled-circle,,0,4.557278,Gerrymandering,2.357372,red,#ff0000
+1,1,filled-circle,,0,4.582907,Gerrymandering,2.357166,red,#ff0000
+1,1,filled-circle,,0,4.590063,Gerrymandering,2.35709,red,#ff0000
+1,1,filled-circle,,0,4.593009,Gerrymandering,2.35664,red,#ff0000
+1,1,filled-circle,,0,4.595628,Gerrymandering,2.356209,red,#ff0000
+1,1,filled-circle,,0,4.60863,Gerrymandering,2.35604,red,#ff0000
+1,1,filled-circle,,0,4.611249,Gerrymandering,2.354259,red,#ff0000
+1,1,filled-circle,,0,4.835458,Gerrymandering,2.353641,red,#ff0000
+1,1,filled-circle,,0,4.84107,Gerrymandering,2.353416,red,#ff0000
+1,1,filled-circle,,0,4.861508,Gerrymandering,2.353323,red,#ff0000
+1,1,filled-circle,,0,4.868944,Gerrymandering,2.353004,red,#ff0000
+1,1,filled-circle,,0,4.885641,Gerrymandering,2.353004,red,#ff0000
+1,1,filled-circle,,0,4.887745,Gerrymandering,2.352236,red,#ff0000
+1,1,filled-circle,,0,5.20016,Gerrymandering,2.352162,red,#ff0000
+1,1,filled-circle,,0,5.221861,Gerrymandering,2.351862,red,#ff0000
+1,1,filled-circle,,0,5.230653,Gerrymandering,2.351282,red,#ff0000
+1,1,filled-circle,,0,5.240802,Gerrymandering,2.350533,red,#ff0000
+1,1,filled-circle,,0,5.25516,Gerrymandering,2.350384,red,#ff0000
+1,1,filled-circle,,0,5.266337,Gerrymandering,2.349953,red,#ff0000
+1,1,filled-circle,,0,5.271155,Gerrymandering,2.344442,red,#ff0000
+1,1,filled-circle,,0,5.317175,Gerrymandering,2.344368,red,#ff0000
+1,1,filled-circle,,0,5.342617,Gerrymandering,2.344368,red,#ff0000
+1,1,filled-circle,,0,5.619254,Gerrymandering,2.343808,red,#ff0000
+1,1,filled-circle,,0,5.622668,Gerrymandering,2.343565,red,#ff0000
+1,1,filled-circle,,0,5.644836,Gerrymandering,2.339409,red,#ff0000
+1,1,filled-circle,,0,5.644836,Gerrymandering,2.338963,red,#ff0000
+1,1,filled-circle,,0,5.65115,Gerrymandering,2.338665,red,#ff0000
+1,1,filled-circle,,0,5.741226,Gerrymandering,2.336507,red,#ff0000
+1,1,filled-circle,,0,5.743424,Gerrymandering,2.336004,red,#ff0000
+1,1,filled-circle,,0,5.76578,Gerrymandering,2.336004,red,#ff0000
+1,1,filled-circle,,0,5.906273,Gerrymandering,2.335094,red,#ff0000
+1,1,filled-circle,,0,5.952059,Gerrymandering,2.33461,red,#ff0000
+1,1,filled-circle,,0,5.955427,Gerrymandering,2.33409,red,#ff0000
+1,1,filled-circle,,0,5.994478,Gerrymandering,2.33409,red,#ff0000
+1,1,filled-circle,,0,6.02413,Gerrymandering,2.333942,red,#ff0000
+1,1,filled-circle,,0,6.040826,Gerrymandering,2.333867,red,#ff0000
+1,1,filled-circle,,0,6.051349,Gerrymandering,2.333644,red,#ff0000
+1,1,filled-circle,,0,6.055605,Gerrymandering,2.333329,red,#ff0000
+1,1,filled-circle,,0,6.058832,Gerrymandering,2.333199,red,#ff0000
+1,1,filled-circle,,0,6.096621,Gerrymandering,2.333031,red,#ff0000
+1,1,filled-circle,,0,6.101953,Gerrymandering,2.332456,red,#ff0000
+1,1,filled-circle,,0,6.113832,Gerrymandering,2.332252,red,#ff0000
+1,1,filled-circle,,0,6.11458,Gerrymandering,2.332177,red,#ff0000
+1,1,filled-circle,,0,6.115188,Gerrymandering,2.32819,red,#ff0000
+1,1,filled-circle,,0,6.119631,Gerrymandering,2.327597,red,#ff0000
+1,1,filled-circle,,0,6.126085,Gerrymandering,2.327134,red,#ff0000
+1,1,filled-circle,,0,6.126647,Gerrymandering,2.327134,red,#ff0000
+1,1,filled-circle,,0,6.131557,Gerrymandering,2.326782,red,#ff0000
+1,1,filled-circle,,0,6.187726,Gerrymandering,2.326578,red,#ff0000
+1,1,filled-circle,,0,6.227901,Gerrymandering,2.326504,red,#ff0000
+1,1,filled-circle,,0,6.233185,Gerrymandering,2.326504,red,#ff0000
+1,1,filled-circle,,0,6.234963,Gerrymandering,2.326412,red,#ff0000
+1,1,filled-circle,,0,6.278411,Gerrymandering,2.309108,red,#ff0000
+1,1,filled-circle,,0,6.282526,Gerrymandering,2.308961,red,#ff0000
+1,1,filled-circle,,0,6.29782,Gerrymandering,2.308961,red,#ff0000
+1,1,filled-circle,,0,6.382565,Gerrymandering,2.307803,red,#ff0000
+1,1,filled-circle,,0,6.385558,Gerrymandering,2.307528,red,#ff0000
+1,1,filled-circle,,0,6.388551,Gerrymandering,2.307362,red,#ff0000
+1,1,filled-circle,,0,6.393695,Gerrymandering,2.306242,red,#ff0000
+1,1,filled-circle,,0,6.397063,Gerrymandering,2.306187,red,#ff0000
+1,1,filled-circle,,0,6.399027,Gerrymandering,2.305472,red,#ff0000
+1,1,filled-circle,,0,6.455524,Gerrymandering,2.305306,red,#ff0000
+1,1,filled-circle,,0,6.507904,Gerrymandering,2.305306,red,#ff0000
+1,1,filled-circle,,0,6.516042,Gerrymandering,2.305013,red,#ff0000
+1,1,filled-circle,,0,6.536807,Gerrymandering,2.305013,red,#ff0000
+1,1,filled-circle,,0,6.561501,Gerrymandering,2.305013,red,#ff0000
+1,1,filled-circle,,0,6.734686,Gerrymandering,2.304921,red,#ff0000
+1,1,filled-circle,,0,6.739503,Gerrymandering,2.304848,red,#ff0000
+1,1,filled-circle,,0,6.747687,Gerrymandering,2.304719,red,#ff0000
+1,1,filled-circle,,0,6.777432,Gerrymandering,2.304664,red,#ff0000
+1,1,filled-circle,,0,6.818355,Gerrymandering,2.304591,red,#ff0000
+1,1,filled-circle,,0,6.977087,Gerrymandering,2.304518,red,#ff0000
+1,1,filled-circle,,0,7.332248,Gerrymandering,2.302611,red,#ff0000
+1,1,filled-circle,,0,0.000172908,Mars surveyor,6.99744,red,#ff0000
+1,1,filled-circle,,0,0.000172908,Mars surveyor,6.99744,red,#ff0000
+1,1,filled-circle,,0,0.881077,Mars surveyor,6.99146,red,#ff0000
+1,1,filled-circle,,0,0.909787,Mars surveyor,6.93774,red,#ff0000
+1,1,filled-circle,,0,1.04879,Mars surveyor,6.5083,red,#ff0000
+1,1,filled-circle,,0,1.21152,Mars surveyor,6.38959,red,#ff0000
+1,1,filled-circle,,0,1.75061,Mars surveyor,5.81583,red,#ff0000
+1,1,filled-circle,,0,1.90652,Mars surveyor,5.76719,red,#ff0000
+1,1,filled-circle,,0,2.1222,Mars surveyor,5.75149,red,#ff0000
+1,1,filled-circle,,0,2.13194,Mars surveyor,5.7475,red,#ff0000
+1,1,filled-circle,,0,2.21153,Mars surveyor,5.71799,red,#ff0000
+1,1,filled-circle,,0,2.21707,Mars surveyor,5.71585,red,#ff0000
+1,1,filled-circle,,0,2.22446,Mars surveyor,5.70772,red,#ff0000
+1,1,filled-circle,,0,2.24038,Mars surveyor,5.574293,red,#ff0000
+1,1,filled-circle,,0,2.2725,Mars surveyor,5.570323,red,#ff0000
+1,1,filled-circle,,0,2.33475,Mars surveyor,5.557539,red,#ff0000
+1,1,filled-circle,,0,3.05065,Mars surveyor,5.549922,red,#ff0000
+1,1,filled-circle,,0,3.10594,Mars surveyor,5.546562,red,#ff0000
+1,1,filled-circle,,0,3.18553,Mars surveyor,5.545377,red,#ff0000
+1,1,filled-circle,,0,3.21111,Mars surveyor,5.173478,red,#ff0000
+1,1,filled-circle,,0,3.23485,Mars surveyor,5.158848,red,#ff0000
+1,1,filled-circle,,0,3.64318,Mars surveyor,5.10401,red,#ff0000
+1,1,filled-circle,,0,4.29007,Mars surveyor,5.085272,red,#ff0000
+1,1,filled-circle,,0,5.28105,Mars surveyor,5.083732,red,#ff0000
+1,1,filled-circle,,0,5.28958,Mars surveyor,5.08165,red,#ff0000
+1,1,filled-circle,,0,5.29583,Mars surveyor,5.078483,red,#ff0000
+1,1,filled-circle,,0,5.3082,Mars surveyor,5.077669,red,#ff0000
+1,1,filled-circle,,0,5.33136,Mars surveyor,5.069084,red,#ff0000
+1,1,filled-circle,,0,5.35112,Mars surveyor,5.068452,red,#ff0000
+1,1,filled-circle,,0,5.44549,Mars surveyor,5.062408,red,#ff0000
+1,1,filled-circle,,0,5.4698,Mars surveyor,4.993186,red,#ff0000
+1,1,filled-circle,,0,5.99574,Mars surveyor,4.991052,red,#ff0000
+1,1,filled-circle,,0,6.0059,Mars surveyor,4.97871,red,#ff0000
+1,1,filled-circle,,0,6.03148,Mars surveyor,4.971355,red,#ff0000
+1,1,filled-circle,,0,6.04129,Mars surveyor,4.96693,red,#ff0000
+1,1,filled-circle,,0,6.11093,Mars surveyor,4.966532,red,#ff0000
+1,1,filled-circle,,0,6.13993,Mars surveyor,4.957738,red,#ff0000
+1,1,filled-circle,,0,6.14547,Mars surveyor,4.956414,red,#ff0000
+1,1,filled-circle,,0,6.16863,Mars surveyor,4.95456,red,#ff0000
+1,1,filled-circle,,0,6.65556,Mars surveyor,4.940461,red,#ff0000
+1,1,filled-circle,,0,6.77154,Mars surveyor,4.939317,red,#ff0000
+1,1,filled-circle,,0,6.8382,Mars surveyor,4.938349,red,#ff0000
+1,1,filled-circle,,0,6.94607,Mars surveyor,4.937822,red,#ff0000
+1,1,filled-circle,,0,7.0133,Mars surveyor,4.937118,red,#ff0000
+1,1,filled-circle,,0,7.47876,Mars surveyor,4.936766,red,#ff0000
+1,1,filled-circle,,0,7.84076,Mars surveyor,4.921227,red,#ff0000
+1,1,filled-circle,,0,7.84623,Mars surveyor,4.903815,red,#ff0000
+1,1,filled-circle,,0,7.8517,Mars surveyor,4.90137,red,#ff0000
+1,1,filled-circle,,0,7.87928,Mars surveyor,4.900497,red,#ff0000
+1,1,filled-circle,,0,7.91111,Mars surveyor,4.900235,red,#ff0000
+1,1,filled-circle,,0,8.07086,Mars surveyor,4.897269,red,#ff0000
+1,1,filled-circle,,0,8.11436,Mars surveyor,4.789014,red,#ff0000
+1,1,filled-circle,,0,9.95902,Mars surveyor,4.662428,red,#ff0000
+1,1,filled-circle,,0,9.96912,Mars surveyor,4.322905,red,#ff0000
+1,1,filled-circle,,0,9.98901,Mars surveyor,4.248557,red,#ff0000
+1,1,filled-circle,,0,9.99171,Mars surveyor,4.211189,red,#ff0000
+1,1,filled-circle,,0,9.99399,Mars surveyor,4.207665,red,#ff0000
+1,1,filled-circle,,0,10.07585,Mars surveyor,4.206167,red,#ff0000
+1,1,filled-circle,,0,10.0912,Mars surveyor,4.143779,red,#ff0000
+1,1,filled-circle,,0,10.24598,Mars surveyor,3.952385,red,#ff0000
+1,1,filled-circle,,0,10.25223,Mars surveyor,3.948726,red,#ff0000
+1,1,filled-circle,,0,10.25785,Mars surveyor,3.946617,red,#ff0000
+1,1,filled-circle,,0,10.2646,Mars surveyor,3.945844,red,#ff0000
+1,1,filled-circle,,0,10.27028,Mars surveyor,3.75984,red,#ff0000
+1,1,filled-circle,,0,10.27597,Mars surveyor,3.693301,red,#ff0000
+1,1,filled-circle,,0,10.29572,Mars surveyor,3.680791,red,#ff0000
+1,1,filled-circle,,0,10.31889,Mars surveyor,3.67948,red,#ff0000
+1,1,filled-circle,,0,10.32955,Mars surveyor,3.675812,red,#ff0000
+1,1,filled-circle,,0,10.63896,Mars surveyor,3.648352,red,#ff0000
+1,1,filled-circle,,0,10.68956,Mars surveyor,3.638034,red,#ff0000
+1,1,filled-circle,,0,10.69965,Mars surveyor,3.635184,red,#ff0000
+1,1,filled-circle,,0,10.74257,Mars surveyor,3.623871,red,#ff0000
+1,1,filled-circle,,0,10.78834,Mars surveyor,3.614427,red,#ff0000
+1,1,filled-circle,,0,10.79132,Mars surveyor,3.610535,red,#ff0000
+1,1,filled-circle,,0,10.80305,Mars surveyor,3.270086,red,#ff0000
+1,1,filled-circle,,0,10.8476,Mars surveyor,3.00585,red,#ff0000
+1,1,filled-circle,,0,10.93473,Mars surveyor,2.970721,red,#ff0000
+1,1,filled-circle,,0,10.94482,Mars surveyor,2.952996,red,#ff0000
+1,1,filled-circle,,0,10.94539,Mars surveyor,2.843975,red,#ff0000
+1,1,filled-circle,,0,10.94709,Mars surveyor,2.840761,red,#ff0000
+1,1,filled-circle,,0,10.9623,Mars surveyor,2.838131,red,#ff0000
+1,1,filled-circle,,0,10.98447,Mars surveyor,2.802591,red,#ff0000
+1,1,filled-circle,,0,11.01034,Mars surveyor,2.557727,red,#ff0000
+1,1,filled-circle,,0,11.04658,Mars surveyor,2.535931,red,#ff0000
+1,1,filled-circle,,0,11.1374,Mars surveyor,2.516448,red,#ff0000
+1,1,filled-circle,,0,11.20477,Mars surveyor,2.516112,red,#ff0000
+1,1,filled-circle,,0,11.20818,Mars surveyor,2.302545,red,#ff0000
+1,1,filled-circle,,0,-6.14802e-05,Mastermind,6.58349,red,#ff0000
+1,1,filled-circle,,0,-6.14802e-05,Mastermind,6.58349,red,#ff0000
+1,1,filled-circle,,0,0.482116,Mastermind,6.58117,red,#ff0000
+1,1,filled-circle,,0,0.542653,Mastermind,6.34588,red,#ff0000
+1,1,filled-circle,,0,0.544284,Mastermind,6.34588,red,#ff0000
+1,1,filled-circle,,0,0.650011,Mastermind,6.25019,red,#ff0000
+1,1,filled-circle,,0,0.667774,Mastermind,6.24588,red,#ff0000
+1,1,filled-circle,,0,0.713387,Mastermind,6.19988,red,#ff0000
+1,1,filled-circle,,0,0.722722,Mastermind,6.19056,red,#ff0000
+1,1,filled-circle,,0,0.783288,Mastermind,6.19015,red,#ff0000
+1,1,filled-circle,,0,0.788726,Mastermind,6.19015,red,#ff0000
+1,1,filled-circle,,0,0.845939,Mastermind,5.831953,red,#ff0000
+1,1,filled-circle,,0,0.976347,Mastermind,5.777831,red,#ff0000
+1,1,filled-circle,,0,1.349987,Mastermind,5.263658,red,#ff0000
+1,1,filled-circle,,0,1.460488,Mastermind,5.223736,red,#ff0000
+1,1,filled-circle,,0,1.546973,Mastermind,5.18122,red,#ff0000
+1,1,filled-circle,,0,1.604096,Mastermind,4.978394,red,#ff0000
+1,1,filled-circle,,0,1.619744,Mastermind,4.920003,red,#ff0000
+1,1,filled-circle,,0,1.623822,Mastermind,4.919841,red,#ff0000
+1,1,filled-circle,,0,1.637747,Mastermind,4.919841,red,#ff0000
+1,1,filled-circle,,0,1.671369,Mastermind,4.919355,red,#ff0000
+1,1,filled-circle,,0,1.735983,Mastermind,4.919355,red,#ff0000
+1,1,filled-circle,,0,2.772414,Mastermind,4.866296,red,#ff0000
+1,1,filled-circle,,0,2.789452,Mastermind,4.484601,red,#ff0000
+1,1,filled-circle,,0,2.806308,Mastermind,4.477601,red,#ff0000
+1,1,filled-circle,,0,2.844732,Mastermind,4.477454,red,#ff0000
+1,1,filled-circle,,0,2.883156,Mastermind,4.47727,red,#ff0000
+1,1,filled-circle,,0,2.883881,Mastermind,4.385785,red,#ff0000
+1,1,filled-circle,,0,2.889198,Mastermind,4.385785,red,#ff0000
+1,1,filled-circle,,0,2.901885,Mastermind,4.385641,red,#ff0000
+1,1,filled-circle,,0,3.009486,Mastermind,3.729416,red,#ff0000
+1,1,filled-circle,,0,3.037609,Mastermind,3.620053,red,#ff0000
+1,1,filled-circle,,0,3.238823,Mastermind,3.618684,red,#ff0000
+1,1,filled-circle,,0,3.38361,Mastermind,3.616037,red,#ff0000
+1,1,filled-circle,,0,3.386238,Mastermind,3.605765,red,#ff0000
+1,1,filled-circle,,0,3.414331,Mastermind,3.566346,red,#ff0000
+1,1,filled-circle,,0,3.414845,Mastermind,3.566111,red,#ff0000
+1,1,filled-circle,,0,3.477284,Mastermind,3.565906,red,#ff0000
+1,1,filled-circle,,0,3.513322,Mastermind,3.526923,red,#ff0000
+1,1,filled-circle,,0,3.588026,Mastermind,3.525473,red,#ff0000
+1,1,filled-circle,,0,3.618174,Mastermind,3.512685,red,#ff0000
+1,1,filled-circle,,0,3.634244,Mastermind,3.512107,red,#ff0000
+1,1,filled-circle,,0,3.750967,Mastermind,3.507836,red,#ff0000
+1,1,filled-circle,,0,3.764561,Mastermind,3.440654,red,#ff0000
+1,1,filled-circle,,0,4.231212,Mastermind,3.42454,red,#ff0000
+1,1,filled-circle,,0,4.392914,Mastermind,3.410743,red,#ff0000
+1,1,filled-circle,,0,4.415117,Mastermind,2.761285,red,#ff0000
+1,1,filled-circle,,0,4.460006,Mastermind,2.733007,red,#ff0000
+1,1,filled-circle,,0,4.573406,Mastermind,2.727889,red,#ff0000
+1,1,filled-circle,,0,4.672548,Mastermind,2.683024,red,#ff0000
+1,1,filled-circle,,0,4.747282,Mastermind,2.302537,red,#ff0000
+1,1,filled-circle,,0,4.05069e-05,Molecule,7.3893,red,#ff0000
+1,1,filled-circle,,0,4.05069e-05,Molecule,7.3893,red,#ff0000
+1,1,filled-circle,,0,0.0438864,Molecule,7.38313,red,#ff0000
+1,1,filled-circle,,0,0.0791782,Molecule,7.31169,red,#ff0000
+1,1,filled-circle,,0,0.0856288,Molecule,6.91396,red,#ff0000
+1,1,filled-circle,,0,0.133168,Molecule,6.91078,red,#ff0000
+1,1,filled-circle,,0,0.189681,Molecule,6.57512,red,#ff0000
+1,1,filled-circle,,0,0.208986,Molecule,6.54126,red,#ff0000
+1,1,filled-circle,,0,0.214783,Molecule,5.71681,red,#ff0000
+1,1,filled-circle,,0,0.31014,Molecule,5.71632,red,#ff0000
+1,1,filled-circle,,0,0.316357,Molecule,5.6883,red,#ff0000
+1,1,filled-circle,,0,0.371001,Molecule,5.56313,red,#ff0000
+1,1,filled-circle,,0,0.636694,Molecule,5.36861,red,#ff0000
+1,1,filled-circle,,0,0.652681,Molecule,5.30886,red,#ff0000
+1,1,filled-circle,,0,0.667078,Molecule,5.26769,red,#ff0000
+1,1,filled-circle,,0,0.752245,Molecule,5.24766,red,#ff0000
+1,1,filled-circle,,0,0.753695,Molecule,5.21417,red,#ff0000
+1,1,filled-circle,,0,0.762249,Molecule,4.905376,red,#ff0000
+1,1,filled-circle,,0,0.929779,Molecule,4.875287,red,#ff0000
+1,1,filled-circle,,0,0.975588,Molecule,4.643442,red,#ff0000
+1,1,filled-circle,,0,1.242029,Molecule,4.432908,red,#ff0000
+1,1,filled-circle,,0,1.319064,Molecule,4.432568,red,#ff0000
+1,1,filled-circle,,0,1.888312,Molecule,4.371428,red,#ff0000
+1,1,filled-circle,,0,2.010501,Molecule,4.371428,red,#ff0000
+1,1,filled-circle,,0,2.344721,Molecule,4.369792,red,#ff0000
+1,1,filled-circle,,0,2.35837,Molecule,4.356767,red,#ff0000
+1,1,filled-circle,,0,3.29082,Molecule,4.356432,red,#ff0000
+1,1,filled-circle,,0,3.816223,Molecule,4.353297,red,#ff0000
+1,1,filled-circle,,0,3.966833,Molecule,4.338863,red,#ff0000
+1,1,filled-circle,,0,4.022084,Molecule,4.33853,red,#ff0000
+1,1,filled-circle,,0,4.211351,Molecule,4.310304,red,#ff0000
+1,1,filled-circle,,0,4.239631,Molecule,4.309229,red,#ff0000
+1,1,filled-circle,,0,4.281887,Molecule,4.309229,red,#ff0000
+1,1,filled-circle,,0,4.353266,Molecule,4.282016,red,#ff0000
+1,1,filled-circle,,0,4.659112,Molecule,4.281851,red,#ff0000
+1,1,filled-circle,,0,4.662664,Molecule,4.281358,red,#ff0000
+1,1,filled-circle,,0,4.665469,Molecule,4.280495,red,#ff0000
+1,1,filled-circle,,0,4.807477,Molecule,4.276101,red,#ff0000
+1,1,filled-circle,,0,4.812619,Molecule,4.259837,red,#ff0000
+1,1,filled-circle,,0,4.812993,Molecule,4.258815,red,#ff0000
+1,1,filled-circle,,0,5.150812,Molecule,4.009987,red,#ff0000
+1,1,filled-circle,,0,5.163854,Molecule,4.008948,red,#ff0000
+1,1,filled-circle,,0,5.167593,Molecule,3.973396,red,#ff0000
+1,1,filled-circle,,0,5.169697,Molecule,3.824795,red,#ff0000
+1,1,filled-circle,,0,5.180588,Molecule,3.819402,red,#ff0000
+1,1,filled-circle,,0,5.183954,Molecule,3.678925,red,#ff0000
+1,1,filled-circle,,0,5.229576,Molecule,3.554106,red,#ff0000
+1,1,filled-circle,,0,5.810137,Molecule,3.553902,red,#ff0000
+1,1,filled-circle,,0,5.818738,Molecule,3.553595,red,#ff0000
+1,1,filled-circle,,0,5.838697,Molecule,3.365716,red,#ff0000
+1,1,filled-circle,,0,5.921247,Molecule,3.341316,red,#ff0000
+1,1,filled-circle,,0,5.998141,Molecule,3.33558,red,#ff0000
+1,1,filled-circle,,0,6.094808,Molecule,3.335388,red,#ff0000
+1,1,filled-circle,,0,6.223261,Molecule,3.332764,red,#ff0000
+1,1,filled-circle,,0,6.248923,Molecule,3.324202,red,#ff0000
+1,1,filled-circle,,0,6.496807,Molecule,3.313784,red,#ff0000
+1,1,filled-circle,,0,6.504379,Molecule,3.312576,red,#ff0000
+1,1,filled-circle,,0,6.543738,Molecule,3.311209,red,#ff0000
+1,1,filled-circle,,0,6.627597,Molecule,3.281561,red,#ff0000
+1,1,filled-circle,,0,6.634748,Molecule,3.073532,red,#ff0000
+1,1,filled-circle,,0,6.652184,Molecule,3.043879,red,#ff0000
+1,1,filled-circle,,0,6.678267,Molecule,2.969196,red,#ff0000
+1,1,filled-circle,,0,6.683783,Molecule,2.894678,red,#ff0000
+1,1,filled-circle,,0,6.719075,Molecule,2.891873,red,#ff0000
+1,1,filled-circle,,0,6.750627,Molecule,2.834273,red,#ff0000
+1,1,filled-circle,,0,6.754086,Molecule,2.832451,red,#ff0000
+1,1,filled-circle,,0,6.924234,Molecule,2.705897,red,#ff0000
+1,1,filled-circle,,0,6.924935,Molecule,2.701848,red,#ff0000
+1,1,filled-circle,,0,6.928348,Molecule,2.682236,red,#ff0000
+1,1,filled-circle,,0,6.975933,Molecule,2.669163,red,#ff0000
+1,1,filled-circle,,0,6.976915,Molecule,2.666449,red,#ff0000
+1,1,filled-circle,,0,6.980327,Molecule,2.663584,red,#ff0000
+1,1,filled-circle,,0,6.98846,Molecule,2.66016,red,#ff0000
+1,1,filled-circle,,0,7.046517,Molecule,2.656588,red,#ff0000
+1,1,filled-circle,,0,7.058109,Molecule,2.655874,red,#ff0000
+1,1,filled-circle,,0,7.073067,Molecule,2.529574,red,#ff0000
+1,1,filled-circle,,0,7.134582,Molecule,2.505361,red,#ff0000
+1,1,filled-circle,,0,7.137948,Molecule,2.458573,red,#ff0000
+1,1,filled-circle,,0,7.284724,Molecule,2.440422,red,#ff0000
+1,1,filled-circle,,0,7.310714,Molecule,2.337815,red,#ff0000
+1,1,filled-circle,,0,7.327074,Molecule,2.302384,red,#ff0000
+1,1,filled-circle,,1,0.000196003,Moving furniture,8.89501,red,#ff0000
+1,1,filled-circle,,0,0.0500704,Moving furniture,8.78194,red,#ff0000
+1,1,filled-circle,,0,0.106162,Moving furniture,8.07436,red,#ff0000
+1,1,filled-circle,,0,0.273266,Moving furniture,7.78101,red,#ff0000
+1,1,filled-circle,,0,0.315008,Moving furniture,7.45951,red,#ff0000
+1,1,filled-circle,,0,0.320149,Moving furniture,4.87813,red,#ff0000
+1,1,filled-circle,,0,0.330573,Moving furniture,3.886048,red,#ff0000
+1,1,filled-circle,,0,0.497491,Moving furniture,3.880727,red,#ff0000
+1,1,filled-circle,,0,0.748312,Moving furniture,3.845612,red,#ff0000
+1,1,filled-circle,,0,1.146185,Moving furniture,3.845612,red,#ff0000
+1,1,filled-circle,,0,1.685407,Moving furniture,3.534467,red,#ff0000
+1,1,filled-circle,,0,2.107166,Moving furniture,3.530919,red,#ff0000
+1,1,filled-circle,,0,2.114364,Moving furniture,3.526342,red,#ff0000
+1,1,filled-circle,,0,2.133295,Moving furniture,3.526342,red,#ff0000
+1,1,filled-circle,,0,2.1734,Moving furniture,3.478425,red,#ff0000
+1,1,filled-circle,,0,2.196304,Moving furniture,3.450052,red,#ff0000
+1,1,filled-circle,,0,2.231268,Moving furniture,3.449511,red,#ff0000
+1,1,filled-circle,,0,2.252395,Moving furniture,3.449511,red,#ff0000
+1,1,filled-circle,,0,2.271747,Moving furniture,3.437732,red,#ff0000
+1,1,filled-circle,,0,2.284367,Moving furniture,3.437732,red,#ff0000
+1,1,filled-circle,,0,2.287826,Moving furniture,3.437624,red,#ff0000
+1,1,filled-circle,,0,2.292594,Moving furniture,3.437481,red,#ff0000
+1,1,filled-circle,,0,2.301662,Moving furniture,3.437481,red,#ff0000
+1,1,filled-circle,,0,2.323771,Moving furniture,3.436402,red,#ff0000
+1,1,filled-circle,,0,2.327464,Moving furniture,3.436402,red,#ff0000
+1,1,filled-circle,,0,2.331203,Moving furniture,3.436258,red,#ff0000
+1,1,filled-circle,,0,2.344385,Moving furniture,3.435971,red,#ff0000
+1,1,filled-circle,,0,2.346815,Moving furniture,3.435971,red,#ff0000
+1,1,filled-circle,,0,2.373272,Moving furniture,3.435971,red,#ff0000
+1,1,filled-circle,,0,2.386593,Moving furniture,3.398511,red,#ff0000
+1,1,filled-circle,,0,2.404589,Moving furniture,3.397089,red,#ff0000
+1,1,filled-circle,,0,2.436468,Moving furniture,3.397089,red,#ff0000
+1,1,filled-circle,,0,2.506628,Moving furniture,3.171873,red,#ff0000
+1,1,filled-circle,,0,2.647838,Moving furniture,3.157903,red,#ff0000
+1,1,filled-circle,,0,2.725618,Moving furniture,3.156351,red,#ff0000
+1,1,filled-circle,,0,2.775632,Moving furniture,3.155625,red,#ff0000
+1,1,filled-circle,,0,2.781615,Moving furniture,3.155361,red,#ff0000
+1,1,filled-circle,,0,2.810596,Moving furniture,3.154734,red,#ff0000
+1,1,filled-circle,,0,2.851121,Moving furniture,3.150579,red,#ff0000
+1,1,filled-circle,,0,2.941381,Moving furniture,3.079098,red,#ff0000
+1,1,filled-circle,,0,2.953815,Moving furniture,3.065537,red,#ff0000
+1,1,filled-circle,,0,2.957367,Moving furniture,3.047505,red,#ff0000
+1,1,filled-circle,,0,2.962649,Moving furniture,3.04674,red,#ff0000
+1,1,filled-circle,,0,2.974522,Moving furniture,3.032401,red,#ff0000
+1,1,filled-circle,,0,3.020189,Moving furniture,2.99348,red,#ff0000
+1,1,filled-circle,,0,3.030333,Moving furniture,2.991915,red,#ff0000
+1,1,filled-circle,,0,3.035895,Moving furniture,2.966487,red,#ff0000
+1,1,filled-circle,,0,3.092641,Moving furniture,2.966021,red,#ff0000
+1,1,filled-circle,,0,3.092641,Moving furniture,2.963509,red,#ff0000
+1,1,filled-circle,,0,3.157052,Moving furniture,2.942505,red,#ff0000
+1,1,filled-circle,,0,3.185658,Moving furniture,2.903736,red,#ff0000
+1,1,filled-circle,,0,3.19482,Moving furniture,2.902825,red,#ff0000
+1,1,filled-circle,,0,3.195568,Moving furniture,2.901064,red,#ff0000
+1,1,filled-circle,,0,3.226792,Moving furniture,2.75935,red,#ff0000
+1,1,filled-circle,,0,3.241749,Moving furniture,2.755773,red,#ff0000
+1,1,filled-circle,,0,3.241749,Moving furniture,2.75295,red,#ff0000
+1,1,filled-circle,,0,3.25465,Moving furniture,2.751885,red,#ff0000
+1,1,filled-circle,,0,3.255819,Moving furniture,2.750503,red,#ff0000
+1,1,filled-circle,,0,3.261428,Moving furniture,2.742144,red,#ff0000
+1,1,filled-circle,,0,3.268159,Moving furniture,2.741341,red,#ff0000
+1,1,filled-circle,,0,3.304758,Moving furniture,2.736471,red,#ff0000
+1,1,filled-circle,,0,3.313733,Moving furniture,2.731323,red,#ff0000
+1,1,filled-circle,,0,3.325699,Moving furniture,2.731323,red,#ff0000
+1,1,filled-circle,,0,3.33014,Moving furniture,2.730952,red,#ff0000
+1,1,filled-circle,,0,3.340002,Moving furniture,2.728668,red,#ff0000
+1,1,filled-circle,,0,3.346453,Moving furniture,2.726813,red,#ff0000
+1,1,filled-circle,,0,3.360663,Moving furniture,2.726699,red,#ff0000
+1,1,filled-circle,,0,3.391887,Moving furniture,2.725216,red,#ff0000
+1,1,filled-circle,,0,3.436386,Moving furniture,2.724105,red,#ff0000
+1,1,filled-circle,,0,3.460879,Moving furniture,2.723905,red,#ff0000
+1,1,filled-circle,,0,3.466581,Moving furniture,2.723222,red,#ff0000
+1,1,filled-circle,,0,3.929988,Moving furniture,2.708053,red,#ff0000
+1,1,filled-circle,,0,3.959342,Moving furniture,2.654015,red,#ff0000
+1,1,filled-circle,,0,3.973412,Moving furniture,2.652044,red,#ff0000
+1,1,filled-circle,,0,3.974019,Moving furniture,2.650381,red,#ff0000
+1,1,filled-circle,,0,3.987481,Moving furniture,2.643763,red,#ff0000
+1,1,filled-circle,,0,4.002813,Moving furniture,2.622418,red,#ff0000
+1,1,filled-circle,,0,4.008282,Moving furniture,2.61598,red,#ff0000
+1,1,filled-circle,,0,4.019453,Moving furniture,2.615515,red,#ff0000
+1,1,filled-circle,,0,4.01978,Moving furniture,2.612698,red,#ff0000
+1,1,filled-circle,,0,4.029549,Moving furniture,2.611742,red,#ff0000
+1,1,filled-circle,,0,4.030998,Moving furniture,2.608138,red,#ff0000
+1,1,filled-circle,,0,4.12023,Moving furniture,2.604703,red,#ff0000
+1,1,filled-circle,,0,4.140657,Moving furniture,2.604703,red,#ff0000
+1,1,filled-circle,,0,4.151781,Moving furniture,2.597548,red,#ff0000
+1,1,filled-circle,,0,4.160709,Moving furniture,2.596542,red,#ff0000
+1,1,filled-circle,,0,4.160709,Moving furniture,2.596488,red,#ff0000
+1,1,filled-circle,,0,4.172582,Moving furniture,2.595402,red,#ff0000
+1,1,filled-circle,,0,4.177724,Moving furniture,2.592146,red,#ff0000
+1,1,filled-circle,,0,4.208667,Moving furniture,2.590845,red,#ff0000
+1,1,filled-circle,,0,4.223905,Moving furniture,2.589978,red,#ff0000
+1,1,filled-circle,,0,4.257981,Moving furniture,2.586837,red,#ff0000
+1,1,filled-circle,,0,4.26373,Moving furniture,2.584674,red,#ff0000
+1,1,filled-circle,,0,4.269199,Moving furniture,2.584187,red,#ff0000
+1,1,filled-circle,,0,4.294487,Moving furniture,2.580945,red,#ff0000
+1,1,filled-circle,,0,4.298974,Moving furniture,2.580082,red,#ff0000
+1,1,filled-circle,,0,4.312342,Moving furniture,2.578598,red,#ff0000
+1,1,filled-circle,,0,4.317858,Moving furniture,2.5776,red,#ff0000
+1,1,filled-circle,,0,4.317858,Moving furniture,2.56665,red,#ff0000
+1,1,filled-circle,,0,4.343239,Moving furniture,2.560643,red,#ff0000
+1,1,filled-circle,,0,4.363245,Moving furniture,2.560536,red,#ff0000
+1,1,filled-circle,,0,4.372827,Moving furniture,2.560349,red,#ff0000
+1,1,filled-circle,,0,4.381428,Moving furniture,2.560241,red,#ff0000
+1,1,filled-circle,,0,4.394469,Moving furniture,2.558849,red,#ff0000
+1,1,filled-circle,,0,4.397461,Moving furniture,2.558742,red,#ff0000
+1,1,filled-circle,,0,4.403677,Moving furniture,2.554731,red,#ff0000
+1,1,filled-circle,,0,4.422,Moving furniture,2.554463,red,#ff0000
+1,1,filled-circle,,0,4.442053,Moving furniture,2.55238,red,#ff0000
+1,1,filled-circle,,0,4.445746,Moving furniture,2.551926,red,#ff0000
+1,1,filled-circle,,0,4.471361,Moving furniture,2.551926,red,#ff0000
+1,1,filled-circle,,0,4.47323,Moving furniture,2.55174,red,#ff0000
+1,1,filled-circle,,0,4.473651,Moving furniture,2.55174,red,#ff0000
+1,1,filled-circle,,0,4.485944,Moving furniture,2.532197,red,#ff0000
+1,1,filled-circle,,0,4.4873,Moving furniture,2.531667,red,#ff0000
+1,1,filled-circle,,0,4.492535,Moving furniture,2.529867,red,#ff0000
+1,1,filled-circle,,0,4.534463,Moving furniture,2.529735,red,#ff0000
+1,1,filled-circle,,0,4.612991,Moving furniture,2.529629,red,#ff0000
+1,1,filled-circle,,0,4.627107,Moving furniture,2.529629,red,#ff0000
+1,1,filled-circle,,0,4.707037,Moving furniture,2.529153,red,#ff0000
+1,1,filled-circle,,0,4.87531,Moving furniture,2.528412,red,#ff0000
+1,1,filled-circle,,0,4.919155,Moving furniture,2.528412,red,#ff0000
+1,1,filled-circle,,0,5.022456,Moving furniture,2.528412,red,#ff0000
+1,1,filled-circle,,0,5.084951,Moving furniture,2.528333,red,#ff0000
+1,1,filled-circle,,0,5.089672,Moving furniture,2.528253,red,#ff0000
+1,1,filled-circle,,0,5.105284,Moving furniture,2.52791,red,#ff0000
+1,1,filled-circle,,0,5.13174,Moving furniture,2.499853,red,#ff0000
+1,1,filled-circle,,0,5.136601,Moving furniture,2.499069,red,#ff0000
+1,1,filled-circle,,0,5.137069,Moving furniture,2.497344,red,#ff0000
+1,1,filled-circle,,0,5.194936,Moving furniture,2.496874,red,#ff0000
+1,1,filled-circle,,0,5.589163,Moving furniture,2.49395,red,#ff0000
+1,1,filled-circle,,0,5.589491,Moving furniture,2.493429,red,#ff0000
+1,1,filled-circle,,0,5.649321,Moving furniture,2.491343,red,#ff0000
+1,1,filled-circle,,0,5.705506,Moving furniture,2.491343,red,#ff0000
+1,1,filled-circle,,0,5.74304,Moving furniture,2.490926,red,#ff0000
+1,1,filled-circle,,0,5.746779,Moving furniture,2.490718,red,#ff0000
+1,1,filled-circle,,0,5.763093,Moving furniture,2.490509,red,#ff0000
+1,1,filled-circle,,0,5.763794,Moving furniture,2.490171,red,#ff0000
+1,1,filled-circle,,0,5.770198,Moving furniture,2.489598,red,#ff0000
+1,1,filled-circle,,0,5.835497,Moving furniture,2.489051,red,#ff0000
+1,1,filled-circle,,0,5.928935,Moving furniture,2.488738,red,#ff0000
+1,1,filled-circle,,0,5.974509,Moving furniture,2.488634,red,#ff0000
+1,1,filled-circle,,0,6.046213,Moving furniture,2.487879,red,#ff0000
+1,1,filled-circle,,0,6.124273,Moving furniture,2.486683,red,#ff0000
+1,1,filled-circle,,0,6.14325,Moving furniture,2.486475,red,#ff0000
+1,1,filled-circle,,0,6.299651,Moving furniture,2.486241,red,#ff0000
+1,1,filled-circle,,0,6.334989,Moving furniture,2.472858,red,#ff0000
+1,1,filled-circle,,0,6.344384,Moving furniture,2.450251,red,#ff0000
+1,1,filled-circle,,0,6.369859,Moving furniture,2.440148,red,#ff0000
+1,1,filled-circle,,0,6.445395,Moving furniture,2.412182,red,#ff0000
+1,1,filled-circle,,0,6.481012,Moving furniture,2.410442,red,#ff0000
+1,1,filled-circle,,0,6.524904,Moving furniture,2.409232,red,#ff0000
+1,1,filled-circle,,0,6.535047,Moving furniture,2.40284,red,#ff0000
+1,1,filled-circle,,0,6.542806,Moving furniture,2.391256,red,#ff0000
+1,1,filled-circle,,0,6.565336,Moving furniture,2.390506,red,#ff0000
+1,1,filled-circle,,0,6.572067,Moving furniture,2.363232,red,#ff0000
+1,1,filled-circle,,0,6.589596,Moving furniture,2.360663,red,#ff0000
+1,1,filled-circle,,0,6.598944,Moving furniture,2.355951,red,#ff0000
+1,1,filled-circle,,0,6.61292,Moving furniture,2.352578,red,#ff0000
+1,1,filled-circle,,0,6.626382,Moving furniture,2.346409,red,#ff0000
+1,1,filled-circle,,0,6.858599,Moving furniture,2.345477,red,#ff0000
+1,1,filled-circle,,0,6.863834,Moving furniture,2.338226,red,#ff0000
+1,1,filled-circle,,0,6.926189,Moving furniture,2.330217,red,#ff0000
+1,1,filled-circle,,0,6.936379,Moving furniture,2.329779,red,#ff0000
+1,1,filled-circle,,0,6.936659,Moving furniture,2.326175,red,#ff0000
+1,1,filled-circle,,0,6.986861,Moving furniture,2.325396,red,#ff0000
+1,1,filled-circle,,0,7.004249,Moving furniture,2.32044,red,#ff0000
+1,1,filled-circle,,0,7.050057,Moving furniture,2.320367,red,#ff0000
+1,1,filled-circle,,0,7.051132,Moving furniture,2.319542,red,#ff0000
+1,1,filled-circle,,0,7.057302,Moving furniture,2.319178,red,#ff0000
+1,1,filled-circle,,0,7.119844,Moving furniture,2.318232,red,#ff0000
+1,1,filled-circle,,0,7.161538,Moving furniture,2.305295,red,#ff0000
+1,1,filled-circle,,0,7.220668,Moving furniture,2.305199,red,#ff0000
+1,1,filled-circle,,0,7.299008,Moving furniture,2.303752,red,#ff0000
+1,1,filled-circle,,0,7.303869,Moving furniture,2.303295,red,#ff0000
+1,1,filled-circle,,0,7.322379,Moving furniture,2.302741,red,#ff0000
+1,1,filled-circle,,0,0.000106679,Peg solitaire,9.03281,red,#ff0000
+1,1,filled-circle,,0,0.000106679,Peg solitaire,9.03281,red,#ff0000
+1,1,filled-circle,,0,0.0540745,Peg solitaire,8.79376,red,#ff0000
+1,1,filled-circle,,0,0.127317,Peg solitaire,7.08405,red,#ff0000
+1,1,filled-circle,,0,0.177695,Peg solitaire,6.66685,red,#ff0000
+1,1,filled-circle,,0,0.207648,Peg solitaire,6.61028,red,#ff0000
+1,1,filled-circle,,0,0.220763,Peg solitaire,6.57052,red,#ff0000
+1,1,filled-circle,,0,0.221561,Peg solitaire,6.53869,red,#ff0000
+1,1,filled-circle,,0,0.252045,Peg solitaire,6.34094,red,#ff0000
+1,1,filled-circle,,0,0.639568,Peg solitaire,6.33347,red,#ff0000
+1,1,filled-circle,,0,0.856237,Peg solitaire,5.89278,red,#ff0000
+1,1,filled-circle,,0,0.991112,Peg solitaire,5.82346,red,#ff0000
+1,1,filled-circle,,0,1.07809,Peg solitaire,5.78773,red,#ff0000
+1,1,filled-circle,,0,1.216909,Peg solitaire,5.62517,red,#ff0000
+1,1,filled-circle,,0,1.221783,Peg solitaire,5.58047,red,#ff0000
+1,1,filled-circle,,0,1.633675,Peg solitaire,5.54512,red,#ff0000
+1,1,filled-circle,,0,1.637751,Peg solitaire,5.54241,red,#ff0000
+1,1,filled-circle,,0,2.004892,Peg solitaire,5.53404,red,#ff0000
+1,1,filled-circle,,0,2.004892,Peg solitaire,5.53097,red,#ff0000
+1,1,filled-circle,,0,2.006576,Peg solitaire,5.52943,red,#ff0000
+1,1,filled-circle,,0,2.098561,Peg solitaire,5.42036,red,#ff0000
+1,1,filled-circle,,0,2.115841,Peg solitaire,5.31062,red,#ff0000
+1,1,filled-circle,,0,2.125057,Peg solitaire,5.30926,red,#ff0000
+1,1,filled-circle,,0,2.137685,Peg solitaire,5.30725,red,#ff0000
+1,1,filled-circle,,0,2.156073,Peg solitaire,5.28818,red,#ff0000
+1,1,filled-circle,,0,2.167327,Peg solitaire,5.28771,red,#ff0000
+1,1,filled-circle,,0,2.226081,Peg solitaire,5.28607,red,#ff0000
+1,1,filled-circle,,0,2.321876,Peg solitaire,5.28372,red,#ff0000
+1,1,filled-circle,,0,2.378945,Peg solitaire,5.27217,red,#ff0000
+1,1,filled-circle,,0,2.387452,Peg solitaire,5.27141,red,#ff0000
+1,1,filled-circle,,0,2.389313,Peg solitaire,5.27111,red,#ff0000
+1,1,filled-circle,,0,2.389845,Peg solitaire,5.27088,red,#ff0000
+1,1,filled-circle,,0,2.397643,Peg solitaire,5.26052,red,#ff0000
+1,1,filled-circle,,0,2.401897,Peg solitaire,5.26005,red,#ff0000
+1,1,filled-circle,,0,2.419798,Peg solitaire,5.25561,red,#ff0000
+1,1,filled-circle,,0,2.436015,Peg solitaire,5.25118,red,#ff0000
+1,1,filled-circle,,0,2.443458,Peg solitaire,5.25095,red,#ff0000
+1,1,filled-circle,,0,2.454358,Peg solitaire,5.24174,red,#ff0000
+1,1,filled-circle,,0,2.469866,Peg solitaire,5.23568,red,#ff0000
+1,1,filled-circle,,0,2.496983,Peg solitaire,5.20743,red,#ff0000
+1,1,filled-circle,,0,2.506864,Peg solitaire,5.20448,red,#ff0000
+1,1,filled-circle,,0,2.512934,Peg solitaire,5.20425,red,#ff0000
+1,1,filled-circle,,0,2.5132,Peg solitaire,5.18088,red,#ff0000
+1,1,filled-circle,,0,2.525872,Peg solitaire,5.16823,red,#ff0000
+1,1,filled-circle,,0,2.550597,Peg solitaire,5.16553,red,#ff0000
+1,1,filled-circle,,0,2.598849,Peg solitaire,5.16312,red,#ff0000
+1,1,filled-circle,,0,2.653747,Peg solitaire,5.15058,red,#ff0000
+1,1,filled-circle,,0,2.787603,Peg solitaire,5.14937,red,#ff0000
+1,1,filled-circle,,0,2.815828,Peg solitaire,5.1448,red,#ff0000
+1,1,filled-circle,,0,2.824689,Peg solitaire,5.14411,red,#ff0000
+1,1,filled-circle,,0,2.824689,Peg solitaire,5.08411,red,#ff0000
+1,1,filled-circle,,0,2.844451,Peg solitaire,5.07925,red,#ff0000
+1,1,filled-circle,,0,2.863681,Peg solitaire,5.05207,red,#ff0000
+1,1,filled-circle,,0,2.869707,Peg solitaire,5.02721,red,#ff0000
+1,1,filled-circle,,0,2.88229,Peg solitaire,5.02146,red,#ff0000
+1,1,filled-circle,,0,2.887962,Peg solitaire,5.02017,red,#ff0000
+1,1,filled-circle,,0,2.892304,Peg solitaire,5.01911,red,#ff0000
+1,1,filled-circle,,0,2.893988,Peg solitaire,5.01655,red,#ff0000
+1,1,filled-circle,,0,2.893988,Peg solitaire,5.01343,red,#ff0000
+1,1,filled-circle,,0,2.896824,Peg solitaire,5.00286,red,#ff0000
+1,1,filled-circle,,0,2.900634,Peg solitaire,5.00108,red,#ff0000
+1,1,filled-circle,,0,2.902141,Peg solitaire,4.99752,red,#ff0000
+1,1,filled-circle,,0,2.925713,Peg solitaire,4.98959,red,#ff0000
+1,1,filled-circle,,0,2.944411,Peg solitaire,4.97923,red,#ff0000
+1,1,filled-circle,,0,2.96692,Peg solitaire,4.97111,red,#ff0000
+1,1,filled-circle,,0,2.978174,Peg solitaire,4.96675,red,#ff0000
+1,1,filled-circle,,0,2.981364,Peg solitaire,4.96564,red,#ff0000
+1,1,filled-circle,,0,2.982782,Peg solitaire,4.93561,red,#ff0000
+1,1,filled-circle,,0,3.042333,Peg solitaire,4.93391,red,#ff0000
+1,1,filled-circle,,0,3.071931,Peg solitaire,4.93057,red,#ff0000
+1,1,filled-circle,,0,3.127583,Peg solitaire,4.92734,red,#ff0000
+1,1,filled-circle,,0,3.128602,Peg solitaire,4.92569,red,#ff0000
+1,1,filled-circle,,0,3.129355,Peg solitaire,4.92115,red,#ff0000
+1,1,filled-circle,,0,3.135292,Peg solitaire,4.92061,red,#ff0000
+1,1,filled-circle,,0,3.1399,Peg solitaire,4.9182,red,#ff0000
+1,1,filled-circle,,0,3.182791,Peg solitaire,4.91667,red,#ff0000
+1,1,filled-circle,,0,3.21106,Peg solitaire,4.9152,red,#ff0000
+1,1,filled-circle,,0,3.245621,Peg solitaire,4.89797,red,#ff0000
+1,1,filled-circle,,0,3.382889,Peg solitaire,4.89465,red,#ff0000
+1,1,filled-circle,,0,3.423564,Peg solitaire,4.89411,red,#ff0000
+1,1,filled-circle,,0,3.426577,Peg solitaire,4.89367,red,#ff0000
+1,1,filled-circle,,0,3.436856,Peg solitaire,4.89248,red,#ff0000
+1,1,filled-circle,,0,3.46929,Peg solitaire,4.88954,red,#ff0000
+1,1,filled-circle,,0,3.515371,Peg solitaire,4.82542,red,#ff0000
+1,1,filled-circle,,0,3.523879,Peg solitaire,4.825,red,#ff0000
+1,1,filled-circle,,0,3.540007,Peg solitaire,4.82355,red,#ff0000
+1,1,filled-circle,,0,3.544969,Peg solitaire,4.82355,red,#ff0000
+1,1,filled-circle,,0,3.548869,Peg solitaire,4.82146,red,#ff0000
+1,1,filled-circle,,0,3.652728,Peg solitaire,4.8213,red,#ff0000
+1,1,filled-circle,,0,3.666065,Peg solitaire,4.82114,red,#ff0000
+1,1,filled-circle,,0,3.669299,Peg solitaire,4.81257,red,#ff0000
+1,1,filled-circle,,0,3.711658,Peg solitaire,4.81134,red,#ff0000
+1,1,filled-circle,,0,3.712633,Peg solitaire,4.74082,red,#ff0000
+1,1,filled-circle,,0,3.750295,Peg solitaire,4.70869,red,#ff0000
+1,1,filled-circle,,0,3.804263,Peg solitaire,4.70326,red,#ff0000
+1,1,filled-circle,,0,3.811618,Peg solitaire,4.70117,red,#ff0000
+1,1,filled-circle,,0,3.828278,Peg solitaire,4.69224,red,#ff0000
+1,1,filled-circle,,0,3.828589,Peg solitaire,4.69203,red,#ff0000
+1,1,filled-circle,,0,3.828899,Peg solitaire,4.69068,red,#ff0000
+1,1,filled-circle,,0,3.83138,Peg solitaire,4.6875,red,#ff0000
+1,1,filled-circle,,0,3.847508,Peg solitaire,4.68458,red,#ff0000
+1,1,filled-circle,,0,3.849015,Peg solitaire,4.68417,red,#ff0000
+1,1,filled-circle,,0,3.897222,Peg solitaire,4.68089,red,#ff0000
+1,1,filled-circle,,0,3.899704,Peg solitaire,4.65542,red,#ff0000
+1,1,filled-circle,,0,3.914813,Peg solitaire,4.65449,red,#ff0000
+1,1,filled-circle,,0,3.918845,Peg solitaire,4.64994,red,#ff0000
+1,1,filled-circle,,0,3.929922,Peg solitaire,4.61002,red,#ff0000
+1,1,filled-circle,,0,3.937721,Peg solitaire,4.60961,red,#ff0000
+1,1,filled-circle,,0,3.939138,Peg solitaire,4.60664,red,#ff0000
+1,1,filled-circle,,0,3.948,Peg solitaire,4.56862,red,#ff0000
+1,1,filled-circle,,0,3.953583,Peg solitaire,4.56557,red,#ff0000
+1,1,filled-circle,,0,3.956419,Peg solitaire,4.56132,red,#ff0000
+1,1,filled-circle,,0,3.963508,Peg solitaire,4.55904,red,#ff0000
+1,1,filled-circle,,0,3.970597,Peg solitaire,4.5473,red,#ff0000
+1,1,filled-circle,,0,3.976889,Peg solitaire,4.54331,red,#ff0000
+1,1,filled-circle,,0,3.983536,Peg solitaire,4.327019,red,#ff0000
+1,1,filled-circle,,0,3.993815,Peg solitaire,4.310991,red,#ff0000
+1,1,filled-circle,,0,4.007108,Peg solitaire,4.295404,red,#ff0000
+1,1,filled-circle,,0,4.01916,Peg solitaire,4.248981,red,#ff0000
+1,1,filled-circle,,0,4.020843,Peg solitaire,4.231361,red,#ff0000
+1,1,filled-circle,,0,4.022704,Peg solitaire,4.226663,red,#ff0000
+1,1,filled-circle,,0,4.034668,Peg solitaire,4.224738,red,#ff0000
+1,1,filled-circle,,0,4.05505,Peg solitaire,4.22272,red,#ff0000
+1,1,filled-circle,,0,4.077204,Peg solitaire,4.208948,red,#ff0000
+1,1,filled-circle,,0,4.077647,Peg solitaire,4.202453,red,#ff0000
+1,1,filled-circle,,0,4.102903,Peg solitaire,4.197553,red,#ff0000
+1,1,filled-circle,,0,4.113891,Peg solitaire,4.1921,red,#ff0000
+1,1,filled-circle,,0,4.13578,Peg solitaire,4.190749,red,#ff0000
+1,1,filled-circle,,0,4.157225,Peg solitaire,4.181865,red,#ff0000
+1,1,filled-circle,,0,4.258337,Peg solitaire,4.177036,red,#ff0000
+1,1,filled-circle,,0,4.259312,Peg solitaire,4.1762,red,#ff0000
+1,1,filled-circle,,0,4.477399,Peg solitaire,4.174484,red,#ff0000
+1,1,filled-circle,,0,4.481652,Peg solitaire,4.173556,red,#ff0000
+1,1,filled-circle,,0,4.483779,Peg solitaire,4.169478,red,#ff0000
+1,1,filled-circle,,0,4.562649,Peg solitaire,4.166977,red,#ff0000
+1,1,filled-circle,,0,4.827259,Peg solitaire,4.165819,red,#ff0000
+1,1,filled-circle,,0,4.931119,Peg solitaire,4.165588,red,#ff0000
+1,1,filled-circle,,0,4.964616,Peg solitaire,4.1642,red,#ff0000
+1,1,filled-circle,,0,5.072729,Peg solitaire,4.163089,red,#ff0000
+1,1,filled-circle,,0,5.078046,Peg solitaire,4.162766,red,#ff0000
+1,1,filled-circle,,0,5.213276,Peg solitaire,4.159575,red,#ff0000
+1,1,filled-circle,,0,5.306678,Peg solitaire,4.156711,red,#ff0000
+1,1,filled-circle,,0,5.499332,Peg solitaire,4.151911,red,#ff0000
+1,1,filled-circle,,0,5.616306,Peg solitaire,4.089371,red,#ff0000
+1,1,filled-circle,,0,5.68782,Peg solitaire,4.011516,red,#ff0000
+1,1,filled-circle,,0,5.770234,Peg solitaire,3.92109,red,#ff0000
+1,1,filled-circle,,0,5.797351,Peg solitaire,3.864045,red,#ff0000
+1,1,filled-circle,,0,5.80444,Peg solitaire,3.860655,red,#ff0000
+1,1,filled-circle,,0,5.806479,Peg solitaire,3.860011,red,#ff0000
+1,1,filled-circle,,0,5.809314,Peg solitaire,3.853969,red,#ff0000
+1,1,filled-circle,,0,5.873385,Peg solitaire,3.687132,red,#ff0000
+1,1,filled-circle,,0,5.940645,Peg solitaire,3.570934,red,#ff0000
+1,1,filled-circle,,0,5.998512,Peg solitaire,3.569943,red,#ff0000
+1,1,filled-circle,,0,6.037592,Peg solitaire,3.429356,red,#ff0000
+1,1,filled-circle,,0,6.083673,Peg solitaire,3.421934,red,#ff0000
+1,1,filled-circle,,0,6.095725,Peg solitaire,3.421592,red,#ff0000
+1,1,filled-circle,,0,6.131969,Peg solitaire,3.41157,red,#ff0000
+1,1,filled-circle,,0,6.403581,Peg solitaire,3.409107,red,#ff0000
+1,1,filled-circle,,0,6.698853,Peg solitaire,3.401994,red,#ff0000
+1,1,filled-circle,,0,6.720299,Peg solitaire,3.4012,red,#ff0000
+1,1,filled-circle,,0,6.722337,Peg solitaire,3.38608,red,#ff0000
+1,1,filled-circle,,0,6.724109,Peg solitaire,3.367658,red,#ff0000
+1,1,filled-circle,,0,6.737136,Peg solitaire,3.363133,red,#ff0000
+1,1,filled-circle,,0,6.739263,Peg solitaire,3.360182,red,#ff0000
+1,1,filled-circle,,0,6.761506,Peg solitaire,3.359361,red,#ff0000
+1,1,filled-circle,,0,6.765759,Peg solitaire,3.357346,red,#ff0000
+1,1,filled-circle,,0,6.791813,Peg solitaire,3.351644,red,#ff0000
+1,1,filled-circle,,0,6.814321,Peg solitaire,3.347066,red,#ff0000
+1,1,filled-circle,,0,6.904888,Peg solitaire,3.346769,red,#ff0000
+1,1,filled-circle,,0,6.90542,Peg solitaire,3.345988,red,#ff0000
+1,1,filled-circle,,0,6.905863,Peg solitaire,3.334705,red,#ff0000
+1,1,filled-circle,,0,6.911534,Peg solitaire,3.333186,red,#ff0000
+1,1,filled-circle,,0,6.916497,Peg solitaire,3.332594,red,#ff0000
+1,1,filled-circle,,0,6.918269,Peg solitaire,3.330373,red,#ff0000
+1,1,filled-circle,,0,6.93165,Peg solitaire,3.326157,red,#ff0000
+1,1,filled-circle,,0,6.93874,Peg solitaire,3.285826,red,#ff0000
+1,1,filled-circle,,0,6.953096,Peg solitaire,3.283526,red,#ff0000
+1,1,filled-circle,,0,6.955577,Peg solitaire,3.277876,red,#ff0000
+1,1,filled-circle,,0,6.966122,Peg solitaire,3.205305,red,#ff0000
+1,1,filled-circle,,0,6.98934,Peg solitaire,2.302569,red,#ff0000
+1,1,filled-circle,,0,-0.000144807,Protein folding,9.45756,red,#ff0000
+1,1,filled-circle,,0,-0.000144807,Protein folding,9.45756,red,#ff0000
+1,1,filled-circle,,0,0.0141671,Protein folding,8.60349,red,#ff0000
+1,1,filled-circle,,0,0.0273638,Protein folding,8.59415,red,#ff0000
+1,1,filled-circle,,0,0.0308024,Protein folding,6.0716,red,#ff0000
+1,1,filled-circle,,0,0.0699742,Protein folding,5.80399,red,#ff0000
+1,1,filled-circle,,0,0.0839608,Protein folding,5.79461,red,#ff0000
+1,1,filled-circle,,0,0.11356,Protein folding,5.74234,red,#ff0000
+1,1,filled-circle,,0,0.13935,Protein folding,5.62154,red,#ff0000
+1,1,filled-circle,,0,0.22327,Protein folding,5.59825,red,#ff0000
+1,1,filled-circle,,0,0.266856,Protein folding,5.48521,red,#ff0000
+1,1,filled-circle,,0,0.269783,Protein folding,5.47774,red,#ff0000
+1,1,filled-circle,,0,0.277171,Protein folding,5.44222,red,#ff0000
+1,1,filled-circle,,0,0.277543,Protein folding,5.44182,red,#ff0000
+1,1,filled-circle,,0,0.280889,Protein folding,5.44182,red,#ff0000
+1,1,filled-circle,,0,0.31007,Protein folding,5.4395,red,#ff0000
+1,1,filled-circle,,0,0.311093,Protein folding,5.43499,red,#ff0000
+1,1,filled-circle,,0,0.31481,Protein folding,5.4325,red,#ff0000
+1,1,filled-circle,,0,0.326613,Protein folding,5.43209,red,#ff0000
+1,1,filled-circle,,0,0.331073,Protein folding,5.42932,red,#ff0000
+1,1,filled-circle,,0,0.334094,Protein folding,5.42423,red,#ff0000
+1,1,filled-circle,,0,0.346268,Protein folding,5.42273,red,#ff0000
+1,1,filled-circle,,0,0.352541,Protein folding,5.41967,red,#ff0000
+1,1,filled-circle,,0,0.360301,Protein folding,5.40803,red,#ff0000
+1,1,filled-circle,,0,0.379864,Protein folding,5.40682,red,#ff0000
+1,1,filled-circle,,0,0.380236,Protein folding,5.40279,red,#ff0000
+1,1,filled-circle,,0,0.381676,Protein folding,5.40256,red,#ff0000
+1,1,filled-circle,,0,0.382838,Protein folding,5.40049,red,#ff0000
+1,1,filled-circle,,0,0.390551,Protein folding,5.39992,red,#ff0000
+1,1,filled-circle,,0,0.409092,Protein folding,5.39865,red,#ff0000
+1,1,filled-circle,,0,0.419361,Protein folding,5.39819,red,#ff0000
+1,1,filled-circle,,0,0.444175,Protein folding,5.39819,red,#ff0000
+1,1,filled-circle,,0,0.445197,Protein folding,5.37989,red,#ff0000
+1,1,filled-circle,,0,0.450773,Protein folding,5.37989,red,#ff0000
+1,1,filled-circle,,0,0.47777,Protein folding,5.36679,red,#ff0000
+1,1,filled-circle,,0,0.495196,Protein folding,5.36679,red,#ff0000
+1,1,filled-circle,,0,0.53539,Protein folding,5.36679,red,#ff0000
+1,1,filled-circle,,0,0.548726,Protein folding,5.34683,red,#ff0000
+1,1,filled-circle,,0,0.576606,Protein folding,5.34683,red,#ff0000
+1,1,filled-circle,,0,0.596401,Protein folding,5.34637,red,#ff0000
+1,1,filled-circle,,0,0.624049,Protein folding,5.32314,red,#ff0000
+1,1,filled-circle,,0,0.632553,Protein folding,5.3206,red,#ff0000
+1,1,filled-circle,,0,0.708108,Protein folding,5.3206,red,#ff0000
+1,1,filled-circle,,0,0.708712,Protein folding,5.31969,red,#ff0000
+1,1,filled-circle,,0,0.728926,Protein folding,5.09237,red,#ff0000
+1,1,filled-circle,,0,0.764055,Protein folding,5.08029,red,#ff0000
+1,1,filled-circle,,0,0.774835,Protein folding,5.0758,red,#ff0000
+1,1,filled-circle,,0,0.795513,Protein folding,5.0744,red,#ff0000
+1,1,filled-circle,,0,0.809872,Protein folding,5.07408,red,#ff0000
+1,1,filled-circle,,0,0.815355,Protein folding,5.06851,red,#ff0000
+1,1,filled-circle,,0,0.830596,Protein folding,5.05305,red,#ff0000
+1,1,filled-circle,,0,0.850205,Protein folding,5.05284,red,#ff0000
+1,1,filled-circle,,0,0.896672,Protein folding,4.72384,red,#ff0000
+1,1,filled-circle,,0,0.926597,Protein folding,4.65281,red,#ff0000
+1,1,filled-circle,,0,0.940723,Protein folding,4.652562,red,#ff0000
+1,1,filled-circle,,0,0.959914,Protein folding,4.634913,red,#ff0000
+1,1,filled-circle,,0,0.996763,Protein folding,4.634913,red,#ff0000
+1,1,filled-circle,,0,1.005313,Protein folding,4.63284,red,#ff0000
+1,1,filled-circle,,0,1.012283,Protein folding,4.632643,red,#ff0000
+1,1,filled-circle,,0,1.01456,Protein folding,4.550956,red,#ff0000
+1,1,filled-circle,,0,1.03375,Protein folding,4.550762,red,#ff0000
+1,1,filled-circle,,0,1.105217,Protein folding,4.548631,red,#ff0000
+1,1,filled-circle,,0,1.148803,Protein folding,4.548243,red,#ff0000
+1,1,filled-circle,,0,1.183375,Protein folding,4.547856,red,#ff0000
+1,1,filled-circle,,0,1.188161,Protein folding,4.535188,red,#ff0000
+1,1,filled-circle,,0,1.218458,Protein folding,4.534802,red,#ff0000
+1,1,filled-circle,,0,1.224777,Protein folding,4.534609,red,#ff0000
+1,1,filled-circle,,0,1.240994,Protein folding,4.532099,red,#ff0000
+1,1,filled-circle,,0,1.24132,Protein folding,4.424165,red,#ff0000
+1,1,filled-circle,,0,1.259488,Protein folding,4.42294,red,#ff0000
+1,1,filled-circle,,0,1.319617,Protein folding,4.421857,red,#ff0000
+1,1,filled-circle,,0,1.342618,Protein folding,4.403582,red,#ff0000
+1,1,filled-circle,,0,1.346335,Protein folding,4.40227,red,#ff0000
+1,1,filled-circle,,0,1.354839,Protein folding,4.400958,red,#ff0000
+1,1,filled-circle,,0,1.418638,Protein folding,4.400302,red,#ff0000
+1,1,filled-circle,,0,1.451955,Protein folding,4.312461,red,#ff0000
+1,1,filled-circle,,0,1.692841,Protein folding,4.305992,red,#ff0000
+1,1,filled-circle,,0,1.701717,Protein folding,4.305625,red,#ff0000
+1,1,filled-circle,,0,1.726762,Protein folding,4.202906,red,#ff0000
+1,1,filled-circle,,0,1.74507,Protein folding,4.192939,red,#ff0000
+1,1,filled-circle,,0,1.753713,Protein folding,4.177522,red,#ff0000
+1,1,filled-circle,,0,1.761473,Protein folding,4.162162,red,#ff0000
+1,1,filled-circle,,0,1.777365,Protein folding,4.151629,red,#ff0000
+1,1,filled-circle,,0,1.778155,Protein folding,4.131258,red,#ff0000
+1,1,filled-circle,,0,1.792188,Protein folding,4.110725,red,#ff0000
+1,1,filled-circle,,0,1.841676,Protein folding,4.101458,red,#ff0000
+1,1,filled-circle,,0,1.8624,Protein folding,4.0991,red,#ff0000
+1,1,filled-circle,,0,1.878942,Protein folding,4.096308,red,#ff0000
+1,1,filled-circle,,0,1.887074,Protein folding,4.092298,red,#ff0000
+1,1,filled-circle,,0,1.900829,Protein folding,4.091949,red,#ff0000
+1,1,filled-circle,,0,1.92778,Protein folding,4.091252,red,#ff0000
+1,1,filled-circle,,0,1.952128,Protein folding,4.091078,red,#ff0000
+1,1,filled-circle,,0,1.972109,Protein folding,4.090556,red,#ff0000
+1,1,filled-circle,,0,1.994042,Protein folding,4.090251,red,#ff0000
+1,1,filled-circle,,0,2.006774,Protein folding,4.082941,red,#ff0000
+1,1,filled-circle,,0,2.013465,Protein folding,4.026692,red,#ff0000
+1,1,filled-circle,,0,2.040509,Protein folding,4.026349,red,#ff0000
+1,1,filled-circle,,0,2.067832,Protein folding,4.013766,red,#ff0000
+1,1,filled-circle,,0,2.093621,Protein folding,4.013168,red,#ff0000
+1,1,filled-circle,,0,2.103611,Protein folding,4.012826,red,#ff0000
+1,1,filled-circle,,0,2.105842,Protein folding,4.012826,red,#ff0000
+1,1,filled-circle,,0,2.109884,Protein folding,4.01052,red,#ff0000
+1,1,filled-circle,,0,2.154911,Protein folding,3.887388,red,#ff0000
+1,1,filled-circle,,0,2.248636,Protein folding,3.874579,red,#ff0000
+1,1,filled-circle,,0,2.283904,Protein folding,3.872228,red,#ff0000
+1,1,filled-circle,,0,2.288737,Protein folding,3.868973,red,#ff0000
+1,1,filled-circle,,0,2.328513,Protein folding,3.865391,red,#ff0000
+1,1,filled-circle,,0,2.358531,Protein folding,3.863827,red,#ff0000
+1,1,filled-circle,,0,2.393613,Protein folding,3.863663,red,#ff0000
+1,1,filled-circle,,0,2.430601,Protein folding,3.863128,red,#ff0000
+1,1,filled-circle,,0,2.726411,Protein folding,3.862264,red,#ff0000
+1,1,filled-circle,,0,2.739376,Protein folding,3.8621,red,#ff0000
+1,1,filled-circle,,0,2.980633,Protein folding,3.859141,red,#ff0000
+1,1,filled-circle,,0,3.014183,Protein folding,3.856676,red,#ff0000
+1,1,filled-circle,,0,3.027565,Protein folding,3.856512,red,#ff0000
+1,1,filled-circle,,0,3.11511,Protein folding,3.855937,red,#ff0000
+1,1,filled-circle,,0,3.138343,Protein folding,3.835466,red,#ff0000
+1,1,filled-circle,,0,3.186019,Protein folding,3.834731,red,#ff0000
+1,1,filled-circle,,0,3.215525,Protein folding,3.834567,red,#ff0000
+1,1,filled-circle,,0,3.224772,Protein folding,3.824375,red,#ff0000
+1,1,filled-circle,,0,3.235692,Protein folding,3.824049,red,#ff0000
+1,1,filled-circle,,0,3.265477,Protein folding,3.823886,red,#ff0000
+1,1,filled-circle,,0,3.402509,Protein folding,3.799861,red,#ff0000
+1,1,filled-circle,,0,3.410269,Protein folding,3.769159,red,#ff0000
+1,1,filled-circle,,0,3.445306,Protein folding,3.76591,red,#ff0000
+1,1,filled-circle,,0,3.651434,Protein folding,3.765629,red,#ff0000
+1,1,filled-circle,,0,3.684705,Protein folding,3.765469,red,#ff0000
+1,1,filled-circle,,0,3.713096,Protein folding,3.765309,red,#ff0000
+1,1,filled-circle,,0,3.750874,Protein folding,3.764347,red,#ff0000
+1,1,filled-circle,,0,3.841299,Protein folding,3.762263,red,#ff0000
+1,1,filled-circle,,0,4.053375,Protein folding,3.751464,red,#ff0000
+1,1,filled-circle,,0,4.06778,Protein folding,3.743963,red,#ff0000
+1,1,filled-circle,,0,4.075494,Protein folding,3.741652,red,#ff0000
+1,1,filled-circle,,0,4.263128,Protein folding,3.741293,red,#ff0000
+1,1,filled-circle,,0,4.279392,Protein folding,3.73974,red,#ff0000
+1,1,filled-circle,,0,4.302626,Protein folding,3.739222,red,#ff0000
+1,1,filled-circle,,0,4.318889,Protein folding,3.738944,red,#ff0000
+1,1,filled-circle,,0,4.323396,Protein folding,3.737352,red,#ff0000
+1,1,filled-circle,,0,4.536541,Protein folding,3.737073,red,#ff0000
+1,1,filled-circle,,0,4.685794,Protein folding,3.729164,red,#ff0000
+1,1,filled-circle,,0,4.69137,Protein folding,3.721866,red,#ff0000
+1,1,filled-circle,,0,4.729752,Protein folding,3.701476,red,#ff0000
+1,1,filled-circle,,0,4.767762,Protein folding,3.699939,red,#ff0000
+1,1,filled-circle,,0,4.788858,Protein folding,3.699506,red,#ff0000
+1,1,filled-circle,,0,4.851682,Protein folding,3.698955,red,#ff0000
+1,1,filled-circle,,0,4.9251,Protein folding,3.696238,red,#ff0000
+1,1,filled-circle,,0,4.96483,Protein folding,3.680648,red,#ff0000
+1,1,filled-circle,,0,4.980071,Protein folding,3.677672,red,#ff0000
+1,1,filled-circle,,0,4.986902,Protein folding,3.665281,red,#ff0000
+1,1,filled-circle,,0,4.995033,Protein folding,3.661887,red,#ff0000
+1,1,filled-circle,,0,5.019057,Protein folding,3.653865,red,#ff0000
+1,1,filled-circle,,0,5.044521,Protein folding,3.647335,red,#ff0000
+1,1,filled-circle,,0,5.052049,Protein folding,3.645782,red,#ff0000
+1,1,filled-circle,,0,5.061481,Protein folding,3.607788,red,#ff0000
+1,1,filled-circle,,0,5.078535,Protein folding,3.606175,red,#ff0000
+1,1,filled-circle,,0,5.08676,Protein folding,3.573384,red,#ff0000
+1,1,filled-circle,,0,5.103999,Protein folding,3.572775,red,#ff0000
+1,1,filled-circle,,0,5.110783,Protein folding,3.572471,red,#ff0000
+1,1,filled-circle,,0,5.135968,Protein folding,3.571939,red,#ff0000
+1,1,filled-circle,,0,5.157529,Protein folding,3.571634,red,#ff0000
+1,1,filled-circle,,0,5.184759,Protein folding,3.557403,red,#ff0000
+1,1,filled-circle,,0,5.200093,Protein folding,3.555775,red,#ff0000
+1,1,filled-circle,,0,5.209387,Protein folding,3.539421,red,#ff0000
+1,1,filled-circle,,0,5.232481,Protein folding,3.539082,red,#ff0000
+1,1,filled-circle,,0,5.245445,Protein folding,3.533284,red,#ff0000
+1,1,filled-circle,,0,5.291355,Protein folding,3.532682,red,#ff0000
+1,1,filled-circle,,0,5.310127,Protein folding,3.531742,red,#ff0000
+1,1,filled-circle,,0,5.3197,Protein folding,3.531404,red,#ff0000
+1,1,filled-circle,,0,5.3197,Protein folding,3.530802,red,#ff0000
+1,1,filled-circle,,0,5.324904,Protein folding,3.530276,red,#ff0000
+1,1,filled-circle,,0,5.340982,Protein folding,3.529862,red,#ff0000
+1,1,filled-circle,,0,5.359197,Protein folding,3.529224,red,#ff0000
+1,1,filled-circle,,0,5.37086,Protein folding,3.522017,red,#ff0000
+1,1,filled-circle,,0,5.394326,Protein folding,3.511421,red,#ff0000
+1,1,filled-circle,,0,5.410218,Protein folding,3.510449,red,#ff0000
+1,1,filled-circle,,0,5.807745,Protein folding,3.502721,red,#ff0000
+1,1,filled-circle,,0,5.813274,Protein folding,3.502125,red,#ff0000
+1,1,filled-circle,,0,5.832047,Protein folding,3.497504,red,#ff0000
+1,1,filled-circle,,0,5.93,Protein folding,3.493188,red,#ff0000
+1,1,filled-circle,,0,5.954349,Protein folding,3.482048,red,#ff0000
+1,1,filled-circle,,0,6.01536,Protein folding,3.143878,red,#ff0000
+1,1,filled-circle,,0,6.016475,Protein folding,3.102911,red,#ff0000
+1,1,filled-circle,,0,6.095191,Protein folding,3.092555,red,#ff0000
+1,1,filled-circle,,0,6.457217,Protein folding,3.083021,red,#ff0000
+1,1,filled-circle,,0,6.606423,Protein folding,3.07283,red,#ff0000
+1,1,filled-circle,,0,6.740156,Protein folding,3.071555,red,#ff0000
+1,1,filled-circle,,0,6.779328,Protein folding,3.062608,red,#ff0000
+1,1,filled-circle,,0,6.860924,Protein folding,3.054695,red,#ff0000
+1,1,filled-circle,,0,6.88202,Protein folding,3.030271,red,#ff0000
+1,1,filled-circle,,0,6.88439,Protein folding,2.915302,red,#ff0000
+1,1,filled-circle,,0,6.897912,Protein folding,2.829227,red,#ff0000
+1,1,filled-circle,,0,6.978393,Protein folding,2.807115,red,#ff0000
+1,1,filled-circle,,0,7.002835,Protein folding,2.751956,red,#ff0000
+1,1,filled-circle,,0,7.176808,Protein folding,2.74739,red,#ff0000
+1,1,filled-circle,,0,7.203759,Protein folding,2.673037,red,#ff0000
+1,1,filled-circle,,0,7.248879,Protein folding,2.659638,red,#ff0000
+1,1,filled-circle,,0,7.315373,Protein folding,2.560475,red,#ff0000
+1,1,filled-circle,,0,7.317929,Protein folding,2.452079,red,#ff0000
+1,1,filled-circle,,0,7.325271,Protein folding,2.302717,red,#ff0000
+1,1,filled-circle,,0,5.35079e-05,Sailing home,11.72907,red,#ff0000
+1,1,filled-circle,,0,5.35079e-05,Sailing home,11.72907,red,#ff0000
+1,1,filled-circle,,0,0.00815031,Sailing home,11.71601,red,#ff0000
+1,1,filled-circle,,0,0.0743929,Sailing home,11.44338,red,#ff0000
+1,1,filled-circle,,0,0.0955691,Sailing home,11.42638,red,#ff0000
+1,1,filled-circle,,0,0.114299,Sailing home,10.65559,red,#ff0000
+1,1,filled-circle,,0,0.209503,Sailing home,10.58024,red,#ff0000
+1,1,filled-circle,,0,0.232014,Sailing home,10.43861,red,#ff0000
+1,1,filled-circle,,0,0.279438,Sailing home,9.63249,red,#ff0000
+1,1,filled-circle,,0,0.347415,Sailing home,9.28027,red,#ff0000
+1,1,filled-circle,,0,0.347771,Sailing home,9.18659,red,#ff0000
+1,1,filled-circle,,0,0.535866,Sailing home,8.95146,red,#ff0000
+1,1,filled-circle,,0,0.565317,Sailing home,8.24919,red,#ff0000
+1,1,filled-circle,,0,0.568165,Sailing home,8.14148,red,#ff0000
+1,1,filled-circle,,0,0.909387,Sailing home,7.67461,red,#ff0000
+1,1,filled-circle,,0,0.909743,Sailing home,7.66429,red,#ff0000
+1,1,filled-circle,,0,0.915526,Sailing home,7.62688,red,#ff0000
+1,1,filled-circle,,0,0.924958,Sailing home,7.26628,red,#ff0000
+1,1,filled-circle,,0,0.929629,Sailing home,7.25781,red,#ff0000
+1,1,filled-circle,,0,0.939817,Sailing home,7.00372,red,#ff0000
+1,1,filled-circle,,0,0.947958,Sailing home,6.92077,red,#ff0000
+1,1,filled-circle,,0,1.04463,Sailing home,6.75099,red,#ff0000
+1,1,filled-circle,,0,1.08378,Sailing home,6.58984,red,#ff0000
+1,1,filled-circle,,0,1.148554,Sailing home,6.5234,red,#ff0000
+1,1,filled-circle,,0,1.477142,Sailing home,6.36957,red,#ff0000
+1,1,filled-circle,,0,1.480256,Sailing home,6.26646,red,#ff0000
+1,1,filled-circle,,0,1.515402,Sailing home,6.26485,red,#ff0000
+1,1,filled-circle,,0,1.914637,Sailing home,6.26453,red,#ff0000
+1,1,filled-circle,,0,1.998808,Sailing home,6.26325,red,#ff0000
+1,1,filled-circle,,0,2.0017,Sailing home,6.26293,red,#ff0000
+1,1,filled-circle,,0,2.002367,Sailing home,6.26253,red,#ff0000
+1,1,filled-circle,,0,2.006237,Sailing home,6.26052,red,#ff0000
+1,1,filled-circle,,0,2.011887,Sailing home,6.25988,red,#ff0000
+1,1,filled-circle,,0,2.018916,Sailing home,6.20424,red,#ff0000
+1,1,filled-circle,,0,2.027503,Sailing home,6.204,red,#ff0000
+1,1,filled-circle,,0,2.032085,Sailing home,6.204,red,#ff0000
+1,1,filled-circle,,0,2.032085,Sailing home,6.20368,red,#ff0000
+1,1,filled-circle,,0,2.033775,Sailing home,6.19494,red,#ff0000
+1,1,filled-circle,,0,2.034843,Sailing home,6.19352,red,#ff0000
+1,1,filled-circle,,0,2.03947,Sailing home,6.1494,red,#ff0000
+1,1,filled-circle,,0,2.050458,Sailing home,6.14846,red,#ff0000
+1,1,filled-circle,,0,2.052193,Sailing home,6.09474,red,#ff0000
+1,1,filled-circle,,0,2.057176,Sailing home,6.03948,red,#ff0000
+1,1,filled-circle,,0,2.092588,Sailing home,5.9594,red,#ff0000
+1,1,filled-circle,,0,2.096815,Sailing home,5.93031,red,#ff0000
+1,1,filled-circle,,0,2.096815,Sailing home,5.9212,red,#ff0000
+1,1,filled-circle,,0,2.111318,Sailing home,5.91347,red,#ff0000
+1,1,filled-circle,,0,2.113676,Sailing home,5.91241,red,#ff0000
+1,1,filled-circle,,0,2.120749,Sailing home,5.91044,red,#ff0000
+1,1,filled-circle,,0,2.123997,Sailing home,5.90923,red,#ff0000
+1,1,filled-circle,,0,2.133206,Sailing home,5.90863,red,#ff0000
+1,1,filled-circle,,0,2.133962,Sailing home,5.90749,red,#ff0000
+1,1,filled-circle,,0,2.134318,Sailing home,5.87015,red,#ff0000
+1,1,filled-circle,,0,2.139167,Sailing home,5.86857,red,#ff0000
+1,1,filled-circle,,0,2.144906,Sailing home,5.86391,red,#ff0000
+1,1,filled-circle,,0,2.164392,Sailing home,5.86301,red,#ff0000
+1,1,filled-circle,,0,2.164392,Sailing home,5.85978,red,#ff0000
+1,1,filled-circle,,0,2.211683,Sailing home,5.80985,red,#ff0000
+1,1,filled-circle,,0,2.215553,Sailing home,5.80011,red,#ff0000
+1,1,filled-circle,,0,2.226497,Sailing home,5.79528,red,#ff0000
+1,1,filled-circle,,0,2.241756,Sailing home,5.77025,red,#ff0000
+1,1,filled-circle,,0,2.244915,Sailing home,5.76242,red,#ff0000
+1,1,filled-circle,,0,2.251722,Sailing home,5.75666,red,#ff0000
+1,1,filled-circle,,0,2.260664,Sailing home,5.74907,red,#ff0000
+1,1,filled-circle,,0,2.305775,Sailing home,5.74657,red,#ff0000
+1,1,filled-circle,,0,2.318943,Sailing home,5.689,red,#ff0000
+1,1,filled-circle,,0,2.324504,Sailing home,5.57794,red,#ff0000
+1,1,filled-circle,,0,2.333446,Sailing home,5.55384,red,#ff0000
+1,1,filled-circle,,0,2.335804,Sailing home,5.54311,red,#ff0000
+1,1,filled-circle,,0,2.336115,Sailing home,5.53516,red,#ff0000
+1,1,filled-circle,,0,2.36352,Sailing home,5.53395,red,#ff0000
+1,1,filled-circle,,0,2.377178,Sailing home,5.53268,red,#ff0000
+1,1,filled-circle,,0,2.409164,Sailing home,5.53211,red,#ff0000
+1,1,filled-circle,,0,2.417617,Sailing home,5.52871,red,#ff0000
+1,1,filled-circle,,0,2.42171,Sailing home,5.52857,red,#ff0000
+1,1,filled-circle,,0,2.42211,Sailing home,5.52857,red,#ff0000
+1,1,filled-circle,,0,2.443776,Sailing home,5.52715,red,#ff0000
+1,1,filled-circle,,0,2.444132,Sailing home,5.52645,red,#ff0000
+1,1,filled-circle,,0,2.444399,Sailing home,5.5256,red,#ff0000
+1,1,filled-circle,,0,2.470647,Sailing home,5.52333,red,#ff0000
+1,1,filled-circle,,0,2.630092,Sailing home,5.52241,red,#ff0000
+1,1,filled-circle,,0,2.641036,Sailing home,5.51506,red,#ff0000
+1,1,filled-circle,,0,2.807954,Sailing home,5.51153,red,#ff0000
+1,1,filled-circle,,0,2.828241,Sailing home,5.50821,red,#ff0000
+1,1,filled-circle,,0,2.834558,Sailing home,5.50595,red,#ff0000
+1,1,filled-circle,,0,2.904271,Sailing home,5.49623,red,#ff0000
+1,1,filled-circle,,0,2.913569,Sailing home,5.46303,red,#ff0000
+1,1,filled-circle,,0,2.946668,Sailing home,5.46254,red,#ff0000
+1,1,filled-circle,,0,2.959658,Sailing home,5.46135,red,#ff0000
+1,1,filled-circle,,0,2.959836,Sailing home,5.46135,red,#ff0000
+1,1,filled-circle,,0,2.960192,Sailing home,5.45589,red,#ff0000
+1,1,filled-circle,,0,3.019984,Sailing home,5.45135,red,#ff0000
+1,1,filled-circle,,0,3.02034,Sailing home,5.32791,red,#ff0000
+1,1,filled-circle,,0,3.031996,Sailing home,5.28373,red,#ff0000
+1,1,filled-circle,,0,3.055129,Sailing home,5.27643,red,#ff0000
+1,1,filled-circle,,0,3.121817,Sailing home,5.27062,red,#ff0000
+1,1,filled-circle,,0,3.128801,Sailing home,5.269,red,#ff0000
+1,1,filled-circle,,0,3.148643,Sailing home,5.26792,red,#ff0000
+1,1,filled-circle,,0,3.151446,Sailing home,5.24838,red,#ff0000
+1,1,filled-circle,,0,3.168129,Sailing home,5.24408,red,#ff0000
+1,1,filled-circle,,0,3.206655,Sailing home,5.24382,red,#ff0000
+1,1,filled-circle,,0,3.209147,Sailing home,5.23958,red,#ff0000
+1,1,filled-circle,,0,3.22365,Sailing home,5.23844,red,#ff0000
+1,1,filled-circle,,0,3.265024,Sailing home,5.23375,red,#ff0000
+1,1,filled-circle,,0,3.270318,Sailing home,5.22953,red,#ff0000
+1,1,filled-circle,,0,3.270673,Sailing home,5.22785,red,#ff0000
+1,1,filled-circle,,0,3.303906,Sailing home,5.22517,red,#ff0000
+1,1,filled-circle,,0,3.330465,Sailing home,5.22471,red,#ff0000
+1,1,filled-circle,,0,3.403603,Sailing home,5.00697,red,#ff0000
+1,1,filled-circle,,0,3.403603,Sailing home,5.00331,red,#ff0000
+1,1,filled-circle,,0,3.418107,Sailing home,4.99365,red,#ff0000
+1,1,filled-circle,,0,3.418107,Sailing home,4.99313,red,#ff0000
+1,1,filled-circle,,0,3.437192,Sailing home,4.99288,red,#ff0000
+1,1,filled-circle,,0,3.437192,Sailing home,4.99262,red,#ff0000
+1,1,filled-circle,,0,3.440751,Sailing home,4.99262,red,#ff0000
+1,1,filled-circle,,0,3.450405,Sailing home,4.99013,red,#ff0000
+1,1,filled-circle,,0,3.459436,Sailing home,4.98859,red,#ff0000
+1,1,filled-circle,,0,3.469134,Sailing home,4.97793,red,#ff0000
+1,1,filled-circle,,0,3.497028,Sailing home,4.97666,red,#ff0000
+1,1,filled-circle,,0,3.665771,Sailing home,4.95592,red,#ff0000
+1,1,filled-circle,,0,3.669686,Sailing home,4.95218,red,#ff0000
+1,1,filled-circle,,0,3.671332,Sailing home,4.94216,red,#ff0000
+1,1,filled-circle,,0,3.676759,Sailing home,4.93552,red,#ff0000
+1,1,filled-circle,,0,3.680274,Sailing home,4.92611,red,#ff0000
+1,1,filled-circle,,0,3.717021,Sailing home,4.92529,red,#ff0000
+1,1,filled-circle,,0,3.790248,Sailing home,4.92421,red,#ff0000
+1,1,filled-circle,,0,3.804751,Sailing home,4.92087,red,#ff0000
+1,1,filled-circle,,0,3.826995,Sailing home,4.92024,red,#ff0000
+1,1,filled-circle,,0,3.852798,Sailing home,4.88946,red,#ff0000
+1,1,filled-circle,,0,3.862096,Sailing home,4.8867,red,#ff0000
+1,1,filled-circle,,0,3.879313,Sailing home,4.87058,red,#ff0000
+1,1,filled-circle,,0,3.913302,Sailing home,4.86933,red,#ff0000
+1,1,filled-circle,,0,3.929629,Sailing home,4.86914,red,#ff0000
+1,1,filled-circle,,0,3.936258,Sailing home,4.86559,red,#ff0000
+1,1,filled-circle,,0,3.959703,Sailing home,4.86366,red,#ff0000
+1,1,filled-circle,,0,3.960014,Sailing home,4.8626,red,#ff0000
+1,1,filled-circle,,0,4.074393,Sailing home,4.85811,red,#ff0000
+1,1,filled-circle,,0,4.079909,Sailing home,4.8537,red,#ff0000
+1,1,filled-circle,,0,4.082089,Sailing home,4.85053,red,#ff0000
+1,1,filled-circle,,0,4.096236,Sailing home,4.83638,red,#ff0000
+1,1,filled-circle,,0,4.113898,Sailing home,4.81191,red,#ff0000
+1,1,filled-circle,,0,4.125954,Sailing home,4.81117,red,#ff0000
+1,1,filled-circle,,0,4.138945,Sailing home,4.8092,red,#ff0000
+1,1,filled-circle,,0,4.17934,Sailing home,4.80797,red,#ff0000
+1,1,filled-circle,,0,4.17934,Sailing home,4.80575,red,#ff0000
+1,1,filled-circle,,0,4.232636,Sailing home,4.80495,red,#ff0000
+1,1,filled-circle,,0,4.252433,Sailing home,4.8047,red,#ff0000
+1,1,filled-circle,,0,4.255681,Sailing home,4.8047,red,#ff0000
+1,1,filled-circle,,0,4.31574,Sailing home,4.80353,red,#ff0000
+1,1,filled-circle,,0,4.373796,Sailing home,4.80353,red,#ff0000
+1,1,filled-circle,,0,4.390124,Sailing home,4.80304,red,#ff0000
+1,1,filled-circle,,0,4.588451,Sailing home,4.80255,red,#ff0000
+1,1,filled-circle,,0,4.597704,Sailing home,4.80163,red,#ff0000
+1,1,filled-circle,,0,4.601263,Sailing home,4.79984,red,#ff0000
+1,1,filled-circle,,0,4.60589,Sailing home,4.79536,red,#ff0000
+1,1,filled-circle,,0,4.613898,Sailing home,4.79143,red,#ff0000
+1,1,filled-circle,,0,4.643349,Sailing home,4.78952,red,#ff0000
+1,1,filled-circle,,0,4.64544,Sailing home,4.78793,red,#ff0000
+1,1,filled-circle,,0,4.738375,Sailing home,4.76517,red,#ff0000
+1,1,filled-circle,,0,4.742023,Sailing home,4.76029,red,#ff0000
+1,1,filled-circle,,0,4.749097,Sailing home,4.33765,red,#ff0000
+1,1,filled-circle,,0,4.752656,Sailing home,4.21128,red,#ff0000
+1,1,filled-circle,,0,4.755103,Sailing home,4.20945,red,#ff0000
+1,1,filled-circle,,0,4.756882,Sailing home,4.10129,red,#ff0000
+1,1,filled-circle,,0,4.763288,Sailing home,4.09116,red,#ff0000
+1,1,filled-circle,,0,4.783352,Sailing home,4.00431,red,#ff0000
+1,1,filled-circle,,0,4.784376,Sailing home,3.9404,red,#ff0000
+1,1,filled-circle,,0,4.789803,Sailing home,3.737544,red,#ff0000
+1,1,filled-circle,,0,4.799635,Sailing home,3.725976,red,#ff0000
+1,1,filled-circle,,0,4.806887,Sailing home,3.722255,red,#ff0000
+1,1,filled-circle,,0,4.81485,Sailing home,3.693897,red,#ff0000
+1,1,filled-circle,,0,4.855912,Sailing home,3.678739,red,#ff0000
+1,1,filled-circle,,0,4.865878,Sailing home,3.677231,red,#ff0000
+1,1,filled-circle,,0,4.87562,Sailing home,3.665521,red,#ff0000
+1,1,filled-circle,,0,4.919841,Sailing home,3.64917,red,#ff0000
+1,1,filled-circle,,0,4.929139,Sailing home,3.648048,red,#ff0000
+1,1,filled-circle,,0,4.936435,Sailing home,3.6466,red,#ff0000
+1,1,filled-circle,,0,4.945422,Sailing home,3.620673,red,#ff0000
+1,1,filled-circle,,0,4.952184,Sailing home,3.533975,red,#ff0000
+1,1,filled-circle,,0,4.959213,Sailing home,3.509164,red,#ff0000
+1,1,filled-circle,,0,4.963128,Sailing home,3.492481,red,#ff0000
+1,1,filled-circle,,0,4.972204,Sailing home,3.487564,red,#ff0000
+1,1,filled-circle,,0,4.979589,Sailing home,3.485152,red,#ff0000
+1,1,filled-circle,,0,4.982569,Sailing home,3.464054,red,#ff0000
+1,1,filled-circle,,0,4.984927,Sailing home,3.462546,red,#ff0000
+1,1,filled-circle,,0,5.009396,Sailing home,3.461969,red,#ff0000
+1,1,filled-circle,,0,5.051837,Sailing home,3.461792,red,#ff0000
+1,1,filled-circle,,0,5.052549,Sailing home,3.458468,red,#ff0000
+1,1,filled-circle,,0,5.056464,Sailing home,3.455456,red,#ff0000
+1,1,filled-circle,,0,5.058911,Sailing home,3.445246,red,#ff0000
+1,1,filled-circle,,0,5.070922,Sailing home,3.443879,red,#ff0000
+1,1,filled-circle,,0,5.104511,Sailing home,3.441056,red,#ff0000
+1,1,filled-circle,,0,5.116167,Sailing home,3.441056,red,#ff0000
+1,1,filled-circle,,0,5.122973,Sailing home,3.440175,red,#ff0000
+1,1,filled-circle,,0,5.128979,Sailing home,3.439029,red,#ff0000
+1,1,filled-circle,,0,5.146196,Sailing home,3.392908,red,#ff0000
+1,1,filled-circle,,0,5.157896,Sailing home,3.383533,red,#ff0000
+1,1,filled-circle,,0,5.161055,Sailing home,3.383316,red,#ff0000
+1,1,filled-circle,,0,5.17627,Sailing home,3.38219,red,#ff0000
+1,1,filled-circle,,0,5.214485,Sailing home,3.379851,red,#ff0000
+1,1,filled-circle,,0,5.226541,Sailing home,3.377124,red,#ff0000
+1,1,filled-circle,,0,5.229522,Sailing home,3.37574,red,#ff0000
+1,1,filled-circle,,0,5.233615,Sailing home,3.325097,red,#ff0000
+1,1,filled-circle,,0,5.239309,Sailing home,3.318671,red,#ff0000
+1,1,filled-circle,,0,5.244559,Sailing home,3.308526,red,#ff0000
+1,1,filled-circle,,0,5.25399,Sailing home,3.302006,red,#ff0000
+1,1,filled-circle,,0,5.547344,Sailing home,3.289425,red,#ff0000
+1,1,filled-circle,,0,5.555174,Sailing home,3.286098,red,#ff0000
+1,1,filled-circle,,0,5.593789,Sailing home,3.246807,red,#ff0000
+1,1,filled-circle,,0,5.614877,Sailing home,3.245352,red,#ff0000
+1,1,filled-circle,,0,5.694688,Sailing home,3.222774,red,#ff0000
+1,1,filled-circle,,0,5.706878,Sailing home,3.221865,red,#ff0000
+1,1,filled-circle,,0,5.707634,Sailing home,3.221205,red,#ff0000
+1,1,filled-circle,,0,5.715063,Sailing home,3.219473,red,#ff0000
+1,1,filled-circle,,0,5.772631,Sailing home,3.218524,red,#ff0000
+1,1,filled-circle,,0,5.835314,Sailing home,3.215557,red,#ff0000
+1,1,filled-circle,,0,5.938526,Sailing home,3.214321,red,#ff0000
+1,1,filled-circle,,0,5.981724,Sailing home,3.213622,red,#ff0000
+1,1,filled-circle,,0,5.9912,Sailing home,3.213622,red,#ff0000
+1,1,filled-circle,,0,5.994537,Sailing home,3.212634,red,#ff0000
+1,1,filled-circle,,0,6.306442,Sailing home,3.175238,red,#ff0000
+1,1,filled-circle,,0,6.308088,Sailing home,3.068158,red,#ff0000
+1,1,filled-circle,,0,6.331844,Sailing home,3.065722,red,#ff0000
+1,1,filled-circle,,0,6.375709,Sailing home,3.05592,red,#ff0000
+1,1,filled-circle,,0,6.534442,Sailing home,3.054042,red,#ff0000
+1,1,filled-circle,,0,6.578752,Sailing home,3.053142,red,#ff0000
+1,1,filled-circle,,0,6.604555,Sailing home,3.051148,red,#ff0000
+1,1,filled-circle,,0,6.665771,Sailing home,3.046773,red,#ff0000
+1,1,filled-circle,,0,6.699003,Sailing home,3.045135,red,#ff0000
+1,1,filled-circle,,0,6.704742,Sailing home,2.960401,red,#ff0000
+1,1,filled-circle,,0,6.744247,Sailing home,2.944591,red,#ff0000
+1,1,filled-circle,,0,6.766224,Sailing home,2.939579,red,#ff0000
+1,1,filled-circle,,0,6.776412,Sailing home,2.933334,red,#ff0000
+1,1,filled-circle,,0,6.861384,Sailing home,2.773496,red,#ff0000
+1,1,filled-circle,,0,6.887588,Sailing home,2.767428,red,#ff0000
+1,1,filled-circle,,0,6.912234,Sailing home,2.76562,red,#ff0000
+1,1,filled-circle,,0,6.922555,Sailing home,2.653626,red,#ff0000
+1,1,filled-circle,,0,6.929273,Sailing home,2.6467,red,#ff0000
+1,1,filled-circle,,0,6.940217,Sailing home,2.646293,red,#ff0000
+1,1,filled-circle,,0,6.940217,Sailing home,2.615189,red,#ff0000
+1,1,filled-circle,,0,6.94035,Sailing home,2.580579,red,#ff0000
+1,1,filled-circle,,0,6.943776,Sailing home,2.537213,red,#ff0000
+1,1,filled-circle,,0,6.952629,Sailing home,2.43023,red,#ff0000
+1,1,filled-circle,,0,6.973093,Sailing home,2.385751,red,#ff0000
+1,1,filled-circle,,0,6.973449,Sailing home,2.302521,red,#ff0000
+1,1,filled-circle,,0,0.000280191,Sensor,12.46748,red,#ff0000
+1,1,filled-circle,,0,0.000280191,Sensor,12.46748,red,#ff0000
+1,1,filled-circle,,0,0.0130053,Sensor,11.43096,red,#ff0000
+1,1,filled-circle,,0,0.0173212,Sensor,9.99892,red,#ff0000
+1,1,filled-circle,,0,0.0399683,Sensor,9.13771,red,#ff0000
+1,1,filled-circle,,0,0.0532718,Sensor,8.96283,red,#ff0000
+1,1,filled-circle,,0,0.0759634,Sensor,8.88019,red,#ff0000
+1,1,filled-circle,,0,0.091892,Sensor,8.81459,red,#ff0000
+1,1,filled-circle,,0,0.111425,Sensor,8.81178,red,#ff0000
+1,1,filled-circle,,0,0.160145,Sensor,8.57588,red,#ff0000
+1,1,filled-circle,,0,0.288642,Sensor,8.42517,red,#ff0000
+1,1,filled-circle,,0,0.817267,Sensor,8.41967,red,#ff0000
+1,1,filled-circle,,0,1.027454,Sensor,8.39621,red,#ff0000
+1,1,filled-circle,,0,1.1196,Sensor,8.3946,red,#ff0000
+1,1,filled-circle,,0,1.213214,Sensor,8.37388,red,#ff0000
+1,1,filled-circle,,0,1.235149,Sensor,8.22056,red,#ff0000
+1,1,filled-circle,,0,1.755811,Sensor,7.92166,red,#ff0000
+1,1,filled-circle,,0,1.758614,Sensor,7.88902,red,#ff0000
+1,1,filled-circle,,0,1.75897,Sensor,7.76584,red,#ff0000
+1,1,filled-circle,,0,1.79581,Sensor,7.37227,red,#ff0000
+1,1,filled-circle,,0,1.803285,Sensor,7.34095,red,#ff0000
+1,1,filled-circle,,0,1.803463,Sensor,7.32389,red,#ff0000
+1,1,filled-circle,,0,1.929824,Sensor,7.16325,red,#ff0000
+1,1,filled-circle,,0,1.947444,Sensor,7.14511,red,#ff0000
+1,1,filled-circle,,0,2.120167,Sensor,7.14465,red,#ff0000
+1,1,filled-circle,,0,2.140189,Sensor,7.04938,red,#ff0000
+1,1,filled-circle,,0,2.170622,Sensor,7.03232,red,#ff0000
+1,1,filled-circle,,0,2.173559,Sensor,7.03187,red,#ff0000
+1,1,filled-circle,,0,2.176407,Sensor,7.02873,red,#ff0000
+1,1,filled-circle,,0,2.181968,Sensor,7.01977,red,#ff0000
+1,1,filled-circle,,0,2.239009,Sensor,6.95737,red,#ff0000
+1,1,filled-circle,,0,2.259164,Sensor,6.95693,red,#ff0000
+1,1,filled-circle,,0,2.28853,Sensor,6.9526,red,#ff0000
+1,1,filled-circle,,0,2.298763,Sensor,6.95227,red,#ff0000
+1,1,filled-circle,,0,2.304814,Sensor,6.95061,red,#ff0000
+1,1,filled-circle,,0,2.320031,Sensor,6.94873,red,#ff0000
+1,1,filled-circle,,0,2.335515,Sensor,6.94873,red,#ff0000
+1,1,filled-circle,,0,2.338095,Sensor,6.82226,red,#ff0000
+1,1,filled-circle,,0,2.347884,Sensor,6.81107,red,#ff0000
+1,1,filled-circle,,0,2.359986,Sensor,6.80249,red,#ff0000
+1,1,filled-circle,,0,2.367372,Sensor,6.80097,red,#ff0000
+1,1,filled-circle,,0,2.373779,Sensor,6.7987,red,#ff0000
+1,1,filled-circle,,0,2.377561,Sensor,6.79686,red,#ff0000
+1,1,filled-circle,,0,2.390019,Sensor,6.79144,red,#ff0000
+1,1,filled-circle,,0,2.397005,Sensor,6.78668,red,#ff0000
+1,1,filled-circle,,0,2.430286,Sensor,6.78668,red,#ff0000
+1,1,filled-circle,,0,2.443856,Sensor,6.78581,red,#ff0000
+1,1,filled-circle,,0,2.449774,Sensor,6.78019,red,#ff0000
+1,1,filled-circle,,0,2.505035,Sensor,6.76723,red,#ff0000
+1,1,filled-circle,,0,2.532175,Sensor,6.76636,red,#ff0000
+1,1,filled-circle,,0,2.550329,Sensor,6.76442,red,#ff0000
+1,1,filled-circle,,0,2.698447,Sensor,6.76313,red,#ff0000
+1,1,filled-circle,,0,2.707657,Sensor,6.67699,red,#ff0000
+1,1,filled-circle,,0,2.712908,Sensor,6.67188,red,#ff0000
+1,1,filled-circle,,0,2.750816,Sensor,6.65605,red,#ff0000
+1,1,filled-circle,,0,2.750816,Sensor,6.63528,red,#ff0000
+1,1,filled-circle,,0,2.767456,Sensor,6.63528,red,#ff0000
+1,1,filled-circle,,0,2.779915,Sensor,6.63486,red,#ff0000
+1,1,filled-circle,,0,2.780537,Sensor,6.6092,red,#ff0000
+1,1,filled-circle,,0,2.799625,Sensor,6.60035,red,#ff0000
+1,1,filled-circle,,0,2.808435,Sensor,6.60004,red,#ff0000
+1,1,filled-circle,,0,2.829391,Sensor,6.60004,red,#ff0000
+1,1,filled-circle,,0,2.858045,Sensor,6.57599,red,#ff0000
+1,1,filled-circle,,0,2.863562,Sensor,6.56844,red,#ff0000
+1,1,filled-circle,,0,2.871749,Sensor,6.56342,red,#ff0000
+1,1,filled-circle,,0,2.884607,Sensor,6.56258,red,#ff0000
+1,1,filled-circle,,0,2.895553,Sensor,6.51982,red,#ff0000
+1,1,filled-circle,,0,2.898623,Sensor,6.51982,red,#ff0000
+1,1,filled-circle,,0,2.899023,Sensor,6.51545,red,#ff0000
+1,1,filled-circle,,0,2.903651,Sensor,6.51192,red,#ff0000
+1,1,filled-circle,,0,2.906454,Sensor,6.5112,red,#ff0000
+1,1,filled-circle,,0,2.910369,Sensor,6.5112,red,#ff0000
+1,1,filled-circle,,0,2.920781,Sensor,6.45733,red,#ff0000
+1,1,filled-circle,,0,2.929457,Sensor,6.43411,red,#ff0000
+1,1,filled-circle,,0,2.932616,Sensor,6.43411,red,#ff0000
+1,1,filled-circle,,0,2.94187,Sensor,6.4337,red,#ff0000
+1,1,filled-circle,,0,2.948544,Sensor,6.43329,red,#ff0000
+1,1,filled-circle,,0,2.960647,Sensor,6.43288,red,#ff0000
+1,1,filled-circle,,0,2.961981,Sensor,6.41741,red,#ff0000
+1,1,filled-circle,,0,2.966564,Sensor,6.39667,red,#ff0000
+1,1,filled-circle,,0,2.966564,Sensor,6.38607,red,#ff0000
+1,1,filled-circle,,0,2.975151,Sensor,6.38607,red,#ff0000
+1,1,filled-circle,,0,2.983605,Sensor,6.38607,red,#ff0000
+1,1,filled-circle,,0,2.989523,Sensor,6.38455,red,#ff0000
+1,1,filled-circle,,0,3.020045,Sensor,6.38414,red,#ff0000
+1,1,filled-circle,,0,3.095817,Sensor,6.38251,red,#ff0000
+1,1,filled-circle,,0,3.096796,Sensor,6.36858,red,#ff0000
+1,1,filled-circle,,0,3.099243,Sensor,6.35337,red,#ff0000
+1,1,filled-circle,,0,3.124694,Sensor,6.35297,red,#ff0000
+1,1,filled-circle,,0,3.12723,Sensor,6.34608,red,#ff0000
+1,1,filled-circle,,0,3.130389,Sensor,6.33597,red,#ff0000
+1,1,filled-circle,,0,3.136039,Sensor,6.33557,red,#ff0000
+1,1,filled-circle,,0,3.140266,Sensor,6.32891,red,#ff0000
+1,1,filled-circle,,0,3.232323,Sensor,6.32891,red,#ff0000
+1,1,filled-circle,,0,3.269787,Sensor,6.3155,red,#ff0000
+1,1,filled-circle,,0,3.276461,Sensor,6.31459,red,#ff0000
+1,1,filled-circle,,0,3.365937,Sensor,6.23685,red,#ff0000
+1,1,filled-circle,,0,3.394635,Sensor,6.22781,red,#ff0000
+1,1,filled-circle,,0,3.408339,Sensor,6.22612,red,#ff0000
+1,1,filled-circle,,0,3.410208,Sensor,6.22314,red,#ff0000
+1,1,filled-circle,,0,3.41964,Sensor,6.22126,red,#ff0000
+1,1,filled-circle,,0,3.426581,Sensor,6.22076,red,#ff0000
+1,1,filled-circle,,0,3.43023,Sensor,6.21749,red,#ff0000
+1,1,filled-circle,,0,3.433255,Sensor,6.20877,red,#ff0000
+1,1,filled-circle,,0,3.443133,Sensor,6.20659,red,#ff0000
+1,1,filled-circle,,0,3.449006,Sensor,6.20442,red,#ff0000
+1,1,filled-circle,,0,3.452254,Sensor,6.20333,red,#ff0000
+1,1,filled-circle,,0,3.592007,Sensor,6.18003,red,#ff0000
+1,1,filled-circle,,0,3.645311,Sensor,6.18003,red,#ff0000
+1,1,filled-circle,,0,3.649938,Sensor,6.17737,red,#ff0000
+1,1,filled-circle,,0,3.739103,Sensor,6.17511,red,#ff0000
+1,1,filled-circle,,0,3.759659,Sensor,6.16959,red,#ff0000
+1,1,filled-circle,,0,3.76175,Sensor,6.16576,red,#ff0000
+1,1,filled-circle,,0,3.766332,Sensor,6.158,red,#ff0000
+1,1,filled-circle,,0,3.772428,Sensor,6.15535,red,#ff0000
+1,1,filled-circle,,0,3.781193,Sensor,6.13223,red,#ff0000
+1,1,filled-circle,,0,3.808112,Sensor,6.095,red,#ff0000
+1,1,filled-circle,,0,3.815498,Sensor,6.095,red,#ff0000
+1,1,filled-circle,,0,3.81661,Sensor,6.09354,red,#ff0000
+1,1,filled-circle,,0,3.821905,Sensor,6.08005,red,#ff0000
+1,1,filled-circle,,0,3.830358,Sensor,6.07578,red,#ff0000
+1,1,filled-circle,,0,3.833606,Sensor,6.07172,red,#ff0000
+1,1,filled-circle,,0,3.836098,Sensor,6.07027,red,#ff0000
+1,1,filled-circle,,0,3.8482,Sensor,6.06572,red,#ff0000
+1,1,filled-circle,,0,3.863639,Sensor,6.05799,red,#ff0000
+1,1,filled-circle,,0,3.871025,Sensor,6.05721,red,#ff0000
+1,1,filled-circle,,0,3.888155,Sensor,6.05007,red,#ff0000
+1,1,filled-circle,,0,3.908889,Sensor,6.01755,red,#ff0000
+1,1,filled-circle,,0,3.929089,Sensor,5.98092,red,#ff0000
+1,1,filled-circle,,0,3.942526,Sensor,5.96445,red,#ff0000
+1,1,filled-circle,,0,3.943594,Sensor,5.96207,red,#ff0000
+1,1,filled-circle,,0,3.944751,Sensor,5.95143,red,#ff0000
+1,1,filled-circle,,0,3.947065,Sensor,5.94508,red,#ff0000
+1,1,filled-circle,,0,3.955251,Sensor,5.91105,red,#ff0000
+1,1,filled-circle,,0,3.956052,Sensor,5.91011,red,#ff0000
+1,1,filled-circle,,0,3.956052,Sensor,5.9087,red,#ff0000
+1,1,filled-circle,,0,3.962326,Sensor,5.89073,red,#ff0000
+1,1,filled-circle,,0,3.979367,Sensor,5.86262,red,#ff0000
+1,1,filled-circle,,0,3.991691,Sensor,5.86187,red,#ff0000
+1,1,filled-circle,,0,3.992003,Sensor,5.8587,red,#ff0000
+1,1,filled-circle,,0,3.994583,Sensor,5.8544,red,#ff0000
+1,1,filled-circle,,0,4.021813,Sensor,5.85123,red,#ff0000
+1,1,filled-circle,,0,4.023949,Sensor,5.84974,red,#ff0000
+1,1,filled-circle,,0,4.048287,Sensor,5.84778,red,#ff0000
+1,1,filled-circle,,0,4.049666,Sensor,5.84535,red,#ff0000
+1,1,filled-circle,,0,4.101012,Sensor,5.81607,red,#ff0000
+1,1,filled-circle,,0,4.104927,Sensor,5.81014,red,#ff0000
+1,1,filled-circle,,0,4.11258,Sensor,5.80912,red,#ff0000
+1,1,filled-circle,,0,4.121879,Sensor,5.80792,red,#ff0000
+1,1,filled-circle,,0,4.123347,Sensor,5.74565,red,#ff0000
+1,1,filled-circle,,0,4.146261,Sensor,5.74327,red,#ff0000
+1,1,filled-circle,,0,4.150177,Sensor,5.72471,red,#ff0000
+1,1,filled-circle,,0,4.150177,Sensor,5.71204,red,#ff0000
+1,1,filled-circle,,0,4.151556,Sensor,5.71122,red,#ff0000
+1,1,filled-circle,,0,4.170688,Sensor,5.70476,red,#ff0000
+1,1,filled-circle,,0,4.177718,Sensor,5.67102,red,#ff0000
+1,1,filled-circle,,0,4.198675,Sensor,5.66867,red,#ff0000
+1,1,filled-circle,,0,4.204147,Sensor,5.66777,red,#ff0000
+1,1,filled-circle,,0,4.208952,Sensor,5.6638,red,#ff0000
+1,1,filled-circle,,0,4.237873,Sensor,5.66163,red,#ff0000
+1,1,filled-circle,,0,4.307639,Sensor,5.61488,red,#ff0000
+1,1,filled-circle,,0,4.325659,Sensor,5.61453,red,#ff0000
+1,1,filled-circle,,0,4.341943,Sensor,5.60094,red,#ff0000
+1,1,filled-circle,,0,4.344435,Sensor,5.58987,red,#ff0000
+1,1,filled-circle,,0,4.354802,Sensor,5.58818,red,#ff0000
+1,1,filled-circle,,0,4.355336,Sensor,5.53154,red,#ff0000
+1,1,filled-circle,,0,4.363077,Sensor,5.52898,red,#ff0000
+1,1,filled-circle,,0,4.452242,Sensor,5.52827,red,#ff0000
+1,1,filled-circle,,0,4.545411,Sensor,5.52783,red,#ff0000
+1,1,filled-circle,,0,4.554043,Sensor,5.51876,red,#ff0000
+1,1,filled-circle,,0,4.609348,Sensor,5.51577,red,#ff0000
+1,1,filled-circle,,0,4.625633,Sensor,5.50514,red,#ff0000
+1,1,filled-circle,,0,4.674754,Sensor,5.50374,red,#ff0000
+1,1,filled-circle,,0,4.67511,Sensor,5.49637,red,#ff0000
+1,1,filled-circle,,0,4.697712,Sensor,5.46971,red,#ff0000
+1,1,filled-circle,,0,4.717912,Sensor,5.46613,red,#ff0000
+1,1,filled-circle,,0,4.732372,Sensor,5.45516,red,#ff0000
+1,1,filled-circle,,0,4.737445,Sensor,5.44821,red,#ff0000
+1,1,filled-circle,,0,4.745587,Sensor,5.44717,red,#ff0000
+1,1,filled-circle,,0,4.747945,Sensor,5.44543,red,#ff0000
+1,1,filled-circle,,0,4.788256,Sensor,5.39324,red,#ff0000
+1,1,filled-circle,,0,4.814151,Sensor,5.35503,red,#ff0000
+1,1,filled-circle,,0,4.814418,Sensor,5.32744,red,#ff0000
+1,1,filled-circle,,0,4.835419,Sensor,5.32463,red,#ff0000
+1,1,filled-circle,,0,4.865808,Sensor,5.32319,red,#ff0000
+1,1,filled-circle,,0,4.906875,Sensor,5.31657,red,#ff0000
+1,1,filled-circle,,0,4.911503,Sensor,5.31624,red,#ff0000
+1,1,filled-circle,,0,4.912793,Sensor,5.31513,red,#ff0000
+1,1,filled-circle,,0,4.972014,Sensor,5.30751,red,#ff0000
+1,1,filled-circle,,0,4.972325,Sensor,5.30582,red,#ff0000
+1,1,filled-circle,,0,4.972904,Sensor,5.30557,red,#ff0000
+1,1,filled-circle,,0,4.986118,Sensor,5.30168,red,#ff0000
+1,1,filled-circle,,0,4.987497,Sensor,5.30134,red,#ff0000
+1,1,filled-circle,,0,5.000134,Sensor,5.301,red,#ff0000
+1,1,filled-circle,,0,5.004627,Sensor,5.30041,red,#ff0000
+1,1,filled-circle,,0,5.021757,Sensor,5.29728,red,#ff0000
+1,1,filled-circle,,0,5.024293,Sensor,5.29424,red,#ff0000
+1,1,filled-circle,,0,5.035239,Sensor,5.29365,red,#ff0000
+1,1,filled-circle,,0,5.036974,Sensor,5.29298,red,#ff0000
+1,1,filled-circle,,0,5.073815,Sensor,5.29171,red,#ff0000
+1,1,filled-circle,,0,5.087963,Sensor,5.28986,red,#ff0000
+1,1,filled-circle,,0,5.092947,Sensor,5.07845,red,#ff0000
+1,1,filled-circle,,0,5.101356,Sensor,5.06972,red,#ff0000
+1,1,filled-circle,,0,5.115549,Sensor,4.94667,red,#ff0000
+1,1,filled-circle,,0,5.115905,Sensor,4.94596,red,#ff0000
+1,1,filled-circle,,0,5.201911,Sensor,4.9432,red,#ff0000
+1,1,filled-circle,,0,5.230787,Sensor,4.92535,red,#ff0000
+1,1,filled-circle,,0,5.329162,Sensor,4.92393,red,#ff0000
+1,1,filled-circle,,0,5.354924,Sensor,4.92095,red,#ff0000
+1,1,filled-circle,,0,5.390785,Sensor,4.92009,red,#ff0000
+1,1,filled-circle,,0,5.424734,Sensor,4.91797,red,#ff0000
+1,1,filled-circle,,0,5.441241,Sensor,4.91499,red,#ff0000
+1,1,filled-circle,,0,5.447336,Sensor,4.9135,red,#ff0000
+1,1,filled-circle,,0,5.504332,Sensor,4.90974,red,#ff0000
+1,1,filled-circle,,0,5.507091,Sensor,4.90747,red,#ff0000
+1,1,filled-circle,,0,5.508871,Sensor,4.89575,red,#ff0000
+1,1,filled-circle,,0,5.511362,Sensor,4.89481,red,#ff0000
+1,1,filled-circle,,0,5.511718,Sensor,4.89427,red,#ff0000
+1,1,filled-circle,,0,5.513098,Sensor,4.89271,red,#ff0000
+1,1,filled-circle,,0,5.520839,Sensor,4.84188,red,#ff0000
+1,1,filled-circle,,0,5.550917,Sensor,4.84126,red,#ff0000
+1,1,filled-circle,,0,5.560216,Sensor,4.84026,red,#ff0000
+1,1,filled-circle,,0,5.560572,Sensor,4.83625,red,#ff0000
+1,1,filled-circle,,0,5.587446,Sensor,4.81893,red,#ff0000
+1,1,filled-circle,,0,5.599103,Sensor,4.81647,red,#ff0000
+1,1,filled-circle,,0,5.664687,Sensor,4.81555,red,#ff0000
+1,1,filled-circle,,0,5.671183,Sensor,4.81486,red,#ff0000
+1,1,filled-circle,,0,5.679013,Sensor,4.81309,red,#ff0000
+1,1,filled-circle,,0,5.704553,Sensor,4.81248,red,#ff0000
+1,1,filled-circle,,0,5.705887,Sensor,4.80412,red,#ff0000
+1,1,filled-circle,,0,5.706243,Sensor,4.78738,red,#ff0000
+1,1,filled-circle,,0,5.720392,Sensor,4.77236,red,#ff0000
+1,1,filled-circle,,0,5.729246,Sensor,4.77084,red,#ff0000
+1,1,filled-circle,,0,5.739168,Sensor,4.76894,red,#ff0000
+1,1,filled-circle,,0,5.794429,Sensor,4.76803,red,#ff0000
+1,1,filled-circle,,0,5.801459,Sensor,4.53693,red,#ff0000
+1,1,filled-circle,,0,5.805019,Sensor,4.52848,red,#ff0000
+1,1,filled-circle,,0,5.806398,Sensor,4.52595,red,#ff0000
+1,1,filled-circle,,0,5.852271,Sensor,4.5222,red,#ff0000
+1,1,filled-circle,,0,5.855207,Sensor,4.51428,red,#ff0000
+1,1,filled-circle,,0,5.858366,Sensor,4.30714,red,#ff0000
+1,1,filled-circle,,0,5.881369,Sensor,4.30014,red,#ff0000
+1,1,filled-circle,,0,5.884929,Sensor,4.29727,red,#ff0000
+1,1,filled-circle,,0,5.886263,Sensor,4.28208,red,#ff0000
+1,1,filled-circle,,0,5.887732,Sensor,4.27826,red,#ff0000
+1,1,filled-circle,,0,5.912426,Sensor,4.27396,red,#ff0000
+1,1,filled-circle,,0,5.941524,Sensor,4.26423,red,#ff0000
+1,1,filled-circle,,0,6.017608,Sensor,4.26267,red,#ff0000
+1,1,filled-circle,,0,6.034471,Sensor,4.26151,red,#ff0000
+1,1,filled-circle,,0,6.061834,Sensor,4.25011,red,#ff0000
+1,1,filled-circle,,0,6.062813,Sensor,4.19437,red,#ff0000
+1,1,filled-circle,,0,6.087196,Sensor,4.18496,red,#ff0000
+1,1,filled-circle,,0,6.087996,Sensor,4.17769,red,#ff0000
+1,1,filled-circle,,0,6.089376,Sensor,4.1713,red,#ff0000
+1,1,filled-circle,,0,6.14566,Sensor,4.16678,red,#ff0000
+1,1,filled-circle,,0,6.150065,Sensor,4.16372,red,#ff0000
+1,1,filled-circle,,0,6.151222,Sensor,4.15596,red,#ff0000
+1,1,filled-circle,,0,6.156249,Sensor,4.14815,red,#ff0000
+1,1,filled-circle,,0,6.160877,Sensor,4.1465,red,#ff0000
+1,1,filled-circle,,0,6.175381,Sensor,4.0674,red,#ff0000
+1,1,filled-circle,,0,6.298717,Sensor,4.06403,red,#ff0000
+1,1,filled-circle,,0,6.471351,Sensor,4.05704,red,#ff0000
+1,1,filled-circle,,0,6.479093,Sensor,4.03781,red,#ff0000
+1,1,filled-circle,,0,6.479449,Sensor,4.03614,red,#ff0000
+1,1,filled-circle,,0,6.481985,Sensor,4.02168,red,#ff0000
+1,1,filled-circle,,0,6.482297,Sensor,4.02027,red,#ff0000
+1,1,filled-circle,,0,6.617868,Sensor,3.95321,red,#ff0000
+1,1,filled-circle,,0,6.655598,Sensor,3.86287,red,#ff0000
+1,1,filled-circle,,0,6.754685,Sensor,3.85647,red,#ff0000
+1,1,filled-circle,,0,6.829078,Sensor,3.85456,red,#ff0000
+1,1,filled-circle,,0,6.835396,Sensor,3.83954,red,#ff0000
+1,1,filled-circle,,0,6.836464,Sensor,3.82658,red,#ff0000
+1,1,filled-circle,,0,6.842026,Sensor,3.80893,red,#ff0000
+1,1,filled-circle,,0,6.843583,Sensor,3.79353,red,#ff0000
+1,1,filled-circle,,0,6.845541,Sensor,3.78429,red,#ff0000
+1,1,filled-circle,,0,6.852659,Sensor,3.7729,red,#ff0000
+1,1,filled-circle,,0,6.864673,Sensor,3.76828,red,#ff0000
+1,1,filled-circle,,0,6.958465,Sensor,3.76593,red,#ff0000
+1,1,filled-circle,,0,6.959221,Sensor,3.66114,red,#ff0000
+1,1,filled-circle,,0,6.960956,Sensor,2.302584,red,#ff0000
+1,1,filled-circle,,0,-0.000134876,Sudoku,10.13851,red,#ff0000
+1,1,filled-circle,,0,-0.000134876,Sudoku,10.13851,red,#ff0000
+1,1,filled-circle,,0,0.0372205,Sudoku,10.12303,red,#ff0000
+1,1,filled-circle,,0,0.0738325,Sudoku,10.06629,red,#ff0000
+1,1,filled-circle,,0,0.075691,Sudoku,9.15871,red,#ff0000
+1,1,filled-circle,,0,0.0812664,Sudoku,7.17175,red,#ff0000
+1,1,filled-circle,,0,0.31497,Sudoku,7.13709,red,#ff0000
+1,1,filled-circle,,0,0.343033,Sudoku,7.12001,red,#ff0000
+1,1,filled-circle,,0,0.368587,Sudoku,6.61171,red,#ff0000
+1,1,filled-circle,,0,0.369981,Sudoku,6.57101,red,#ff0000
+1,1,filled-circle,,0,0.385871,Sudoku,5.95829,red,#ff0000
+1,1,filled-circle,,0,0.38745,Sudoku,5.77982,red,#ff0000
+1,1,filled-circle,,0,0.965437,Sudoku,4.79847,red,#ff0000
+1,1,filled-circle,,0,1.346053,Sudoku,4.70142,red,#ff0000
+1,1,filled-circle,,0,1.99652,Sudoku,4.64965,red,#ff0000
+1,1,filled-circle,,0,2.050044,Sudoku,4.6469,red,#ff0000
+1,1,filled-circle,,0,2.050694,Sudoku,4.62255,red,#ff0000
+1,1,filled-circle,,0,2.274641,Sudoku,4.61082,red,#ff0000
+1,1,filled-circle,,0,2.307071,Sudoku,4.53783,red,#ff0000
+1,1,filled-circle,,0,2.383222,Sudoku,4.38329,red,#ff0000
+1,1,filled-circle,,0,2.385778,Sudoku,4.38058,red,#ff0000
+1,1,filled-circle,,0,2.394699,Sudoku,4.3586,red,#ff0000
+1,1,filled-circle,,0,2.440789,Sudoku,4.34851,red,#ff0000
+1,1,filled-circle,,0,2.453798,Sudoku,4.34034,red,#ff0000
+1,1,filled-circle,,0,2.474427,Sudoku,4.3263,red,#ff0000
+1,1,filled-circle,,0,2.492919,Sudoku,4.28323,red,#ff0000
+1,1,filled-circle,,0,2.517544,Sudoku,4.23546,red,#ff0000
+1,1,filled-circle,,0,2.520703,Sudoku,4.19771,red,#ff0000
+1,1,filled-circle,,0,2.610746,Sudoku,4.18777,red,#ff0000
+1,1,filled-circle,,0,2.679789,Sudoku,4.18584,red,#ff0000
+1,1,filled-circle,,0,2.686108,Sudoku,4.18584,red,#ff0000
+1,1,filled-circle,,0,2.994847,Sudoku,4.15843,red,#ff0000
+1,1,filled-circle,,0,3.031506,Sudoku,4.15843,red,#ff0000
+1,1,filled-circle,,0,3.071742,Sudoku,4.15635,red,#ff0000
+1,1,filled-circle,,0,3.0828,Sudoku,4.15548,red,#ff0000
+1,1,filled-circle,,0,3.10761,Sudoku,4.14723,red,#ff0000
+1,1,filled-circle,,0,3.113836,Sudoku,4.14417,red,#ff0000
+1,1,filled-circle,,0,3.201603,Sudoku,4.14417,red,#ff0000
+1,1,filled-circle,,0,3.507183,Sudoku,4.14401,red,#ff0000
+1,1,filled-circle,,0,3.624267,Sudoku,4.08475,red,#ff0000
+1,1,filled-circle,,0,3.624267,Sudoku,3.9321,red,#ff0000
+1,1,filled-circle,,0,3.626869,Sudoku,3.89311,red,#ff0000
+1,1,filled-circle,,0,3.627705,Sudoku,3.88865,red,#ff0000
+1,1,filled-circle,,0,3.628077,Sudoku,3.71872,red,#ff0000
+1,1,filled-circle,,0,3.653817,Sudoku,3.717986,red,#ff0000
+1,1,filled-circle,,0,3.654188,Sudoku,3.704306,red,#ff0000
+1,1,filled-circle,,0,3.765093,Sudoku,3.700065,red,#ff0000
+1,1,filled-circle,,0,3.859597,Sudoku,3.627666,red,#ff0000
+1,1,filled-circle,,0,3.881759,Sudoku,3.618461,red,#ff0000
+1,1,filled-circle,,0,3.888728,Sudoku,3.608661,red,#ff0000
+1,1,filled-circle,,0,3.912935,Sudoku,3.607853,red,#ff0000
+1,1,filled-circle,,0,4.085309,Sudoku,3.607615,red,#ff0000
+1,1,filled-circle,,0,4.12745,Sudoku,3.606523,red,#ff0000
+1,1,filled-circle,,0,4.13033,Sudoku,3.604245,red,#ff0000
+1,1,filled-circle,,0,4.20978,Sudoku,3.597703,red,#ff0000
+1,1,filled-circle,,0,4.237286,Sudoku,3.591787,red,#ff0000
+1,1,filled-circle,,0,4.273294,Sudoku,3.587298,red,#ff0000
+1,1,filled-circle,,0,4.274083,Sudoku,3.583899,red,#ff0000
+1,1,filled-circle,,0,4.31878,Sudoku,3.580126,red,#ff0000
+1,1,filled-circle,,0,4.323147,Sudoku,3.558323,red,#ff0000
+1,1,filled-circle,,0,4.354137,Sudoku,3.556544,red,#ff0000
+1,1,filled-circle,,0,4.354927,Sudoku,3.547238,red,#ff0000
+1,1,filled-circle,,0,4.356414,Sudoku,3.545044,red,#ff0000
+1,1,filled-circle,,0,4.361896,Sudoku,3.543971,red,#ff0000
+1,1,filled-circle,,0,4.392282,Sudoku,3.543597,red,#ff0000
+1,1,filled-circle,,0,4.419974,Sudoku,3.496791,red,#ff0000
+1,1,filled-circle,,0,4.454588,Sudoku,3.495456,red,#ff0000
+1,1,filled-circle,,0,4.569209,Sudoku,3.494168,red,#ff0000
+1,1,filled-circle,,0,4.58956,Sudoku,3.493984,red,#ff0000
+1,1,filled-circle,,0,4.667802,Sudoku,3.4938,red,#ff0000
+1,1,filled-circle,,0,4.831812,Sudoku,3.49196,red,#ff0000
+1,1,filled-circle,,0,4.848074,Sudoku,3.49196,red,#ff0000
+1,1,filled-circle,,0,5.121084,Sudoku,3.489938,red,#ff0000
+1,1,filled-circle,,0,5.126102,Sudoku,3.489754,red,#ff0000
+1,1,filled-circle,,0,5.146917,Sudoku,3.489111,red,#ff0000
+1,1,filled-circle,,0,5.283004,Sudoku,3.488376,red,#ff0000
+1,1,filled-circle,,0,5.313901,Sudoku,3.487642,red,#ff0000
+1,1,filled-circle,,0,5.321986,Sudoku,3.487458,red,#ff0000
+1,1,filled-circle,,0,5.322357,Sudoku,3.487274,red,#ff0000
+1,1,filled-circle,,0,5.449384,Sudoku,3.484291,red,#ff0000
+1,1,filled-circle,,0,5.477912,Sudoku,3.484154,red,#ff0000
+1,1,filled-circle,,0,5.477912,Sudoku,3.483603,red,#ff0000
+1,1,filled-circle,,0,5.491572,Sudoku,3.466493,red,#ff0000
+1,1,filled-circle,,0,5.491572,Sudoku,3.466082,red,#ff0000
+1,1,filled-circle,,0,5.543237,Sudoku,3.465033,red,#ff0000
+1,1,filled-circle,,0,5.554202,Sudoku,3.463938,red,#ff0000
+1,1,filled-circle,,0,5.595739,Sudoku,3.463938,red,#ff0000
+1,1,filled-circle,,0,5.601686,Sudoku,3.463209,red,#ff0000
+1,1,filled-circle,,0,5.616368,Sudoku,3.441574,red,#ff0000
+1,1,filled-circle,,0,5.618506,Sudoku,3.429859,red,#ff0000
+1,1,filled-circle,,0,5.679557,Sudoku,3.427828,red,#ff0000
+1,1,filled-circle,,0,5.679882,Sudoku,3.422732,red,#ff0000
+1,1,filled-circle,,0,5.720443,Sudoku,3.422507,red,#ff0000
+1,1,filled-circle,,0,5.72574,Sudoku,3.417464,red,#ff0000
+1,1,filled-circle,,0,5.731315,Sudoku,3.416744,red,#ff0000
+1,1,filled-circle,,0,5.931845,Sudoku,3.399067,red,#ff0000
+1,1,filled-circle,,0,5.956284,Sudoku,3.397054,red,#ff0000
+1,1,filled-circle,,0,5.997914,Sudoku,3.39692,red,#ff0000
+1,1,filled-circle,,0,6.052181,Sudoku,3.396741,red,#ff0000
+1,1,filled-circle,,0,6.05627,Sudoku,3.396562,red,#ff0000
+1,1,filled-circle,,0,6.059615,Sudoku,3.395936,red,#ff0000
+1,1,filled-circle,,0,6.101802,Sudoku,3.3954,red,#ff0000
+1,1,filled-circle,,0,6.321939,Sudoku,3.380502,red,#ff0000
+1,1,filled-circle,,0,6.325749,Sudoku,3.111271,red,#ff0000
+1,1,filled-circle,,0,6.329652,Sudoku,3.107177,red,#ff0000
+1,1,filled-circle,,0,6.338572,Sudoku,2.956919,red,#ff0000
+1,1,filled-circle,,0,6.355717,Sudoku,2.952912,red,#ff0000
+1,1,filled-circle,,0,6.363615,Sudoku,2.942434,red,#ff0000
+1,1,filled-circle,,0,6.372861,Sudoku,2.934156,red,#ff0000
+1,1,filled-circle,,0,6.37839,Sudoku,2.918976,red,#ff0000
+1,1,filled-circle,,0,6.390517,Sudoku,2.918669,red,#ff0000
+1,1,filled-circle,,0,6.390889,Sudoku,2.851443,red,#ff0000
+1,1,filled-circle,,0,6.421925,Sudoku,2.762538,red,#ff0000
+1,1,filled-circle,,0,6.434191,Sudoku,2.743546,red,#ff0000
+1,1,filled-circle,,0,6.463369,Sudoku,2.722283,red,#ff0000
+1,1,filled-circle,,0,6.487808,Sudoku,2.721136,red,#ff0000
+1,1,filled-circle,,0,6.48883,Sudoku,2.714338,red,#ff0000
+1,1,filled-circle,,0,6.522469,Sudoku,2.710338,red,#ff0000
+1,1,filled-circle,,0,6.552018,Sudoku,2.708305,red,#ff0000
+1,1,filled-circle,,0,6.583706,Sudoku,2.705811,red,#ff0000
+1,1,filled-circle,,0,6.592998,Sudoku,2.705811,red,#ff0000
+1,1,filled-circle,,0,6.612233,Sudoku,2.686395,red,#ff0000
+1,1,filled-circle,,0,6.612605,Sudoku,2.677991,red,#ff0000
+1,1,filled-circle,,0,6.639924,Sudoku,2.676793,red,#ff0000
+1,1,filled-circle,,0,6.679045,Sudoku,2.676194,red,#ff0000
+1,1,filled-circle,,0,6.81425,Sudoku,2.6339,red,#ff0000
+1,1,filled-circle,,0,6.921484,Sudoku,2.625038,red,#ff0000
+1,1,filled-circle,,0,6.922413,Sudoku,2.592753,red,#ff0000
+1,1,filled-circle,,0,6.924364,Sudoku,2.447861,red,#ff0000
+1,1,filled-circle,,0,6.96237,Sudoku,2.443032,red,#ff0000
+1,1,filled-circle,,0,6.963671,Sudoku,2.432505,red,#ff0000
+1,1,filled-circle,,0,7.068396,Sudoku,2.430553,red,#ff0000
+1,1,filled-circle,,0,7.186595,Sudoku,2.373757,red,#ff0000
+1,1,filled-circle,,0,7.205459,Sudoku,2.368544,red,#ff0000
+1,1,filled-circle,,0,7.221628,Sudoku,2.348115,red,#ff0000
+1,1,filled-circle,,0,7.246438,Sudoku,2.347991,red,#ff0000
+1,1,filled-circle,,0,7.24681,Sudoku,2.347651,red,#ff0000
+1,1,filled-circle,,0,7.248576,Sudoku,2.346817,red,#ff0000
+1,1,filled-circle,,0,7.254616,Sudoku,2.345798,red,#ff0000
+1,1,filled-circle,,0,7.259355,Sudoku,2.341971,red,#ff0000
+1,1,filled-circle,,0,7.260934,Sudoku,2.334122,red,#ff0000
+1,1,filled-circle,,0,7.309255,Sudoku,2.33234,red,#ff0000
+1,1,filled-circle,,0,7.31116,Sudoku,2.319205,red,#ff0000
+1,1,filled-circle,,0,7.312136,Sudoku,2.302624,red,#ff0000
+1,1,filled-circle,,0,-0.000151465,Trucking freight,8.08317,red,#ff0000
+1,1,filled-circle,,0,-0.000151465,Trucking freight,8.08317,red,#ff0000
+1,1,filled-circle,,0,0.0273704,Trucking freight,8.08254,red,#ff0000
+1,1,filled-circle,,0,0.0355525,Trucking freight,8.07801,red,#ff0000
+1,1,filled-circle,,0,0.0418751,Trucking freight,8.07567,red,#ff0000
+1,1,filled-circle,,0,0.0481512,Trucking freight,8.03908,red,#ff0000
+1,1,filled-circle,,0,0.0928742,Trucking freight,7.87844,red,#ff0000
+1,1,filled-circle,,0,0.110959,Trucking freight,7.83539,red,#ff0000
+1,1,filled-circle,,0,0.118304,Trucking freight,7.79823,red,#ff0000
+1,1,filled-circle,,0,0.124255,Trucking freight,7.7343,red,#ff0000
+1,1,filled-circle,,0,0.154194,Trucking freight,7.73131,red,#ff0000
+1,1,filled-circle,,0,0.161539,Trucking freight,7.73131,red,#ff0000
+1,1,filled-circle,,0,0.173022,Trucking freight,7.69226,red,#ff0000
+1,1,filled-circle,,0,0.193989,Trucking freight,7.68721,red,#ff0000
+1,1,filled-circle,,0,0.195477,Trucking freight,7.68372,red,#ff0000
+1,1,filled-circle,,0,0.19822,Trucking freight,7.68372,red,#ff0000
+1,1,filled-circle,,0,0.202264,Trucking freight,7.67534,red,#ff0000
+1,1,filled-circle,,0,0.205146,Trucking freight,7.66763,red,#ff0000
+1,1,filled-circle,,0,0.228484,Trucking freight,7.29315,red,#ff0000
+1,1,filled-circle,,0,0.232901,Trucking freight,6.96801,red,#ff0000
+1,1,filled-circle,,0,0.258052,Trucking freight,6.9678,red,#ff0000
+1,1,filled-circle,,0,0.266606,Trucking freight,6.76356,red,#ff0000
+1,1,filled-circle,,0,0.286968,Trucking freight,6.7633,red,#ff0000
+1,1,filled-circle,,0,0.296545,Trucking freight,6.75677,red,#ff0000
+1,1,filled-circle,,0,0.302077,Trucking freight,6.75572,red,#ff0000
+1,1,filled-circle,,0,0.329832,Trucking freight,6.75546,red,#ff0000
+1,1,filled-circle,,0,0.346754,Trucking freight,6.75527,red,#ff0000
+1,1,filled-circle,,0,0.37302,Trucking freight,6.75527,red,#ff0000
+1,1,filled-circle,,0,0.385247,Trucking freight,6.75474,red,#ff0000
+1,1,filled-circle,,0,0.444754,Trucking freight,6.66122,red,#ff0000
+1,1,filled-circle,,0,0.621414,Trucking freight,6.66096,red,#ff0000
+1,1,filled-circle,,0,0.709047,Trucking freight,6.66077,red,#ff0000
+1,1,filled-circle,,0,0.726388,Trucking freight,6.66031,red,#ff0000
+1,1,filled-circle,,0,0.728247,Trucking freight,6.66031,red,#ff0000
+1,1,filled-circle,,0,0.750004,Trucking freight,6.66031,red,#ff0000
+1,1,filled-circle,,0,0.752515,Trucking freight,6.66006,red,#ff0000
+1,1,filled-circle,,0,0.757396,Trucking freight,6.66006,red,#ff0000
+1,1,filled-circle,,0,0.778828,Trucking freight,6.61785,red,#ff0000
+1,1,filled-circle,,0,0.783337,Trucking freight,6.61785,red,#ff0000
+1,1,filled-circle,,0,0.793983,Trucking freight,6.61465,red,#ff0000
+1,1,filled-circle,,0,0.822482,Trucking freight,6.58163,red,#ff0000
+1,1,filled-circle,,0,0.825038,Trucking freight,6.48523,red,#ff0000
+1,1,filled-circle,,0,0.827595,Trucking freight,6.44793,red,#ff0000
+1,1,filled-circle,,0,0.833871,Trucking freight,6.44718,red,#ff0000
+1,1,filled-circle,,0,0.857581,Trucking freight,6.44357,red,#ff0000
+1,1,filled-circle,,0,0.951444,Trucking freight,6.44301,red,#ff0000
+1,1,filled-circle,,0,0.9805,Trucking freight,6.35263,red,#ff0000
+1,1,filled-circle,,0,0.987101,Trucking freight,6.33632,red,#ff0000
+1,1,filled-circle,,0,0.999281,Trucking freight,6.22707,red,#ff0000
+1,1,filled-circle,,0,1.023921,Trucking freight,6.17381,red,#ff0000
+1,1,filled-circle,,0,1.040192,Trucking freight,6.15868,red,#ff0000
+1,1,filled-circle,,0,1.046422,Trucking freight,6.15796,red,#ff0000
+1,1,filled-circle,,0,1.047212,Trucking freight,6.15755,red,#ff0000
+1,1,filled-circle,,0,1.144794,Trucking freight,6.15523,red,#ff0000
+1,1,filled-circle,,0,1.144794,Trucking freight,6.15445,red,#ff0000
+1,1,filled-circle,,0,1.153441,Trucking freight,6.15106,red,#ff0000
+1,1,filled-circle,,0,1.283333,Trucking freight,6.14976,red,#ff0000
+1,1,filled-circle,,0,1.28668,Trucking freight,6.14904,red,#ff0000
+1,1,filled-circle,,0,1.324058,Trucking freight,6.14786,red,#ff0000
+1,1,filled-circle,,0,1.47301,Trucking freight,6.14762,red,#ff0000
+1,1,filled-circle,,0,1.519174,Trucking freight,6.09215,red,#ff0000
+1,1,filled-circle,,0,1.721358,Trucking freight,6.08374,red,#ff0000
+1,1,filled-circle,,0,1.762687,Trucking freight,6.05635,red,#ff0000
+1,1,filled-circle,,0,1.777424,Trucking freight,6.05588,red,#ff0000
+1,1,filled-circle,,0,1.825122,Trucking freight,6.05225,red,#ff0000
+1,1,filled-circle,,0,1.966079,Trucking freight,6.05208,red,#ff0000
+1,1,filled-circle,,0,1.99188,Trucking freight,6.0189,red,#ff0000
+1,1,filled-circle,,0,2.000388,Trucking freight,6.015,red,#ff0000
+1,1,filled-circle,,0,2.010058,Trucking freight,6.00571,red,#ff0000
+1,1,filled-circle,,0,2.02698,Trucking freight,5.99753,red,#ff0000
+1,1,filled-circle,,0,2.037022,Trucking freight,5.99585,red,#ff0000
+1,1,filled-circle,,0,2.054688,Trucking freight,5.9951,red,#ff0000
+1,1,filled-circle,,0,2.055432,Trucking freight,5.99284,red,#ff0000
+1,1,filled-circle,,0,2.112707,Trucking freight,5.99012,red,#ff0000
+1,1,filled-circle,,0,2.123864,Trucking freight,5.98989,red,#ff0000
+1,1,filled-circle,,0,2.196202,Trucking freight,5.9889,red,#ff0000
+1,1,filled-circle,,0,2.196202,Trucking freight,5.97855,red,#ff0000
+1,1,filled-circle,,0,2.219168,Trucking freight,5.97751,red,#ff0000
+1,1,filled-circle,,0,2.249107,Trucking freight,5.96984,red,#ff0000
+1,1,filled-circle,,0,2.262775,Trucking freight,5.96961,red,#ff0000
+1,1,filled-circle,,0,2.263519,Trucking freight,5.96938,red,#ff0000
+1,1,filled-circle,,0,2.264635,Trucking freight,5.96718,red,#ff0000
+1,1,filled-circle,,0,2.282068,Trucking freight,5.96644,red,#ff0000
+1,1,filled-circle,,0,2.287926,Trucking freight,5.96551,red,#ff0000
+1,1,filled-circle,,0,2.28867,Trucking freight,5.95492,red,#ff0000
+1,1,filled-circle,,0,2.311961,Trucking freight,5.9506,red,#ff0000
+1,1,filled-circle,,0,2.339669,Trucking freight,5.95037,red,#ff0000
+1,1,filled-circle,,0,2.378116,Trucking freight,5.95014,red,#ff0000
+1,1,filled-circle,,0,2.718559,Trucking freight,5.93401,red,#ff0000
+1,1,filled-circle,,0,2.798428,Trucking freight,5.90735,red,#ff0000
+1,1,filled-circle,,0,2.813119,Trucking freight,5.90073,red,#ff0000
+1,1,filled-circle,,0,2.860864,Trucking freight,5.89731,red,#ff0000
+1,1,filled-circle,,0,2.865931,Trucking freight,5.89663,red,#ff0000
+1,1,filled-circle,,0,2.935107,Trucking freight,5.87882,red,#ff0000
+1,1,filled-circle,,0,3.030132,Trucking freight,5.87717,red,#ff0000
+1,1,filled-circle,,0,3.037849,Trucking freight,5.87638,red,#ff0000
+1,1,filled-circle,,0,3.054818,Trucking freight,5.87621,red,#ff0000
+1,1,filled-circle,,0,3.061141,Trucking freight,5.87201,red,#ff0000
+1,1,filled-circle,,0,3.065185,Trucking freight,5.87122,red,#ff0000
+1,1,filled-circle,,0,3.073367,Trucking freight,5.86713,red,#ff0000
+1,1,filled-circle,,0,3.07783,Trucking freight,5.86713,red,#ff0000
+1,1,filled-circle,,0,3.084804,Trucking freight,5.86696,red,#ff0000
+1,1,filled-circle,,0,3.120694,Trucking freight,5.86696,red,#ff0000
+1,1,filled-circle,,0,3.176853,Trucking freight,5.86696,red,#ff0000
+1,1,filled-circle,,0,3.180572,Trucking freight,5.86668,red,#ff0000
+1,1,filled-circle,,0,3.187174,Trucking freight,5.86668,red,#ff0000
+1,1,filled-circle,,0,3.307582,Trucking freight,5.86668,red,#ff0000
+1,1,filled-circle,,0,3.313207,Trucking freight,5.86509,red,#ff0000
+1,1,filled-circle,,0,3.49354,Trucking freight,5.86509,red,#ff0000
+1,1,filled-circle,,0,3.498282,Trucking freight,5.86481,red,#ff0000
+1,1,filled-circle,,0,3.521341,Trucking freight,5.86435,red,#ff0000
+1,1,filled-circle,,0,3.941235,Trucking freight,5.85264,red,#ff0000
+1,1,filled-circle,,0,3.944768,Trucking freight,5.83959,red,#ff0000
+1,1,filled-circle,,0,3.953322,Trucking freight,5.83959,red,#ff0000
+1,1,filled-circle,,0,4.022778,Trucking freight,5.82229,red,#ff0000
+1,1,filled-circle,,0,4.089258,Trucking freight,5.82201,red,#ff0000
+1,1,filled-circle,,0,4.094883,Trucking freight,5.72295,red,#ff0000
+1,1,filled-circle,,0,4.107342,Trucking freight,5.65397,red,#ff0000
+1,1,filled-circle,,0,4.117337,Trucking freight,5.65348,red,#ff0000
+1,1,filled-circle,,0,4.117709,Trucking freight,5.65228,red,#ff0000
+1,1,filled-circle,,0,4.118128,Trucking freight,5.63342,red,#ff0000
+1,1,filled-circle,,0,4.267778,Trucking freight,5.63146,red,#ff0000
+1,1,filled-circle,,0,4.270753,Trucking freight,5.62221,red,#ff0000
+1,1,filled-circle,,0,4.281074,Trucking freight,5.62178,red,#ff0000
+1,1,filled-circle,,0,4.300413,Trucking freight,5.62167,red,#ff0000
+1,1,filled-circle,,0,4.30469,Trucking freight,5.62053,red,#ff0000
+1,1,filled-circle,,0,4.357224,Trucking freight,5.5731,red,#ff0000
+1,1,filled-circle,,0,4.36945,Trucking freight,5.56681,red,#ff0000
+1,1,filled-circle,,0,4.373309,Trucking freight,5.538,red,#ff0000
+1,1,filled-circle,,0,4.402411,Trucking freight,5.53751,red,#ff0000
+1,1,filled-circle,,0,4.41236,Trucking freight,5.5373,red,#ff0000
+1,1,filled-circle,,0,4.464057,Trucking freight,5.51679,red,#ff0000
+1,1,filled-circle,,0,4.464057,Trucking freight,5.51578,red,#ff0000
+1,1,filled-circle,,0,4.728675,Trucking freight,5.51407,red,#ff0000
+1,1,filled-circle,,0,4.730256,Trucking freight,5.45082,red,#ff0000
+1,1,filled-circle,,0,4.76596,Trucking freight,5.44924,red,#ff0000
+1,1,filled-circle,,0,4.818121,Trucking freight,5.44056,red,#ff0000
+1,1,filled-circle,,0,4.831836,Trucking freight,5.43962,red,#ff0000
+1,1,filled-circle,,0,4.886926,Trucking freight,5.43914,red,#ff0000
+1,1,filled-circle,,0,4.939087,Trucking freight,5.43893,red,#ff0000
+1,1,filled-circle,,0,4.977023,Trucking freight,5.43326,red,#ff0000
+1,1,filled-circle,,0,4.982276,Trucking freight,5.432,red,#ff0000
+1,1,filled-circle,,0,5.301241,Trucking freight,5.41492,red,#ff0000
+1,1,filled-circle,,0,5.348939,Trucking freight,5.41204,red,#ff0000
+1,1,filled-circle,,0,5.359632,Trucking freight,5.41115,red,#ff0000
+1,1,filled-circle,,0,5.365118,Trucking freight,5.4088,red,#ff0000
+1,1,filled-circle,,0,5.422765,Trucking freight,5.40707,red,#ff0000
+1,1,filled-circle,,0,5.423183,Trucking freight,5.37551,red,#ff0000
+1,1,filled-circle,,0,5.437269,Trucking freight,5.37016,red,#ff0000
+1,1,filled-circle,,0,5.448613,Trucking freight,5.36814,red,#ff0000
+1,1,filled-circle,,0,5.469347,Trucking freight,5.2193,red,#ff0000
+1,1,filled-circle,,0,5.511467,Trucking freight,5.18632,red,#ff0000
+1,1,filled-circle,,0,5.523693,Trucking freight,5.18572,red,#ff0000
+1,1,filled-circle,,0,5.526343,Trucking freight,5.17621,red,#ff0000
+1,1,filled-circle,,0,5.53592,Trucking freight,5.167811,red,#ff0000
+1,1,filled-circle,,0,5.605097,Trucking freight,5.166663,red,#ff0000
+1,1,filled-circle,,0,5.607235,Trucking freight,5.166363,red,#ff0000
+1,1,filled-circle,,0,5.616905,Trucking freight,5.120146,red,#ff0000
+1,1,filled-circle,,0,5.63829,Trucking freight,5.072234,red,#ff0000
+1,1,filled-circle,,0,5.648332,Trucking freight,5.026712,red,#ff0000
+1,1,filled-circle,,0,5.669717,Trucking freight,5.008193,red,#ff0000
+1,1,filled-circle,,0,5.675249,Trucking freight,4.999828,red,#ff0000
+1,1,filled-circle,,0,5.677806,Trucking freight,4.99722,red,#ff0000
+1,1,filled-circle,,0,5.679712,Trucking freight,4.987717,red,#ff0000
+1,1,filled-circle,,0,5.689661,Trucking freight,4.979675,red,#ff0000
+1,1,filled-circle,,0,5.714068,Trucking freight,4.978905,red,#ff0000
+1,1,filled-circle,,0,5.714812,Trucking freight,4.978472,red,#ff0000
+1,1,filled-circle,,0,5.72318,Trucking freight,4.975923,red,#ff0000
+1,1,filled-circle,,0,5.723366,Trucking freight,4.959315,red,#ff0000
+1,1,filled-circle,,0,5.742148,Trucking freight,4.945534,red,#ff0000
+1,1,filled-circle,,0,5.757675,Trucking freight,4.939803,red,#ff0000
+1,1,filled-circle,,0,5.76172,Trucking freight,4.939421,red,#ff0000
+1,1,filled-circle,,0,5.774133,Trucking freight,4.934603,red,#ff0000
+1,1,filled-circle,,0,5.784268,Trucking freight,4.929789,red,#ff0000
+1,1,filled-circle,,0,5.796448,Trucking freight,4.926075,red,#ff0000
+1,1,filled-circle,,0,5.818995,Trucking freight,4.82307,red,#ff0000
+1,1,filled-circle,,0,5.837126,Trucking freight,4.77088,red,#ff0000
+1,1,filled-circle,,0,5.847493,Trucking freight,4.768622,red,#ff0000
+1,1,filled-circle,,0,5.848609,Trucking freight,4.761715,red,#ff0000
+1,1,filled-circle,,0,5.850004,Trucking freight,4.754038,red,#ff0000
+1,1,filled-circle,,0,5.864509,Trucking freight,4.737758,red,#ff0000
+1,1,filled-circle,,0,5.874039,Trucking freight,4.737392,red,#ff0000
+1,1,filled-circle,,0,5.882639,Trucking freight,4.713558,red,#ff0000
+1,1,filled-circle,,0,5.883662,Trucking freight,4.711281,red,#ff0000
+1,1,filled-circle,,0,5.891844,Trucking freight,4.70805,red,#ff0000
+1,1,filled-circle,,0,5.895192,Trucking freight,4.698824,red,#ff0000
+1,1,filled-circle,,0,5.902909,Trucking freight,4.688212,red,#ff0000
+1,1,filled-circle,,0,5.91667,Trucking freight,4.664986,red,#ff0000
+1,1,filled-circle,,0,5.973898,Trucking freight,4.596572,red,#ff0000
+1,1,filled-circle,,0,5.983522,Trucking freight,4.595196,red,#ff0000
+1,1,filled-circle,,0,5.984963,Trucking freight,4.589826,red,#ff0000
+1,1,filled-circle,,0,6.000072,Trucking freight,4.569427,red,#ff0000
+1,1,filled-circle,,0,6.005651,Trucking freight,4.54389,red,#ff0000
+1,1,filled-circle,,0,6.010858,Trucking freight,4.5261,red,#ff0000
+1,1,filled-circle,,0,6.06367,Trucking freight,4.523039,red,#ff0000
+1,1,filled-circle,,0,6.070411,Trucking freight,4.514307,red,#ff0000
+1,1,filled-circle,,0,6.103976,Trucking freight,4.508684,red,#ff0000
+1,1,filled-circle,,0,6.174594,Trucking freight,4.48691,red,#ff0000
+1,1,filled-circle,,0,6.185984,Trucking freight,4.485436,red,#ff0000
+1,1,filled-circle,,0,6.191609,Trucking freight,4.477685,red,#ff0000
+1,1,filled-circle,,0,6.251488,Trucking freight,4.47695,red,#ff0000
+1,1,filled-circle,,0,6.296118,Trucking freight,4.463258,red,#ff0000
+1,1,filled-circle,,0,6.301371,Trucking freight,4.351559,red,#ff0000
+1,1,filled-circle,,0,6.305788,Trucking freight,4.257563,red,#ff0000
+1,1,filled-circle,,0,6.312017,Trucking freight,4.163224,red,#ff0000
+1,1,filled-circle,,0,6.346141,Trucking freight,4.159726,red,#ff0000
+1,1,filled-circle,,0,6.36204,Trucking freight,4.120602,red,#ff0000
+1,1,filled-circle,,0,6.364178,Trucking freight,4.115031,red,#ff0000
+1,1,filled-circle,,0,6.365294,Trucking freight,4.090651,red,#ff0000
+1,1,filled-circle,,0,6.366178,Trucking freight,4.02739,red,#ff0000
+1,1,filled-circle,,0,6.367107,Trucking freight,4.020119,red,#ff0000
+1,1,filled-circle,,0,6.371152,Trucking freight,3.895573,red,#ff0000
+1,1,filled-circle,,0,6.374499,Trucking freight,3.833217,red,#ff0000
+1,1,filled-circle,,0,6.746137,Trucking freight,3.833069,red,#ff0000
+1,1,filled-circle,,0,6.790674,Trucking freight,3.800688,red,#ff0000
+1,1,filled-circle,,0,6.85469,Trucking freight,3.714641,red,#ff0000
+1,1,filled-circle,,0,6.899552,Trucking freight,3.662818,red,#ff0000
+1,1,filled-circle,,0,6.902388,Trucking freight,3.658786,red,#ff0000
+1,1,filled-circle,,0,6.962546,Trucking freight,3.658291,red,#ff0000
+1,1,filled-circle,,0,6.987697,Trucking freight,3.655676,red,#ff0000
+1,1,filled-circle,,0,6.992904,Trucking freight,3.623393,red,#ff0000
+1,1,filled-circle,,0,7.02433,Trucking freight,3.621153,red,#ff0000
+1,1,filled-circle,,0,7.063893,Trucking freight,3.612521,red,#ff0000
+1,1,filled-circle,,0,7.115543,Trucking freight,3.601472,red,#ff0000
+1,1,filled-circle,,0,7.208336,Trucking freight,3.592714,red,#ff0000
+1,1,filled-circle,,0,7.282627,Trucking freight,3.478551,red,#ff0000
+1,1,filled-circle,,0,7.292947,Trucking freight,3.472036,red,#ff0000
+1,1,filled-circle,,0,7.303361,Trucking freight,3.31276,red,#ff0000
+1,1,filled-circle,,0,7.305964,Trucking freight,2.874249,red,#ff0000
+1,1,filled-circle,,0,7.318517,Trucking freight,2.794422,red,#ff0000
+1,1,filled-circle,,0,7.320469,Trucking freight,2.782593,red,#ff0000
+1,1,filled-circle,,0,7.320655,Trucking freight,2.302619,red,#ff0000
+1,1,filled-circle,,0,8.43681e-05,Wiring,10.02373,red,#ff0000
+1,1,filled-circle,,0,8.43681e-05,Wiring,10.02373,red,#ff0000
+1,1,filled-circle,,0,0.0534842,Wiring,9.85257,red,#ff0000
+1,1,filled-circle,,0,0.0754226,Wiring,9.68421,red,#ff0000
+1,1,filled-circle,,0,0.088194,Wiring,9.46633,red,#ff0000
+1,1,filled-circle,,0,0.134563,Wiring,9.3954,red,#ff0000
+1,1,filled-circle,,0,0.182667,Wiring,9.3875,red,#ff0000
+1,1,filled-circle,,0,0.22463,Wiring,9.30647,red,#ff0000
+1,1,filled-circle,,0,0.246346,Wiring,9.26433,red,#ff0000
+1,1,filled-circle,,0,0.2718,Wiring,8.72555,red,#ff0000
+1,1,filled-circle,,0,0.287375,Wiring,8.71666,red,#ff0000
+1,1,filled-circle,,0,0.304419,Wiring,8.669,red,#ff0000
+1,1,filled-circle,,0,0.40352,Wiring,8.40565,red,#ff0000
+1,1,filled-circle,,0,0.455852,Wiring,8.4035,red,#ff0000
+1,1,filled-circle,,0,0.5485,Wiring,8.1078,red,#ff0000
+1,1,filled-circle,,0,0.563363,Wiring,8.03085,red,#ff0000
+1,1,filled-circle,,0,0.568703,Wiring,8.01132,red,#ff0000
+1,1,filled-circle,,0,0.571863,Wiring,7.99296,red,#ff0000
+1,1,filled-circle,,0,0.576847,Wiring,7.6469,red,#ff0000
+1,1,filled-circle,,0,0.582454,Wiring,7.58389,red,#ff0000
+1,1,filled-circle,,0,0.583566,Wiring,7.53647,red,#ff0000
+1,1,filled-circle,,0,0.584278,Wiring,7.44328,red,#ff0000
+1,1,filled-circle,,0,0.593578,Wiring,7.42395,red,#ff0000
+1,1,filled-circle,,0,0.908014,Wiring,7.23153,red,#ff0000
+1,1,filled-circle,,0,0.909171,Wiring,7.20705,red,#ff0000
+1,1,filled-circle,,0,0.910373,Wiring,7.10126,red,#ff0000
+1,1,filled-circle,,0,0.929908,Wiring,7.03584,red,#ff0000
+1,1,filled-circle,,0,0.953983,Wiring,7.0206,red,#ff0000
+1,1,filled-circle,,0,1.001286,Wiring,7.01944,red,#ff0000
+1,1,filled-circle,,0,1.107863,Wiring,6.95291,red,#ff0000
+1,1,filled-circle,,0,1.107863,Wiring,6.93901,red,#ff0000
+1,1,filled-circle,,0,1.114538,Wiring,6.9112,red,#ff0000
+1,1,filled-circle,,0,1.114938,Wiring,6.88403,red,#ff0000
+1,1,filled-circle,,0,1.230949,Wiring,6.88219,red,#ff0000
+1,1,filled-circle,,0,1.406457,Wiring,6.84465,red,#ff0000
+1,1,filled-circle,,0,1.529098,Wiring,6.84038,red,#ff0000
+1,1,filled-circle,,0,1.556688,Wiring,6.83532,red,#ff0000
+1,1,filled-circle,,0,1.887722,Wiring,6.83498,red,#ff0000
+1,1,filled-circle,,0,1.905567,Wiring,6.82383,red,#ff0000
+1,1,filled-circle,,0,1.914378,Wiring,6.79709,red,#ff0000
+1,1,filled-circle,,0,2.007204,Wiring,6.7964,red,#ff0000
+1,1,filled-circle,,0,2.069059,Wiring,6.7964,red,#ff0000
+1,1,filled-circle,,0,2.102656,Wiring,6.79293,red,#ff0000
+1,1,filled-circle,,0,2.122904,Wiring,6.79008,red,#ff0000
+1,1,filled-circle,,0,2.143997,Wiring,6.78731,red,#ff0000
+1,1,filled-circle,,0,2.162776,Wiring,6.78635,red,#ff0000
+1,1,filled-circle,,0,2.18378,Wiring,6.78264,red,#ff0000
+1,1,filled-circle,,0,2.331875,Wiring,6.7797,red,#ff0000
+1,1,filled-circle,,0,2.75489,Wiring,6.77909,red,#ff0000
+1,1,filled-circle,,0,2.989493,Wiring,6.7784,red,#ff0000
+1,1,filled-circle,,0,3.014057,Wiring,6.77702,red,#ff0000
+1,1,filled-circle,,0,3.03742,Wiring,6.76942,red,#ff0000
+1,1,filled-circle,,0,3.053929,Wiring,6.76192,red,#ff0000
+1,1,filled-circle,,0,3.065277,Wiring,6.75993,red,#ff0000
+1,1,filled-circle,,0,3.075245,Wiring,6.71955,red,#ff0000
+1,1,filled-circle,,0,3.075512,Wiring,6.69237,red,#ff0000
+1,1,filled-circle,,0,3.079739,Wiring,6.69032,red,#ff0000
+1,1,filled-circle,,0,3.236645,Wiring,6.67405,red,#ff0000
+1,1,filled-circle,,0,3.241807,Wiring,6.66801,red,#ff0000
+1,1,filled-circle,,0,3.248304,Wiring,6.66546,red,#ff0000
+1,1,filled-circle,,0,3.318258,Wiring,6.62243,red,#ff0000
+1,1,filled-circle,,0,3.322931,Wiring,6.61147,red,#ff0000
+1,1,filled-circle,,0,3.325289,Wiring,6.61012,red,#ff0000
+1,1,filled-circle,,0,3.328849,Wiring,6.60894,red,#ff0000
+1,1,filled-circle,,0,3.331786,Wiring,6.58338,red,#ff0000
+1,1,filled-circle,,0,3.335568,Wiring,6.58237,red,#ff0000
+1,1,filled-circle,,0,3.33628,Wiring,6.58078,red,#ff0000
+1,1,filled-circle,,0,3.338105,Wiring,6.58036,red,#ff0000
+1,1,filled-circle,,0,3.341264,Wiring,6.57407,red,#ff0000
+1,1,filled-circle,,0,3.341264,Wiring,6.57407,red,#ff0000
+1,1,filled-circle,,0,3.345848,Wiring,6.57197,red,#ff0000
+1,1,filled-circle,,0,3.345848,Wiring,6.56938,red,#ff0000
+1,1,filled-circle,,0,3.545029,Wiring,6.56276,red,#ff0000
+1,1,filled-circle,,0,3.560604,Wiring,6.56176,red,#ff0000
+1,1,filled-circle,,0,3.598874,Wiring,6.56176,red,#ff0000
+1,1,filled-circle,,0,3.59923,Wiring,6.53222,red,#ff0000
+1,1,filled-circle,,0,3.617252,Wiring,6.52972,red,#ff0000
+1,1,filled-circle,,0,3.618009,Wiring,6.52564,red,#ff0000
+1,1,filled-circle,,0,3.643463,Wiring,6.52539,red,#ff0000
+1,1,filled-circle,,0,3.663666,Wiring,6.52539,red,#ff0000
+1,1,filled-circle,,0,3.684803,Wiring,6.52173,red,#ff0000
+1,1,filled-circle,,0,3.695349,Wiring,6.50861,red,#ff0000
+1,1,filled-circle,,0,3.705006,Wiring,6.50794,red,#ff0000
+1,1,filled-circle,,0,3.715597,Wiring,6.50197,red,#ff0000
+1,1,filled-circle,,0,3.833076,Wiring,6.49849,red,#ff0000
+1,1,filled-circle,,0,3.838639,Wiring,6.49733,red,#ff0000
+1,1,filled-circle,,0,3.866674,Wiring,6.49733,red,#ff0000
+1,1,filled-circle,,0,3.882916,Wiring,6.49634,red,#ff0000
+1,1,filled-circle,,0,3.892039,Wiring,6.49187,red,#ff0000
+1,1,filled-circle,,0,3.894887,Wiring,6.48533,red,#ff0000
+1,1,filled-circle,,0,3.897112,Wiring,6.47369,red,#ff0000
+1,1,filled-circle,,0,3.905522,Wiring,6.46874,red,#ff0000
+1,1,filled-circle,,0,3.90975,Wiring,6.46684,red,#ff0000
+1,1,filled-circle,,0,3.914378,Wiring,6.46585,red,#ff0000
+1,1,filled-circle,,0,3.914734,Wiring,6.46396,red,#ff0000
+1,1,filled-circle,,0,3.924613,Wiring,6.46338,red,#ff0000
+1,1,filled-circle,,0,3.932356,Wiring,6.46182,red,#ff0000
+1,1,filled-circle,,0,3.932534,Wiring,6.46116,red,#ff0000
+1,1,filled-circle,,0,3.980949,Wiring,6.45523,red,#ff0000
+1,1,filled-circle,,0,3.981928,Wiring,6.45342,red,#ff0000
+1,1,filled-circle,,0,3.984776,Wiring,6.45276,red,#ff0000
+1,1,filled-circle,,0,3.994166,Wiring,6.4521,red,#ff0000
+1,1,filled-circle,,0,4.02091,Wiring,6.44774,red,#ff0000
+1,1,filled-circle,,0,4.035017,Wiring,6.44027,red,#ff0000
+1,1,filled-circle,,0,4.035729,Wiring,6.4337,red,#ff0000
+1,1,filled-circle,,0,4.051704,Wiring,6.4278,red,#ff0000
+1,1,filled-circle,,0,4.059536,Wiring,6.4278,red,#ff0000
+1,1,filled-circle,,0,4.066923,Wiring,6.42682,red,#ff0000
+1,1,filled-circle,,0,4.112535,Wiring,6.42583,red,#ff0000
+1,1,filled-circle,,0,4.12059,Wiring,6.42436,red,#ff0000
+1,1,filled-circle,,0,4.120946,Wiring,6.40245,red,#ff0000
+1,1,filled-circle,,0,4.126731,Wiring,6.39022,red,#ff0000
+1,1,filled-circle,,0,4.12949,Wiring,6.38729,red,#ff0000
+1,1,filled-circle,,0,4.130958,Wiring,6.38663,red,#ff0000
+1,1,filled-circle,,0,4.136877,Wiring,6.38631,red,#ff0000
+1,1,filled-circle,,0,4.137856,Wiring,6.38501,red,#ff0000
+1,1,filled-circle,,0,4.150405,Wiring,6.38411,red,#ff0000
+1,1,filled-circle,,0,4.165891,Wiring,6.38045,red,#ff0000
+1,1,filled-circle,,0,4.183779,Wiring,6.38012,red,#ff0000
+1,1,filled-circle,,0,4.206118,Wiring,6.36599,red,#ff0000
+1,1,filled-circle,,0,4.206296,Wiring,6.3642,red,#ff0000
+1,1,filled-circle,,0,4.206296,Wiring,6.35982,red,#ff0000
+1,1,filled-circle,,0,4.216175,Wiring,6.35917,red,#ff0000
+1,1,filled-circle,,0,4.219335,Wiring,6.35075,red,#ff0000
+1,1,filled-circle,,0,4.219335,Wiring,6.34751,red,#ff0000
+1,1,filled-circle,,0,4.244922,Wiring,6.34395,red,#ff0000
+1,1,filled-circle,,0,4.264591,Wiring,6.34056,red,#ff0000
+1,1,filled-circle,,0,4.370412,Wiring,6.33409,red,#ff0000
+1,1,filled-circle,,0,4.37326,Wiring,6.33216,red,#ff0000
+1,1,filled-circle,,0,4.377443,Wiring,6.33151,red,#ff0000
+1,1,filled-circle,,0,4.463505,Wiring,6.28687,red,#ff0000
+1,1,filled-circle,,0,4.467733,Wiring,6.23714,red,#ff0000
+1,1,filled-circle,,0,4.472939,Wiring,6.22268,red,#ff0000
+1,1,filled-circle,,0,4.477256,Wiring,6.2002,red,#ff0000
+1,1,filled-circle,,0,4.503377,Wiring,6.19435,red,#ff0000
+1,1,filled-circle,,0,4.672521,Wiring,6.18993,red,#ff0000
+1,1,filled-circle,,0,4.681465,Wiring,6.18677,red,#ff0000
+1,1,filled-circle,,0,4.701268,Wiring,6.18394,red,#ff0000
+1,1,filled-circle,,0,4.725164,Wiring,6.18181,red,#ff0000
+1,1,filled-circle,,0,4.734509,Wiring,6.17921,red,#ff0000
+1,1,filled-circle,,0,4.762055,Wiring,6.16874,red,#ff0000
+1,1,filled-circle,,0,4.806688,Wiring,6.16599,red,#ff0000
+1,1,filled-circle,,0,5.052549,Wiring,6.119,red,#ff0000
+1,1,filled-circle,,0,5.119433,Wiring,6.10957,red,#ff0000
+1,1,filled-circle,,0,5.119789,Wiring,6.10724,red,#ff0000
+1,1,filled-circle,,0,5.147601,Wiring,6.10482,red,#ff0000
+1,1,filled-circle,,0,5.154143,Wiring,6.10389,red,#ff0000
+1,1,filled-circle,,0,5.154143,Wiring,6.10249,red,#ff0000
+1,1,filled-circle,,0,5.168293,Wiring,6.09044,red,#ff0000
+1,1,filled-circle,,0,5.172877,Wiring,6.08866,red,#ff0000
+1,1,filled-circle,,0,5.201802,Wiring,6.08679,red,#ff0000
+1,1,filled-circle,,0,5.219468,Wiring,6.07943,red,#ff0000
+1,1,filled-circle,,0,5.22018,Wiring,6.05753,red,#ff0000
+1,1,filled-circle,,0,5.231127,Wiring,6.0529,red,#ff0000
+1,1,filled-circle,,0,5.244655,Wiring,6.03203,red,#ff0000
+1,1,filled-circle,,0,5.268685,Wiring,5.89211,red,#ff0000
+1,1,filled-circle,,0,5.272913,Wiring,5.86805,red,#ff0000
+1,1,filled-circle,,0,5.27714,Wiring,5.86386,red,#ff0000
+1,1,filled-circle,,0,5.279988,Wiring,5.60419,red,#ff0000
+1,1,filled-circle,,0,5.309402,Wiring,5.6019,red,#ff0000
+1,1,filled-circle,,0,5.309714,Wiring,5.59134,red,#ff0000
+1,1,filled-circle,,0,5.321017,Wiring,5.57981,red,#ff0000
+1,1,filled-circle,,0,5.321328,Wiring,5.57895,red,#ff0000
+1,1,filled-circle,,0,5.321328,Wiring,5.57654,red,#ff0000
+1,1,filled-circle,,0,5.321328,Wiring,5.56673,red,#ff0000
+1,1,filled-circle,,0,5.321684,Wiring,5.55695,red,#ff0000
+1,1,filled-circle,,0,5.422832,Wiring,5.54874,red,#ff0000
+1,1,filled-circle,,0,5.422832,Wiring,5.54548,red,#ff0000
+1,1,filled-circle,,0,5.425769,Wiring,5.54365,red,#ff0000
+1,1,filled-circle,,0,5.45683,Wiring,5.54308,red,#ff0000
+1,1,filled-circle,,0,5.620723,Wiring,5.53503,red,#ff0000
+1,1,filled-circle,,0,5.656101,Wiring,5.52573,red,#ff0000
+1,1,filled-circle,,0,5.743409,Wiring,5.51433,red,#ff0000
+1,1,filled-circle,,0,5.779944,Wiring,5.51144,red,#ff0000
+1,1,filled-circle,,0,5.784572,Wiring,5.51081,red,#ff0000
+1,1,filled-circle,,0,5.850253,Wiring,5.40113,red,#ff0000
+1,1,filled-circle,,0,5.883851,Wiring,5.39514,red,#ff0000
+1,1,filled-circle,,0,5.898714,Wiring,5.37921,red,#ff0000
+1,1,filled-circle,,0,5.91153,Wiring,5.37715,red,#ff0000
+1,1,filled-circle,,0,5.973473,Wiring,5.23765,red,#ff0000
+1,1,filled-circle,,0,5.977656,Wiring,5.23725,red,#ff0000
+1,1,filled-circle,,0,5.989582,Wiring,5.23491,red,#ff0000
+1,1,filled-circle,,0,5.995768,Wiring,5.20026,red,#ff0000
+1,1,filled-circle,,0,6.007115,Wiring,5.1939,red,#ff0000
+1,1,filled-circle,,0,6.059402,Wiring,5.1187,red,#ff0000
+1,1,filled-circle,,0,6.066878,Wiring,5.10384,red,#ff0000
+1,1,filled-circle,,0,6.080985,Wiring,5.08449,red,#ff0000
+1,1,filled-circle,,0,6.084456,Wiring,5.03187,red,#ff0000
+1,1,filled-circle,,0,6.15877,Wiring,5.0313,red,#ff0000
+1,1,filled-circle,,0,6.220269,Wiring,4.98717,red,#ff0000
+1,1,filled-circle,,0,6.331474,Wiring,4.97549,red,#ff0000
+1,1,filled-circle,,0,6.631181,Wiring,4.94803,red,#ff0000
+1,1,filled-circle,,0,6.757026,Wiring,4.94173,red,#ff0000
+1,1,filled-circle,,0,6.781412,Wiring,4.87515,red,#ff0000
+1,1,filled-circle,,0,6.796275,Wiring,4.84597,red,#ff0000
+1,1,filled-circle,,0,6.830006,Wiring,4.8284,red,#ff0000
+1,1,filled-circle,,0,6.832409,Wiring,4.79753,red,#ff0000
+1,1,filled-circle,,0,6.920518,Wiring,4.77928,red,#ff0000
+1,1,filled-circle,,0,6.963238,Wiring,4.61805,red,#ff0000
+1,1,filled-circle,,0,6.968979,Wiring,3.561126,red,#ff0000
+1,1,filled-circle,,0,6.973251,Wiring,2.660129,red,#ff0000
+1,1,filled-circle,,0,6.973518,Wiring,2.302516,red,#ff0000

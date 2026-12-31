@@ -1,763 +1,763 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,0,0,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,0,0.4595058,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,0,1.6684043,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,0,2.222222,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,0,0,mediumpurple,#9467bd
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,0,17.4946003,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,0,0,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,0,11.6630668,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,0,0.1190474,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,0,0,darkseagreen,#9aaf7e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,0,16.8466521,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,0,6.4794815,sienna,#9a7424
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,0,0,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,0,11.0151186,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,0,0,lightcoral,#f18982
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,0,0,darkorange,#ff7f0e
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,6.4794815,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0,0,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,0,0.417101,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,0,3.6717061,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,0,1.5907446,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,1.0471202,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,1.7278616,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0.2380951,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,1.7353577,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0,2.9695022,goldenrod,#bcbd22
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0.39267,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,6.4794815,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0.4640373,0.0877961,gray,#7f7f7f
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,0.5899707,0.2047081,darkturquoise,#17becf
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,0.6000002,0.3019321,mediumpurple,#9467bd
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0.6000002,0,gray,#7f7f7f
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,0.7317075,4.7351523,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,0.9900992,1.1730203,goldenrod,#bcbd22
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,0.9900992,0.2932549,gray,#7f7f7f
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,1.0000002,0.2113525,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,1.1049725,0.1858734,goldenrod,#bcbd22
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,1.1049725,0,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,1.1363638,0,goldenrod,#bcbd22
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,1.2578618,0.5376342,gray,#7f7f7f
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,1.2704176,0.2297528,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,1.6574587,0.1858734,burlywood,#d9a87a
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,1.6574587,0.1858734,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,1.7156864,0.9162302,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,1.7857144,0.3571427,burlywood,#d9a87a
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,1.7857144,3.5714284,sandybrown,#e0b84c
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,1.8148822,1.4359562,darkturquoise,#17becf
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,1.9230771,0.1488093,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,1.9801982,4.6920819,burlywood,#d9a87a
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,2.2099449,0.1858734,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,2.4096387,2.5641024,lightcoral,#f18982
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,2.6315791,0.107181,gray,#7f7f7f
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,2.9761906,2.3809522,sienna,#9a7424
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,2.9850748,0,mediumpurple,#9467bd
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,3.0487806,0.1042751,goldenrod,#bcbd22
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,3.2000002,1.811594,darkturquoise,#17becf
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,3.2051284,5.3097343,darkseagreen,#9aaf7e
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,3.5714287,3.2142855,darkturquoise,#17becf
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,4.1666668,5.7591621,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,4.1666668,6.001446,darkseagreen,#9aaf7e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,4.1666668,4.9999998,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,4.1742288,0.6892589,gray,#7f7f7f
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,4.3062202,25.3097344,sandybrown,#e0b84c
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,4.4025159,2.1505375,goldenrod,#bcbd22
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,4.4198897,0.1858734,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,4.4554457,12.0234602,lightcoral,#f18982
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,4.4776121,2.7777776,burlywood,#d9a87a
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,4.4776121,4.0123455,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,4.9019609,8.9005234,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,5.1136365,1.2944982,burlywood,#d9a87a
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,5.6047199,9.2118729,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,5.7416269,0.176991,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,5.8997052,1.6376661,goldenrod,#bcbd22
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,5.8997052,12.1801431,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,5.9701494,10.185185,sienna,#9a7424
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,6.1946904,1.4329578,mediumpurple,#9467bd
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,6.1946904,1.4329579,gray,#7f7f7f
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,6.1946904,1.1258954,sienna,#9a7424
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,6.1946904,2.5588535,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,6.4896757,2.251791,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,6.5789475,2.7867094,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,6.6000001,2.2644926,burlywood,#d9a87a
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,6.6985647,4.7787609,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,7.1902656,6.6587394,burlywood,#d9a87a
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,7.6696167,10.2354144,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,7.7380954,2.8571427,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,7.9268294,15.5370176,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,8.0000001,4.4061301,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,8.0487806,1.3643658,burlywood,#d9a87a
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,8.3333335,8.9660157,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,8.3333335,18.7997106,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,8.6105677,6.0576547,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(a)",0,8.7804879,4.5078195,goldenrod,#bcbd22
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,8.8235295,16.7539265,sienna,#9a7424
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,9.0909092,19.2224621,darkorange,#ff7f0e
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,9.1463416,11.0531802,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,9.6153847,0.5952379,burlywood,#d9a87a
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,9.6153847,23.3628317,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,9.7560977,18.8738268,lightcoral,#f18982
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,9.7560977,16.1626693,darkorange,#ff7f0e
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,9.8003631,3.0442273,burlywood,#d9a87a
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,9.9767983,1.3169445,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,10.047847,8.8495574,lightcoral,#f18982
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,10.5263159,2.1436225,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,10.7632095,6.8367743,burlywood,#d9a87a
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,10.7954547,0,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,10.8433736,1.6025639,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,10.9144544,1.6376661,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,11.0497239,3.7174719,sienna,#9a7424
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,11.2195123,8.5556576,burlywood,#d9a87a
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,11.2195123,7.6243979,gray,#7f7f7f
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,11.3502937,6.2913906,darkturquoise,#17becf
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,11.5384617,0.5952379,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,11.5384617,2.5297617,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,11.8421054,9.7534832,lightcoral,#f18982
-1,1,filled-polygon,"gpt-oss-120b,(a)",0,12.0000001,0.3831416,gray,#7f7f7f
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,12.1794873,25.6637167,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,12.3411979,4.1355541,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,12.5000001,10.6290671,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,12.7450982,43.4554973,sandybrown,#e0b84c
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,12.761021,7.9894643,burlywood,#d9a87a
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,13.1578949,0.1071809,darkturquoise,#17becf
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,13.1578949,10.0750266,darkseagreen,#9aaf7e
-1,1,filled-triangle,"Qwen3.8-27B,(a)",0,13.1707318,8.6476539,darkturquoise,#17becf
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,13.6363638,22.2462202,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,13.6585367,4.895666,darkseagreen,#9aaf7e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,13.8121548,2.6022303,darkorange,#ff7f0e
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,13.8364781,5.017921,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,13.9380532,16.4090367,darkseagreen,#9aaf7e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,13.9705884,26.7015705,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,14.4736843,12.9689173,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,14.7727274,19.7411002,lightcoral,#f18982
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,15.264188,11.5504478,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,15.4696134,1.3011151,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,16.0256411,12.7433627,sandybrown,#e0b84c
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,16.3522014,5.7347668,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,16.4179106,3.3950615,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,16.4179106,15.7407406,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,16.4634147,17.4139727,sienna,#9a7424
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,16.4772728,10.3559869,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,17.1568629,20.418848,lightcoral,#f18982
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,17.2000001,7.1557969,darkseagreen,#9aaf7e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,17.3076924,3.2738093,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,17.9104479,20.9876542,darkorange,#ff7f0e
-1,1,filled-square,"GPT-6 Sol,(a)",0,18.1818183,32.6133908,skyblue,#8fb3dd
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,18.1818183,17.475728,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,18.292683,25.6517204,sandybrown,#e0b84c
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,18.367347,42.5925925,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,18.4210527,3.4297961,mediumpurple,#9467bd
-1,1,filled-square,"GPT-6 Sol,(a)",0,18.5840709,18.2190377,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,19.1740414,20.5731831,orchid,#e377c2
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,19.1780823,16.8679391,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,19.2771085,4.8076921,sandybrown,#e0b84c
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,19.5694717,20.783015,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,19.871795,23.0088494,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,19.8863637,4.2071196,darkorange,#ff7f0e
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,20.0000001,12.2584539,sienna,#9a7424
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,20.5081671,6.3182078,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,21.1538462,1.4880951,sandybrown,#e0b84c
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,21.2871288,16.1290321,darkorange,#ff7f0e
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,21.3307242,19.6727696,lightcoral,#f18982
-1,1,filled-square,"GPT-6 Sol,(a)",0,21.5469614,6.3197024,skyblue,#8fb3dd
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,21.7785845,11.7174036,sienna,#9a7424
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,21.8137256,46.2041884,orchid,#e377c2
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,21.9600727,14.1298103,lightcoral,#f18982
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,22.159091,8.7378639,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,22.2772278,28.1524925,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,22.4390245,23.5955055,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,22.4489797,0,orchid,#e377c2
-1,1,filled-circle,"GPT-6 Astra,(a)",0,22.7272728,58.3153347,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,22.7272728,53.5637147,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,22.9268294,29.4388222,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,23.0392158,36.7801045,mediumpurple,#9467bd
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,23.0769232,2.0833332,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,23.1707318,22.5234618,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,23.2704403,9.4982077,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,23.4146342,11.2235509,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,23.6842106,19.5069666,sienna,#9a7424
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,23.7569062,11.5241634,orchid,#e377c2
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,23.8805971,10.802469,lightsteelblue,#b7a3d6
-1,1,filled-square,"GPT-6 Sol,(a)",0,23.9234451,35.5752211,skyblue,#8fb3dd
-1,1,filled-square,"GPT-6 Sol,(a)",0,24.489796,0,skyblue,#8fb3dd
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,24.528302,13.4408601,sienna,#9a7424
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,24.754902,35.6020941,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,24.8780489,26.1637238,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,25.2446185,15.134398,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,25.2475248,40.4692081,sandybrown,#e0b84c
-1,1,filled-square,"GPT-6 Sol,(a)",0,25.4403132,24.8733929,skyblue,#8fb3dd
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,25.6410257,22.1238937,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,25.8373206,11.8584069,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,25.8536586,13.7994479,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,26.2000001,6.7028984,lightcoral,#f18982
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,26.3157895,21.2389379,orchid,#e377c2
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,26.3157895,28.6725662,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,26.7942584,26.1946901,darkorange,#ff7f0e
-1,1,filled-circle,"GPT-6 Astra,(a)",0,26.923077,8.6309522,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,26.923077,5.2083332,orchid,#e377c2
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,27.6102089,20.4565407,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,27.8409092,20.711974,rebeccapurple,#6a4c9c
-1,1,filled-square,"GPT-6 Sol,(a)",0,28.1862746,54.5811517,skyblue,#8fb3dd
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,28.3018869,12.5448027,burlywood,#d9a87a
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,28.358209,14.5061727,orchid,#e377c2
-1,1,filled-circle,"GPT-6 Astra,(a)",0,28.5714286,62.5925925,steelblue,#3f6ea8
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,29.2196008,16.8868465,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,29.5121952,15.248796,darkorange,#ff7f0e
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,29.5825772,23.2624927,orchid,#e377c2
-1,1,filled-circle,"GPT-6 Astra,(a)",0,29.8342542,24.5353158,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,30.1282052,35.2212388,orchid,#e377c2
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,30.1886793,15.5913977,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,30.2000001,19.655797,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,30.5283758,28.9053368,darkorange,#ff7f0e
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,30.5309735,19.6789535,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,30.7317074,16.1913522,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,31.4000001,22.1014491,sandybrown,#e0b84c
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,31.8181819,58.5313174,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,31.8982388,27.9898713,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,31.9690266,29.3697977,sienna,#9a7424
-1,1,filled-circle,"GPT-6 Astra,(a)",0,32.5358852,52.9203539,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,32.6923077,9.2261902,mediumpurple,#9467bd
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,33.1707318,22.7230909,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,33.1858408,43.8168846,orchid,#e377c2
-1,1,filled-square,"GPT-6 Sol,(a)",0,33.5365854,34.6193951,skyblue,#8fb3dd
-1,1,filled-square,"GPT-6 Sol,(a)",0,33.6633664,24.0469207,skyblue,#8fb3dd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,34.4026549,37.4554101,darkorange,#ff7f0e
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,34.4827587,24.5835725,sandybrown,#e0b84c
-1,1,filled-square,"GPT-6 Sol,(a)",0,34.6642469,32.3951751,skyblue,#8fb3dd
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,35.1219513,14.2054573,sienna,#9a7424
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,35.3658537,41.8143899,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,35.7142858,17.0238094,lightcoral,#f18982
-1,1,filled-circle,"GPT-6 Astra,(a)",0,36.5853659,47.0281542,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(a)",0,37.5,43.6008676,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,38.121547,18.0297396,mediumpurple,#9467bd
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,38.1578948,32.4758841,orchid,#e377c2
-1,1,filled-square,"GPT-6 Sol,(a)",0,38.4615385,6.3988093,skyblue,#8fb3dd
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,38.5150812,27.1290604,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,39.4431555,49.9561018,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,39.4736842,51.8756698,sandybrown,#e0b84c
-1,1,filled-square,"GPT-6 Sol,(a)",0,40.4761905,39.8809523,skyblue,#8fb3dd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,40.7894737,25.0803857,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,40.8805032,22.0430106,darkorange,#ff7f0e
-1,1,filled-square,"GPT-6 Sol,(a)",0,41.025641,42.477876,skyblue,#8fb3dd
-1,1,filled-circle,"GPT-6 Astra,(a)",0,41.0714286,45.2380951,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,41.0714286,30.9523808,orchid,#e377c2
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,42.074364,44.6825086,mediumpurple,#9467bd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,42.1686747,20.8333332,darkorange,#ff7f0e
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,42.3076923,11.6071427,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,43,25.8152173,orchid,#e377c2
-1,1,filled-circle,"GPT-6 Astra,(a)",0,43.2485323,49.6104401,steelblue,#3f6ea8
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,43.4146342,32.1987119,darkorange,#ff7f0e
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,44.6540881,22.4014335,orchid,#e377c2
-1,1,filled-square,"GPT-6 Sol,(a)",0,44.7368421,64.2015005,skyblue,#8fb3dd
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,45.6097561,12.7608345,lightcoral,#f18982
-1,1,filled-circle,"GPT-6 Astra,(a)",0,45.8333333,68.9790575,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,45.9330144,54.5132742,mediumpurple,#9467bd
-1,1,filled-circle,"GPT-6 Astra,(a)",0,46.1538462,52.2123893,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(a)",0,46.2,37.771739,skyblue,#8fb3dd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,46.8677494,47.5856013,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,46.9879518,6.0897434,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,47.2,26.7814008,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,47.6190476,52.3809523,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(a)",0,47.761194,58.3333333,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,48.1927711,45.8333332,orchid,#e377c2
-1,1,filled-circle,"GPT-6 Astra,(a)",0,48.9675516,51.7911975,steelblue,#3f6ea8
-1,1,filled-circle,"GPT-6 Astra,(a)",0,49,46.316425,steelblue,#3f6ea8
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,49.2682927,30.1747929,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,50.5800464,58.999122,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,50.7177033,61.9469026,rebeccapurple,#6a4c9c
-1,1,filled-square,"GPT-6 Sol,(a)",0,51.8072289,74.6794871,skyblue,#8fb3dd
-1,1,filled-circle,"GPT-6 Astra,(a)",0,51.9056261,54.6812176,steelblue,#3f6ea8
-1,1,filled-polygon,"Nemotron Super VL,(a)",0,52,29.6934865,burlywood,#d9a87a
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,52,63.2183907,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,52.2041763,61.4574187,orchid,#e377c2
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(a)",0,52.8761062,42.6872769,lightsteelblue,#b7a3d6
-1,1,filled-square,"GPT-6 Sol,(a)",0,52.9867256,63.020214,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,53.1707317,52.8892455,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,53.318584,49.9999999,sandybrown,#e0b84c
-1,1,filled-square,"GPT-6 Sol,(a)",0,53.7313433,43.8271604,skyblue,#8fb3dd
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,54.1666666,22.4150396,sienna,#9a7424
-1,1,filled-square,"GPT-6 Sol,(a)",0,54.3902439,41.4927768,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,55.3459119,42.2939066,mediumpurple,#9467bd
-1,1,filled-square,"GPT-6 Sol,(a)",0,55.6818182,57.2815533,skyblue,#8fb3dd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(a)",0,56,63.4099616,darkorange,#ff7f0e
-1,1,filled-square,"GPT-6 Sol,(a)",0,56,72.9885057,skyblue,#8fb3dd
-1,1,filled-square,"GPT-6 Sol,(a)",0,57.0731707,45.9061637,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,57.7380952,56.3095237,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,57.8313253,63.7820511,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,58.0110497,55.2044609,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,58.3333333,32.1041213,orchid,#e377c2
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,58.6206896,62.3205054,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,59.5121951,46.7341305,orchid,#e377c2
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,59.7014925,60.8024691,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 3.8 Flash,(a)",0,60,54.5977011,sienna,#9a7424
-1,1,filled-circle,"GPT-6 Astra,(a)",0,60.2409638,61.2179486,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,61.4457831,88.7820513,rebeccapurple,#6a4c9c
-1,1,filled-square,"GPT-6 Sol,(a)",0,62.2641509,43.3691755,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,62.8205128,54.5132742,mediumpurple,#9467bd
-1,1,filled-circle,"GPT-6 Astra,(a)",0,63.4146341,71.9411223,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6 Luna,(a)",0,63.9999999,33.3333332,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,63.9999999,69.5402298,sandybrown,#e0b84c
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,64.102564,66.1946902,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(a)",0,64.7123893,82.3424494,steelblue,#3f6ea8
-1,1,filled-circle,"GPT-6 Astra,(a)",0,65.3658536,68.459069,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(a)",0,66.8213456,75.4170324,skyblue,#8fb3dd
-1,1,filled-circle,"GPT-6 Astra,(a)",0,67.0533642,86.3915715,steelblue,#3f6ea8
-1,1,filled-circle,"GPT-6 Astra,(a)",0,67.2955974,46.594982,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,67.7103717,72.5165562,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,68.3168316,87.9765395,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,69.8008849,77.4078477,mediumpurple,#9467bd
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,69.8019801,58.3577712,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(a)",0,70.8333332,34.5625451,sandybrown,#e0b84c
-1,1,filled-circle,"GPT-6 Astra,(a)",0,73.6842104,84.1371918,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,74.0412978,75.5373592,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,75.9999999,65.5172413,orchid,#e377c2
-1,1,filled-triangle,"GLM-5.3-Flash,(a)",0,75.9999999,48.8505746,lightcoral,#f18982
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,76.1363635,87.0550161,mediumpurple,#9467bd
-1,1,filled-circle,"GPT-6 Astra,(a)",0,78.9772726,88.9967637,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,79.7999999,76.9323671,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6.1 Terra,(a)",0,81.2499999,87.0550162,orchid,#e377c2
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,83.3333332,54.3022414,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,83.6633662,88.856305,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(a)",0,83.9999999,90.229885,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,85.9513273,85.3745541,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,86.5196077,81.5445026,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,87.0069604,90.3424055,mediumpurple,#9467bd
-1,1,filled-circle,"GPT-6 Astra,(a)",0,87.4999999,71.077368,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Sonnet 5.5,(a)",0,87.9999999,88.3141762,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,87.9999999,97.3180077,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(a)",0,89.1089107,75.3665689,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,89.308176,68.2795698,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,91.4153131,95.785777,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,91.8367345,59.6296296,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,94.6341462,96.8721251,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(a)",0,99.9999998,86.912509,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,0,0,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,0,0,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,0,17.4946003,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(b)",0,0,11.2311013,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,0,0,orchid,#e377c2
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,0,8.6393087,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,0,0.1190474,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,0,0,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,0,0,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,0,0,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,0,5.6155506,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,0,8.4955751,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,0,0,darkseagreen,#9aaf7e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,0,0,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,0,6.4794815,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,0,5.9523808,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,0,0,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,0,0,sienna,#9a7424
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,0,0,sienna,#9a7424
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,0,0.2380951,sienna,#9a7424
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,0,13.6283184,sienna,#9a7424
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,0,0,sienna,#9a7424
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,0,0,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,0,7.1274296,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,0,0.1190474,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,0,1.6630512,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,0,0,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,0,0,lightcoral,#f18982
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0.0723064,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,0,0,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,6.4794815,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0.2380951,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0,0,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,1.7278616,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0.176991,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0.7230656,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0,0,goldenrod,#bcbd22
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,1.9438443,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0.0301931,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0,0,gray,#7f7f7f
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0.2320184,0,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0.2439023,0.0802566,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0.5524861,0.1858734,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0.5524861,0.1858734,goldenrod,#bcbd22
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,0.595238,5.5952379,mediumpurple,#9467bd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,0.595238,5.9523808,darkorange,#ff7f0e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,0.595238,0.3571427,darkseagreen,#9aaf7e
-1,1,filled-square,"GPT-6 Sol,(b)",0,0.595238,0.3571427,skyblue,#8fb3dd
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,0.609756,0,gray,#7f7f7f
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0.609756,0,goldenrod,#bcbd22
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,0.6410255,3.0088494,lightcoral,#f18982
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0.980392,1.0471202,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,0.9900989,0.8797652,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,0.9900989,8.2111435,goldenrod,#bcbd22
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,1.1904761,0.2380951,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,1.1999999,0.2113525,goldenrod,#bcbd22
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,1.2048191,0.3205126,darkorange,#ff7f0e
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,1.2195121,0.417101,burlywood,#d9a87a
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,1.3157893,0.107181,gray,#7f7f7f
-1,1,filled-circle,"GPT-6 Astra,(b)",0,1.4925372,2.4691356,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(b)",0,1.4925372,3.3950615,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,1.6574584,0.1858734,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,1.6574584,0.1858734,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,1.6574584,0.1858734,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,1.6574584,1.1152415,sandybrown,#e0b84c
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,1.7045453,0,goldenrod,#bcbd22
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,1.7857142,3.5714284,orchid,#e377c2
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,1.8148819,1.4359562,gray,#7f7f7f
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,1.9801979,4.1055717,sienna,#9a7424
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,1.9801979,4.9853371,gray,#7f7f7f
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,2.0408162,0,mediumpurple,#9467bd
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,2.0408162,0,orchid,#e377c2
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,2.0408162,0,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,2.0408162,0,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(b)",0,2.0408162,0,skyblue,#8fb3dd
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,2.0408162,0,lightcoral,#f18982
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,2.0408162,0,darkorange,#ff7f0e
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,2.0648966,0.4094164,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,2.0881669,0.0877961,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,2.5408347,0.7466971,goldenrod,#bcbd22
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,2.6315788,0,goldenrod,#bcbd22
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,2.7624308,1.1152415,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,2.7624308,0.1858734,lightsteelblue,#b7a3d6
-1,1,filled-square,"GPT-6 Sol,(b)",0,2.7624308,0.1858734,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,2.8708133,10.4424777,orchid,#e377c2
-1,1,filled-square,"GPT-6 Sol,(b)",0,2.8708133,16.4601768,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,3.0487804,11.4702813,mediumpurple,#9467bd
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,3.1862744,0.52356,darkturquoise,#17becf
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,3.2051281,8.3185839,sienna,#9a7424
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,3.4653464,7.9178884,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,3.7735848,2.1505375,goldenrod,#bcbd22
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,3.8461537,0.5952379,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,3.8461537,0.7440474,lightcoral,#f18982
-1,1,filled-circle,"GPT-6 Astra,(b)",0,3.8674032,0.9293678,steelblue,#3f6ea8
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,4.0929202,3.3888227,darkturquoise,#17becf
-1,1,filled-circle,"GPT-6 Astra,(b)",0,4.1666665,9.8809522,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,4.1666665,7.7225129,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,4.1666665,5.4229933,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,4.2682926,12.6173095,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,4.3557168,2.9293508,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,4.4776118,3.3950615,mediumpurple,#9467bd
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,4.4776118,2.1604936,orchid,#e377c2
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,4.4871794,7.7876104,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,4.7619046,13.9285713,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,5.0147491,4.0941656,sienna,#9a7424
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,5.0884955,4.9346015,burlywood,#d9a87a
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,5.128205,5.4867255,darkseagreen,#9aaf7e
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,5.2631578,0.176991,gray,#7f7f7f
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,5.2631578,10.79646,lightcoral,#f18982
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,5.2631578,0.4287244,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,5.3921567,10.9947642,lightcoral,#f18982
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,5.3999999,1.9625602,burlywood,#d9a87a
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,5.5248618,0.1858734,orchid,#e377c2
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,5.6047196,3.7871032,darkseagreen,#9aaf7e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,5.8823528,20.1570679,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,5.9405939,8.7976538,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,5.9701491,2.7777776,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,5.9701491,2.7777776,darkorange,#ff7f0e
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,6.1946901,1.4329579,gray,#7f7f7f
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,6.2893081,3.9426522,darkturquoise,#17becf
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,6.4896754,8.2906856,lightcoral,#f18982
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,6.6985645,32.3893803,mediumpurple,#9467bd
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,6.7999999,9.9335747,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,7.0796459,5.0153529,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,7.0796459,2.7635617,goldenrod,#bcbd22
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,7.1770334,16.2831857,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,7.3170731,12.0959331,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,7.3746311,19.856704,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,7.6923076,1.9345236,orchid,#e377c2
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,7.8947367,8.8960341,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,7.9268291,8.5505733,darkseagreen,#9aaf7e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,7.9545453,0.9708736,darkorange,#ff7f0e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,7.9646017,10.2354144,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,7.9646017,8.597748,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,7.9999999,7.0881224,goldenrod,#bcbd22
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,7.9999999,6.3218389,gray,#7f7f7f
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,8.0882352,26.8324606,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,8.2595869,15.660184,mediumpurple,#9467bd
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,8.3333332,14.6782356,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,8.3333332,8.4955751,darkorange,#ff7f0e
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,8.5299454,1.7805857,burlywood,#d9a87a
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,8.8050313,7.3476701,lightcoral,#f18982
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,8.8062621,6.0576547,goldenrod,#bcbd22
-1,1,filled-square,"GPT-6 Sol,(b)",0,8.910891,15.5425218,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,8.910891,11.1436948,orchid,#e377c2
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,8.9552238,2.4691356,darkseagreen,#9aaf7e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,9.090909,10.7991359,darkorange,#ff7f0e
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,9.090909,15.7667385,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,9.090909,21.3822893,sandybrown,#e0b84c
-1,1,filled-square,"GPT-6 Sol,(b)",0,9.4395279,13.1013304,skyblue,#8fb3dd
-1,1,filled-circle,"GPT-6 Astra,(b)",0,9.4395279,22.3132035,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,9.4395279,11.2589558,orchid,#e377c2
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,9.5588234,17.0157067,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,9.5693779,23.716814,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,9.6590908,0,darkseagreen,#9aaf7e
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,10.0478468,12.7433627,darkorange,#ff7f0e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,10.062893,5.5555554,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,10.062893,5.5555554,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,10.3718198,7.1679001,burlywood,#d9a87a
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,10.7317072,7.142857,gray,#7f7f7f
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,10.7954544,2.5889966,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,10.9756096,15.8498434,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,10.9756096,19.0823773,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,11.3636363,2.5889966,sienna,#9a7424
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,11.5384614,0.4464284,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,11.5459881,11.0050641,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,11.8421052,3.2154339,burlywood,#d9a87a
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,11.8421052,6.7524114,darkturquoise,#17becf
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,12.0481927,4.8076921,lightcoral,#f18982
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,12.154696,0.1858734,mediumpurple,#9467bd
-1,1,filled-square,"GPT-6 Sol,(b)",0,12.1794871,9.9115043,skyblue,#8fb3dd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,12.4999999,7.9537236,darkorange,#ff7f0e
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,12.4999999,6.4724917,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,12.5290022,3.1606671,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,12.7450979,43.5863873,orchid,#e377c2
-1,1,filled-circle,"GPT-6 Astra,(b)",0,12.9186602,32.3893804,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(b)",0,13.0681817,5.8252425,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,13.414634,22.2106359,orchid,#e377c2
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,13.4615384,15.9292033,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,13.5693214,22.620266,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,13.6363635,20.5183583,mediumpurple,#9467bd
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,13.6363635,3.8876888,darkturquoise,#17becf
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,13.6363635,10.3559869,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,14.0900195,9.8948187,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,14.2045453,10.0323622,mediumpurple,#9467bd
-1,1,filled-circle,"GPT-6 Astra,(b)",0,14.4578312,19.5512819,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,14.4654087,6.9892471,orchid,#e377c2
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,14.6341462,10.9489049,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,14.7727272,7.1197409,orchid,#e377c2
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,15.0635208,8.3285466,sienna,#9a7424
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,15.0943395,7.8853045,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,15.3658536,11.7977526,lightsteelblue,#b7a3d6
-1,1,filled-circle,"GPT-6 Astra,(b)",0,15.3846153,4.1666665,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,15.3846153,10.2654866,orchid,#e377c2
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,15.597345,12.0689654,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Nemotron Lightning,(b)",0,15.609756,9.4756208,goldenrod,#bcbd22
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,15.6555772,18.854694,lightcoral,#f18982
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,15.8536584,16.9968716,darkorange,#ff7f0e
-1,1,filled-square,"GPT-6 Sol,(b)",0,15.9313724,43.9790575,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,16.0220993,19.5167285,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,16.0256409,11.1504423,steelblue,#3f6ea8
-1,1,filled-polygon,"gpt-oss-120b,(b)",0,16.0975609,10.119595,gray,#7f7f7f
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,16.3999999,13.8285023,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,16.5154264,4.4801836,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,16.6666666,13.6283184,sandybrown,#e0b84c
-1,1,filled-square,"GPT-6 Sol,(b)",0,16.8674698,10.2564101,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,16.8784028,5.686387,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,17.0731706,10.5795767,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,17.1052631,17.5777061,mediumpurple,#9467bd
-1,1,filled-square,"GPT-6 Sol,(b)",0,17.3076922,2.8273808,skyblue,#8fb3dd
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,17.3267326,35.777126,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,17.6100628,6.4516127,sienna,#9a7424
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,18.0487804,11.2235509,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,18.0487804,6.5008024,burlywood,#d9a87a
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,18.1818181,53.3477321,rebeccapurple,#6a4c9c
-1,1,filled-square,"GPT-6 Sol,(b)",0,18.2389936,9.6774192,skyblue,#8fb3dd
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,18.5365853,4.7351523,darkseagreen,#9aaf7e
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,18.5999999,14.311594,orchid,#e377c2
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,18.6274509,38.2198951,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,18.660287,38.4070795,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,18.8679244,11.6487454,steelblue,#3f6ea8
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,19.117647,46.5968585,sandybrown,#e0b84c
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,19.2307691,2.2321427,darkorange,#ff7f0e
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,19.2307691,26.5486724,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,19.2771083,10.2564101,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,19.4968552,9.8566307,sandybrown,#e0b84c
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,19.736842,16.2915325,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,20.1257861,10.5734765,lightsteelblue,#b7a3d6
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,20.2970296,33.7243401,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,20.4646017,18.1331746,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,20.9393345,24.4643551,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,21.113689,19.8419665,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,21.1538461,1.7857141,sandybrown,#e0b84c
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,21.707317,11.7174958,lightcoral,#f18982
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,21.9512194,23.6430541,rebeccapurple,#6a4c9c
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,22.3230489,14.7041928,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,22.3999999,6.8236713,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,22.8962817,13.3813789,sienna,#9a7424
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,24.0963855,1.6025639,mediumpurple,#9467bd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,24.3902438,10.6741571,darkorange,#ff7f0e
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,24.4618394,23.1398518,orchid,#e377c2
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,24.4618394,24.0358394,darkorange,#ff7f0e
-1,1,filled-square,"GPT-6 Sol,(b)",0,24.8532289,28.671601,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,24.9999999,2.5297617,mediumpurple,#9467bd
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,25.2212389,30.8561235,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,25.2475247,42.8152492,sandybrown,#e0b84c
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,25.7861634,17.0250894,mediumpurple,#9467bd
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,26.3414633,18.7672492,lightcoral,#f18982
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,27.1999999,17.6932366,lightcoral,#f18982
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,27.4047186,14.4170016,orchid,#e377c2
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,27.6102087,34.3283581,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,27.7886496,20.0623294,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,28.0487804,9.7913321,sienna,#9a7424
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,28.2178217,50.1466274,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,28.4313725,58.7696334,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,28.7804877,27.9293739,sandybrown,#e0b84c
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,28.8461538,8.0357141,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,28.9473683,25.7234725,sienna,#9a7424
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,29.0381124,16.9442847,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,29.7560975,31.0027598,darkorange,#ff7f0e
-1,1,filled-circle,"GPT-6 Astra,(b)",0,29.9019607,60.3403141,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,30.3097344,37.336504,orchid,#e377c2
-1,1,filled-circle,"GPT-6 Astra,(b)",0,30.6818181,38.1877022,steelblue,#3f6ea8
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,30.7522123,41.3198572,lightcoral,#f18982
-1,1,filled-square,"GPT-6 Sol,(b)",0,30.8529945,28.1447443,skyblue,#8fb3dd
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,31.0344827,27.9724295,sandybrown,#e0b84c
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,31.1999999,20.7729467,darkorange,#ff7f0e
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,31.5545243,33.6259876,lightcoral,#f18982
-1,1,filled-circle,"GPT-6 Astra,(b)",0,31.707317,38.3733054,steelblue,#3f6ea8
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,31.858407,46.1355528,lightsteelblue,#b7a3d6
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,32.7146171,35.2063212,darkorange,#ff7f0e
-1,1,filled-square,"GPT-6 Sol,(b)",0,32.9268292,28.779979,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,33.3333333,17.9211468,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,34.1463414,17.7552896,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,35.1219512,25.7589695,sandybrown,#e0b84c
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,35.9999999,40.4214558,lightsteelblue,#b7a3d6
-1,1,filled-triangle,"Qwen3.8-27B,(b)",0,35.9999999,23.3716474,darkturquoise,#17becf
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,36.0975609,29.8068076,orchid,#e377c2
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,36.1445782,47.4358973,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,36.8421052,45.4448016,orchid,#e377c2
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,37.0731707,25.0401283,orchid,#e377c2
-1,1,filled-square,"GPT-6 Sol,(b)",0,38.1578947,68.5959271,skyblue,#8fb3dd
-1,1,filled-circle,"GPT-6 Astra,(b)",0,38.1637168,51.1890606,steelblue,#3f6ea8
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,38.5150811,41.7032484,lightsteelblue,#b7a3d6
-1,1,filled-square,"GPT-6 Sol,(b)",0,39.4431554,50.0438981,skyblue,#8fb3dd
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,39.4736841,36.2272239,lightcoral,#f18982
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,39.9999999,25.8756037,sandybrown,#e0b84c
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,40.0990098,80.9384164,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,40.4718693,43.3658815,mediumpurple,#9467bd
-1,1,filled-square,"GPT-6 Sol,(b)",0,40.5973451,60.7609987,skyblue,#8fb3dd
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,40.7894736,31.7256162,darkorange,#ff7f0e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",0,40.9756097,28.3348665,lightsteelblue,#b7a3d6
-1,1,filled-square,"GPT-6 Sol,(b)",0,41.4634146,31.3804172,skyblue,#8fb3dd
-1,1,filled-square,"GPT-6 Sol,(b)",0,41.6666666,30.9472161,skyblue,#8fb3dd
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,43.3874709,54.0825284,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,43.4210526,45.766345,sandybrown,#e0b84c
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,43.6399217,47.818465,mediumpurple,#9467bd
-1,1,filled-square,"GPT-6 Sol,(b)",0,43.7999999,25.9963767,skyblue,#8fb3dd
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",0,43.9999999,22.6053638,lightcoral,#f18982
-1,1,filled-circle,"GPT-6 Astra,(b)",0,45.0090744,43.1935668,steelblue,#3f6ea8
-1,1,filled-circle,"GPT-6 Astra,(b)",0,45.2054794,47.2730813,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(b)",0,45.3658536,39.3744249,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,45.475638,53.2923616,mediumpurple,#9467bd
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,45.8333333,13.0874908,sienna,#9a7424
-1,1,filled-circle,"GPT-6 Astra,(b)",0,45.8536585,55.3817846,steelblue,#3f6ea8
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,47.4557522,55.1724137,sandybrown,#e0b84c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,47.6,35.1751207,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,48.4,37.137681,mediumpurple,#9467bd
-1,1,filled-circle,"GPT-6 Astra,(b)",0,48.4918793,56.2774363,steelblue,#3f6ea8
-1,1,filled-circle,"GPT-6 Astra,(b)",0,48.6842105,60.1286173,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,51.707317,43.9807382,mediumpurple,#9467bd
-1,1,filled-polygon,"Nemotron Super VL,(b)",0,52,23.5632182,burlywood,#d9a87a
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",0,52,53.8314175,darkorange,#ff7f0e
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,52.6,52.0229468,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,53.902439,48.2343498,steelblue,#3f6ea8
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,56,48.4674329,orchid,#e377c2
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,58.0487805,53.7258508,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,61.2195122,51.9261636,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,61.3861386,62.463343,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,62.1809745,70.3248463,rebeccapurple,#6a4c9c
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",0,62.5,35.9363701,orchid,#e377c2
-1,1,filled-triangle,"GPT-6 Luna,(b)",0,64,45.4022987,darkseagreen,#9aaf7e
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,65.1663405,67.9587066,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,66.6666667,38.8286333,sandybrown,#e0b84c
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",0,68,57.4712643,sienna,#9a7424
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",0,68,64.5593869,sandybrown,#e0b84c
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,75.6637168,83.4126039,mediumpurple,#9467bd
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,79.1666667,41.7208964,mediumpurple,#9467bd
-1,1,filled-square,"GPT-6 Sol,(b)",0,80,65.9003831,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,85.5088496,89.9524376,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",0,87.5,67.462039,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",0,88,92.1455938,mediumpurple,#9467bd
-1,1,filled-circle,"GPT-6 Astra,(b)",0,92,88.1226053,steelblue,#3f6ea8
-1,1,filled-polygon,"Claude Opus 5.5,(b)",0,92,94.8275862,rebeccapurple,#6a4c9c
-1,1,filled-polygon,"Claude Opus 5.5,(b)",1,113.626980420242,95.71014896551,rebeccapurple,#6a4c9c
-1,1,filled-circle,"GPT-6 Astra,(b)",1,113.626980420242,89.275857991961,steelblue,#3f6ea8
-1,1,filled-square,"GPT-6 Sol,(b)",1,113.626980420242,82.841567018411,skyblue,#8fb3dd
-1,1,filled-polygon,"Claude Sonnet 5.5,(b)",1,113.626980420242,76.407276044862,mediumpurple,#9467bd
-1,1,filled-triangle,"GPT-6.1 Terra,(b)",1,113.626980420242,69.972985071313,orchid,#e377c2
-1,1,filled-polygon,"Gemini 4 Hydrogen,(b)",1,113.626980420242,63.538694210361,sandybrown,#e0b84c
-1,1,filled-triangle,"GPT-6 Luna,(b)",1,113.626980420242,57.093847076706,darkseagreen,#9aaf7e
-1,1,filled-thin-diamond,"Claude Haiku 5.5,(b)",1,113.626980420242,50.659556103157,lightsteelblue,#b7a3d6
-1,1,filled-polygon,"Gemini 3.8 Flash,(b)",1,113.626980420242,44.225265129608,sienna,#9a7424
-1,1,filled-triangle,"GLM-5.3-Flash,(b)",1,113.626980420242,37.790974156058,lightcoral,#f18982
-1,1,filled-diamond,"DeepSeek V4.1 Flash,(b)",1,113.626980420242,31.356683182509,darkorange,#ff7f0e
-1,1,filled-triangle,"Qwen3.8-27B,(b)",1,113.626980420242,24.922392208959,darkturquoise,#17becf
-1,1,filled-polygon,"Nemotron Super VL,(b)",1,113.626980420242,18.488101291709,burlywood,#d9a87a
-1,1,filled-polygon,"Nemotron Lightning,(b)",1,113.626980420242,12.053810329419,goldenrod,#bcbd22
-1,1,filled-polygon,"gpt-oss-120b,(b)",1,113.626980420242,5.608963240804,gray,#7f7f7f
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-polygon,Claude Opus 5.5,0,0,(a),0,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Sonnet 5.5,0,0,(a),0.4595058,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,0,(a),1.6684043,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,0,(a),2.222222,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,0,(a),0,mediumpurple,#9467bd
+1,1,filled-triangle,GPT-6.1 Terra,0,0,(a),17.4946003,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,0,0,(a),0,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6 Luna,0,0,(a),11.6630668,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,0,(a),0.1190474,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,0,(a),0,darkseagreen,#9aaf7e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,0,(a),16.8466521,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(a),6.4794815,sienna,#9a7424
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(a),0,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,0,(a),11.0151186,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,0,(a),0,lightcoral,#f18982
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,0,(a),0,darkorange,#ff7f0e
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),6.4794815,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(a),0,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Super VL,0,0,(a),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(a),0.417101,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(a),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(a),3.6717061,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(a),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(a),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(a),1.5907446,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),1.0471202,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),1.7278616,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0.2380951,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),1.7353577,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(a),2.9695022,goldenrod,#bcbd22
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0.39267,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),6.4794815,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(a),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0.4640373,(a),0.0877961,gray,#7f7f7f
+1,1,filled-triangle,Qwen3.8-27B,0,0.5899707,(a),0.2047081,darkturquoise,#17becf
+1,1,filled-polygon,Claude Sonnet 5.5,0,0.6000002,(a),0.3019321,mediumpurple,#9467bd
+1,1,filled-polygon,gpt-oss-120b,0,0.6000002,(a),0,gray,#7f7f7f
+1,1,filled-polygon,Claude Opus 5.5,0,0.7317075,(a),4.7351523,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Nemotron Lightning,0,0.9900992,(a),1.1730203,goldenrod,#bcbd22
+1,1,filled-polygon,gpt-oss-120b,0,0.9900992,(a),0.2932549,gray,#7f7f7f
+1,1,filled-polygon,Nemotron Lightning,0,1.0000002,(a),0.2113525,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,1.1049725,(a),0.1858734,goldenrod,#bcbd22
+1,1,filled-triangle,Qwen3.8-27B,0,1.1049725,(a),0,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Lightning,0,1.1363638,(a),0,goldenrod,#bcbd22
+1,1,filled-polygon,gpt-oss-120b,0,1.2578618,(a),0.5376342,gray,#7f7f7f
+1,1,filled-polygon,Nemotron Lightning,0,1.2704176,(a),0.2297528,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Super VL,0,1.6574587,(a),0.1858734,burlywood,#d9a87a
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,1.6574587,(a),0.1858734,lightsteelblue,#b7a3d6
+1,1,filled-triangle,Qwen3.8-27B,0,1.7156864,(a),0.9162302,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Super VL,0,1.7857144,(a),0.3571427,burlywood,#d9a87a
+1,1,filled-polygon,Gemini 4 Hydrogen,0,1.7857144,(a),3.5714284,sandybrown,#e0b84c
+1,1,filled-triangle,Qwen3.8-27B,0,1.8148822,(a),1.4359562,darkturquoise,#17becf
+1,1,filled-triangle,GPT-6 Luna,0,1.9230771,(a),0.1488093,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Super VL,0,1.9801982,(a),4.6920819,burlywood,#d9a87a
+1,1,filled-triangle,GPT-6 Luna,0,2.2099449,(a),0.1858734,darkseagreen,#9aaf7e
+1,1,filled-triangle,GLM-5.3-Flash,0,2.4096387,(a),2.5641024,lightcoral,#f18982
+1,1,filled-polygon,gpt-oss-120b,0,2.6315791,(a),0.107181,gray,#7f7f7f
+1,1,filled-polygon,Gemini 3.8 Flash,0,2.9761906,(a),2.3809522,sienna,#9a7424
+1,1,filled-polygon,Claude Sonnet 5.5,0,2.9850748,(a),0,mediumpurple,#9467bd
+1,1,filled-polygon,Nemotron Lightning,0,3.0487806,(a),0.1042751,goldenrod,#bcbd22
+1,1,filled-triangle,Qwen3.8-27B,0,3.2000002,(a),1.811594,darkturquoise,#17becf
+1,1,filled-triangle,GPT-6 Luna,0,3.2051284,(a),5.3097343,darkseagreen,#9aaf7e
+1,1,filled-triangle,Qwen3.8-27B,0,3.5714287,(a),3.2142855,darkturquoise,#17becf
+1,1,filled-triangle,GPT-6 Luna,0,4.1666668,(a),5.7591621,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,4.1666668,(a),6.001446,darkseagreen,#9aaf7e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,4.1666668,(a),4.9999998,lightsteelblue,#b7a3d6
+1,1,filled-polygon,gpt-oss-120b,0,4.1742288,(a),0.6892589,gray,#7f7f7f
+1,1,filled-polygon,Gemini 4 Hydrogen,0,4.3062202,(a),25.3097344,sandybrown,#e0b84c
+1,1,filled-polygon,Nemotron Lightning,0,4.4025159,(a),2.1505375,goldenrod,#bcbd22
+1,1,filled-triangle,GLM-5.3-Flash,0,4.4198897,(a),0.1858734,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,4.4554457,(a),12.0234602,lightcoral,#f18982
+1,1,filled-polygon,Nemotron Super VL,0,4.4776121,(a),2.7777776,burlywood,#d9a87a
+1,1,filled-triangle,GPT-6 Luna,0,4.4776121,(a),4.0123455,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Super VL,0,4.9019609,(a),8.9005234,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,5.1136365,(a),1.2944982,burlywood,#d9a87a
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,5.6047199,(a),9.2118729,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Nemotron Lightning,0,5.7416269,(a),0.176991,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,5.8997052,(a),1.6376661,goldenrod,#bcbd22
+1,1,filled-polygon,Gemini 4 Hydrogen,0,5.8997052,(a),12.1801431,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 3.8 Flash,0,5.9701494,(a),10.185185,sienna,#9a7424
+1,1,filled-polygon,Claude Sonnet 5.5,0,6.1946904,(a),1.4329578,mediumpurple,#9467bd
+1,1,filled-polygon,gpt-oss-120b,0,6.1946904,(a),1.4329579,gray,#7f7f7f
+1,1,filled-polygon,Gemini 3.8 Flash,0,6.1946904,(a),1.1258954,sienna,#9a7424
+1,1,filled-triangle,GPT-6 Luna,0,6.1946904,(a),2.5588535,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Super VL,0,6.4896757,(a),2.251791,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,0,6.5789475,(a),2.7867094,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Super VL,0,6.6000001,(a),2.2644926,burlywood,#d9a87a
+1,1,filled-triangle,GPT-6 Luna,0,6.6985647,(a),4.7787609,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Super VL,0,7.1902656,(a),6.6587394,burlywood,#d9a87a
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,7.6696167,(a),10.2354144,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,7.7380954,(a),2.8571427,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,7.9268294,(a),15.5370176,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Nemotron Lightning,0,8.0000001,(a),4.4061301,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Super VL,0,8.0487806,(a),1.3643658,burlywood,#d9a87a
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,8.3333335,(a),8.9660157,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,8.3333335,(a),18.7997106,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Nemotron Lightning,0,8.6105677,(a),6.0576547,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,8.7804879,(a),4.5078195,goldenrod,#bcbd22
+1,1,filled-polygon,Gemini 3.8 Flash,0,8.8235295,(a),16.7539265,sienna,#9a7424
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,9.0909092,(a),19.2224621,darkorange,#ff7f0e
+1,1,filled-triangle,GPT-6 Luna,0,9.1463416,(a),11.0531802,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Super VL,0,9.6153847,(a),0.5952379,burlywood,#d9a87a
+1,1,filled-polygon,Gemini 3.8 Flash,0,9.6153847,(a),23.3628317,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,9.7560977,(a),18.8738268,lightcoral,#f18982
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,9.7560977,(a),16.1626693,darkorange,#ff7f0e
+1,1,filled-polygon,Nemotron Super VL,0,9.8003631,(a),3.0442273,burlywood,#d9a87a
+1,1,filled-polygon,Gemini 3.8 Flash,0,9.9767983,(a),1.3169445,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,10.047847,(a),8.8495574,lightcoral,#f18982
+1,1,filled-polygon,Nemotron Super VL,0,10.5263159,(a),2.1436225,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,10.7632095,(a),6.8367743,burlywood,#d9a87a
+1,1,filled-triangle,GPT-6 Luna,0,10.7954547,(a),0,darkseagreen,#9aaf7e
+1,1,filled-polygon,Gemini 3.8 Flash,0,10.8433736,(a),1.6025639,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,10.9144544,(a),1.6376661,lightcoral,#f18982
+1,1,filled-polygon,Gemini 3.8 Flash,0,11.0497239,(a),3.7174719,sienna,#9a7424
+1,1,filled-polygon,Nemotron Super VL,0,11.2195123,(a),8.5556576,burlywood,#d9a87a
+1,1,filled-polygon,gpt-oss-120b,0,11.2195123,(a),7.6243979,gray,#7f7f7f
+1,1,filled-triangle,Qwen3.8-27B,0,11.3502937,(a),6.2913906,darkturquoise,#17becf
+1,1,filled-triangle,GLM-5.3-Flash,0,11.5384617,(a),0.5952379,lightcoral,#f18982
+1,1,filled-polygon,Gemini 3.8 Flash,0,11.5384617,(a),2.5297617,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,11.8421054,(a),9.7534832,lightcoral,#f18982
+1,1,filled-polygon,gpt-oss-120b,0,12.0000001,(a),0.3831416,gray,#7f7f7f
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,12.1794873,(a),25.6637167,lightsteelblue,#b7a3d6
+1,1,filled-triangle,GPT-6 Luna,0,12.3411979,(a),4.1355541,darkseagreen,#9aaf7e
+1,1,filled-triangle,GLM-5.3-Flash,0,12.5000001,(a),10.6290671,lightcoral,#f18982
+1,1,filled-polygon,Gemini 4 Hydrogen,0,12.7450982,(a),43.4554973,sandybrown,#e0b84c
+1,1,filled-polygon,Nemotron Super VL,0,12.761021,(a),7.9894643,burlywood,#d9a87a
+1,1,filled-triangle,Qwen3.8-27B,0,13.1578949,(a),0.1071809,darkturquoise,#17becf
+1,1,filled-triangle,GPT-6 Luna,0,13.1578949,(a),10.0750266,darkseagreen,#9aaf7e
+1,1,filled-triangle,Qwen3.8-27B,0,13.1707318,(a),8.6476539,darkturquoise,#17becf
+1,1,filled-polygon,Gemini 4 Hydrogen,0,13.6363638,(a),22.2462202,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6 Luna,0,13.6585367,(a),4.895666,darkseagreen,#9aaf7e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,13.8121548,(a),2.6022303,darkorange,#ff7f0e
+1,1,filled-triangle,GPT-6 Luna,0,13.8364781,(a),5.017921,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,13.9380532,(a),16.4090367,darkseagreen,#9aaf7e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,13.9705884,(a),26.7015705,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,14.4736843,(a),12.9689173,lightsteelblue,#b7a3d6
+1,1,filled-triangle,GLM-5.3-Flash,0,14.7727274,(a),19.7411002,lightcoral,#f18982
+1,1,filled-triangle,GPT-6 Luna,0,15.264188,(a),11.5504478,darkseagreen,#9aaf7e
+1,1,filled-polygon,Gemini 4 Hydrogen,0,15.4696134,(a),1.3011151,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,16.0256411,(a),12.7433627,sandybrown,#e0b84c
+1,1,filled-triangle,GLM-5.3-Flash,0,16.3522014,(a),5.7347668,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,16.4179106,(a),3.3950615,lightcoral,#f18982
+1,1,filled-polygon,Gemini 4 Hydrogen,0,16.4179106,(a),15.7407406,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 3.8 Flash,0,16.4634147,(a),17.4139727,sienna,#9a7424
+1,1,filled-polygon,Gemini 3.8 Flash,0,16.4772728,(a),10.3559869,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,17.1568629,(a),20.418848,lightcoral,#f18982
+1,1,filled-triangle,GPT-6 Luna,0,17.2000001,(a),7.1557969,darkseagreen,#9aaf7e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,17.3076924,(a),3.2738093,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,17.9104479,(a),20.9876542,darkorange,#ff7f0e
+1,1,filled-square,GPT-6 Sol,0,18.1818183,(a),32.6133908,skyblue,#8fb3dd
+1,1,filled-polygon,Gemini 4 Hydrogen,0,18.1818183,(a),17.475728,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,18.292683,(a),25.6517204,sandybrown,#e0b84c
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,18.367347,(a),42.5925925,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Claude Sonnet 5.5,0,18.4210527,(a),3.4297961,mediumpurple,#9467bd
+1,1,filled-square,GPT-6 Sol,0,18.5840709,(a),18.2190377,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6.1 Terra,0,19.1740414,(a),20.5731831,orchid,#e377c2
+1,1,filled-triangle,GPT-6.1 Terra,0,19.1780823,(a),16.8679391,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,0,19.2771085,(a),4.8076921,sandybrown,#e0b84c
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,19.5694717,(a),20.783015,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,19.871795,(a),23.0088494,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,19.8863637,(a),4.2071196,darkorange,#ff7f0e
+1,1,filled-polygon,Gemini 3.8 Flash,0,20.0000001,(a),12.2584539,sienna,#9a7424
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,20.5081671,(a),6.3182078,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 4 Hydrogen,0,21.1538462,(a),1.4880951,sandybrown,#e0b84c
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,21.2871288,(a),16.1290321,darkorange,#ff7f0e
+1,1,filled-triangle,GLM-5.3-Flash,0,21.3307242,(a),19.6727696,lightcoral,#f18982
+1,1,filled-square,GPT-6 Sol,0,21.5469614,(a),6.3197024,skyblue,#8fb3dd
+1,1,filled-polygon,Gemini 3.8 Flash,0,21.7785845,(a),11.7174036,sienna,#9a7424
+1,1,filled-triangle,GPT-6.1 Terra,0,21.8137256,(a),46.2041884,orchid,#e377c2
+1,1,filled-triangle,GLM-5.3-Flash,0,21.9600727,(a),14.1298103,lightcoral,#f18982
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,22.159091,(a),8.7378639,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,22.2772278,(a),28.1524925,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,22.4390245,(a),23.5955055,lightsteelblue,#b7a3d6
+1,1,filled-triangle,GPT-6.1 Terra,0,22.4489797,(a),0,orchid,#e377c2
+1,1,filled-circle,GPT-6 Astra,0,22.7272728,(a),58.3153347,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Sonnet 5.5,0,22.7272728,(a),53.5637147,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,22.9268294,(a),29.4388222,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,23.0392158,(a),36.7801045,mediumpurple,#9467bd
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,23.0769232,(a),2.0833332,lightsteelblue,#b7a3d6
+1,1,filled-triangle,GPT-6.1 Terra,0,23.1707318,(a),22.5234618,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,0,23.2704403,(a),9.4982077,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6 Luna,0,23.4146342,(a),11.2235509,darkseagreen,#9aaf7e
+1,1,filled-polygon,Gemini 3.8 Flash,0,23.6842106,(a),19.5069666,sienna,#9a7424
+1,1,filled-triangle,GPT-6.1 Terra,0,23.7569062,(a),11.5241634,orchid,#e377c2
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,23.8805971,(a),10.802469,lightsteelblue,#b7a3d6
+1,1,filled-square,GPT-6 Sol,0,23.9234451,(a),35.5752211,skyblue,#8fb3dd
+1,1,filled-square,GPT-6 Sol,0,24.489796,(a),0,skyblue,#8fb3dd
+1,1,filled-polygon,Gemini 3.8 Flash,0,24.528302,(a),13.4408601,sienna,#9a7424
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,24.754902,(a),35.6020941,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 4 Hydrogen,0,24.8780489,(a),26.1637238,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 3.8 Flash,0,25.2446185,(a),15.134398,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,25.2475248,(a),40.4692081,sandybrown,#e0b84c
+1,1,filled-square,GPT-6 Sol,0,25.4403132,(a),24.8733929,skyblue,#8fb3dd
+1,1,filled-triangle,GLM-5.3-Flash,0,25.6410257,(a),22.1238937,lightcoral,#f18982
+1,1,filled-polygon,Gemini 3.8 Flash,0,25.8373206,(a),11.8584069,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,25.8536586,(a),13.7994479,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,26.2000001,(a),6.7028984,lightcoral,#f18982
+1,1,filled-triangle,GPT-6.1 Terra,0,26.3157895,(a),21.2389379,orchid,#e377c2
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,26.3157895,(a),28.6725662,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,26.7942584,(a),26.1946901,darkorange,#ff7f0e
+1,1,filled-circle,GPT-6 Astra,0,26.923077,(a),8.6309522,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,26.923077,(a),5.2083332,orchid,#e377c2
+1,1,filled-triangle,GPT-6 Luna,0,27.6102089,(a),20.4565407,darkseagreen,#9aaf7e
+1,1,filled-polygon,Claude Opus 5.5,0,27.8409092,(a),20.711974,rebeccapurple,#6a4c9c
+1,1,filled-square,GPT-6 Sol,0,28.1862746,(a),54.5811517,skyblue,#8fb3dd
+1,1,filled-polygon,Nemotron Super VL,0,28.3018869,(a),12.5448027,burlywood,#d9a87a
+1,1,filled-triangle,GPT-6.1 Terra,0,28.358209,(a),14.5061727,orchid,#e377c2
+1,1,filled-circle,GPT-6 Astra,0,28.5714286,(a),62.5925925,steelblue,#3f6ea8
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,29.2196008,(a),16.8868465,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,29.5121952,(a),15.248796,darkorange,#ff7f0e
+1,1,filled-triangle,GPT-6.1 Terra,0,29.5825772,(a),23.2624927,orchid,#e377c2
+1,1,filled-circle,GPT-6 Astra,0,29.8342542,(a),24.5353158,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,30.1282052,(a),35.2212388,orchid,#e377c2
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,30.1886793,(a),15.5913977,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,30.2000001,(a),19.655797,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,30.5283758,(a),28.9053368,darkorange,#ff7f0e
+1,1,filled-triangle,GLM-5.3-Flash,0,30.5309735,(a),19.6789535,lightcoral,#f18982
+1,1,filled-polygon,Gemini 3.8 Flash,0,30.7317074,(a),16.1913522,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,31.4000001,(a),22.1014491,sandybrown,#e0b84c
+1,1,filled-polygon,Claude Opus 5.5,0,31.8181819,(a),58.5313174,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,31.8982388,(a),27.9898713,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 3.8 Flash,0,31.9690266,(a),29.3697977,sienna,#9a7424
+1,1,filled-circle,GPT-6 Astra,0,32.5358852,(a),52.9203539,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Sonnet 5.5,0,32.6923077,(a),9.2261902,mediumpurple,#9467bd
+1,1,filled-polygon,Gemini 4 Hydrogen,0,33.1707318,(a),22.7230909,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6.1 Terra,0,33.1858408,(a),43.8168846,orchid,#e377c2
+1,1,filled-square,GPT-6 Sol,0,33.5365854,(a),34.6193951,skyblue,#8fb3dd
+1,1,filled-square,GPT-6 Sol,0,33.6633664,(a),24.0469207,skyblue,#8fb3dd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,34.4026549,(a),37.4554101,darkorange,#ff7f0e
+1,1,filled-polygon,Gemini 4 Hydrogen,0,34.4827587,(a),24.5835725,sandybrown,#e0b84c
+1,1,filled-square,GPT-6 Sol,0,34.6642469,(a),32.3951751,skyblue,#8fb3dd
+1,1,filled-polygon,Gemini 3.8 Flash,0,35.1219513,(a),14.2054573,sienna,#9a7424
+1,1,filled-polygon,Claude Opus 5.5,0,35.3658537,(a),41.8143899,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GLM-5.3-Flash,0,35.7142858,(a),17.0238094,lightcoral,#f18982
+1,1,filled-circle,GPT-6 Astra,0,36.5853659,(a),47.0281542,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,37.5,(a),43.6008676,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,0,38.121547,(a),18.0297396,mediumpurple,#9467bd
+1,1,filled-triangle,GPT-6.1 Terra,0,38.1578948,(a),32.4758841,orchid,#e377c2
+1,1,filled-square,GPT-6 Sol,0,38.4615385,(a),6.3988093,skyblue,#8fb3dd
+1,1,filled-triangle,GLM-5.3-Flash,0,38.5150812,(a),27.1290604,lightcoral,#f18982
+1,1,filled-polygon,Gemini 4 Hydrogen,0,39.4431555,(a),49.9561018,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,39.4736842,(a),51.8756698,sandybrown,#e0b84c
+1,1,filled-square,GPT-6 Sol,0,40.4761905,(a),39.8809523,skyblue,#8fb3dd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,40.7894737,(a),25.0803857,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,40.8805032,(a),22.0430106,darkorange,#ff7f0e
+1,1,filled-square,GPT-6 Sol,0,41.025641,(a),42.477876,skyblue,#8fb3dd
+1,1,filled-circle,GPT-6 Astra,0,41.0714286,(a),45.2380951,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,41.0714286,(a),30.9523808,orchid,#e377c2
+1,1,filled-polygon,Claude Sonnet 5.5,0,42.074364,(a),44.6825086,mediumpurple,#9467bd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,42.1686747,(a),20.8333332,darkorange,#ff7f0e
+1,1,filled-polygon,Claude Opus 5.5,0,42.3076923,(a),11.6071427,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6.1 Terra,0,43,(a),25.8152173,orchid,#e377c2
+1,1,filled-circle,GPT-6 Astra,0,43.2485323,(a),49.6104401,steelblue,#3f6ea8
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,43.4146342,(a),32.1987119,darkorange,#ff7f0e
+1,1,filled-triangle,GPT-6.1 Terra,0,44.6540881,(a),22.4014335,orchid,#e377c2
+1,1,filled-square,GPT-6 Sol,0,44.7368421,(a),64.2015005,skyblue,#8fb3dd
+1,1,filled-triangle,GLM-5.3-Flash,0,45.6097561,(a),12.7608345,lightcoral,#f18982
+1,1,filled-circle,GPT-6 Astra,0,45.8333333,(a),68.9790575,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Sonnet 5.5,0,45.9330144,(a),54.5132742,mediumpurple,#9467bd
+1,1,filled-circle,GPT-6 Astra,0,46.1538462,(a),52.2123893,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,46.2,(a),37.771739,skyblue,#8fb3dd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,46.8677494,(a),47.5856013,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,46.9879518,(a),6.0897434,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,47.2,(a),26.7814008,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Claude Opus 5.5,0,47.6190476,(a),52.3809523,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,47.761194,(a),58.3333333,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,48.1927711,(a),45.8333332,orchid,#e377c2
+1,1,filled-circle,GPT-6 Astra,0,48.9675516,(a),51.7911975,steelblue,#3f6ea8
+1,1,filled-circle,GPT-6 Astra,0,49,(a),46.316425,steelblue,#3f6ea8
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,49.2682927,(a),30.1747929,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,50.5800464,(a),58.999122,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Claude Opus 5.5,0,50.7177033,(a),61.9469026,rebeccapurple,#6a4c9c
+1,1,filled-square,GPT-6 Sol,0,51.8072289,(a),74.6794871,skyblue,#8fb3dd
+1,1,filled-circle,GPT-6 Astra,0,51.9056261,(a),54.6812176,steelblue,#3f6ea8
+1,1,filled-polygon,Nemotron Super VL,0,52,(a),29.6934865,burlywood,#d9a87a
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,52,(a),63.2183907,lightsteelblue,#b7a3d6
+1,1,filled-triangle,GPT-6.1 Terra,0,52.2041763,(a),61.4574187,orchid,#e377c2
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,52.8761062,(a),42.6872769,lightsteelblue,#b7a3d6
+1,1,filled-square,GPT-6 Sol,0,52.9867256,(a),63.020214,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6.1 Terra,0,53.1707317,(a),52.8892455,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,0,53.318584,(a),49.9999999,sandybrown,#e0b84c
+1,1,filled-square,GPT-6 Sol,0,53.7313433,(a),43.8271604,skyblue,#8fb3dd
+1,1,filled-polygon,Gemini 3.8 Flash,0,54.1666666,(a),22.4150396,sienna,#9a7424
+1,1,filled-square,GPT-6 Sol,0,54.3902439,(a),41.4927768,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,0,55.3459119,(a),42.2939066,mediumpurple,#9467bd
+1,1,filled-square,GPT-6 Sol,0,55.6818182,(a),57.2815533,skyblue,#8fb3dd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,56,(a),63.4099616,darkorange,#ff7f0e
+1,1,filled-square,GPT-6 Sol,0,56,(a),72.9885057,skyblue,#8fb3dd
+1,1,filled-square,GPT-6 Sol,0,57.0731707,(a),45.9061637,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,0,57.7380952,(a),56.3095237,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,57.8313253,(a),63.7820511,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Opus 5.5,0,58.0110497,(a),55.2044609,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6.1 Terra,0,58.3333333,(a),32.1041213,orchid,#e377c2
+1,1,filled-polygon,Claude Opus 5.5,0,58.6206896,(a),62.3205054,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6.1 Terra,0,59.5121951,(a),46.7341305,orchid,#e377c2
+1,1,filled-polygon,Claude Opus 5.5,0,59.7014925,(a),60.8024691,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 3.8 Flash,0,60,(a),54.5977011,sienna,#9a7424
+1,1,filled-circle,GPT-6 Astra,0,60.2409638,(a),61.2179486,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,61.4457831,(a),88.7820513,rebeccapurple,#6a4c9c
+1,1,filled-square,GPT-6 Sol,0,62.2641509,(a),43.3691755,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,0,62.8205128,(a),54.5132742,mediumpurple,#9467bd
+1,1,filled-circle,GPT-6 Astra,0,63.4146341,(a),71.9411223,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6 Luna,0,63.9999999,(a),33.3333332,darkseagreen,#9aaf7e
+1,1,filled-polygon,Gemini 4 Hydrogen,0,63.9999999,(a),69.5402298,sandybrown,#e0b84c
+1,1,filled-polygon,Claude Opus 5.5,0,64.102564,(a),66.1946902,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,64.7123893,(a),82.3424494,steelblue,#3f6ea8
+1,1,filled-circle,GPT-6 Astra,0,65.3658536,(a),68.459069,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,66.8213456,(a),75.4170324,skyblue,#8fb3dd
+1,1,filled-circle,GPT-6 Astra,0,67.0533642,(a),86.3915715,steelblue,#3f6ea8
+1,1,filled-circle,GPT-6 Astra,0,67.2955974,(a),46.594982,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,67.7103717,(a),72.5165562,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Sonnet 5.5,0,68.3168316,(a),87.9765395,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,69.8008849,(a),77.4078477,mediumpurple,#9467bd
+1,1,filled-triangle,GPT-6.1 Terra,0,69.8019801,(a),58.3577712,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,0,70.8333332,(a),34.5625451,sandybrown,#e0b84c
+1,1,filled-circle,GPT-6 Astra,0,73.6842104,(a),84.1371918,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,74.0412978,(a),75.5373592,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6.1 Terra,0,75.9999999,(a),65.5172413,orchid,#e377c2
+1,1,filled-triangle,GLM-5.3-Flash,0,75.9999999,(a),48.8505746,lightcoral,#f18982
+1,1,filled-polygon,Claude Sonnet 5.5,0,76.1363635,(a),87.0550161,mediumpurple,#9467bd
+1,1,filled-circle,GPT-6 Astra,0,78.9772726,(a),88.9967637,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,79.7999999,(a),76.9323671,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6.1 Terra,0,81.2499999,(a),87.0550162,orchid,#e377c2
+1,1,filled-polygon,Claude Sonnet 5.5,0,83.3333332,(a),54.3022414,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Opus 5.5,0,83.6633662,(a),88.856305,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,83.9999999,(a),90.229885,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,85.9513273,(a),85.3745541,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,86.5196077,(a),81.5445026,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Sonnet 5.5,0,87.0069604,(a),90.3424055,mediumpurple,#9467bd
+1,1,filled-circle,GPT-6 Astra,0,87.4999999,(a),71.077368,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Sonnet 5.5,0,87.9999999,(a),88.3141762,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Opus 5.5,0,87.9999999,(a),97.3180077,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,89.1089107,(a),75.3665689,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,89.308176,(a),68.2795698,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,91.4153131,(a),95.785777,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,91.8367345,(a),59.6296296,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,94.6341462,(a),96.8721251,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,99.9999998,(a),86.912509,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,0,(b),0,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,0,(b),0,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,0,(b),17.4946003,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,0,(b),11.2311013,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6.1 Terra,0,0,(b),0,orchid,#e377c2
+1,1,filled-triangle,GPT-6.1 Terra,0,0,(b),8.6393087,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,0,0,(b),0.1190474,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,0,(b),0,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,0,(b),0,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6 Luna,0,0,(b),0,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,0,(b),5.6155506,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,0,(b),8.4955751,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,0,(b),0,darkseagreen,#9aaf7e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,0,(b),0,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,0,(b),6.4794815,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,0,(b),5.9523808,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,0,(b),0,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(b),0,sienna,#9a7424
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(b),0,sienna,#9a7424
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(b),0.2380951,sienna,#9a7424
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(b),13.6283184,sienna,#9a7424
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(b),0,sienna,#9a7424
+1,1,filled-polygon,Gemini 3.8 Flash,0,0,(b),0,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,0,(b),7.1274296,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,0,(b),0.1190474,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,0,(b),1.6630512,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,0,(b),0,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,0,(b),0,lightcoral,#f18982
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0.0723064,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-triangle,Qwen3.8-27B,0,0,(b),0,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),6.4794815,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0.2380951,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0,(b),0,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),1.7278616,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0.176991,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0.7230656,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),1.9438443,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0.0301931,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,gpt-oss-120b,0,0,(b),0,gray,#7f7f7f
+1,1,filled-polygon,Nemotron Lightning,0,0.2320184,(b),0,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,0.2439023,(b),0.0802566,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Super VL,0,0.5524861,(b),0.1858734,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,0,0.5524861,(b),0.1858734,goldenrod,#bcbd22
+1,1,filled-polygon,Claude Sonnet 5.5,0,0.595238,(b),5.5952379,mediumpurple,#9467bd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,0.595238,(b),5.9523808,darkorange,#ff7f0e
+1,1,filled-triangle,GPT-6 Luna,0,0.595238,(b),0.3571427,darkseagreen,#9aaf7e
+1,1,filled-square,GPT-6 Sol,0,0.595238,(b),0.3571427,skyblue,#8fb3dd
+1,1,filled-polygon,gpt-oss-120b,0,0.609756,(b),0,gray,#7f7f7f
+1,1,filled-polygon,Nemotron Lightning,0,0.609756,(b),0,goldenrod,#bcbd22
+1,1,filled-triangle,GLM-5.3-Flash,0,0.6410255,(b),3.0088494,lightcoral,#f18982
+1,1,filled-polygon,Nemotron Super VL,0,0.980392,(b),1.0471202,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,0.9900989,(b),0.8797652,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,0,0.9900989,(b),8.2111435,goldenrod,#bcbd22
+1,1,filled-triangle,Qwen3.8-27B,0,1.1904761,(b),0.2380951,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Lightning,0,1.1999999,(b),0.2113525,goldenrod,#bcbd22
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,1.2048191,(b),0.3205126,darkorange,#ff7f0e
+1,1,filled-polygon,Nemotron Super VL,0,1.2195121,(b),0.417101,burlywood,#d9a87a
+1,1,filled-polygon,gpt-oss-120b,0,1.3157893,(b),0.107181,gray,#7f7f7f
+1,1,filled-circle,GPT-6 Astra,0,1.4925372,(b),2.4691356,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,1.4925372,(b),3.3950615,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6 Luna,0,1.6574584,(b),0.1858734,darkseagreen,#9aaf7e
+1,1,filled-triangle,GLM-5.3-Flash,0,1.6574584,(b),0.1858734,lightcoral,#f18982
+1,1,filled-polygon,Gemini 3.8 Flash,0,1.6574584,(b),0.1858734,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,1.6574584,(b),1.1152415,sandybrown,#e0b84c
+1,1,filled-polygon,Nemotron Lightning,0,1.7045453,(b),0,goldenrod,#bcbd22
+1,1,filled-triangle,GPT-6.1 Terra,0,1.7857142,(b),3.5714284,orchid,#e377c2
+1,1,filled-polygon,gpt-oss-120b,0,1.8148819,(b),1.4359562,gray,#7f7f7f
+1,1,filled-polygon,Gemini 3.8 Flash,0,1.9801979,(b),4.1055717,sienna,#9a7424
+1,1,filled-polygon,gpt-oss-120b,0,1.9801979,(b),4.9853371,gray,#7f7f7f
+1,1,filled-polygon,Claude Sonnet 5.5,0,2.0408162,(b),0,mediumpurple,#9467bd
+1,1,filled-triangle,GPT-6.1 Terra,0,2.0408162,(b),0,orchid,#e377c2
+1,1,filled-polygon,Claude Opus 5.5,0,2.0408162,(b),0,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,2.0408162,(b),0,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,2.0408162,(b),0,skyblue,#8fb3dd
+1,1,filled-triangle,GLM-5.3-Flash,0,2.0408162,(b),0,lightcoral,#f18982
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,2.0408162,(b),0,darkorange,#ff7f0e
+1,1,filled-triangle,Qwen3.8-27B,0,2.0648966,(b),0.4094164,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Super VL,0,2.0881669,(b),0.0877961,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,0,2.5408347,(b),0.7466971,goldenrod,#bcbd22
+1,1,filled-polygon,Nemotron Lightning,0,2.6315788,(b),0,goldenrod,#bcbd22
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,2.7624308,(b),1.1152415,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,2.7624308,(b),0.1858734,lightsteelblue,#b7a3d6
+1,1,filled-square,GPT-6 Sol,0,2.7624308,(b),0.1858734,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6.1 Terra,0,2.8708133,(b),10.4424777,orchid,#e377c2
+1,1,filled-square,GPT-6 Sol,0,2.8708133,(b),16.4601768,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,0,3.0487804,(b),11.4702813,mediumpurple,#9467bd
+1,1,filled-triangle,Qwen3.8-27B,0,3.1862744,(b),0.52356,darkturquoise,#17becf
+1,1,filled-polygon,Gemini 3.8 Flash,0,3.2051281,(b),8.3185839,sienna,#9a7424
+1,1,filled-triangle,GPT-6 Luna,0,3.4653464,(b),7.9178884,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Lightning,0,3.7735848,(b),2.1505375,goldenrod,#bcbd22
+1,1,filled-triangle,GPT-6 Luna,0,3.8461537,(b),0.5952379,darkseagreen,#9aaf7e
+1,1,filled-triangle,GLM-5.3-Flash,0,3.8461537,(b),0.7440474,lightcoral,#f18982
+1,1,filled-circle,GPT-6 Astra,0,3.8674032,(b),0.9293678,steelblue,#3f6ea8
+1,1,filled-triangle,Qwen3.8-27B,0,4.0929202,(b),3.3888227,darkturquoise,#17becf
+1,1,filled-circle,GPT-6 Astra,0,4.1666665,(b),9.8809522,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6 Luna,0,4.1666665,(b),7.7225129,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,4.1666665,(b),5.4229933,darkseagreen,#9aaf7e
+1,1,filled-polygon,Claude Opus 5.5,0,4.2682926,(b),12.6173095,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,0,4.3557168,(b),2.9293508,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Sonnet 5.5,0,4.4776118,(b),3.3950615,mediumpurple,#9467bd
+1,1,filled-triangle,GPT-6.1 Terra,0,4.4776118,(b),2.1604936,orchid,#e377c2
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,4.4871794,(b),7.7876104,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Claude Opus 5.5,0,4.7619046,(b),13.9285713,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 3.8 Flash,0,5.0147491,(b),4.0941656,sienna,#9a7424
+1,1,filled-polygon,Nemotron Super VL,0,5.0884955,(b),4.9346015,burlywood,#d9a87a
+1,1,filled-triangle,GPT-6 Luna,0,5.128205,(b),5.4867255,darkseagreen,#9aaf7e
+1,1,filled-polygon,gpt-oss-120b,0,5.2631578,(b),0.176991,gray,#7f7f7f
+1,1,filled-triangle,GLM-5.3-Flash,0,5.2631578,(b),10.79646,lightcoral,#f18982
+1,1,filled-polygon,Claude Opus 5.5,0,5.2631578,(b),0.4287244,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GLM-5.3-Flash,0,5.3921567,(b),10.9947642,lightcoral,#f18982
+1,1,filled-polygon,Nemotron Super VL,0,5.3999999,(b),1.9625602,burlywood,#d9a87a
+1,1,filled-triangle,GPT-6.1 Terra,0,5.5248618,(b),0.1858734,orchid,#e377c2
+1,1,filled-triangle,GPT-6 Luna,0,5.6047196,(b),3.7871032,darkseagreen,#9aaf7e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,5.8823528,(b),20.1570679,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,5.9405939,(b),8.7976538,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,5.9701491,(b),2.7777776,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,5.9701491,(b),2.7777776,darkorange,#ff7f0e
+1,1,filled-polygon,gpt-oss-120b,0,6.1946901,(b),1.4329579,gray,#7f7f7f
+1,1,filled-triangle,Qwen3.8-27B,0,6.2893081,(b),3.9426522,darkturquoise,#17becf
+1,1,filled-triangle,GLM-5.3-Flash,0,6.4896754,(b),8.2906856,lightcoral,#f18982
+1,1,filled-polygon,Claude Sonnet 5.5,0,6.6985645,(b),32.3893803,mediumpurple,#9467bd
+1,1,filled-triangle,GPT-6 Luna,0,6.7999999,(b),9.9335747,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Super VL,0,7.0796459,(b),5.0153529,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,0,7.0796459,(b),2.7635617,goldenrod,#bcbd22
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,7.1770334,(b),16.2831857,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 3.8 Flash,0,7.3170731,(b),12.0959331,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,7.3746311,(b),19.856704,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6.1 Terra,0,7.6923076,(b),1.9345236,orchid,#e377c2
+1,1,filled-triangle,GPT-6 Luna,0,7.8947367,(b),8.8960341,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,7.9268291,(b),8.5505733,darkseagreen,#9aaf7e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,7.9545453,(b),0.9708736,darkorange,#ff7f0e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,7.9646017,(b),10.2354144,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,7.9646017,(b),8.597748,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Nemotron Lightning,0,7.9999999,(b),7.0881224,goldenrod,#bcbd22
+1,1,filled-polygon,gpt-oss-120b,0,7.9999999,(b),6.3218389,gray,#7f7f7f
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,8.0882352,(b),26.8324606,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Claude Sonnet 5.5,0,8.2595869,(b),15.660184,mediumpurple,#9467bd
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,8.3333332,(b),14.6782356,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,8.3333332,(b),8.4955751,darkorange,#ff7f0e
+1,1,filled-polygon,Nemotron Super VL,0,8.5299454,(b),1.7805857,burlywood,#d9a87a
+1,1,filled-triangle,GLM-5.3-Flash,0,8.8050313,(b),7.3476701,lightcoral,#f18982
+1,1,filled-polygon,Nemotron Lightning,0,8.8062621,(b),6.0576547,goldenrod,#bcbd22
+1,1,filled-square,GPT-6 Sol,0,8.910891,(b),15.5425218,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6.1 Terra,0,8.910891,(b),11.1436948,orchid,#e377c2
+1,1,filled-triangle,GPT-6 Luna,0,8.9552238,(b),2.4691356,darkseagreen,#9aaf7e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,9.090909,(b),10.7991359,darkorange,#ff7f0e
+1,1,filled-polygon,Gemini 3.8 Flash,0,9.090909,(b),15.7667385,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,9.090909,(b),21.3822893,sandybrown,#e0b84c
+1,1,filled-square,GPT-6 Sol,0,9.4395279,(b),13.1013304,skyblue,#8fb3dd
+1,1,filled-circle,GPT-6 Astra,0,9.4395279,(b),22.3132035,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,9.4395279,(b),11.2589558,orchid,#e377c2
+1,1,filled-polygon,Gemini 3.8 Flash,0,9.5588234,(b),17.0157067,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,9.5693779,(b),23.716814,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6 Luna,0,9.6590908,(b),0,darkseagreen,#9aaf7e
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,10.0478468,(b),12.7433627,darkorange,#ff7f0e
+1,1,filled-triangle,GPT-6 Luna,0,10.062893,(b),5.5555554,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Super VL,0,10.062893,(b),5.5555554,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,10.3718198,(b),7.1679001,burlywood,#d9a87a
+1,1,filled-polygon,gpt-oss-120b,0,10.7317072,(b),7.142857,gray,#7f7f7f
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,10.7954544,(b),2.5889966,lightsteelblue,#b7a3d6
+1,1,filled-triangle,GLM-5.3-Flash,0,10.9756096,(b),15.8498434,lightcoral,#f18982
+1,1,filled-polygon,Gemini 4 Hydrogen,0,10.9756096,(b),19.0823773,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 3.8 Flash,0,11.3636363,(b),2.5889966,sienna,#9a7424
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,11.5384614,(b),0.4464284,lightsteelblue,#b7a3d6
+1,1,filled-triangle,Qwen3.8-27B,0,11.5459881,(b),11.0050641,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Super VL,0,11.8421052,(b),3.2154339,burlywood,#d9a87a
+1,1,filled-triangle,Qwen3.8-27B,0,11.8421052,(b),6.7524114,darkturquoise,#17becf
+1,1,filled-triangle,GLM-5.3-Flash,0,12.0481927,(b),4.8076921,lightcoral,#f18982
+1,1,filled-polygon,Claude Sonnet 5.5,0,12.154696,(b),0.1858734,mediumpurple,#9467bd
+1,1,filled-square,GPT-6 Sol,0,12.1794871,(b),9.9115043,skyblue,#8fb3dd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,12.4999999,(b),7.9537236,darkorange,#ff7f0e
+1,1,filled-polygon,Gemini 4 Hydrogen,0,12.4999999,(b),6.4724917,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6 Luna,0,12.5290022,(b),3.1606671,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6.1 Terra,0,12.7450979,(b),43.5863873,orchid,#e377c2
+1,1,filled-circle,GPT-6 Astra,0,12.9186602,(b),32.3893804,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,13.0681817,(b),5.8252425,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6.1 Terra,0,13.414634,(b),22.2106359,orchid,#e377c2
+1,1,filled-polygon,Claude Sonnet 5.5,0,13.4615384,(b),15.9292033,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Opus 5.5,0,13.5693214,(b),22.620266,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Sonnet 5.5,0,13.6363635,(b),20.5183583,mediumpurple,#9467bd
+1,1,filled-triangle,Qwen3.8-27B,0,13.6363635,(b),3.8876888,darkturquoise,#17becf
+1,1,filled-polygon,Claude Opus 5.5,0,13.6363635,(b),10.3559869,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6 Luna,0,14.0900195,(b),9.8948187,darkseagreen,#9aaf7e
+1,1,filled-polygon,Claude Sonnet 5.5,0,14.2045453,(b),10.0323622,mediumpurple,#9467bd
+1,1,filled-circle,GPT-6 Astra,0,14.4578312,(b),19.5512819,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,14.4654087,(b),6.9892471,orchid,#e377c2
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,14.6341462,(b),10.9489049,lightsteelblue,#b7a3d6
+1,1,filled-triangle,GPT-6.1 Terra,0,14.7727272,(b),7.1197409,orchid,#e377c2
+1,1,filled-polygon,Gemini 3.8 Flash,0,15.0635208,(b),8.3285466,sienna,#9a7424
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,15.0943395,(b),7.8853045,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,15.3658536,(b),11.7977526,lightsteelblue,#b7a3d6
+1,1,filled-circle,GPT-6 Astra,0,15.3846153,(b),4.1666665,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,15.3846153,(b),10.2654866,orchid,#e377c2
+1,1,filled-triangle,GPT-6 Luna,0,15.597345,(b),12.0689654,darkseagreen,#9aaf7e
+1,1,filled-polygon,Nemotron Lightning,0,15.609756,(b),9.4756208,goldenrod,#bcbd22
+1,1,filled-triangle,GLM-5.3-Flash,0,15.6555772,(b),18.854694,lightcoral,#f18982
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,15.8536584,(b),16.9968716,darkorange,#ff7f0e
+1,1,filled-square,GPT-6 Sol,0,15.9313724,(b),43.9790575,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Opus 5.5,0,16.0220993,(b),19.5167285,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,16.0256409,(b),11.1504423,steelblue,#3f6ea8
+1,1,filled-polygon,gpt-oss-120b,0,16.0975609,(b),10.119595,gray,#7f7f7f
+1,1,filled-polygon,Gemini 3.8 Flash,0,16.3999999,(b),13.8285023,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,0,16.5154264,(b),4.4801836,lightcoral,#f18982
+1,1,filled-polygon,Gemini 4 Hydrogen,0,16.6666666,(b),13.6283184,sandybrown,#e0b84c
+1,1,filled-square,GPT-6 Sol,0,16.8674698,(b),10.2564101,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6 Luna,0,16.8784028,(b),5.686387,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6 Luna,0,17.0731706,(b),10.5795767,darkseagreen,#9aaf7e
+1,1,filled-polygon,Claude Sonnet 5.5,0,17.1052631,(b),17.5777061,mediumpurple,#9467bd
+1,1,filled-square,GPT-6 Sol,0,17.3076922,(b),2.8273808,skyblue,#8fb3dd
+1,1,filled-triangle,GLM-5.3-Flash,0,17.3267326,(b),35.777126,lightcoral,#f18982
+1,1,filled-polygon,Gemini 3.8 Flash,0,17.6100628,(b),6.4516127,sienna,#9a7424
+1,1,filled-polygon,Nemotron Super VL,0,18.0487804,(b),11.2235509,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Super VL,0,18.0487804,(b),6.5008024,burlywood,#d9a87a
+1,1,filled-polygon,Claude Opus 5.5,0,18.1818181,(b),53.3477321,rebeccapurple,#6a4c9c
+1,1,filled-square,GPT-6 Sol,0,18.2389936,(b),9.6774192,skyblue,#8fb3dd
+1,1,filled-triangle,GPT-6 Luna,0,18.5365853,(b),4.7351523,darkseagreen,#9aaf7e
+1,1,filled-triangle,GPT-6.1 Terra,0,18.5999999,(b),14.311594,orchid,#e377c2
+1,1,filled-polygon,Claude Sonnet 5.5,0,18.6274509,(b),38.2198951,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Opus 5.5,0,18.660287,(b),38.4070795,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,18.8679244,(b),11.6487454,steelblue,#3f6ea8
+1,1,filled-polygon,Gemini 4 Hydrogen,0,19.117647,(b),46.5968585,sandybrown,#e0b84c
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,19.2307691,(b),2.2321427,darkorange,#ff7f0e
+1,1,filled-polygon,Claude Opus 5.5,0,19.2307691,(b),26.5486724,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,19.2771083,(b),10.2564101,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,19.4968552,(b),9.8566307,sandybrown,#e0b84c
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,19.736842,(b),16.2915325,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,20.1257861,(b),10.5734765,lightsteelblue,#b7a3d6
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,20.2970296,(b),33.7243401,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,20.4646017,(b),18.1331746,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,20.9393345,(b),24.4643551,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 3.8 Flash,0,21.113689,(b),19.8419665,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,21.1538461,(b),1.7857141,sandybrown,#e0b84c
+1,1,filled-triangle,GLM-5.3-Flash,0,21.707317,(b),11.7174958,lightcoral,#f18982
+1,1,filled-polygon,Claude Opus 5.5,0,21.9512194,(b),23.6430541,rebeccapurple,#6a4c9c
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,22.3230489,(b),14.7041928,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,22.3999999,(b),6.8236713,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 3.8 Flash,0,22.8962817,(b),13.3813789,sienna,#9a7424
+1,1,filled-polygon,Claude Sonnet 5.5,0,24.0963855,(b),1.6025639,mediumpurple,#9467bd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,24.3902438,(b),10.6741571,darkorange,#ff7f0e
+1,1,filled-triangle,GPT-6.1 Terra,0,24.4618394,(b),23.1398518,orchid,#e377c2
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,24.4618394,(b),24.0358394,darkorange,#ff7f0e
+1,1,filled-square,GPT-6 Sol,0,24.8532289,(b),28.671601,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,0,24.9999999,(b),2.5297617,mediumpurple,#9467bd
+1,1,filled-polygon,Gemini 3.8 Flash,0,25.2212389,(b),30.8561235,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,25.2475247,(b),42.8152492,sandybrown,#e0b84c
+1,1,filled-polygon,Claude Sonnet 5.5,0,25.7861634,(b),17.0250894,mediumpurple,#9467bd
+1,1,filled-triangle,GLM-5.3-Flash,0,26.3414633,(b),18.7672492,lightcoral,#f18982
+1,1,filled-triangle,GLM-5.3-Flash,0,27.1999999,(b),17.6932366,lightcoral,#f18982
+1,1,filled-triangle,GPT-6.1 Terra,0,27.4047186,(b),14.4170016,orchid,#e377c2
+1,1,filled-triangle,GPT-6.1 Terra,0,27.6102087,(b),34.3283581,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,0,27.7886496,(b),20.0623294,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 3.8 Flash,0,28.0487804,(b),9.7913321,sienna,#9a7424
+1,1,filled-polygon,Claude Sonnet 5.5,0,28.2178217,(b),50.1466274,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Opus 5.5,0,28.4313725,(b),58.7696334,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,28.7804877,(b),27.9293739,sandybrown,#e0b84c
+1,1,filled-polygon,Claude Opus 5.5,0,28.8461538,(b),8.0357141,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 3.8 Flash,0,28.9473683,(b),25.7234725,sienna,#9a7424
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,29.0381124,(b),16.9442847,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,29.7560975,(b),31.0027598,darkorange,#ff7f0e
+1,1,filled-circle,GPT-6 Astra,0,29.9019607,(b),60.3403141,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,30.3097344,(b),37.336504,orchid,#e377c2
+1,1,filled-circle,GPT-6 Astra,0,30.6818181,(b),38.1877022,steelblue,#3f6ea8
+1,1,filled-triangle,GLM-5.3-Flash,0,30.7522123,(b),41.3198572,lightcoral,#f18982
+1,1,filled-square,GPT-6 Sol,0,30.8529945,(b),28.1447443,skyblue,#8fb3dd
+1,1,filled-polygon,Gemini 4 Hydrogen,0,31.0344827,(b),27.9724295,sandybrown,#e0b84c
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,31.1999999,(b),20.7729467,darkorange,#ff7f0e
+1,1,filled-triangle,GLM-5.3-Flash,0,31.5545243,(b),33.6259876,lightcoral,#f18982
+1,1,filled-circle,GPT-6 Astra,0,31.707317,(b),38.3733054,steelblue,#3f6ea8
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,31.858407,(b),46.1355528,lightsteelblue,#b7a3d6
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,32.7146171,(b),35.2063212,darkorange,#ff7f0e
+1,1,filled-square,GPT-6 Sol,0,32.9268292,(b),28.779979,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Opus 5.5,0,33.3333333,(b),17.9211468,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 3.8 Flash,0,34.1463414,(b),17.7552896,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,35.1219512,(b),25.7589695,sandybrown,#e0b84c
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,35.9999999,(b),40.4214558,lightsteelblue,#b7a3d6
+1,1,filled-triangle,Qwen3.8-27B,0,35.9999999,(b),23.3716474,darkturquoise,#17becf
+1,1,filled-triangle,GPT-6.1 Terra,0,36.0975609,(b),29.8068076,orchid,#e377c2
+1,1,filled-polygon,Claude Opus 5.5,0,36.1445782,(b),47.4358973,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6.1 Terra,0,36.8421052,(b),45.4448016,orchid,#e377c2
+1,1,filled-triangle,GPT-6.1 Terra,0,37.0731707,(b),25.0401283,orchid,#e377c2
+1,1,filled-square,GPT-6 Sol,0,38.1578947,(b),68.5959271,skyblue,#8fb3dd
+1,1,filled-circle,GPT-6 Astra,0,38.1637168,(b),51.1890606,steelblue,#3f6ea8
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,38.5150811,(b),41.7032484,lightsteelblue,#b7a3d6
+1,1,filled-square,GPT-6 Sol,0,39.4431554,(b),50.0438981,skyblue,#8fb3dd
+1,1,filled-triangle,GLM-5.3-Flash,0,39.4736841,(b),36.2272239,lightcoral,#f18982
+1,1,filled-polygon,Gemini 4 Hydrogen,0,39.9999999,(b),25.8756037,sandybrown,#e0b84c
+1,1,filled-polygon,Claude Opus 5.5,0,40.0990098,(b),80.9384164,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Sonnet 5.5,0,40.4718693,(b),43.3658815,mediumpurple,#9467bd
+1,1,filled-square,GPT-6 Sol,0,40.5973451,(b),60.7609987,skyblue,#8fb3dd
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,40.7894736,(b),31.7256162,darkorange,#ff7f0e
+1,1,filled-thin-diamond,Claude Haiku 5.5,0,40.9756097,(b),28.3348665,lightsteelblue,#b7a3d6
+1,1,filled-square,GPT-6 Sol,0,41.4634146,(b),31.3804172,skyblue,#8fb3dd
+1,1,filled-square,GPT-6 Sol,0,41.6666666,(b),30.9472161,skyblue,#8fb3dd
+1,1,filled-polygon,Gemini 4 Hydrogen,0,43.3874709,(b),54.0825284,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,43.4210526,(b),45.766345,sandybrown,#e0b84c
+1,1,filled-polygon,Claude Sonnet 5.5,0,43.6399217,(b),47.818465,mediumpurple,#9467bd
+1,1,filled-square,GPT-6 Sol,0,43.7999999,(b),25.9963767,skyblue,#8fb3dd
+1,1,filled-triangle,GLM-5.3-Flash,0,43.9999999,(b),22.6053638,lightcoral,#f18982
+1,1,filled-circle,GPT-6 Astra,0,45.0090744,(b),43.1935668,steelblue,#3f6ea8
+1,1,filled-circle,GPT-6 Astra,0,45.2054794,(b),47.2730813,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,0,45.3658536,(b),39.3744249,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,0,45.475638,(b),53.2923616,mediumpurple,#9467bd
+1,1,filled-polygon,Gemini 3.8 Flash,0,45.8333333,(b),13.0874908,sienna,#9a7424
+1,1,filled-circle,GPT-6 Astra,0,45.8536585,(b),55.3817846,steelblue,#3f6ea8
+1,1,filled-polygon,Gemini 4 Hydrogen,0,47.4557522,(b),55.1724137,sandybrown,#e0b84c
+1,1,filled-circle,GPT-6 Astra,0,47.6,(b),35.1751207,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Sonnet 5.5,0,48.4,(b),37.137681,mediumpurple,#9467bd
+1,1,filled-circle,GPT-6 Astra,0,48.4918793,(b),56.2774363,steelblue,#3f6ea8
+1,1,filled-circle,GPT-6 Astra,0,48.6842105,(b),60.1286173,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Sonnet 5.5,0,51.707317,(b),43.9807382,mediumpurple,#9467bd
+1,1,filled-polygon,Nemotron Super VL,0,52,(b),23.5632182,burlywood,#d9a87a
+1,1,filled-diamond,DeepSeek V4.1 Flash,0,52,(b),53.8314175,darkorange,#ff7f0e
+1,1,filled-polygon,Claude Opus 5.5,0,52.6,(b),52.0229468,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,53.902439,(b),48.2343498,steelblue,#3f6ea8
+1,1,filled-triangle,GPT-6.1 Terra,0,56,(b),48.4674329,orchid,#e377c2
+1,1,filled-polygon,Claude Sonnet 5.5,0,58.0487805,(b),53.7258508,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Opus 5.5,0,61.2195122,(b),51.9261636,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,61.3861386,(b),62.463343,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,62.1809745,(b),70.3248463,rebeccapurple,#6a4c9c
+1,1,filled-triangle,GPT-6.1 Terra,0,62.5,(b),35.9363701,orchid,#e377c2
+1,1,filled-triangle,GPT-6 Luna,0,64,(b),45.4022987,darkseagreen,#9aaf7e
+1,1,filled-polygon,Claude Opus 5.5,0,65.1663405,(b),67.9587066,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Gemini 4 Hydrogen,0,66.6666667,(b),38.8286333,sandybrown,#e0b84c
+1,1,filled-polygon,Gemini 3.8 Flash,0,68,(b),57.4712643,sienna,#9a7424
+1,1,filled-polygon,Gemini 4 Hydrogen,0,68,(b),64.5593869,sandybrown,#e0b84c
+1,1,filled-polygon,Claude Sonnet 5.5,0,75.6637168,(b),83.4126039,mediumpurple,#9467bd
+1,1,filled-polygon,Claude Sonnet 5.5,0,79.1666667,(b),41.7208964,mediumpurple,#9467bd
+1,1,filled-square,GPT-6 Sol,0,80,(b),65.9003831,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Opus 5.5,0,85.5088496,(b),89.9524376,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,0,87.5,(b),67.462039,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Sonnet 5.5,0,88,(b),92.1455938,mediumpurple,#9467bd
+1,1,filled-circle,GPT-6 Astra,0,92,(b),88.1226053,steelblue,#3f6ea8
+1,1,filled-polygon,Claude Opus 5.5,0,92,(b),94.8275862,rebeccapurple,#6a4c9c
+1,1,filled-polygon,Claude Opus 5.5,1,113.626980420242,(b),95.71014896551,rebeccapurple,#6a4c9c
+1,1,filled-circle,GPT-6 Astra,1,113.626980420242,(b),89.275857991961,steelblue,#3f6ea8
+1,1,filled-square,GPT-6 Sol,1,113.626980420242,(b),82.841567018411,skyblue,#8fb3dd
+1,1,filled-polygon,Claude Sonnet 5.5,1,113.626980420242,(b),76.407276044862,mediumpurple,#9467bd
+1,1,filled-triangle,GPT-6.1 Terra,1,113.626980420242,(b),69.972985071313,orchid,#e377c2
+1,1,filled-polygon,Gemini 4 Hydrogen,1,113.626980420242,(b),63.538694210361,sandybrown,#e0b84c
+1,1,filled-triangle,GPT-6 Luna,1,113.626980420242,(b),57.093847076706,darkseagreen,#9aaf7e
+1,1,filled-thin-diamond,Claude Haiku 5.5,1,113.626980420242,(b),50.659556103157,lightsteelblue,#b7a3d6
+1,1,filled-polygon,Gemini 3.8 Flash,1,113.626980420242,(b),44.225265129608,sienna,#9a7424
+1,1,filled-triangle,GLM-5.3-Flash,1,113.626980420242,(b),37.790974156058,lightcoral,#f18982
+1,1,filled-diamond,DeepSeek V4.1 Flash,1,113.626980420242,(b),31.356683182509,darkorange,#ff7f0e
+1,1,filled-triangle,Qwen3.8-27B,1,113.626980420242,(b),24.922392208959,darkturquoise,#17becf
+1,1,filled-polygon,Nemotron Super VL,1,113.626980420242,(b),18.488101291709,burlywood,#d9a87a
+1,1,filled-polygon,Nemotron Lightning,1,113.626980420242,(b),12.053810329419,goldenrod,#bcbd22
+1,1,filled-polygon,gpt-oss-120b,1,113.626980420242,(b),5.608963240804,gray,#7f7f7f

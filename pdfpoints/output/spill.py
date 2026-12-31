@@ -15,12 +15,11 @@ program reads back only what it wrote itself, in the same run.
 
 from __future__ import annotations
 
-import pickle
 import tempfile
 from collections.abc import Iterator, Sequence
 from typing import IO, TYPE_CHECKING
 
-from .row_record import Row
+from .row_record import WORDS, Row
 
 if TYPE_CHECKING:
     _Spill = IO[bytes]
@@ -55,7 +54,7 @@ class ColumnUse:
             extra = r.optional
             if not extra:
                 continue
-            self.columns.update(extra)
+            self.columns.update(k.removesuffix(WORDS) for k in extra)
             # (a series read on the right or top scale: its values in that
             # axis's column - cli._cell_writer)
             side = extra.get("axis")
@@ -97,11 +96,13 @@ class RowStore:
             self._file = tempfile.TemporaryFile(prefix="pdfgraph2csv-")  # noqa: SIM115 - kept across pages, closed by close()
         self._file.seek(0, 2)
         self._spilled.append((rows[0].page, self._file.tell()))
+        import pickle  # (loaded for a document of several pages only)
         pickle.dump([r.pack() for r in rows], self._file, protocol=pickle.HIGHEST_PROTOCOL)
 
     def pages(self) -> Iterator[list[Row]]:
         """Each page's rows, in page order (read back from the file one
         page at a time)."""
+        import pickle
         f = self._file
         held = self._held[0].page if self._held else None
         for pno, offset in sorted(self._spilled):

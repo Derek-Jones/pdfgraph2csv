@@ -1,4 +1,7 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-circle,,0,9.9999999,1,black,#000000
-1,1,filled-circle,,0,20,3,black,#000000
-1,1,filled-circle,,0,30,2,black,#000000
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,9.9999999,1,1,black,#000000
+1,1,filled-circle,,0,20,1,3,black,#000000
+1,1,filled-circle,,0,30,1,2,black,#000000
+1,1,filled-square,,0,15,2,100,blue,#0000ff
+1,1,filled-square,,0,25,2,300,blue,#0000ff
+1,1,filled-square,,0,35.0000001,2,200,blue,#0000ff

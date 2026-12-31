@@ -33,6 +33,7 @@ from ..geometry import (
     same_box,
     subpath_bbox,
     tolerance,
+    union_box,
     width,
 )
 from ..model import (
@@ -579,7 +580,7 @@ def _frames_beside(s: GraphSearch) -> None:
         f = min(near, key=lambda f: f[0], default=None)
         if f is None or is_nominal(xa) or m["kind"] != "linear" or any(overlap_area(h["rect"], f) > 0 for h in s.graphs) or \
                 not any(min(p.fill_rgb or (1.0,)) < 1.0 and overlap_area(b := path_bbox(p), f) > 0 and
-                        same_box((min(b[0], f[0]), min(b[1], f[1]), max(b[2], f[2]), max(b[3], f[3])), f, _LEVEL_PT) for p in filled):
+                        same_box(union_box((b, f)), f, _LEVEL_PT) for p in filled):
             continue
         dx = f[0] - q[0]
         xb = axis_copy(xa, lo=xa["lo"] + dx, hi=xa["hi"] + dx, ticks=xa["ticks"].moved(dx),

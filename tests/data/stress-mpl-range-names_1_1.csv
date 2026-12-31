@@ -1,26 +1,51 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,bar,,0,5106957800,6 to 6.5,steelblue,#1f77b4
-1,1,bar,,0,13098369500,8 to 8.5,steelblue,#1f77b4
-1,1,bar,,0,17700242200,8.5 to 9,steelblue,#1f77b4
-1,1,bar,,0,23598449000,0.5 to 1,steelblue,#1f77b4
-1,1,bar,,0,23898126900,3 to 3.5,steelblue,#1f77b4
-1,1,bar,,0,32997439000,3.5 to 4,steelblue,#1f77b4
-1,1,bar,,0,48004039000,1 to 1.5,steelblue,#1f77b4
-1,1,bar,,0,51895311600,10 to 10.5,steelblue,#1f77b4
-1,1,bar,,0,60604134300,1.5 to 2,steelblue,#1f77b4
-1,1,bar,,0,61705223700,4.5 to 5,steelblue,#1f77b4
-1,1,bar,,0,61900468400,9.5 to 10,steelblue,#1f77b4
-1,1,bar,,0,61998090700,12 to 12.5,steelblue,#1f77b4
-1,1,bar,,0,62901665100,9 to 9.5,steelblue,#1f77b4
-1,1,bar,,0,68302679000,11.5 to 12,steelblue,#1f77b4
-1,1,bar,,0,77304368700,6.5 to 7,steelblue,#1f77b4
-1,1,bar,,0,78802758400,5.5 to 6,steelblue,#1f77b4
-1,1,bar,,0,79901577500,7.5 to 8,steelblue,#1f77b4
-1,1,bar,,0,85400213700,0 to 0.5,steelblue,#1f77b4
-1,1,bar,,0,87502499900,4 to 4.5,steelblue,#1f77b4
-1,1,bar,,0,92503943100,2.5 to 3,steelblue,#1f77b4
-1,1,bar,,0,93602762200,10.5 to 11,steelblue,#1f77b4
-1,1,bar,,0,96202241300,11 to 11.5,steelblue,#1f77b4
-1,1,bar,,0,96601811900,2 to 2.5,steelblue,#1f77b4
-1,1,bar,,0,98304527500,5 to 5.5,steelblue,#1f77b4
-1,1,bar,,0,99900539600,7 to 7.5,steelblue,#1f77b4
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,bar,,0,5106957800,Panel A,6 to 6.5,steelblue,#1f77b4
+1,1,bar,,0,13098369500,Panel A,8 to 8.5,steelblue,#1f77b4
+1,1,bar,,0,17700242200,Panel A,8.5 to 9,steelblue,#1f77b4
+1,1,bar,,0,23598449000,Panel A,0.5 to 1,steelblue,#1f77b4
+1,1,bar,,0,23898126900,Panel A,3 to 3.5,steelblue,#1f77b4
+1,1,bar,,0,32997439000,Panel A,3.5 to 4,steelblue,#1f77b4
+1,1,bar,,0,48004039000,Panel A,1 to 1.5,steelblue,#1f77b4
+1,1,bar,,0,51895311600,Panel A,10 to 10.5,steelblue,#1f77b4
+1,1,bar,,0,60604134300,Panel A,1.5 to 2,steelblue,#1f77b4
+1,1,bar,,0,61705223700,Panel A,4.5 to 5,steelblue,#1f77b4
+1,1,bar,,0,61900468400,Panel A,9.5 to 10,steelblue,#1f77b4
+1,1,bar,,0,61998090700,Panel A,12 to 12.5,steelblue,#1f77b4
+1,1,bar,,0,62901665100,Panel A,9 to 9.5,steelblue,#1f77b4
+1,1,bar,,0,68302679000,Panel A,11.5 to 12,steelblue,#1f77b4
+1,1,bar,,0,77304368700,Panel A,6.5 to 7,steelblue,#1f77b4
+1,1,bar,,0,78802758400,Panel A,5.5 to 6,steelblue,#1f77b4
+1,1,bar,,0,79901577500,Panel A,7.5 to 8,steelblue,#1f77b4
+1,1,bar,,0,85400213700,Panel A,0 to 0.5,steelblue,#1f77b4
+1,1,bar,,0,87502499900,Panel A,4 to 4.5,steelblue,#1f77b4
+1,1,bar,,0,92503943100,Panel A,2.5 to 3,steelblue,#1f77b4
+1,1,bar,,0,93602762200,Panel A,10.5 to 11,steelblue,#1f77b4
+1,1,bar,,0,96202241300,Panel A,11 to 11.5,steelblue,#1f77b4
+1,1,bar,,0,96601811900,Panel A,2 to 2.5,steelblue,#1f77b4
+1,1,bar,,0,98304527500,Panel A,5 to 5.5,steelblue,#1f77b4
+1,1,bar,,0,99900539600,Panel A,7 to 7.5,steelblue,#1f77b4
+1,1,bar,,0,4649424300,Panel B,7 to 7.5,steelblue,#1f77b4
+1,1,bar,,0,20303432200,Panel B,0.5 to 1,steelblue,#1f77b4
+1,1,bar,,0,26298984100,Panel B,2 to 2.5,steelblue,#1f77b4
+1,1,bar,,0,32497102500,Panel B,4.5 to 5,steelblue,#1f77b4
+1,1,bar,,0,35303797600,Panel B,0 to 0.5,steelblue,#1f77b4
+1,1,bar,,0,35997118100,Panel B,9 to 9.5,steelblue,#1f77b4
+1,1,bar,,0,40597675700,Panel B,5.5 to 6,steelblue,#1f77b4
+1,1,bar,,0,40998632200,Panel B,10 to 10.5,steelblue,#1f77b4
+1,1,bar,,0,41397500300,Panel B,5 to 5.5,steelblue,#1f77b4
+1,1,bar,,0,41902872500,Panel B,1.5 to 2,steelblue,#1f77b4
+1,1,bar,,0,44799365100,Panel B,9.5 to 10,steelblue,#1f77b4
+1,1,bar,,0,53797913700,Panel B,10.5 to 11,steelblue,#1f77b4
+1,1,bar,,0,68896429900,Panel B,12 to 12.5,steelblue,#1f77b4
+1,1,bar,,0,69297386400,Panel B,11 to 11.5,steelblue,#1f77b4
+1,1,bar,,0,75896461200,Panel B,1 to 1.5,steelblue,#1f77b4
+1,1,bar,,0,76696285800,Panel B,4 to 4.5,steelblue,#1f77b4
+1,1,bar,,0,77698676900,Panel B,6 to 6.5,steelblue,#1f77b4
+1,1,bar,,0,79298326100,Panel B,2.5 to 3,steelblue,#1f77b4
+1,1,bar,,0,81198692600,Panel B,8 to 8.5,steelblue,#1f77b4
+1,1,bar,,0,86198118300,Panel B,6.5 to 7,steelblue,#1f77b4
+1,1,bar,,0,87300748500,Panel B,11.5 to 12,steelblue,#1f77b4
+1,1,bar,,0,89201115000,Panel B,8.5 to 9,steelblue,#1f77b4
+1,1,bar,,0,89397416600,Panel B,3.5 to 4,steelblue,#1f77b4
+1,1,bar,,0,89599983100,Panel B,3 to 3.5,steelblue,#1f77b4
+1,1,bar,,0,91901306100,Panel B,7.5 to 8,steelblue,#1f77b4

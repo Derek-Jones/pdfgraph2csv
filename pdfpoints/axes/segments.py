@@ -19,13 +19,14 @@ from ..geometry import (
     height,
     median,
     path_bbox,
+    shorter_side,
     straight_segments,
     subpath_bbox,
     union_box,
     vertices,
     width,
 )
-from ..model import Box, Line, Path, Point, Subpath, Text, has_centre
+from ..model import Box, Line, LineWay, Path, Point, Subpath, Text, has_centre
 from ..normalise.skyline import SKYLINE_FEET, skyline_feet
 from ..outlined_strokes import long_strokes, thin_stroke
 from ..parts import parts_of, touching_groups
@@ -36,7 +37,7 @@ if TYPE_CHECKING:
     from ..page import Page
 
 
-def page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list[Line]], dict[str, list[Line]], dict[str, list[Line]]]:
+def page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[LineWay, list[Line]], dict[LineWay, list[Line]], dict[LineWay, list[Line]]]:
     """The page's horizontal and vertical pieces (_page_segments), made once
     for find_axes and nongraphs.ruled_tables (page.index).  Not to be
     changed: take copies."""
@@ -54,7 +55,7 @@ _RING_MIN_SEGS = 3      # an open path of 3 segments or more
 _RING_END_PT = 0.01     # ending at its start (within 0.01 pt) is an outline
 
 
-def _stub_ticks(paths: Sequence[Path]) -> dict[tuple[int, int], tuple[str, Line]]:
+def _stub_ticks(paths: Sequence[Path]) -> dict[tuple[int, int], tuple[LineWay, Line]]:
     """Filled rectangles too stubby for thin_stroke (up to 0.6 times as
     wide as long), at most 12 pt long, standing on a long stroked line with
     one end: tick marks, {(path idx, subpath no): (direction, centre line)}.
@@ -78,15 +79,19 @@ def _stub_ticks(paths: Sequence[Path]) -> dict[tuple[int, int], tuple[str, Line]
                 upright += [Line(y0, y1, x0), Line(y0, y1, x1)]
             elif y1 - y0 <= _THIN_BOX_PT and x1 - x0 >= _STUB_AXIS_MIN_PT:
                 flat += [Line(x0, x1, y0), Line(x0, x1, y1)]
-    out: dict[tuple[int, int], tuple[str, Line]] = {}
+    out: dict[tuple[int, int], tuple[LineWay, Line]] = {}
     if not flat and not upright:
         return out
+    by_level = tuple(SortedIndex(lines, key=lambda ln: ln.pos) for lines in (flat, upright))
+
+    def on_one(k: int, lo: float, hi: float, ends: tuple[float, float]) -> bool:
+        return any(ln.lo <= lo and hi <= ln.hi for e in ends for ln in by_level[k].between(e - _STUB_ON_PT, e + _STUB_ON_PT))
     for p in paths:
         if not p.fill or p.stroke:
             continue
         for k, sp in enumerate(p.subpaths):
             # (four sides, or five with the last back to the start: Dev_productivity's)
-            if len(sp.segs) not in (3, 4, 5) or any(q[0] != "l" for q in sp.segs):
+            if len(sp.segs) not in (3, 4, 5) or sp.segs.has_curves():
                 continue
             vs = vertices(sp)
             if any(abs(a[0] - b[0]) > _STUB_ON_PT and abs(a[1] - b[1]) > _STUB_ON_PT
@@ -94,13 +99,9 @@ def _stub_ticks(paths: Sequence[Path]) -> dict[tuple[int, int], tuple[str, Line]
                 continue
             x0, y0, x1, y1 = subpath_bbox(sp)
             w, h = x1 - x0, y1 - y0
-            if h >= w and 0 < h <= _TICK_MAX_PT and w <= _STUB_FRAC * h and any(
-                    ln[0] <= x0 and x1 <= ln[1] and (abs(y0 - ln[2]) <= _STUB_ON_PT or abs(y1 - ln[2]) <= _STUB_ON_PT)
-                    for ln in flat):
+            if h >= w and 0 < h <= _TICK_MAX_PT and w <= _STUB_FRAC * h and on_one(0, x0, x1, (y0, y1)):
                 out[(p.idx, k)] = ("v", Line(y0, y1, (x0 + x1) / 2))
-            elif w > h and 0 < w <= _TICK_MAX_PT and h <= _STUB_FRAC * w and any(
-                    ln[0] <= y0 and y1 <= ln[1] and (abs(x0 - ln[2]) <= _STUB_ON_PT or abs(x1 - ln[2]) <= _STUB_ON_PT)
-                    for ln in upright):
+            elif w > h and 0 < w <= _TICK_MAX_PT and h <= _STUB_FRAC * w and on_one(1, y0, y1, (x0, x1)):
                 out[(p.idx, k)] = ("h", Line(x0, x1, (y0 + y1) / 2))
     return out
 
@@ -150,7 +151,7 @@ def _packed_bars(paths: Sequence[Path]) -> set[int]:
     foot, touching, to different heights: bars, not strokes drawn as thin
     rectangles (pdf-stress seed 13, 5b2ca938d15d: groups of eight bars 1.2
     pt wide, two as high of which gave an x axis its ticks)."""
-    rows: dict[tuple[str, float, float], list[tuple[float, float, float, int]]] = {}
+    rows: dict[tuple[LineWay, float, float], list[tuple[float, float, float, int]]] = {}
     for p in paths:
         if p.stroke or not p.fill or len(p.subpaths) != 1 or thin_stroke(p.subpaths[0]) is None:
             continue
@@ -212,14 +213,14 @@ _DASH_GAP_PT = 6.0      # the gaps 6 pt or less (0.8)
 _DASH_STEP_PT = 0.02    # repeating to 0.02 pt (0.00), in a pattern of one dash or two
 
 
-def _dashed_lines(paths: Sequence[Path]) -> tuple[set[tuple[int, int]], list[tuple[str, Line, Path]]]:
+def _dashed_lines(paths: Sequence[Path]) -> tuple[set[tuple[int, int]], list[tuple[LineWay, Line, Path]]]:
     """Level and upright lines drawn dash by dash, each dash a stroke of its
     own (a dash pattern written out): (the dashes' (path, subpath), the
     lines).  The dashes of a dotted grid's upright lines, level with each
     other, are rows of ticks otherwise, one on every level (pdf-stress seed
     13, 7d7c758fc028: 43 x axes)."""
-    rows: dict[tuple[str, float, tuple[float, ...] | None], list[tuple[float, float, Path, int]]] = {}
-    at: dict[tuple[str, float], float] = {}          # (a line's place as drawn)
+    rows: dict[tuple[LineWay, float, tuple[float, ...] | None], list[tuple[float, float, Path, int]]] = {}
+    at: dict[tuple[LineWay, float], float] = {}          # (a line's place as drawn)
     for p in paths:
         if not p.stroke or p.fill or p.dash:
             continue
@@ -231,7 +232,7 @@ def _dashed_lines(paths: Sequence[Path]) -> tuple[set[tuple[int, int]], list[tup
                 rows.setdefault((aa[0], round(aa[3], 2), p.stroke_rgb), []).append((aa[1], aa[2], p, k))
                 at.setdefault((aa[0], round(aa[3], 2)), aa[3])
     gone: set[tuple[int, int]] = set()
-    lines: list[tuple[str, Line, Path]] = []
+    lines: list[tuple[LineWay, Line, Path]] = []
     for (d, pos, _rgb), row in rows.items():
         if len(row) < _DASHES_MIN:
             continue
@@ -250,7 +251,7 @@ def _dashed_lines(paths: Sequence[Path]) -> tuple[set[tuple[int, int]], list[tup
     return gone, lines
 
 
-def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list[Line]], dict[str, list[Line]], dict[str, list[Line]]]:
+def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[LineWay, list[Line]], dict[LineWay, list[Line]], dict[LineWay, list[Line]]]:
     """The page's horizontal and vertical straight pieces, as three
     {"h": [(lo, hi, pos)], "v": [...]} collections:
       open: pieces of open strokes (and strokes converted to thin filled
@@ -260,9 +261,9 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
     The minus signs of outlined labels (page.text_facts.minus_paths) are no ticks, and
     the tiles of heat maps (parts.py) are neither ticks nor lines: the box
     of each map's tiles gives its frame's four sides instead."""
-    open_: dict[str, list[Line]] = {"h": [], "v": []}
-    all_: dict[str, list[Line]] = {"h": [], "v": []}
-    dark_: dict[str, list[Line]] = {"h": [], "v": []}
+    open_: dict[LineWay, list[Line]] = {"h": [], "v": []}
+    all_: dict[LineWay, list[Line]] = {"h": [], "v": []}
+    dark_: dict[LineWay, list[Line]] = {"h": [], "v": []}
     # (heat map tiles are no ticks and no lines: parts.py)
     # (nor are the strokes of fill patterns: parts._pattern_crosses)
     if page.drawn.paths is paths:
@@ -273,7 +274,7 @@ def _page_segments(paths: Sequence[Path], *, page: Page) -> tuple[dict[str, list
     skip = skip | _packed_bars(paths)
     # the colours of the open strokes at each position, for telling the
     # line samples of a legend (one colour each) from tick marks
-    tick_colours: dict[str, dict[float, set[tuple[float, ...] | None]]] = {"h": {}, "v": {}}
+    tick_colours: dict[LineWay, dict[float, set[tuple[float, ...] | None]]] = {"h": {}, "v": {}}
     page.axis_facts.tick_colours = tick_colours
     stubs = _stub_ticks(paths)
     dashes, dashed = _dashed_lines(paths)
@@ -413,7 +414,7 @@ def number_maps(texts: Sequence[Text], *, page: Page) -> list[Box]:
 _CLIP_EDGE_PT = 0.5  # a line on a clip box's side (within 0.5 pt) is half drawn: kept
 
 
-def _clipped(aa: tuple[str, float, float, float], clip: Box) -> tuple[str, float, float, float] | None:
+def _clipped(aa: tuple[LineWay, float, float, float], clip: Box) -> tuple[LineWay, float, float, float] | None:
     """An axis-aligned piece (direction, lo, hi, pos) cut to the clip box
     it is drawn in; None when none of it is inside."""
     k, lo, hi, pos = aa
@@ -491,7 +492,7 @@ def background_grid(paths: list[Path], hs_all: list[Line], vs_all: list[Line], h
             if across >= 2:
                 edges(r)
         for r in rs:
-            if min(width(r), height(r)) >= _TICKED_BLOCK_MIN_PT and _clips_drawing(r, clips) and ticked(r):
+            if shorter_side(r) >= _TICKED_BLOCK_MIN_PT and _clips_drawing(r, clips) and ticked(r):
                 edges(r)
         if len(rs) < _BLOCKS_MIN:
             continue

@@ -15,10 +15,12 @@ from ..normalise.words import (
     join_slanted_lines,
     join_subscripts,
     scattered_marks,
+    split_even_names,
     split_numbers,
     split_wide_gaps,
 )
 from ..page import Page
+from ..parse import RANGES_RE
 from ..read.interpreter import Interpreter
 from ..rules import Tracer
 from ..text.items import outline_specks
@@ -69,10 +71,11 @@ def read_page_text(it: Interpreter, *, page: Page, tracer: Tracer | None = None)
     # (nor the points of a scatter set as text)
     specks |= scattered_marks(labels)
     tf = page.text_facts
+    # (ranges set as one long string: pdf-stress seed 26's 3adb8b86ebea)
     tf.nominal_texts = [u for t in labels if t.text.strip()
-                        and _label_length(t.text.strip(), bool(t.rotated))
+                        and (_label_length(t.text.strip(), bool(t.rotated)) or RANGES_RE.fullmatch(t.text.strip()))
                         and id(t) not in specks
-                        for v in split_wide_gaps(t) for u in split_numbers(v)]
+                        for v in split_wide_gaps(t) for w in split_numbers(v) for u in split_even_names(w)]
     tf.nominal_blobs = list(d.blobs)
     tf.outlined_parts = d.text_parts
     # (nor the names of the page's legends, found first: charts.early_legends)

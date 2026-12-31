@@ -37,7 +37,7 @@ from ...geometry import (
 from ...marks.symbols import symbol_signature
 from ...model import BAND_SHAPES, RGB, GraphOut, Legend, Path, Symbol
 from ...model.basic import resolve_named_tuple
-from .homes import LegendHomes, legend_box
+from .homes import LegendHomes, by_colour, legend_box
 from .keys import clean_label
 
 _COVERED = 0.8         # and they are four in five of its unnamed marks or more (1.0)
@@ -57,10 +57,10 @@ def settle(symbols: list[Symbol], legend: dict[int, str], blocks: list[Block]) -
         own = [([at[id(s)] for s in k.marks if id(s) in at] or
                 [i for i in legend if k.patch is not None and inside_rect(k.box, symbols[i].cx, symbols[i].cy)][:1],
                 clean_label(nm), k.box, t) for k, t, nm in r if k.marks or k.patch is not None]
-        if len(own) < ENTRIES_MIN or not all(ids for ids, *_ in own) or sum(any((had := legend.get(i)) and name.startswith(had) for i in ids) for ids, name, _b, _t in own) < len(own) / 2:     # whole numbers
+        if len(own) < ENTRIES_MIN or not all(ids for ids, *_ in own) or sum(any((had := legend.get(i)) and had in name for i in ids) for ids, name, _b, _t in own) < len(own) / 2:     # whole numbers
             continue
         # (the other marks beside each name, not the key's own background, dpqv-022, nor a drawn box's ends: Seongmin-PhD-044)
-        others = [[i for i, nm in legend.items() if nm and name.startswith(nm) and i not in ids and symbols[i].shape not in NO_KEYS and
+        others = [[i for i, nm in legend.items() if nm and nm in name and i not in ids and symbols[i].shape not in NO_KEYS and
                    not symbols[i].shape.startswith("box-") and not inside_rect(b, symbols[i].cx, symbols[i].cy, ON_PT) and
                    abs(symbols[i].cy - mid_y(t.bbox)) <= t.size and
                    t.bbox[0] - REACH_EMS * t.size <= symbols[i].cx <= t.bbox[2] + REACH_EMS * t.size] for ids, name, b, t in own]
@@ -74,7 +74,10 @@ def settle(symbols: list[Symbol], legend: dict[int, str], blocks: list[Block]) -
             else:
                 for i in more:
                     del legend[i]
-            legend.update(dict.fromkeys(ids, legend.get(ids[0]) or name))
+            # (the whole name where the key has a part of it, one line of two:
+            # s10664-022-10192-9-033's "LR" over "(ours)", 2411.16433v1-050)
+            had = legend.get(ids[0]) or ""
+            legend.update(dict.fromkeys(ids, name if had in name else had))
             second.update(ids[1:])
     return second
 
@@ -132,8 +135,9 @@ def _inked(s: Symbol) -> RGB | None:
     return s.rgb if s.filled and s.rgb is not None and min(s.rgb) < _WHITE else s.outline_rgb or s.rgb
 
 
-def _entry_of(look: _Look, r: Block, joined: Callable[[Symbol], list[Stroke]]) -> str | None:
-    """The one entry of legend r that a series is drawn like."""
+def _entry_of(look: _Look, r: Block, joined: Callable[[Symbol], list[Stroke]], pictured: Callable[[Symbol], bool]) -> str | None:
+    """The one entry of legend r that a series is drawn like.  `pictured`:
+    is a key the picture of other plots' marks, not of this one's?"""
     s = look.one
     if s.shape == "line" or s.shape in BAND_SHAPES or s.shape == "area":
         drawn = [(k, nm) for k, _t, nm in r if k.line is not None or k.patch is not None]
@@ -172,16 +176,19 @@ def _entry_of(look: _Look, r: Block, joined: Callable[[Symbol], list[Stroke]]) -
         # (a marker a little off its key's colour, 1209.1411v2-013, or drawn as
         # another than its key where colours alone tell the entries apart:
         # 2020.01.30.927558.full-029's circles, the keys squares)
-        inks = [(k.marks[0] if k.marks else k.patch, nm) for k, _t, nm in r if k.marks or k.patch is not None]
+        inks = [(m, nm) for k, _t, nm in r if (m := k.marks[0] if k.marks else k.patch) is not None]
         # (horowitz2014-004's open circles, AMD's by their shape, are nearly Intel's blue)
-        for some in ([(m, nm) for m, nm in inks if m is not None and (m.shape, m.filled, hollow(m)) == (s.shape, s.filled, hollow(s))],
-                     [(m, nm) for m, nm in inks if m is not None and m.shape == s.shape and hollow(m) != hollow(s)], inks):
-            offs = sorted((_off(_inked(m), _inked(s)), nm) for m, nm in some if m is not None)
-            same = [(m, nm) for m, nm in some if m is not None and _off(_inked(m), _inked(s)) <= SAME_RGB]
+        for some in ([(m, nm) for m, nm in inks if (m.shape, m.filled, hollow(m)) == (s.shape, s.filled, hollow(s))],
+                     [(m, nm) for m, nm in inks if m.shape == s.shape and hollow(m) != hollow(s)], inks):
+            offs = sorted((_off(_inked(m), _inked(s)), nm) for m, nm in some)
+            same = [(m, nm) for m, nm in some if _off(_inked(m), _inked(s)) <= SAME_RGB]
             if len(same) > 1 and len(edged := [nm for m, nm in same if alike(m.outline_rgb, s.outline_rgb)]) == 1:
                 return edged[0]
             if _alone(offs, SAME_RGB if some is inks else _within(s)):
-                return offs[0][1]
+                # (its colour alone last, and only from a key that stands for
+                # a colour, and is no picture of another plot's marks)
+                key = next(m for m, nm in some if nm == offs[0][1])
+                return offs[0][1] if some is not inks or by_colour(key, [m for m, _n in inks]) and not pictured(key) else None
     if len(own) > 1:
         # (a marker on another's line: its own symbol's name, 2610.12616v1-045's blue squares)
         own = [nm for k, _t, nm in r if nm in own and (k.marks or k.patch is not None)]
@@ -194,6 +201,7 @@ def _entry_of(look: _Look, r: Block, joined: Callable[[Symbol], list[Stroke]]) -
 
 
 _BY_LINE_MAX = 2000    # marks told apart by their lines where there are 2000 or fewer (120875-008: 6)
+_IN_ANOTHER = 3        # LegendHomes.reach: the legend stands in a panel of the graph's size
 _NEARER = 2.0          # a legend surer than another: twice as near (2610.13809v1-010: 9 times)
 
 
@@ -226,6 +234,11 @@ def name_from_blocks(symbols: list[Symbol], legend: Legend, graphs: list[GraphOu
                 frozenset(joined(s)) if by_line and s.shape not in PATCHED | {"line"} else None)
         looks.setdefault(id(graph_of(s)), {}).setdefault(look, _Look(s, stroke, [])).marks.append(s)
     at = {nm: r for r in blocks for _k, _t, nm in r}
+    # (the graphs each kind of marker is drawn in)
+    drawn_in: dict[tuple[str, bool, str], set[int]] = {}
+    for no, series in looks.items():
+        for q in series.values():
+            drawn_in.setdefault(symbol_signature(q.one), set()).add(no)
     keys: list[tuple[Symbol, str]] = []
     keyed = [(s.cx, s.cy) for s in legend.symbols()]
 
@@ -245,7 +258,12 @@ def name_from_blocks(symbols: list[Symbol], legend: Legend, graphs: list[GraphOu
         mine = list(looks.get(id(g), {}).values())
         had = [Counter(s.series_name or name_of(s, g) for s in q.marks) for q in mine]
         for r in sorted((r for r in clear if mine and homes.reach(r, g)[0] < 4), key=lambda r: homes.reach(r, g)):
-            found = [_entry_of(q, r, joined) for q in mine]
+            # (a legend in another plot is of that plot's marks: mpl-legend-of-next-panel)
+            aside = homes.reach(r, g)[0] == _IN_ANOTHER
+
+            def pictured(m: Symbol, aside: bool = aside, no: int = id(g)) -> bool:
+                return aside and no not in drawn_in.get(symbol_signature(m), {no})
+            found = [_entry_of(q, r, joined, pictured) for q in mine]
             shown = {nm for nm in found if nm}
             # (a band goes with its line: 2607.13438v1-007)
             bare = [(q, nm) for q, nm, h in zip(mine, found, had) if h[""] and q.one.shape not in BAND_SHAPES]

@@ -12,9 +12,8 @@ from __future__ import annotations
 
 import math
 import re
-from typing import cast
 
-from ..geometry import median
+from ..geometry import median, steps_between
 from ..model import GraphGeometry, GraphText, Path, Symbol, Text, above_0, is_nominal
 from ..parse import parse_range, shift_range_label
 
@@ -36,7 +35,7 @@ def bar_groups(bars: list[Symbol]) -> list[tuple[float, float, list[Symbol]]]:
         return []
     w = median(b.size for b in bars)
     xs = sorted({round(b.cx, 2) for b in bars})
-    gaps = [b - a for a, b in zip(xs, xs[1:])]
+    gaps = steps_between(xs)
     if not gaps:
         return []
     cut = max(2.0 * w, _GROUP_GAP * median(gaps))
@@ -276,7 +275,7 @@ def unlabelled_categories(g: GraphText, bars: list[Symbol]) -> None:
     xs = sorted({round(b.cx, 2) for b in bars})
     if len(xs) < 2 * len(ticks):
         return
-    steps = [q - p for p, q in zip(xs, xs[1:])]
+    steps = steps_between(xs)
     # (the mean step: bars set on a grid of device pixels step unevenly,
     # 2.2 to 2.7 pt in Fig. 6.1, where three steps make 7.58 pt exactly)
     step = (xs[-1] - xs[0]) / (len(xs) - 1)
@@ -342,7 +341,7 @@ def unlabelled_groups(g: GraphText, bars: list[Symbol]) -> None:
         return
     cs = [(min(b.cx - b.wide / 2 for b in gr) + max(b.cx + b.wide / 2 for b in gr)) / 2
           for gr in full]
-    step = min(q - p for p, q in zip(cs, cs[1:]))
+    step = min(steps_between(cs))
     if step <= 0 or any(abs((q - p) / step - round((q - p) / step)) > _SLOT_WHOLE_FRAC for p, q in zip(cs, cs[1:])):
         return
     origin = cs[0]
@@ -483,9 +482,9 @@ def divider_groups(g: GraphGeometry, symbols: list[Symbol], paths: list[Path], t
     the plot, the names level with each other and lower than every other
     word of their groups."""
     m = g["x"]["map"]
-    if m.get("kind") != "nominal":
+    if m["kind"] != "nominal":
         return
-    places = sorted(c for c, _ in cast("list[tuple[float, str]]", m.get("ticks") or []))
+    places = sorted(c for c, _ in m["ticks"])
     x0, y0, x1, y1 = g["rect"]
     cuts = []
     for p in paths:

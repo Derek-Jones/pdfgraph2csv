@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import TypedDict
 
-from ..geometry import covered_share, same_box
+from ..geometry import covered_share, mid_point, same_box
 from ..model import Box, GraphGeometry, Path
 from ..page import Page
 from ..parts import parts_of
@@ -126,7 +126,7 @@ def match_plot_boxes(graphs: list[GraphGeometry], boxes: list[PlotBox], checks: 
             continue
         if not checks or "facet" in g:
             continue
-        cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+        cx, cy = mid_point(r)
         hosts = [pb for pb in boxes if pb["box"][0] - _FIT_PT <= r[0] and pb["box"][1] - _FIT_PT <= r[1]
                  and r[2] <= pb["box"][2] + _FIT_PT and r[3] <= pb["box"][3] + _FIT_PT
                  and pb["box"][0] <= cx <= pb["box"][2] and pb["box"][1] <= cy <= pb["box"][3]]

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from ..geometry import (
     exact_sum,
+    steps_between,
 )
 from ..model import (
     Axis,
@@ -39,6 +40,7 @@ from .group_tools import (
     SIDE_MIN,
     SPREAD_LEVEL_EMS,
     at_bar_ends,
+    by_place,
     labels_in_use,
     on_bars,
 )
@@ -61,28 +63,16 @@ def _line_between(g: TickGroup, orient: Orient, tx: Text, t_lo: float, t_hi: flo
     own is set in (pdf-stress seed 20's 19e102a55037)."""
     b = tx.bbox
     near_lo, near_hi = (b[1], b[3]) if orient == "x" else (b[0], b[2])
-    lines, poss = _lines_by_pos(orient, page)
+    lines = by_place(orient, page.axis_facts.all_lines[0 if orient == "x" else 1], page)
     # (only the lines whose position lies in one of the two gaps: the
     # page's lines sorted by position once - 10 600 calls scanning every
     # line took 12 s over the slowest test files)
     for p_lo, p_hi in ((near_hi, g["lo"]), (g["hi"], near_lo)):
-        for k in range(bisect.bisect_left(poss, p_lo), bisect.bisect_right(poss, p_hi)):
-            lo, hi, _pos = lines[k]
+        for lo, hi, _pos in lines.between(p_lo, p_hi):
             if lo <= t_lo and hi >= t_hi and (
                     hi - lo <= _OUTER_LINE_SPANS * (t_hi - t_lo) or len(g["pos"]) < _OUTER_TICKS_MIN):
                 return True
     return False
-
-
-def _lines_by_pos(orient: Orient, page: Page) -> tuple[list[Line], list[float]]:
-    """The page's lines of one orientation (Page.all_lines) sorted by their
-    position, with the positions: made once per list of lines."""
-    lines = page.axis_facts.all_lines[0] if orient == "x" else page.axis_facts.all_lines[1]
-
-    def build() -> tuple[list[Line], list[float]]:
-        ordered = sorted(lines, key=lambda ln: ln[2])
-        return ordered, [ln[2] for ln in ordered]
-    return page.index.get("lines by position " + orient, lines, build)
 
 
 def labels_near(g: TickGroup, orient: Orient, line: Line | None, numeric: list[Text], axes: list[Axis],
@@ -218,6 +208,24 @@ def label_spread(pairs: ScaleTicks, orient: Orient) -> float:
 _RUN_TOGETHER_RE = re.compile(r"-?\d+\.\d+(?:\.\d+)+$")   # pdf-stress seed 23, 63635d1fe515: two points or more, no space
 
 
+_ODD_SIZE = 2.0         # CanariesintheCoalMine_Nov25-029: a number twice the size of the others or more (2.6)
+_ODD_OF = 4             # beside four others or more (5)
+
+
+def _of_one_size(pairs: ScaleTicks) -> ScaleTicks:
+    """Paired labels less one alone twice as large as the others: the page's
+    number, level with a panel's (CanariesintheCoalMine_Nov25-029's "29",
+    turned, left of the last row of plots)."""
+    sizes = [t.size for t in pairs.items]
+    if len(sizes) <= _ODD_OF:
+        return pairs
+    k = max(range(len(sizes)), key=lambda i: sizes[i])
+    if sizes[k] < _ODD_SIZE * max(z for i, z in enumerate(sizes) if i != k):
+        return pairs
+    keep = [i for i in range(len(sizes)) if i != k]
+    return ScaleTicks([pairs[i] for i in keep], [pairs.angles[i] for i in keep], [pairs.items[i] for i in keep])
+
+
 def paired_labels(g: TickGroup, orient: Orient, near: list[Text], outers: list[float], apos: float | None,
                    far: float, page: Page) -> tuple[ScaleTicks, float]:
     """(The labels paired with the ticks on the side where most pair, that
@@ -234,9 +242,9 @@ def paired_labels(g: TickGroup, orient: Orient, near: list[Text], outers: list[f
             sign = -1 if far > apos else 1
         else:
             sign = 1 if outer == g["hi"] else -1
-        pairs = assign_labels(g["pos"], orient, outer, sign,
-                              split_labels_at_ticks(g["pos"], orient,
-                                                    join_digits_at_ticks(g["pos"], orient, join_label_pieces(near))))
+        pairs = _of_one_size(assign_labels(g["pos"], orient, outer, sign,
+                                           split_labels_at_ticks(g["pos"], orient,
+                                                                 join_digits_at_ticks(g["pos"], orient, join_label_pieces(near)))))
         # (on both sides of a grid: the row standing much nearer it - pdf-
         # stress seed 20's 0e1b18c17cc2, two rows of panels, the upper one's
         # eight numbers 6.3 pt over the lower one's grid, its own six 1.9 pt
@@ -491,7 +499,7 @@ def every_few_named(pos: list[float], orient: Orient, apos: float, page: Page) -
 def _named_at(pos: list[float], orient: Orient, apos: float, out: int, page: Page) -> list[bool]:
     """Which ticks have a word that is no number beside the axis line, on
     the side `out` of it."""
-    sp = min(b - a for a, b in zip(pos, pos[1:]))
+    sp = min(steps_between(pos))
     if sp <= 0:
         return [False]
     k = 0 if orient == "x" else 1

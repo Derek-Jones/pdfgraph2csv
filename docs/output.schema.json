@@ -7,7 +7,7 @@
   "required": ["format", "schema_version", "source", "extractor", "warnings", "pages", "graphs"],
   "properties": {
     "format": {"const": "pdfgraph2csv-json"},
-    "schema_version": {"const": 3},
+    "schema_version": {"const": 4},
     "source": {
       "type": "object",
       "required": ["file", "pages_read"],
@@ -88,6 +88,7 @@
         "caption": {"type": "string"},
         "caption_box": {"$ref": "#/$defs/box"},
         "panel_label": {"type": "string"},
+        "lattice": {"type": "string", "pattern": "^[0-9]+_[0-9]+$", "description": "the lattice this record is a panel of (docs/json-output.txt 3.1)"},
         "tool": {"type": "string"},
         "tool_guess": {"type": "string"},
         "tool_accuracy": {"type": "number"},

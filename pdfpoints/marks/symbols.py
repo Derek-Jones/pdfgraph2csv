@@ -27,8 +27,12 @@ from ..geometry import (
     axis_aligned,
     bbox_of,
     encloses,
+    longer_side,
     median,
+    mid_x,
+    mid_y,
     rect_area,
+    steps_between,
     subpath_bbox,
     vertices,
 )
@@ -45,41 +49,27 @@ from ..model import (
 )
 from ..outlined_strokes import slanted_stroke
 from ..shapes import RAYS_MIN, VERTEX_SAME_FRAC, as_closed, classify_subpath
-from ..spatial import DisjointSets
+from ..spatial import BoxGrid, DisjointSets
 from .dashes import written_dashes
 
 # a straight stroke that may be an arm of a '+', 'x' or '*': (path idx, one end, the other, colour)
 OpenLine = tuple[int, Point, Point, Optional[RGB]]   # (Optional: a quoted "RGB | None" here was a string typeguard could not resolve, dyn6)
 
 
-_BIG_CELLS = 400  # boxes spanning over 400 cells are tested directly
-
-
 def _containers(boxes: list[Box]) -> list[tuple[int, int]]:
     """(k, m) for each box k lying inside a larger box m (the first such m
-    in order).  A box containing box k covers k's centre, so only the boxes
-    covering that point are tested (grid index; boxes spanning very many
-    cells are tested directly)."""
-    cell = max(median(max(b[2] - b[0], b[3] - b[1]) for b in boxes), 1e-3)
-    grid: dict[tuple[int, int], list[int]]
-    grid, big = {}, []
+    in order)."""
+    cell = max(median(longer_side(b) for b in boxes), 1e-3)
+    grid: BoxGrid[int] = BoxGrid(cell)
     for m, o in enumerate(boxes):
-        gx0, gy0, gx1, gy1 = int(o[0] // cell), int(o[1] // cell), int(o[2] // cell), int(o[3] // cell)
-        if (gx1 - gx0 + 1) * (gy1 - gy0 + 1) > _BIG_CELLS:
-            big.append(m)
-            continue
-        for gx in range(gx0, gx1 + 1):
-            for gy in range(gy0, gy1 + 1):
-                grid.setdefault((gx, gy), []).append(m)
+        grid.add(m, o)
     out = []
     for k, b in enumerate(boxes):
-        area = rect_area(b)
-        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-        for m in sorted(grid.get((int(cx // cell), int(cy // cell)), []) + big):
-            o = boxes[m]
-            if m != k and rect_area(o) > area and encloses(o, b, 0.0):
-                out.append((k, m))
-                break
+        # (a box containing it covers its centre)
+        area, x, y = rect_area(b), mid_x(b), mid_y(b)
+        holder = min((m for m in grid.near((x, y, x, y)) if m != k and rect_area(boxes[m]) > area and encloses(boxes[m], b, 0.0)), default=None)
+        if holder is not None:
+            out.append((k, holder))
     return out
 
 
@@ -301,7 +291,7 @@ def _hub_rays(lines: list[OpenLine]) -> tuple[list[Symbol], list[OpenLine]]:
         if min(lens) <= 1e-9 or max(lens) > (1 + _HUB_RAY_EVEN) * min(lens) or 2 * max(lens) > _HUB_MAX_PT:
             continue
         angs = sorted(math.degrees(math.atan2(t[1] - h[1], t[0] - h[0])) % 360.0 for h, t in hub_end)
-        gaps = [b2 - a2 for a2, b2 in zip(angs, angs[1:])] + [angs[0] + 360.0 - angs[-1]]
+        gaps = steps_between(angs) + [angs[0] + 360.0 - angs[-1]]
         if min(gaps) < _HUB_APART_DEG:
             continue
         tips = [t for _h, t in hub_end]

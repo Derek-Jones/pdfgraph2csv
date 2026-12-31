@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal
 
-from ..axes.group_tools import unlabelled_copy
 from ..colours import is_grey
 from ..geometry import tolerance
 from ..model import Axis, AxisMap, GraphGeometry, Orient, Pt, is_nominal, label_rgb
+from ..panel_grid import at_side
 from ..scales import map_number
 from .lookup import order_graphs
 from .resolve import Decision, Proposal, settle
@@ -81,8 +81,8 @@ def twin_rows(s: GraphSearch) -> None:
             continue
         for g in row:
             r = g["rect"]
-            g["y"] = first if g is row[0] else unlabelled_copy(first, r[0])
-            g["y2"] = last if g is row[-1] else unlabelled_copy(last, r[2])
+            g["y"] = first if g is row[0] else at_side(first, r[0])
+            g["y2"] = last if g is row[-1] else at_side(last, r[2])
 
 
 _TWIN_TOL_FRAC = 0.02  # twin axes line up within 2% of the span

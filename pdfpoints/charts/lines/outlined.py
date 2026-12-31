@@ -15,6 +15,7 @@ from ...geometry import (
     bbox_of,
     exact_sum,
     flatten_subpath,
+    mean_point,
     median,
     nearest_on_segment,
     path_bbox,
@@ -299,7 +300,7 @@ def _near_on(q: Point, side: list[Point]) -> tuple[float, Point, float]:
     return d, near[k], k + (math.dist(side[k], near[k]) / long if long else 0.0)
 
 
-def _ribbon(pts: Sequence[Point], width: float, tries: int = 1) -> list[Point] | None:
+def _ribbon(pts: Sequence[Point], width: float, tries: int = 1, *, jointed: bool = False) -> list[Point] | None:
     """The centre points of a stroke outlined as a ribbon: an outline with
     two caps - short edges (0.5 to 2 widths) whose neighbouring edges turn
     back, parallel (their directions' cosine under -0.98), no other corner between
@@ -317,6 +318,7 @@ def _ribbon(pts: Sequence[Point], width: float, tries: int = 1) -> list[Point] |
     if n < 4:
         return None
     caps = []
+    ends = []                               # (those with a joint's corners at the foot of their sides, too)
     turns = []                              # (every turn back, spike tips included)
     for k in range(n):
         a, b = pts[k], pts[(k + 1) % n]
@@ -330,11 +332,17 @@ def _ribbon(pts: Sequence[Point], width: float, tries: int = 1) -> list[Point] |
         turns.append(k)
         # (a spike's top turns back too, but the other side's corner
         # stands between its two edges: w11093-031's peaks)
+        # (with `jointed`, the corners of the next joint, within a width of
+        # where the two edges end, are none: 2000_005_001_13754's page 38)
         quad = [p0, a, b, p1]
-        if any(point_in_polys([quad], q[0], q[1]) for j, q in enumerate(pts)
-               if j not in ((k - 1) % n, k, (k + 1) % n, (k + 2) % n)):
-            continue
-        caps.append(k)
+        between = [min(math.dist(q, p0), math.dist(q, p1)) for j, q in enumerate(pts)
+                   if j not in ((k - 1) % n, k, (k + 1) % n, (k + 2) % n) and point_in_polys([quad], q[0], q[1])]
+        if not between:
+            caps.append(k)
+        if all(d <= width for d in between):
+            ends.append(k)
+    if jointed and len(ends) == 2:
+        caps = ends
     if tries > 1 and len(turns) <= 2:
         return None                         # (no spikes: left to outlined_lines - Ernkvist_PhD-109's 13 segments)
     if len(caps) == 2:
@@ -427,6 +435,8 @@ def _ribbon_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], 
             # so a cap is one short edge - Google-consumer-workloads-data-
             # movement-005's Excel lines, outlined with round caps and joins)
             mids = _ribbon(_chorded(p.subpaths[0]), width, tries=_RIBBON_CAP_TRIES)
+        if mids is None:
+            mids = _ribbon(pts, width, jointed=True)
         if mids is None or len(mids) < 2:
             continue
         by_colour.setdefault(p.fill_rgb, []).append((p, mids, width))
@@ -480,7 +490,7 @@ def _ribbon_lines(graph: GraphOut, paths: list[Path], inside: Callable[[Point], 
 _PIECES_MIN = 2           # a line outlined in pieces: two or more
 
 
-_PIECE_MIN_SEGS = 4       # each a closed contour of 4 edges or more
+_PIECE_MIN_SEGS = 4       # each a closed contour of 4 edges or more, the closing one counted (2000_005_001_13754 page 39: seven of 4)
 
 
 _PIECE_MIN_LENGTHS = 2    # at least 2 widths long
@@ -496,7 +506,7 @@ def _thin_piece(p: Path, inside: Callable[[Point], bool], diag: float) -> tuple[
     and thin (its width, area over half its perimeter, within
     outlined_lines's limits for a plot `diag` across), two widths long or
     more; else None."""
-    if not p.fill or p.stroke or len(p.subpaths) != 1 or p.fill_rgb is None or len(p.subpaths[0].segs) < _PIECE_MIN_SEGS or \
+    if not p.fill or p.stroke or len(p.subpaths) != 1 or p.fill_rgb is None or len(p.subpaths[0].segs) + p.subpaths[0].closed < _PIECE_MIN_SEGS or \
             not inside(p.subpaths[0].start):
         return None
     flat = flatten_subpath(p.subpaths[0])
@@ -597,7 +607,7 @@ def centre_across(q: Sequence[Point], box: Box, thick: float, width: float) -> l
     ends = []
     for side in (box[0], box[2]):
         near = [v for v in q if abs(v[0] - side) <= width / 2]
-        ends.append((exact_sum(v[0] for v in near) / len(near), exact_sum(v[1] for v in near) / len(near)))
+        ends.append(mean_point(near))
     line = trace_centre(list(zip(q, [*q[1:], q[0]])), box, thick) or []
     if line and line[0][0] > line[-1][0]:
         line.reverse()

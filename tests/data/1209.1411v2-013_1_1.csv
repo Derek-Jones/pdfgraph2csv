@@ -3,7 +3,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,filled-circle,Email,0,1.0001622e+00,2.5005e-01,orangered,#ff6017
 1,1,open-diamond,Mobile phone,0,1.0004547e+00,1.912623e-01,lawngreen,#64ff00
 1,1,open-square,Online Message,0,1.0004661e+00,3.430425e-01,royalblue,#1541ff
-1,1,filled-triangle,Mobile phone,0,1.0478936e+00,1.912637e-01,lawngreen,#64ff00
+1,1,filled-triangle,,0,1.0478936e+00,1.912637e-01,lawngreen,#64ff00
 1,1,filled-circle,Email,1,1.6505263e+00,4.02997e-06,orangered,#ff6017
 1,1,filled-triangle,Twitter,1,1.6507513e+00,1.2149098e-06,violet,#c575ff
 1,1,filled-square,Online Message,1,1.6522427e+00,3.635425e-07,royalblue,#1541ff

@@ -1,16 +1,14 @@
-"""Lines of words over the panels of a row, read to name them apart
-(graphs.lattice): a line over each panel and a heading over each group of
-them (paired_headings), the same headings for the panels under those
-groups (headings_above), or a line alone over each (row_lines), in every row of
-a grid (lines_over_rows) or in the row above only (names_of_row_above); and
-numbered captions, one over each panel (own_captions)."""
+"""Captions and coloured headings that tell the panels of a lattice apart
+(graphs.lattice): a numbered caption of its own over each panel
+(own_captions), the captions of two figures side by side that differ in one
+word (caption_words), and headings that part the panels by colour
+(coloured_headings).  (Names by their place: graphs.panel_names.)"""
 
 from __future__ import annotations
 
 import re
 from collections.abc import Callable
 from functools import partial
-from statistics import median
 
 from ..colours import is_coloured
 from ..geometry import mid_x, mid_y, path_bbox, width
@@ -105,61 +103,6 @@ def _groups(panels: list[GraphText], texts: list[Text]) -> list[tuple[list[Graph
     return out
 
 
-def paired_headings(block: list[GraphText], texts: list[Text]) -> dict[int, tuple[str, str]] | None:
-    """The names of a row of panels standing in groups, a line of words
-    over each panel from its left side and a heading over each group from
-    its first panel's: {id(panel): (its line, the heading)}, or None (the
-    user's 2411.16433v1-211: eight bar charts "PO (s-PE: -0.55)", "DO
-    (s-PE: 2.16)" ... under "A. Core", "B. Verbs More Similar" ...)."""
-    groups = _groups(block, texts)
-    return {id(g): (n, h) for gs, ns, h in groups for g, n in zip(gs, ns)} or None
-
-
-def headings_above(block: list[GraphText], graphs: list[GraphText], texts: list[Text]) -> dict[int, str] | None:
-    """The headings of a row of panels each standing under one group of
-    another row (paired_headings), as wide as it: {id(panel): heading},
-    or None (2411.16433v1-211's four scatter plots under the pairs of bar
-    charts, "A. Core" ... "D. Nouns+Verbs More Similar")."""
-    row = _one_row(block)
-    if len(row) < _GROUPS_MIN or any(g.get("title") for g in row):
-        return None
-    top = row[0]["rect"][3]
-    over = [g for g in graphs if g["rect"][1] >= top - _SPAN_PT and g["rect"][0] >= row[0]["rect"][0] - _SPAN_PT]
-    if not over:
-        return None
-    foot = min(g["rect"][1] for g in over)
-    groups = _groups([g for g in over if g["rect"][1] - foot <= _SPAN_PT], texts)
-    if len(groups) != len(row) or any(abs(g["rect"][0] - gs[0]["rect"][0]) > _SPAN_PT or abs(g["rect"][2] - gs[-1]["rect"][2]) > _SPAN_PT
-                                      for g, (gs, _n, _h) in zip(row, groups)):
-        return None
-    return {id(g): h for g, (_g, _n, h) in zip(row, groups)}
-
-
-def row_lines(block: list[GraphText], texts: list[Text]) -> tuple[dict[int, str], str] | None:
-    """A line of words centred over each panel of a row, all different,
-    and the heading centred over the row above them ("" for none):
-    ({id(panel): line}, heading), or None (2411.16433v1-211's three heat
-    maps, "PM1(TPO|PPO) x PM2(TPO|PPO)" ..., under "Inter-model Spearman
-    Correlations", the heading read as the middle one's title)."""
-    row = _one_row(block)
-    if len(row) < _GROUPS_MIN:
-        return None
-    lines: list[tuple[str, Box]] = []
-    for g in row:
-        x0, _y0, x1, y1 = g["rect"]
-        line = _line_over(texts, x0, x1, y1, _LINE_REACH_EMS, lambda t: t.value is None)
-        if line is None or abs(mid_x(line[1]) - 0.5 * (x0 + x1)) > _CENTRE_FRAC * (x1 - x0) or line[1][2] > x1 + _LEFT_PT:
-            return None
-        lines.append(line)
-    if len({n for n, _b in lines}) != len(lines):
-        return None
-    left, right, foot = row[0]["rect"][0], row[-1]["rect"][2], max(b[3] for _n, b in lines)
-    size = median(b[3] - b[1] for _n, b in lines)
-    heads = [t for t in texts if t.text.strip() and not t.rotated and 0 <= t.bbox[1] - foot <= _HEAD_REACH_EMS * size and
-             abs(mid_x(t.bbox) - 0.5 * (left + right)) <= _CENTRE_FRAC * (right - left) and width(t.bbox) > width(row[0]["rect"])]
-    return {id(g): n for g, (n, _b) in zip(row, lines)}, min(heads, key=lambda t: t.bbox[1]).text.strip() if heads else ""
-
-
 def _rows_of(panels: list[GraphText]) -> list[list[GraphText]]:
     """Panels parted into rows by their tops, the top row first."""
     rows: list[list[GraphText]] = []
@@ -169,45 +112,6 @@ def _rows_of(panels: list[GraphText]) -> list[list[GraphText]]:
         else:
             rows.append([g])
     return rows
-
-
-def lines_over_rows(block: list[GraphText], texts: list[Text]) -> dict[int, str] | None:
-    """A line of words centred over each panel (row_lines) in every one of
-    two rows or more, all of them different: {id(panel): line}, or None
-    (2607.05188v1-008's "WELL-FORMEDNESS" ... "REGRESSION" over a 2 x 2
-    grid, those of the lower row read as descriptions of the upper)."""
-    rows = _rows_of(block)
-    if len(rows) < _GROUPS_MIN:
-        return None
-    out: dict[int, str] = {}
-    for row in rows:
-        told = row_lines(row, texts)
-        if told is None:
-            return None
-        out.update(told[0])
-    return out if len(set(out.values())) == len(block) else None
-
-
-def names_of_row_above(block: list[GraphText], graphs: list[GraphText], texts: list[Text]) -> dict[int, str] | None:
-    """The names over the panels of the row above (row_lines), for a row
-    with none of its own, as many panels, each under one of them: {id(panel):
-    name}, or None (Fuchs_PhD-046: "Crysis 3 FHD" ... "GTA V FHD 99th perc."
-    over five plots of frames a second, the same games' frames a joule
-    under them, with a caption between)."""
-    row = _one_row(block)
-    # (titled themselves, though alike: Generalized_Linear_Models_in_R-book-
-    # 245's two "Binomial distribution"s)
-    if len(row) < _GROUPS_MIN or row_lines(row, texts) is not None or all(g.get("title") for g in row):
-        return None
-    over = [r for r in _rows_of([g for g in graphs if g["rect"][1] >= row[0]["rect"][3]]) if len(r) == len(row)]
-    if not over:
-        return None
-    above = sorted(over[-1], key=lambda g: g["rect"][0])
-    if any(abs(mid_x(a["rect"]) - mid_x(g["rect"])) > _CENTRE_FRAC * width(g["rect"]) or a.get("figure") != g.get("figure")
-           for a, g in zip(above, row)):
-        return None
-    told = row_lines(above, texts)
-    return {id(g): told[0][id(a)] for a, g in zip(above, row)} if told is not None else None
 
 
 _CAPTION_RE = re.compile(r"(?:Figure|Fig\.)\s*(\d+)\s*[:.]\s*(\S.*)")

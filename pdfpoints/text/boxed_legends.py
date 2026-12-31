@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..geometry import bbox_of, mid_y, path_bbox
+from ..geometry import bbox_of, longer_side, mid_y, path_bbox
 from ..model import Box, Path, Text, has_centre
 from ..spatial import SortedIndex
 
@@ -105,7 +105,7 @@ def _find_rows(texts: list[Text], paths: list[Path]) -> list[list[tuple[Text, Bo
             small = SortedIndex([path_bbox(p) for p in paths if p.subpaths and (p.fill or p.stroke)], key=mid_y)
         cy = row[0].center[1]
         near = [b for b in small.between(cy - _KEY_LEVEL_EMS * size, cy + _KEY_LEVEL_EMS * size)
-                if max(b[2] - b[0], b[3] - b[1]) <= _ROW_KEY_EMS * size]
+                if longer_side(b) <= _ROW_KEY_EMS * size]
         keys: list[tuple[float, float, float]] = []
         boxes: list[Box] = []
         for t in row:
@@ -114,7 +114,7 @@ def _find_rows(texts: list[Text], paths: list[Path]) -> list[list[tuple[Text, Bo
             if not own:
                 break
             last = max(b[2] for b in own)
-            own = [b for b in own if b[2] >= last - _ROW_KEY_EMS * size / 2 and b[2] > last - max(b[2] - b[0], b[3] - b[1]) - 0.5 * size]
+            own = [b for b in own if b[2] >= last - _ROW_KEY_EMS * size / 2 and b[2] > last - longer_side(b) - 0.5 * size]
             k = bbox_of([q for b in own for q in ((b[0], b[1]), (b[2], b[3]))])
             w, h = k[2] - k[0], k[3] - k[1]
             if not 0 < max(w, h) <= _ROW_KEY_EMS * size or min(w, h) < _ROW_KEY_THIN * max(w, h) or \

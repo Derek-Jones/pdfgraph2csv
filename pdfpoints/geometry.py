@@ -17,6 +17,7 @@ from .model import (
     Box,
     GraphGeometry,
     Line,
+    LineWay,
     Path,
     Point,
     Poly,
@@ -180,6 +181,34 @@ def mid_y(b: Box) -> float:
     return (b[1] + b[3]) / 2
 
 
+def mid_point(b: Box) -> Point:
+    """The middle of a box."""
+    return (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+
+
+def longer_side(b: Box) -> float:
+    """The larger of a box's width and height."""
+    return max(b[2] - b[0], b[3] - b[1])
+
+
+def shorter_side(b: Box) -> float:
+    """The smaller of a box's width and height."""
+    return min(b[2] - b[0], b[3] - b[1])
+
+
+def steps_between(places: Sequence[float]) -> list[float]:
+    """The steps from each of some places to the next."""
+    return [b - a for a, b in zip(places, places[1:])]
+
+
+def rectilinear(corners: Sequence[Point]) -> bool:
+    """Is every side of a closed outline level or upright?"""
+    return all(abs(a[0] - b[0]) < _SQUARE_PT or abs(a[1] - b[1]) < _SQUARE_PT for a, b in zip(corners, [*corners[1:], *corners[:1]]))
+
+
+_SQUARE_PT = 1e-3        # a level or upright side: its ends within 0.001 pt
+
+
 def as_box(b: Sequence[float]) -> Box:
     """The first four of b's numbers as a Box."""
     return (b[0], b[1], b[2], b[3])
@@ -205,6 +234,41 @@ def inside_rect(rect: Box, x: float, y: float, slack: Pt = 0.0) -> bool:
     return rect[0] - slack <= x <= rect[2] + slack and rect[1] - slack <= y <= rect[3] + slack
 
 
+def baseline(t: Text) -> tuple[Point, float]:
+    """The direction a text runs in, of length 1, and how long it is ((0,
+    0) and 0 for a text of no length)."""
+    dx, dy = t.p1[0] - t.p0[0], t.p1[1] - t.p0[1]
+    n = math.hypot(dx, dy)
+    return ((dx / n, dy / n), n) if n > _NO_LENGTH_PT else ((0.0, 0.0), 0.0)
+
+
+def along_across(a: Point, b: Point, way: Point) -> Point:
+    """How far b is from a along the direction `way` (of length 1), and to
+    its left."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    return dx * way[0] + dy * way[1], dy * way[0] - dx * way[1]
+
+
+def straight_curve(a: Point, seg: Seg, tol: Pt) -> bool:
+    """Is a curve from `a` a straight line drawn as one, its control
+    points on its chord within `tol`?  (A line is.)"""
+    if seg[0] == "l":
+        return True
+    b = seg[3]
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy)
+    return all((abs(dx * (c[1] - a[1]) - dy * (c[0] - a[0])) / n if n else math.dist(c, a)) <= tol for c in seg[1:3])
+
+
+_NO_LENGTH_PT = 1e-9     # a text of no length
+
+
+def marks_in(rect: Box, marks: Iterable[Symbol]) -> list[Symbol]:
+    """The marks whose middle is in a box, its edges included."""
+    x0, y0, x1, y1 = rect
+    return [s for s in marks if x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
+
+
 def quarter_of(t: Text, within: float) -> Turn | None:
     """The quarter turn (0, 90, -90 or 180) a text reads at, within
     `within` degrees of it; None for a slanted one."""
@@ -218,7 +282,11 @@ def quarter_of(t: Text, within: float) -> Turn | None:
 
 def in_a_plot(graphs: Iterable[GraphGeometry], x: float, y: float) -> bool:
     """Whether (x, y) lies in the plot of one of the graphs."""
-    return any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for g in graphs for r in (g["rect"],))
+    for g in graphs:                      # (a loop, not any(): asked for every mark of a page)
+        r = g["rect"]
+        if r[0] <= x <= r[2] and r[1] <= y <= r[3]:
+            return True
+    return False
 
 
 ENCLOSE_SLACK_PT = 0.5  # a box inside another with 0.5 pt to spare
@@ -272,11 +340,7 @@ def overlap_area(a: Box, b: Box) -> float:
 def overlap_share(a: Box, b: Box) -> float:
     """The area two rectangles share as a share of the smaller one's (0 if
     they do not overlap)."""
-    w = min(a[2], b[2]) - max(a[0], b[0])
-    h = min(a[3], b[3]) - max(a[1], b[1])
-    if w <= 0 or h <= 0:
-        return 0.0
-    return w * h / max(min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])), 1e-12)
+    return overlap_area(a, b) / max(min(rect_area(a), rect_area(b)), 1e-12)
 
 
 def nearest_on_segment(q: Point, a: Point, b: Point) -> Point:
@@ -329,12 +393,16 @@ class LineFits:
         return a, my - a * self.mean
 
 
+def mean_point(pts: Sequence[Point]) -> Point:
+    """The middle of some points: the mean of each coordinate."""
+    return exact_sum(p[0] for p in pts) / len(pts), exact_sum(p[1] for p in pts) / len(pts)
+
+
 def principal_axis(pts: Sequence[Point]) -> tuple[float, float, float]:
     """The direction of a cloud of points' longest spread (radians, -pi/2
     to pi/2: the angle of their total least-squares line) and their middle:
     (angle, mean x, mean y)."""
-    n = len(pts)
-    mx, my = exact_sum(p[0] for p in pts) / n, exact_sum(p[1] for p in pts) / n
+    mx, my = mean_point(pts)
     sxx = exact_sum((p[0] - mx) ** 2 for p in pts)
     syy = exact_sum((p[1] - my) ** 2 for p in pts)
     sxy = exact_sum((p[0] - mx) * (p[1] - my) for p in pts)
@@ -478,7 +546,7 @@ _ALIGNED_FRAC = 0.02  # an axis-aligned segment: off by 2% of its length
 _ALIGNED_PT = 0.01    # plus 0.01 pt
 
 
-def axis_aligned(p: Point, q: Point) -> tuple[str, float, float, float] | None:
+def axis_aligned(p: Point, q: Point) -> tuple[LineWay, float, float, float] | None:
     """Return ('h', lo, hi, y) / ('v', lo, hi, x) or None."""
     dx, dy = q[0] - p[0], q[1] - p[1]
     L = math.hypot(dx, dy)

@@ -15,6 +15,7 @@ from ..geometry import (
     median,
     mid_y,
     path_bbox,
+    steps_between,
 )
 from ..model import (
     Axis,
@@ -126,8 +127,7 @@ def axes_from_group(g: TickGroup, orient: Orient, line: Line | None, numeric: li
     better side (paired_labels), less bar values inside the plot
     (values_inside), the scale fitted (_fitted_scale); else category
     names (category_names), which may be months or dates after all
-    (names_scale); then the axis (_new_group_axis).  (Split from one function
-    of 301 lines, 2026-12-20.)"""
+    (names_scale); then the axis (_new_group_axis)."""
     small, g = g, _majors_in_gaps(g, orient, numeric, page)
     # (with no axis line and a grid line at every place added, those grid
     # lines are the axis - pdf-stress seed 20's b7ed8718767f; 6ae47e41edf7
@@ -259,7 +259,7 @@ def _majors_in_gaps(g: TickGroup, orient: Orient, numeric: list[Text], page: Pag
     pos = g["pos"]
     if g["grid"] or g.get("label_pairs") or len(pos) < _GAP_TICKS_MIN:
         return g
-    gaps = [b - a for a, b in zip(pos, pos[1:])]
+    gaps = steps_between(pos)
     sp = median(gaps)
     wide = [i for i, d in enumerate(gaps) if abs(d - 2 * sp) <= GAP_EVEN_FRAC * sp]
     if len(wide) < _GAPS_MIN or len({b - a for a, b in zip(wide, wide[1:])}) != 1 or \
@@ -289,7 +289,7 @@ def _frame_end_ticks(g: TickGroup, orient: Orient, line: Line, numeric: list[Tex
     beyond the outer ticks may be ticks too.  Kept only when they let more
     labels fit than the ticks alone; the group marked as tried."""
     pos = g["pos"]
-    gaps = [b - a for a, b in zip(pos, pos[1:])]
+    gaps = steps_between(pos)
     sp = median(gaps)
     extra = [e for e, t in ((line[0], pos[0]), (line[1], pos[-1]))
              if abs(abs(t - e) - sp) <= _EXT_SPACING_FRAC * sp]

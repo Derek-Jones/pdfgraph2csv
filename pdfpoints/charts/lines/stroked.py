@@ -14,9 +14,12 @@ from ...geometry import (
     flatten_subpath,
     inside_rect,
     line_intersection,
+    longer_side,
     median,
     path_bbox,
     polyline_distance,
+    steps_between,
+    straight_curve,
     vertices,
 )
 from ...model import RGB, Box, LineSeries, Path, Point, Pt, StrokePiece, Subpath
@@ -245,19 +248,9 @@ def _straight_segs(sp: Subpath) -> bool:
     segments passes too, its curves' ends taken as vertices: one curve in
     nine or fewer, in a line of 20 segments or more (2308.00088v1-005's
     spectrum, 3 curves among 468 segments, was lost from 600 to 1300 nm)."""
-    q = sp.start
-    bent = 0
-    for s in sp.segs:
-        if s[0] == "c":
-            a, b = q, s[-1]
-            dx, dy = b[0] - a[0], b[1] - a[1]
-            L = math.hypot(dx, dy)
-            for c in s[1:3]:
-                d = abs(dx * (c[1] - a[1]) - dy * (c[0] - a[0])) / L if L else math.dist(c, a)
-                if d > _STRAIGHT_PT:
-                    bent += 1
-                    break
-        q = s[-1]
+    if not sp.segs.has_curves():
+        return True
+    bent = sum(1 for a, s in zip([sp.start, *sp.segs.ends()], sp.segs) if not straight_curve(a, s, _STRAIGHT_PT))
     n = len(sp.segs)
     return bent == 0 or (n >= _MOSTLY_STRAIGHT_MIN and bent * _MOSTLY_STRAIGHT_RATIO <= n)
 
@@ -277,11 +270,11 @@ def _smooth_through_points(sp: Subpath) -> bool:
     way up, in a long chain: a cumulative count, one curve to each count,
     that Excel's smoothing sends back a little along x (fmcad-2016-
     proceedings page 83)."""
-    if len(sp.segs) < _SMOOTH_MIN or not any(seg[0] == "c" for seg in sp.segs):
+    if len(sp.segs) < _SMOOTH_MIN or not sp.segs.has_curves():
         return False
     for k in (0, 1) if len(sp.segs) >= _SMOOTH_UP_MIN else (0,):
         at = [sp.start[k]] + [seg[-1][k] for seg in sp.segs]
-        steps = [b - a for a, b in zip(at, at[1:])]
+        steps = steps_between(at)
         if all(d > 0 for d in steps) or all(d < 0 for d in steps):
             return True
     return False
@@ -396,7 +389,7 @@ def _chain_stroked_dashes(pieces: list[StrokePiece], rect: Box | None) -> list[S
     different stroke widths stopped sharing one group)."""
     if rect is None:
         return pieces
-    big = max(rect[2] - rect[0], rect[3] - rect[1])
+    big = longer_side(rect)
     groups: dict[tuple[RGB | None, bool, float | None], list[StrokePiece]] = {}
     for pc in pieces:
         groups.setdefault((pc["rgb"], pc["dashed"], pc["width"]), []).append(pc)
@@ -686,7 +679,7 @@ def _behind_a_box(pts: list[Point], n_in: int, rect: Box | None, tol: Pt) -> boo
     behind a box in it, a legend painted over it (bae8c3ef4dc7, a line of
     seven lost for one vertex)?"""
     return rect is not None and n_in >= max(_BEHIND_MIN, _BEHIND_FRAC * len(pts)) and \
-        all(rect[0] - tol <= x <= rect[2] + tol and rect[1] - tol <= y <= rect[3] + tol for x, y in pts)
+        all(inside_rect(rect, x, y, tol) for x, y in pts)
 
 
 def _stroked_pieces(paths: list[Path], rect: Box | None, tol: Pt,

@@ -50,9 +50,13 @@ from typing import TYPE_CHECKING, TypeVar
 from .geometry import (
     as_box,
     bbox_of,
+    inside_rect,
+    longer_side,
     median,
     path_bbox,
     rect_of,
+    shorter_side,
+    steps_between,
     union_box,
     vertices,
 )
@@ -145,7 +149,7 @@ class Parts:
         shapes = [(r.box, fill) for r in self.rects
                   if (fill := r.fill) is not None and r.path.idx not in light and
                   r.path.idx not in self.tile_paths and min(fill) < _WHITE_MIN]
-        self.pattern_paths = _pattern_crosses(paths, shapes) | _swatch_patterns(self.rects, paths)
+        self.pattern_paths = _pattern_crosses(paths, shapes) | _swatch_patterns(self.rects, paths) | _hatch_tiles(paths)
 
     def same_paths(self, paths: list[Path]) -> bool:
         """Whether `paths` holds this catalogue's paths, the same objects in
@@ -180,6 +184,31 @@ _DOT_SAME_PT = 0.05     # of one size, and on even steps, within 0.05 pt
 _DOT_STEP_MAX = 3       # steps up to three dot sizes
 
 
+_HATCH_LINES = 5         # pdf-stress seed 26, 668aa27a2b3a: a tile of hatching, five parallel lines or more in one path (13)
+_HATCH_PAST = 0.2        # running past its clip on every side by a fifth of the clip's or more (0.5)
+_HATCH_SAME_PT = 0.05    # parallel: as far across and up as each other within 0.05 pt (0.0)
+
+
+def _hatch_tiles(paths: list[Path]) -> set[int]:
+    """The tiles of a hatching each drawn as one path of slanted parallel
+    lines clipped to the tile (matplotlib's pgf backend: pdf-stress seed
+    26's 668aa27a2b3a, one bar over 16 tiles, 64 vertices of "lines").
+    Returns the paths' idx."""
+    out: set[int] = set()
+    for p in paths:
+        if not p.stroke or p.fill or p.clip is None or len(p.subpaths) < _HATCH_LINES or \
+                any(len(sp.segs) != 1 or sp.segs.has_curves() for sp in p.subpaths):
+            continue
+        runs = [(sp.segs[0][1][0] - sp.start[0], sp.segs[0][1][1] - sp.start[1]) for sp in p.subpaths]
+        b, c = path_bbox(p), p.clip
+        w, h = c[2] - c[0], c[3] - c[1]
+        if all(abs(dx - runs[0][0]) <= _HATCH_SAME_PT and abs(dy - runs[0][1]) <= _HATCH_SAME_PT for dx, dy in runs) and \
+                min(abs(runs[0][0]), abs(runs[0][1])) > _HATCH_SAME_PT and \
+                min(c[0] - b[0], b[2] - c[2]) >= _HATCH_PAST * w and min(c[1] - b[1], b[3] - c[3]) >= _HATCH_PAST * h:
+            out.add(p.idx)
+    return out
+
+
 def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set[int]:
     """The shapes of a fill pattern drawn over a legend swatch: four or
     more small filled shapes of one colour and size, their middles on even
@@ -211,7 +240,7 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set[int]:
             continue
         for b in grid.near(db):
             if db[0] < b[2] and db[2] > b[0] and db[1] < b[3] and db[3] > b[1] and \
-                    max(db[2] - db[0], db[3] - db[1]) <= _DOT_SWATCH_FRAC * min(b[2] - b[0], b[3] - b[1]):
+                    longer_side(db) <= _DOT_SWATCH_FRAC * shorter_side(b):
                 over.setdefault(b, []).append((db, p.fill_rgb, p.idx))
     out: set[int] = set()
     for b, dots in over.items():
@@ -225,14 +254,14 @@ def _swatch_patterns(rects: list[RectPart], paths: list[Path]) -> set[int]:
             xs = sorted({round((d[0] + d[2]) / 2 / _DOT_SAME_PT) for d, _ in group})
             ys = sorted({round((d[1] + d[3]) / 2 / _DOT_SAME_PT) for d, _ in group})
             if len(xs) < 2 or len(ys) < 2 or \
-                    max(v - u for u, v in zip(xs, xs[1:])) - min(v - u for u, v in zip(xs, xs[1:])) > 1 or \
-                    max(v - u for u, v in zip(ys, ys[1:])) - min(v - u for u, v in zip(ys, ys[1:])) > 1:
+                    max(steps_between(xs)) - min(steps_between(xs)) > 1 or \
+                    max(steps_between(ys)) - min(steps_between(ys)) > 1:
                 continue
             # (close set, covering the swatch: steps up to three dots, and
             # dots for at least half its area over a step squared)
             sx, sy = (xs[1] - xs[0]) * _DOT_SAME_PT, (ys[1] - ys[0]) * _DOT_SAME_PT
             d0 = group[0][0]
-            dot = max(d0[2] - d0[0], d0[3] - d0[1])
+            dot = longer_side(d0)
             if max(sx, sy) > _DOT_STEP_MAX * dot or \
                     len(group) < _FILL_FRAC * (b[2] - b[0]) * (b[3] - b[1]) / (sx * sy):
                 continue
@@ -272,7 +301,7 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set[int]:
         shape_grid.add(bx, bx)
 
     def on_shape(x: float, y: float, reach: Pt) -> bool:
-        return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach
+        return any(inside_rect(bx, x, y, reach)
                    for bx in shape_grid.near((x, y, x, y)))
     strokes = []                     # (cx, cy, length, ux, uy, key)
     seen: dict[tuple[int, ...], set[int]] = {}  # key -> idx (a stroke drawn over and over once: ThomasBockPhD-073)
@@ -281,7 +310,7 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set[int]:
             continue
         for sp in p.subpaths:
             segs = sp.segs
-            if not segs or len(segs) > 2 or any(g[0] != "l" for g in segs):
+            if not segs or len(segs) > 2 or segs.has_curves():
                 continue
             pts = [sp.start] + [g[-1] for g in segs]
             (ax, ay), (bx, by) = pts[0], pts[-1]
@@ -342,7 +371,7 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set[int]:
     # over the stroke length squared - markers on a coloured band do not)
     colours = set()
     for bx, rgb in shapes:
-        inside = [c for c in kept if bx[0] <= c[0] <= bx[2] and bx[1] <= c[1] <= bx[3]]
+        inside = [c for c in kept if inside_rect(bx, c[0], c[1])]
         if len(inside) >= _FILL_MIN:
             ln = median(c[2] for c in inside)
             area = (bx[2] - bx[0]) * (bx[3] - bx[1]) / (ln * ln)
@@ -355,7 +384,7 @@ def _pattern_crosses(paths: list[Path], shapes: list[tuple]) -> set[int]:
         return set()
 
     def by_filled(x: float, y: float, reach: Pt) -> bool:
-        return any(bx[0] - reach <= x <= bx[2] + reach and bx[1] - reach <= y <= bx[3] + reach for bx in filled)
+        return any(inside_rect(bx, x, y, reach) for bx in filled)
     lattice = {c[3] for c in kept if by_filled(c[0], c[1], c[2])}
     if len(lattice) < _PATTERN_MIN:
         return set()
@@ -464,7 +493,7 @@ def _shown(r: RectPart) -> bool:
     log chart reach far below the plot, their feet at 0, clipped at its
     foot: 2401.16279-023's 74 bars, nearly of one size, are no tiles.)"""
     c = r.path.clip
-    return not c or (c[0] <= r.cx <= c[2] and c[1] <= r.cy <= c[3])
+    return not c or (inside_rect(c, r.cx, r.cy))
 
 
 _TILE_APART = 0.5   # tiles more than half a tile apart are in two maps

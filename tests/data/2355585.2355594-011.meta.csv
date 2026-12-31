@@ -1,2 +1,2 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
-1,1,,8,Speedup (top graph) and fraction of the dataset optimal speedup (bottom graph) for the programoptimal combinations.,,,293,mad,rsynth,0.8,2,y right,0,25
+1,1,Speedup,8,Speedup (top graph) and fraction of the dataset optimal speedup (bottom graph) for the programoptimal combinations.,,,293,mad,rsynth,0.8,2,y right,0,25

@@ -8,7 +8,7 @@ import math
 import sys
 from typing import TYPE_CHECKING
 
-from ..geometry import median
+from ..geometry import median, steps_between
 from ..model import Line
 from .build import axes_from_group
 from .group_tools import label_tick_group, labels_in_use
@@ -82,7 +82,7 @@ def detect_dot_tick_axes(s: AxisSearch) -> None:
             if not axes_from_group(g, orient, line, nums, s.axes, s.debug, page=s.page):
                 del s.axes[n0:]
                 continue
-            step = median(b - a for a, b in zip(row, row[1:]))
+            step = median(steps_between(row))
             for a in s.axes[n0:]:
                 a["has_line"] = False
                 a["hi"] = max(a["hi"], hi + step)   # (the plot runs on past the last dot: Cat's arrow, 10 pt)

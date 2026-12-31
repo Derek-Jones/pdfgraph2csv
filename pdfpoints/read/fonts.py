@@ -28,15 +28,16 @@ from ..model import Box
 from ..untrusted import tolerate
 from .font_shapes import (
     CURVE_STEPS,
-    T3_NUM,
     FontSpec,
     cid_outlines,
     controls,
+    glyphs_of_cids,
     ligature_of,
     outline_ligature,
     outline_twin,
     shape_char,
     simple_tt_outlines,
+    type3_operators,
     type3_shape_char,
 )
 from .glyphnames import in_glyph_list, to_unicode
@@ -645,12 +646,7 @@ class GlyphProgram:
         gid_unicode = _program_unicode(data, kind)
         if not gid_unicode:
             return None
-        # CID -> glyph
-        cid_to_gid = None
-        m = resolve1(desc_font.get("CIDToGIDMap"))
-        if isinstance(m, PDFStream):
-            raw = m.get_data()
-            cid_to_gid = {k // 2: (raw[k] << 8) | raw[k + 1] for k in range(0, len(raw) - 1, 2)}
+        cid_to_gid = glyphs_of_cids(desc_font)
         widths, dw = {}, resolve1(desc_font.get("DW")) or 1000
         w = resolve1(desc_font.get("W")) or []
         k = 0
@@ -790,14 +786,8 @@ def _type3_outline(spec: FontSpec, name: Any) -> list[list[tuple[float, float]]]
     when the procedure does more than fill one path (strokes, images,
     colours, other operators)."""
     try:
-        procs = resolve1(spec.get("CharProcs")) or {}
-        st = resolve1(procs.get(name))
-        if not isinstance(st, PDFStream):
-            return None
         m = [float(resolve1(v)) for v in resolve1(spec.get("FontMatrix"))]
-        data = st.get_data()
-        d = re.search(rb"(?<![A-Za-z])d[01](?![A-Za-z])", data)
-        toks = re.findall(rb"(" + T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
+        toks = type3_operators(spec, name)
     except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
         tolerate(fault, "read.fonts._type3_outline")
         return None

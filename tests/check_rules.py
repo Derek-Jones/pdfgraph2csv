@@ -281,8 +281,10 @@ def load(root: str) -> None:
             return re.sub(r"^(?:Required|Final)\[(.*)\]$", r"\1", str(getattr(a, "__forward_arg__", a)))
         for record, changes in ((Text, TextChanges), (Blob, BlobChanges), (Path, PathChanges), (Symbol, MarkChanges),
                                 (Bar, BarChanges), (AnyAxis, ScaleChanges), (AnyAxis, CategoryChanges)):
+            # (a mark's slots: the fields of other kinds are defaults it cannot be given)
+            slots = {k for c in record.__mro__ for k in getattr(c, "__slots__", ())}
             own = {k: plain(a) for c in reversed(record.__mro__) for k, a in inspect.get_annotations(c).items()
-                   if not str(a).startswith("ClassVar") and k not in kinds}
+                   if not str(a).startswith("ClassVar") and k not in kinds and (k in slots or not slots)}
             given_ = {k: plain(a) for k, a in changes.__annotations__.items() if k not in kinds}
             assert own == given_, f"{changes.__name__} and {record.__name__} differ: {set(own.items()) ^ set(given_.items())}"
 

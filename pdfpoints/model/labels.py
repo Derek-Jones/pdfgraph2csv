@@ -146,7 +146,7 @@ class Text(LabelRecord):
     """A text item: a run of glyphs set together (interpreter.py), merged
     into words and labels (normalise.words.merge_texts), or read from
     outlines (normalise/outlined_text).  A word drawn as outlines that could not be read
-    is a Blob, not a Text.  (A dict until 2026-12-20: LabelRecord.)"""
+    is a Blob, not a Text."""
 
     __slots__ = ("_minus_x0", "_sub", "angle", "apart", "bbox", "center", "clip", "date", "font", "form_box",
                  "glyphs", "group_name", "idx", "month", "outlined", "p0", "p1", "pair", "parts", "pieces",
@@ -236,8 +236,7 @@ class Blob(LabelRecord):
     (outlined_text.blobs), or the marks under a tick that stand for an
     unread category name (axes.build): its place and size, no text.  Used
     as a label where any label will do: category axes number them
-    ("#1", "#2", ...), legends name series by them.  (A dict until
-    2026-12-20: LabelRecord.)"""
+    ("#1", "#2", ...), legends name series by them."""
 
     __slots__ = ("angle", "bbox", "center", "centres", "glyph", "idx", "p0", "p1", "rotated", "size", "unread",
                  "value")

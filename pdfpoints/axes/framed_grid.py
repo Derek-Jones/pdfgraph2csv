@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from ..geometry import distinct_places, height, median, mid_y, width
 from ..model import Axis, Box, LabelPairs, Line, NumberLabel, Orient, Text, new_axis
-from ..panel_grid import arrange, borrowed
+from ..panel_grid import arrange, lend_scales
 from ..parts import parts_of
 from ..scales import fit_axis
 
@@ -49,14 +49,8 @@ def detect_framed_grid_axes(s: AxisSearch) -> None:
     ys = [_scale(s, "y", (y, y + h), left) for y in rows]
     if any(a is None for a in (*xs, *ys)):
         return
-    for ax, x in zip(xs, cols):
-        for y in rows:
-            if ax is not None:
-                s.axes.append(ax if y == foot else borrowed(ax, (x, y, x + w, y + h)))
-    for ay, y in zip(ys, rows):
-        for x in cols:
-            if ay is not None:
-                s.axes.append(ay if x == left else borrowed(ay, (x, y, x + w, y + h)))
+    read = [a for a in (*xs, *ys) if a is not None]
+    s.axes += [*read, *(ln.axis for ln in lend_scales(read, boxes, _SAME_PT))]
     s.frame_grids.append((left, foot, max(cols) + w, max(rows) + h))
     if s.debug:
         print(f"[debug] framed grid: {len(cols)} by {len(rows)} panels", file=sys.stderr)

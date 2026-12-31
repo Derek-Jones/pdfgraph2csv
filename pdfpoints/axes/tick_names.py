@@ -10,12 +10,13 @@ from typing import TYPE_CHECKING
 from ..geometry import (
     bbox_of,
     even_step,
-    height,
+    longer_side,
+    mid_point,
     mid_x,
     mid_y,
+    shorter_side,
     union_box,
     vertices,
-    width,
 )
 from ..model import (
     Axis,
@@ -414,8 +415,8 @@ def _unread_tick_labels(g: TickGroup, orient: Orient, line: Line, *, page: Page)
     lab: list[NameLabel] = []
     for n, (t, bs) in enumerate(zip(pos, found), 1):
         b = union_box(bs)
-        size = max(min(width(b), height(b)), 1.0)
-        tx: Blob = Blob(bbox=b, center=(mid_x(b), mid_y(b)), size=above_0(size),
+        size = max(shorter_side(b), 1.0)
+        tx: Blob = Blob(bbox=b, center=mid_point(b), size=above_0(size),
                     value=None, rotated=True, angle=0.0, unread=True, idx=-1,
                     p0=(b[0], b[1]), p1=(b[2], b[1]))
         lab.append(((t, f"#{n}"), tx))
@@ -492,7 +493,7 @@ def _small_fills(page: Page) -> tuple[SortedIndex[Box], SortedIndex[Box]]:
             pts = [q for sp in p.subpaths for q in vertices(sp)]
             if pts:
                 b = bbox_of(pts)
-                if max(width(b), height(b)) <= _UNREAD_BIG_PT:
+                if longer_side(b) <= _UNREAD_BIG_PT:
                     boxes.append(b)
         return (SortedIndex(boxes, key=lambda b: mid_x(b)),
                 SortedIndex(boxes, key=lambda b: mid_y(b)))

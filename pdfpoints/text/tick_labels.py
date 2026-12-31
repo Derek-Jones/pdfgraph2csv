@@ -9,7 +9,7 @@ import bisect
 import math
 from typing import cast
 
-from ..geometry import exact_sum, median
+from ..geometry import exact_sum, median, steps_between
 from ..model import (
     Label,
     Orient,
@@ -279,7 +279,7 @@ _STEPS_MIN = 4           # of four steps or more (6)
 def _assign_labels(ticks: list[float], orient: Orient, outer: float, sign: int, numeric: list[Text], by_ends: bool,
                    loose: bool = False, shift: float = 0.0, tol: Pt | None = None,
                    centred_oblique: bool = False) -> ScaleTicks:
-    steps = [b - a for a, b in zip(ticks, ticks[1:])]
+    steps = steps_between(ticks)
     # (less a step next to nothing: a grid line beside the plot's side -
     # pdf-stress seed 13's 807e4c18604d, "100" 0.35 pt under the top of a
     # plot of steps of 35)

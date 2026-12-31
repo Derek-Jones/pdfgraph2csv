@@ -1,2 +1,7 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,bar,,0,2005,83000000,crimson,#d62728
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,bar,,0,2005,Experiment 1,83000000,1,crimson,#d62728
+1,1,bar,,0,2013,Experiment 2,38000000,1,crimson,#d62728
+1,1,bar,,0,1990,Experiment 3,21000000,1,crimson,#d62728
+1,1,bar,,0,1990,Experiment 1,47000000,2,crimson,#d62728
+1,1,bar,,0,2013,Experiment 2,87000000,2,crimson,#d62728
+1,1,bar,,0,2005,Experiment 3,23000000,2,crimson,#d62728

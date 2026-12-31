@@ -10,7 +10,7 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 
-from ...geometry import bbox_of, exact_sum, frame_rect, to_frame
+from ...geometry import bbox_of, exact_sum, frame_rect, longer_side, mid_point, to_frame
 from ...model import TURN_BACK, Box, Point, Text, Turn, above_0
 from ...scope import once_a_page
 from .common import CAP_HEIGHT, READ_QUALITY
@@ -199,7 +199,7 @@ _PLUS_QUALITY = 0.9       # the quality of a '+' recognised from its outline
 
 def _upright_box(poly: Sequence[Point], box: Box) -> bool:
     """The outline is its box: four corners, upright sides."""
-    tol = _BOX_CORNER_FRAC * max(box[2] - box[0], box[3] - box[1])
+    tol = _BOX_CORNER_FRAC * longer_side(box)
     corners = {(abs(x - box[0]) <= tol, abs(y - box[1]) <= tol) for x, y in poly
                if min(abs(x - box[0]), abs(x - box[2])) <= tol and min(abs(y - box[1]), abs(y - box[3])) <= tol}
     return len(corners) == 4 and all(min(abs(x - box[0]), abs(x - box[2])) <= tol and
@@ -324,7 +324,7 @@ def exponent_minus(word: list[Glyph], best: Best, dashes: list[Dash], *, page: P
     boxes = [bbox_of([to_frame(p, rot) for poly in gl["polys"] for p in poly]) for gl in word]
     for d in dashes:
         db = bbox_of([to_frame(p, rot) for p in d])
-        cx, cy = (db[0] + db[2]) / 2, (db[1] + db[3]) / 2
+        cx, cy = mid_point(db)
         if not (wb[0] < cx < wb[2] and wb[1] + _EXP_MINUS_MID_FRAC * H < cy < wb[3] and db[2] - db[0] < _EXP_MINUS_MAX_FRAC * H):
             continue
         left = [b for b in boxes if b[2] <= cx]
@@ -554,8 +554,8 @@ def _strip_percent(fr: list[FramedGlyph]) -> tuple[list[FramedGlyph], bool]:
         return fr, False
     sb = slash[0][1]
     (_, r1), (_, r2) = sorted(rings, key=lambda g: g[1][0])
-    c1 = ((r1[0] + r1[2]) / 2, (r1[1] + r1[3]) / 2)
-    c2 = ((r2[0] + r2[2]) / 2, (r2[1] + r2[3]) / 2)
+    c1 = mid_point(r1)
+    c2 = mid_point(r2)
     # upper ring on the left, lower ring on the right, the slash between
     if c1[1] > c2[1] and sb[0] - _RING_LO * hmax <= c1[0] <= sb[2] and \
             sb[0] <= c2[0] <= sb[2] + _RING_LO * hmax:
@@ -623,7 +623,7 @@ def read_word(word: list[Glyph], rot: Turn) -> tuple[str, float, Box]:
     # took a minute)
     # (but one of 0.5 pt with curves, a digit in 3 pt type shrunk to a fifth:
     # pdf-stress seed 13's ef8a5eb0d45a, "2", "4", "6", "8" 0.58 pt high)
-    side = max(wb[2] - wb[0], wb[3] - wb[1])
+    side = longer_side(wb)
     speck = side < _MIN_WORD and (side < _MIN_DIGIT or max(sum(len(q) for q in gl["polys"]) for gl, _ in fr) < _DIGIT_CORNERS)
     # a trailing group of smaller, raised glyphs is an exponent (10^-1)
     hmax = max(b[3] - b[1] for _, b in fr)
@@ -676,11 +676,14 @@ def read_word(word: list[Glyph], rot: Turn) -> tuple[str, float, Box]:
 
 def text_item(word: list[Glyph], rot: Turn, text: str, wb: Box) -> Text:
     """A text item (as made by the interpreter) for a word read in the
-    frame turned by `rot`; its points are mapped back to the page."""
-    inv = TURN_BACK[rot]
-    p0 = to_frame((wb[0], wb[1]), inv)
-    p1 = to_frame((wb[2], wb[1]), inv)
-    top = to_frame((wb[0], wb[3]), inv)
+    frame turned by `rot`."""
+    return placed_word(word, text, wb, lambda q: to_frame(q, TURN_BACK[rot]))
+
+
+def placed_word(word: list[Glyph], text: str, wb: Box, to_page: Callable[[Point], Point]) -> Text:
+    """A text item for a word read level in some frame, its box there `wb`:
+    its points mapped to the page."""
+    p0, p1, top = to_page((wb[0], wb[1])), to_page((wb[2], wb[1])), to_page((wb[0], wb[3]))
     return Text(text=text, p0=p0, p1=p1,
             up=(top[0] - p0[0], top[1] - p0[1]),
             size=above_0((wb[3] - wb[1]) / CAP_HEIGHT), idx=min(gl["path"] for gl in word),

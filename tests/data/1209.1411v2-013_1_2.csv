@@ -3,7 +3,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,filled-circle,Email,0,9.989863e-01,3.890119e-01,orangered,#ff6017
 1,2,open-diamond,Mobile phone,0,9.996229e-01,3.63169e-01,lawngreen,#64ff00
 1,2,open-square,Online Message,0,9.996415e-01,5.112594e-01,royalblue,#1541ff
-1,2,filled-triangle,Mobile phone,0,1.0562778e+00,3.631636e-01,lawngreen,#64ff00
+1,2,filled-triangle,,0,1.0562778e+00,3.631636e-01,lawngreen,#64ff00
 1,2,filled-triangle,Twitter,0,1.9972847e+00,1.698529e-01,violet,#c575ff
 1,2,filled-circle,Email,0,1.9984836e+00,1.610944e-01,orangered,#ff6017
 1,2,filled-diamond,Mobile phone,0,1.9996461e+00,1.448671e-01,lawngreen,#64ff00
@@ -124,5 +124,5 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,2,filled-diamond,Mobile phone,0,6.437219e+02,1.281245e-05,lawngreen,#64ff00
 1,2,filled-diamond,Mobile phone,0,7.744163e+02,7.562375e-06,lawngreen,#64ff00
 1,2,open-diamond,Mobile phone,0,9.25098e+02,4.277065e-06,lawngreen,#64ff00
-1,2,filled-triangle,Mobile phone,0,9.985798e+02,2.236507e-06,lawngreen,#64ff00
+1,2,filled-triangle,,0,9.985798e+02,2.236507e-06,lawngreen,#64ff00
 1,2,open-diamond,Mobile phone,0,1.1090228e+03,2.236556e-06,lawngreen,#64ff00

@@ -32,7 +32,6 @@
 2	pdfpoints/read/fonts.py:_type3_outline	None
 2	pdfpoints/charts/bar_shapes.py:_polygon_rounded_box	None
 2	pdfpoints/letterforms.py:letters_of	{}
-2	pdfpoints/naming/legend/keys.py:numbered_row	{}
 2	pdfpoints/read/fonts.py:_embedded_cmap	None
 2	pdfpoints/read/tint.py:_calculator	None
 2	pdfpoints/axes/tick_reading.py:_joins	iter(())
@@ -81,7 +80,7 @@
 4a	pdfpoints/normalise/outlined_text/digits.py:leading_minus	FIRST
 4a	pdfpoints/stages/naming.py:_line_styles	None
 4a	pdfpoints/axes/bar_feet.py:detect_hung_name_axes	None
-4a	pdfpoints/graphs/lattice_names.py:_group_headings	None
+4a	pdfpoints/graphs/panel_names.py:_runs	None
 4a	pdfpoints/graphs/sharing.py:_frames_beside	None
 4a	pdfpoints/charts/line_naming.py:name_tagged_curves	None
 4a	pdfpoints/normalise/hatching.py:hatched_bars	None
@@ -96,7 +95,7 @@
 4a	pdfpoints/normalise/outlined_text/__init__.py:_turned_columns	{}
 4a	pdfpoints/stages/naming.py:_boxed_names	None
 4a	pdfpoints/naming/captionnames.py:caption_names	{}
-4a	pdfpoints/graphs/lattice_names.py:_row_headings	None
+4a	pdfpoints/graphs/panel_names.py:row_names	None
 4a	pdfpoints/stages/charts.py:tick_names	FIRST
 4a	pdfpoints/marks/filters/placed.py:drop_broken_copies	FIRST
 4a	pdfpoints/axes/end_dates.py:detect_end_dates	None

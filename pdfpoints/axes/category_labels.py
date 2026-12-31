@@ -6,9 +6,18 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, NamedTuple, cast
 
-from ..geometry import height, median, mid_x, mid_y, path_bbox
+from ..geometry import (
+    height,
+    median,
+    mid_point,
+    mid_x,
+    mid_y,
+    path_bbox,
+    shorter_side,
+    union_box,
+)
 from ..model import (
     Axis,
     Box,
@@ -23,9 +32,10 @@ from ..model import (
     text_copy,
     text_of,
 )
+from ..model.basic import resolve_named_tuple
 from ..parse import parse_number
 from ..parts import parts_of
-from ..spatial import BoxGrid
+from ..spatial import BoxGrid, SortedIndex
 from ..text.axis_ends import in_text_column
 from ..text.labels import label_anchor, label_middle
 from ..text.titles import PART_LETTER_RE
@@ -94,7 +104,7 @@ def _two_line_name(near: list[NearLabel]) -> NearLabel | None:
             across < _TWO_LINE_OVERLAP * min(ab[2] - ab[0], bb[2] - bb[0]):
         return None
     box = (min(ab[0], bb[0]), bb[1], max(ab[2], bb[2]), ab[3])
-    joined = cast("Label", text_copy(a, text=f"{a.text.strip()} {text_of(b).strip()}", bbox=box, center=(0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3]))))
+    joined = cast("Label", text_copy(a, text=f"{a.text.strip()} {text_of(b).strip()}", bbox=box, center=mid_point(box)))
     return (0.5 * (box[1] + box[3]), min(g0, g1), s, joined)
 
 
@@ -306,7 +316,7 @@ def labels_beside(cs: CatSearch) -> tuple[list[NearLabel], list[Label]]:
         if id(t) in keyed:
             continue
         lo2, hi2 = (b[1], b[3]) if orient == "x" else (b[0], b[2])
-        mx, my = mid_x(b), mid_y(b)
+        mx, my = mid_point(b)
         gap = 0.0 if over else max(lo2 - pos, pos - hi2)
         # a slanted label points at its category with its end nearest the
         # line (3485513-020: names slanted 60 degrees under a line chart)
@@ -456,11 +466,41 @@ def _level_strokes(page: Page) -> list[tuple[Point, Point]]:
                for a, b in ((sp.start, sp.segs[0][-1]),) if abs(a[0] - b[0]) <= 0.1 or abs(a[1] - b[1]) <= 0.1]
         for r in parts_of(page).rects:
             b = r.box
-            if not r.stroked and min(b[2] - b[0], b[3] - b[1]) <= _LONE_TICK_PT:
-                x, y = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            if not r.stroked and shorter_side(b) <= _LONE_TICK_PT:
+                x, y = mid_point(b)
                 out.append(((x, b[1]), (x, b[3])) if b[2] - b[0] <= b[3] - b[1] else ((b[0], y), (b[2], y)))
         return out
     return page.index.get("upright and level strokes", paths, ends)
+
+
+class _End(NamedTuple):
+    """One end of an upright stroke (a level one's, x and y exchanged)."""
+    y: float
+    n: int           # the stroke's number in _level_strokes
+    a: Point
+    b: Point
+
+
+resolve_named_tuple(_End, globals())
+
+
+def _stroke_ends(page: Page) -> tuple[SortedIndex[_End], SortedIndex[_End]]:
+    """The strokes of _level_strokes by the y of each of their ends: the
+    upright ones, and the level ones turned."""
+    def ends() -> tuple[SortedIndex[_End], SortedIndex[_End]]:
+        found: tuple[list[_End], list[_End]] = ([], [])
+        for n, (a, b) in enumerate(_level_strokes(page)):
+            for k, p, q in ((0, a, b), (1, (a[1], a[0]), (b[1], b[0]))):
+                if abs(p[0] - q[0]) <= 0.1:
+                    found[k].extend((_End(p[1], n, p, q), _End(q[1], n, p, q)))
+        return SortedIndex(found[0], key=lambda e: e.y), SortedIndex(found[1], key=lambda e: e.y)
+    return page.index.get("ends of upright and level strokes", page.drawn.paths, ends)
+
+
+def _tall_rects(page: Page) -> SortedIndex[Box]:
+    """The page's rectangles as high as a grid line, by their right side."""
+    return page.index.get("tall rectangles", page.drawn.paths, lambda: SortedIndex(
+        [r.box for r in parts_of(page).rects if r.box[3] - r.box[1] >= _LONE_GRID_PT], key=lambda b: b[2]))
 
 
 def _mid_tick(cs: CatSearch, at: float | None = None) -> bool:
@@ -484,9 +524,8 @@ def _mid_tick(cs: CatSearch, at: float | None = None) -> bool:
     # (or by unlabelled ticks, no axis: the side of the plot's frame or
     # ground, the same case's second panel)
     if orient == "x":
-        lo = next((b[0] for r in parts_of(page).rects for b in (r.box,) if
-                   0 < b[0] - lo <= _LONE_TICK_LEN_PT and abs(b[2] - hi) <= _LONE_TICK_PT and abs(b[1] - pos) <= _LONE_TICK_PT and
-                   b[3] - b[1] >= _LONE_GRID_PT), lo)
+        lo = next((b[0] for b in _tall_rects(page).between(hi - _LONE_TICK_PT, hi + _LONE_TICK_PT) if
+                   0 < b[0] - lo <= _LONE_TICK_LEN_PT and abs(b[1] - pos) <= _LONE_TICK_PT), lo)
     m = (lo + hi) / 2 if at is None else at
     mid = False
     grid: list[float] = []      # lines longer than ticks, standing on it
@@ -497,9 +536,9 @@ def _mid_tick(cs: CatSearch, at: float | None = None) -> bool:
     # (each piece of a path on its own: gnuplot draws a tick and its
     # mirror at the frame's far side as one path of two pieces - pdf-
     # stress bundle of 2026-12-15, seed 3, 1b5bc16f8c65)
-    for (ax, ay), (bx, by) in _level_strokes(page):
-        if orient == "y":
-            (ax, ay), (bx, by) = (ay, ax), (by, bx)
+    here = {e.n: e for e in _stroke_ends(page)[orient == "y"].between(pos - _LONE_TICK_PT, pos + _LONE_TICK_PT)}
+    for _n, e in sorted(here.items()):
+        (ax, ay), (bx, by) = e.a, e.b
         if abs(ax - bx) <= 0.1 and abs(ay - by) > _LONE_GRID_PT and min(abs(ay - pos), abs(by - pos)) <= _LONE_TICK_PT and \
                 lo + _LONE_TICK_PT < ax < hi - _LONE_TICK_PT:
             grid.append(ax)
@@ -800,7 +839,7 @@ def joined_words(cs: CatSearch, near: list[NearLabel], slanted: bool, flush: boo
             else:
                 same = abs(b[0] - wb[0]) <= _WORD_LEVEL_EMS * size and b[1] - wb[3] <= _WORD_GAP_EMS * size and wb[1] - b[3] <= _WORD_GAP_EMS * size
             if same:
-                w.bbox = (min(wb[0], b[0]), min(wb[1], b[1]), max(wb[2], b[2]), max(wb[3], b[3]))
+                w.bbox = union_box((wb, b))
                 w.gap = min(w.gap, gap)
                 w.items.append(t)
                 break

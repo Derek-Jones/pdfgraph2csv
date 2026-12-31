@@ -22,7 +22,7 @@ environment variables, that changes nothing the program writes.
 
 SPEC is a comma-separated list of modules (all their functions) and
 functions, each by its dotted name or any end of it: "graphs.lattice" or
-"lattice", "graphs.lattice_names._titled_panels", "lattice_names._titled_panels" or
+"lattice", "graphs.panel_names.names_of", "panel_names.names_of" or
 "_titled_panels", "Assembly.add_line_points".
 
 Python 3.12 or later watches through sys.monitoring, which turns each
@@ -67,7 +67,7 @@ def dotted(key: str) -> tuple[str, str]:
 def matcher(spec: str) -> Callable[[str], bool]:
     """A test of keys ("path:qualname") for a SPEC (see the module's
     notes): each item names a module, or a function, by its dotted name or
-    any end of it ("lattice", "graphs.lattice", "lattice_names._titled_panels",
+    any end of it ("lattice", "graphs.lattice", "panel_names.names_of",
     "_titled_panels")."""
     parts = [p.strip() for p in spec.split(",") if p.strip()]
 

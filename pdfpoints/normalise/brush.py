@@ -30,7 +30,7 @@ def _circle(p: Path) -> Dot | None:
     # (a little circle: curves only - straight strokes are pieces of a
     # line already, or markers' arms: 61676858-74's 441 000 strokes of
     # 0.01 pt, symbols-on-axes' plus signs)
-    if not p.stroke or p.fill or len(p.subpaths) != 1 or any(q[0] != "c" for q in p.subpaths[0].segs):
+    if not p.stroke or p.fill or len(p.subpaths) != 1 or p.subpaths[0].segs.curves() < len(p.subpaths[0].segs):
         return None
     x0, y0, x1, y1 = subpath_bbox(p.subpaths[0])
     size = max(x1 - x0, y1 - y0)

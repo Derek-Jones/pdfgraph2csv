@@ -9,7 +9,14 @@ import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Callable, cast
 
-from ..geometry import exact_sum, mid_x, mid_y, overlap_area, path_bbox, rect_area
+from ..geometry import (
+    exact_sum,
+    mid_point,
+    overlap_area,
+    path_bbox,
+    rect_area,
+    union_box,
+)
 from ..graphs.figures import describe, page_figures
 from ..graphs.lookup import facet_grid
 from ..graphs.twin_axes import axis_title
@@ -23,6 +30,7 @@ from ..model import (
     Picture,
     Point,
     Text,
+    axes_of,
     axis_copy,
     label_box,
 )
@@ -58,10 +66,7 @@ def why_lines(pno: int, graphs: list[GraphOut]) -> list[str]:
                 told.setdefault(i, []).append(describe(f))
     for i, g in enumerate(graphs):
         parts = [f'page {pno} graph {(g["no"] if g["no"] else "-")}: {g.get("made_by", "?")}']
-        for k in ("x", "y", "x2", "y2"):
-            a = g[k] if k in g else None  # noqa: SIM401 - keeps the TypedDict value type
-            if not a:
-                continue
+        for k, a in axes_of(g):
             m = a["map"]
             parts.append(f'{k}: {a.get("made_by", "?")}, {m["kind"]}, {len(a["labels"])} labels{(", shared" if a.get("shared") else "")}')
         if told.get(i):
@@ -92,7 +97,7 @@ def unpaired_lines(pno: int, axes: Sequence[Axis], graphs: Sequence[GraphGeometr
     unpaired: x: tickless, nominal, 1 labels" for the axes no graph took.
     pdf-stress names the step of a missing graph by it (seed 14's 311
     cases of "graph none found", 23 kinds, were one step)."""
-    used = {_axis_key(g[k]) for g in graphs for k in ("x", "y", "x2", "y2") if g.get(k)}
+    used = {_axis_key(a) for g in graphs for _k, a in axes_of(g)}
     left = [a for a in axes if _axis_key(a) not in used]
     briefs = "; ".join(_axis_brief(a) for a in left[:6]) + ("; ..." if len(left) > 6 else "")
     if not graphs:
@@ -112,7 +117,7 @@ _NAME_CAPTION = re.compile(r"(?i)\s*(fig(ure|\.)?|table)\s*\d")
 def _gap_to(r: Box, t: Text) -> float:
     """Distance from text t's centre to box r (0 inside)."""
     b = t.bbox
-    cx, cy = mid_x(b), mid_y(b)
+    cx, cy = mid_point(b)
     return math.hypot(max(r[0] - cx, 0.0, cx - r[2]), max(r[1] - cy, 0.0, cy - r[3]))
 
 
@@ -183,9 +188,14 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
             top = _axis_name([g["x2"]], g["rect"], others, texts, page) if "x2" in g else ""
             # (the next panel's own description, left of its labels, is none
             # of this one's right scale: n9qCEP9fd2QoJRYZr-010's
-            # "Throughput, ×100000 (operations/s)")
-            beside = [(_with_labels(h), "y2" in h, "x2" in h) for h in cells if h is not g]
-            right = _axis_name([g["y2"]], g["rect"], others + beside, texts, page) if "y2" in g else ""
+            # "Throughput, ×100000 (operations/s)"; the scale of a row of
+            # panels is described beside the last of them: the user's
+            # libprobe-ease-25-009, "Clients (%)")
+            right = ""
+            for c in cells:
+                if "y2" in c and not right:
+                    beside = [(_with_labels(h), "y2" in h, "x2" in h) for h in cells if h is not c]
+                    right = _axis_name([c["y2"]], c["rect"], others + beside, texts, page)
             outer = _axis_name([g["y3"]], g["rect"], others, texts, page) if "y3" in g else ""
             info.twin_names[(pno, g["no"])] = (top, right, outer)
 
@@ -227,7 +237,7 @@ def _axis_name(axes: list[Axis], box: Box, others: list[tuple[Box, bool, bool]],
     own = box
     for lab in [tx for ax in axes for _p, tx in ax["labels"] if label_box(tx)]:
         lb = lab.bbox
-        own = (min(own[0], lb[0]), min(own[1], lb[1]), max(own[2], lb[2]), max(own[3], lb[3]))
+        own = union_box((own, lb))
     words = [t for t in axis_title(a, texts, -1 if a["pos"] <= mid else 1) if t.text.strip() and
              not any(_gap_to(r, t) < _gap_to(own, t) and _titled_side(r, right, top, t, a["orient"])
                      for r, right, top in others)]
@@ -341,7 +351,7 @@ def drop_flattened(pno: int, graphs: list[GraphOut], rows: list[Row], paths: lis
     for p in paths:
         if p.idx in sliv:
             b = path_bbox(p)
-            mids.append((0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])))
+            mids.append(mid_point(b))
     gone = set()
     for g in graphs:
         x0, y0, x1, y1 = g["rect"]

@@ -20,11 +20,12 @@ from .geometry import (
     bbox_of,
     exact_sum,
     flatten_subpath,
+    mean_point,
     memoized,
     polygon_area,
     vertices,
 )
-from .model import Box, MarkerShape, Point, Seg, Segs, Subpath, Symbol
+from .model import Box, LineWay, MarkerShape, Point, Seg, Segs, Subpath, Symbol
 
 _TURNED_EQUAL = 0.92  # a turned square: sides and diagonals equal within 8%
 
@@ -39,13 +40,17 @@ def _tips_mid_side(uniq: list[Point], x0: float, y0: float, x1: float, y1: float
         any(abs(y - y0) < ty for y in upright) and any(abs(y - y1) < ty for y in upright)
 
 
+def _radii(corners: list[Point], cx: float, cy: float) -> tuple[list[float], float]:
+    """The corners' distances from (cx, cy), and their mean."""
+    rs = [math.hypot(v[0] - cx, v[1] - cy) for v in corners]
+    return rs, exact_sum(rs) / len(rs)
+
+
 def _cardinal_octagon(uniq: list[Point], x0: float, y0: float, x1: float, y1: float) -> bool:
     """Are the eight corners of a regular octagon (radii within 12%) at the
     compass points - one at the middle of each side of its box (within 12%)
     and four between?"""
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    rs = [math.hypot(v[0] - cx, v[1] - cy) for v in uniq]
-    r = exact_sum(rs) / len(rs)
+    rs, r = _radii(uniq, (x0 + x1) / 2, (y0 + y1) / 2)
     if r <= 0 or any(abs(q - r) > _DIAMOND_TIP_FRAC * r for q in rs):
         return False
     return _tips_mid_side(uniq, x0, y0, x1, y1)
@@ -54,9 +59,7 @@ def _cardinal_octagon(uniq: list[Point], x0: float, y0: float, x1: float, y1: fl
 def _round_polygon(uniq: list[Point], x0: float, y0: float, x1: float, y1: float) -> bool:
     """Do the corners all lie on one circle about the box's middle (within
     the diamond tolerance of its radius)?"""
-    cx0, cy0 = (x0 + x1) / 2, (y0 + y1) / 2
-    rs = [math.hypot(v[0] - cx0, v[1] - cy0) for v in uniq]
-    r = exact_sum(rs) / len(rs)
+    rs, r = _radii(uniq, (x0 + x1) / 2, (y0 + y1) / 2)
     return r > 0 and all(abs(q - r) <= _DIAMOND_TIP_FRAC * r for q in rs)
 
 
@@ -96,7 +99,7 @@ _TIE_CORNER_FRAC = 0.05  # a bow tie's corners: within 5% of the box's size of i
 
 
 def _bow_tie(uniq: list[Point], x0: float, y0: float, x1: float, y1: float,
-             edges: list[tuple[str, float, float, float] | None]) -> MarkerShape | None:
+             edges: list[tuple[LineWay, float, float, float] | None]) -> MarkerShape | None:
     """Four corners of the box joined across it, two sides along it and two
     diagonals crossing at its middle: "bowtie" (the sides upright:
     triangles pointing left and right to the middle), "hourglass" (the
@@ -131,8 +134,7 @@ def _rotationally_symmetric(verts: list[Point], size: float) -> bool:
     a marker).  A marker turned onto itself only by a half turn is a
     regular one squashed by unequal scales, which keeps its mirror line
     across or along the page; those letters have none."""
-    cx = exact_sum(v[0] for v in verts) / len(verts)
-    cy = exact_sum(v[1] for v in verts) / len(verts)
+    cx, cy = mean_point(verts)
     tol = _SYMMETRY_TOL * size
 
     def maps(f: Callable[..., Point]) -> bool:
@@ -196,8 +198,7 @@ def _plus_outline(pts: list[Point], size: float) -> MarkerShape | None:
     and four y values (2, 4, 4 and 2 corners), the inner two a thin arm
     about the middle, each corner on an arm - "cross" when they do so
     turned 45 degrees, else None."""
-    cx = exact_sum(p[0] for p in pts) / len(pts)
-    cy = exact_sum(p[1] for p in pts) / len(pts)
+    cx, cy = mean_point(pts)
     ways: tuple[tuple[MarkerShape, Point], ...] = (("plus", (1.0, 0.0)), ("cross", (math.sqrt(0.5), math.sqrt(0.5))))
     for name, (c, s_) in ways:
         q = [((p[0] - cx) * c + (p[1] - cy) * s_, -(p[0] - cx) * s_ + (p[1] - cy) * c) for p in pts]
@@ -318,9 +319,7 @@ _THIN_ELONGATED = 2.2     # thin diamonds than 2.2
 def _radius_spread(uniq: list[Point], x0: float, y0: float, x1: float, y1: float) -> float:
     """How far a polygon's corners stray from one circle: the spread of
     their distances from its box's middle, over their mean."""
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    rs = [math.hypot(v[0] - cx, v[1] - cy) for v in uniq]
-    r = exact_sum(rs) / len(rs)
+    rs, r = _radii(uniq, (x0 + x1) / 2, (y0 + y1) / 2)
     return (max(rs) - min(rs)) / r if r > 0 else 0.0
 
 

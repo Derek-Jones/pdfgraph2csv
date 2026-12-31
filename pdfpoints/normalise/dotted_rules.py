@@ -7,8 +7,10 @@ becomes the dotted stroke it stands for.
 
 from __future__ import annotations
 
+import operator
+
 from ..colours import is_grey
-from ..geometry import median, traced_box, vertices
+from ..geometry import longer_side, median, traced_box, vertices
 from ..model import Box, Path, Point, Subpath
 from .runs import Dot, Run, as_line, runs, with_lines
 
@@ -38,7 +40,7 @@ def _dotted(p: Path) -> Path | None:
     boxes = []
     for sp in p.subpaths:
         b = _rectangle(sp)
-        if b is None or max(b[2] - b[0], b[3] - b[1]) > _DOT_MAX_PT:
+        if b is None or longer_side(b) > _DOT_MAX_PT:
             return None
         boxes.append(b)
     mids = [((x0 + x1) / 2, (y0 + y1) / 2) for x0, y0, x1, y1 in boxes]
@@ -47,7 +49,7 @@ def _dotted(p: Path) -> Path | None:
         across = [m[1 - k] for m in mids]
         if max(across) - min(across) > _LEVEL_PT:
             continue
-        mids.sort(key=lambda m, k=k: m[k])      # type: ignore[misc]
+        mids.sort(key=operator.itemgetter(k))
         gaps = [b[k] - a[k] for a, b in zip(mids, mids[1:])]
         pitch = median(gaps)
         if pitch >= _APART * size and max(abs(g - pitch) for g in gaps) <= _EVEN_PT:

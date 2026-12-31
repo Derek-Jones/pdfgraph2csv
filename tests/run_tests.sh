@@ -1225,13 +1225,13 @@ t_records() {
 }
 
 # t_output_options: a csv file per graph, -o, --dir and --namecol
-# (RAPL_in_Action_Experiences-013, two graphs on page 1, axes titled Time (s)
-# and Power (W))
+# (2610.25798v1-013, two graphs on page 1, axes titled Transmit Power of BS
+# (dBm) and CRLB)
 t_output_options() {
     local name='a csv file per graph, INPUT_PAGE_GRAPH.csv, in the current directory or --dir, nothing on stdout; -o FILE holds those files one after another and no file per graph is written; --dir also takes -o and -meta files; --individual is no longer an option; --namecol names x_coord and y_coord after the axis titles (small words such as of and per left out, four words at most) in each graph header'
     take_case "$name" || return
     [ "$update" -eq 1 ] && return
-    local pdf="$DATA/RAPL_in_Action_Experiences-013.pdf" ref=RAPL_in_Action_Experiences-013
+    local pdf="$DATA/2610.25798v1-013.pdf" ref=2610.25798v1-013
     local d="$TMP/outdir" why="" g
     rm -rf "$d" "$TMP/cwd"
     mkdir "$TMP/cwd"
@@ -1252,7 +1252,7 @@ t_output_options() {
     [ "$(ls "$d" | wc -l)" -eq 1 ] || why="$why files beside the -o file: $(ls "$d" | tr '\n' ' ');"
     "$PYTHON" -I "$PROGRAM" --individual --dir "$d" "$pdf" >/dev/null 2>&1 && why="$why --individual accepted;"
     "$PYTHON" -I "$PROGRAM" --namecol -o "$TMP/named.csv" "$pdf" 2>/dev/null
-    [ "$(grep -c '^page,graph,symbol,series,legend_key,Time (s),Power (W),' "$TMP/named.csv")" = 2 ] ||
+    [ "$(grep -c '^page,graph,symbol,series,legend_key,Transmit Power BS (dBm),CRLB,' "$TMP/named.csv")" = 2 ] ||
         why="$why --namecol headers;"
     grep -v '^page,' "$TMP/named.csv" | cmp -s - <(joined "$ref" | grep -v '^page,') || why="$why --namecol rows;"
     "$PYTHON" -I "$PROGRAM" --namecol -o "$TMP/named2.csv" "$DATA/2610.30307v1-003.pdf" 2>/dev/null
@@ -1435,12 +1435,13 @@ t_pdf_stress() {
 # (run time, memory and the command line left out); --update rewrites the
 # snapshots.  Also --dir writes one document, INPUT.json, and no csv.
 t_json() {
-    local name='json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins valued by their colour bar); one document, DIR/INPUT.json with --dir (no csv), else on stdout'
+    local name='json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins valued by their colour bar, a lattice of three panels, a record each); one document, DIR/INPUT.json with --dir (no csv), else on stdout'
     take_case "$name" || return
     local t0 why="" spec f opts got d
     t0=$(date +%s)
-    for spec in "mpl-kaplan-meier" "mpl-forest --errbars --internal" "RAPL_in_Action_Experiences-013" \
-                "mpl-twin-axes" "mpl-polar-bars" "mpl-tick-currency" "month-axis" "mpl-hexbin"; do
+    for spec in "mpl-kaplan-meier" "mpl-forest --errbars --internal" "2610.25798v1-013" \
+                "mpl-twin-axes" "mpl-polar-bars" "mpl-tick-currency" "month-axis" "mpl-hexbin" \
+                "Teaching-disciplined-softdev-009"; do
         f=${spec%% *}
         opts=""
         [ "$f" != "$spec" ] && opts=${spec#* }
@@ -1454,10 +1455,10 @@ t_json() {
     [ "$update" -eq 1 ] && return
     d="$TMP/jsondir"
     rm -rf "$d"
-    "$PYTHON" -I "$PROGRAM" --json --dir "$d" "$DATA/RAPL_in_Action_Experiences-013.pdf" 2>/dev/null
-    [ -f "$d/RAPL_in_Action_Experiences-013.json" ] || why="$why --dir without INPUT.json;"
+    "$PYTHON" -I "$PROGRAM" --json --dir "$d" "$DATA/2610.25798v1-013.pdf" 2>/dev/null
+    [ -f "$d/2610.25798v1-013.json" ] || why="$why --dir without INPUT.json;"
     ls "$d"/*.csv >/dev/null 2>&1 && why="$why --json wrote a csv;"
-    "$PYTHON" -I "$PROGRAM" --json "$DATA/RAPL_in_Action_Experiences-013.pdf" 2>/dev/null >"$TMP/json_stdout"
+    "$PYTHON" -I "$PROGRAM" --json "$DATA/2610.25798v1-013.pdf" 2>/dev/null >"$TMP/json_stdout"
     grep -q '"format"' "$TMP/json_stdout" || why="$why no document on stdout without -o or --dir;"
     "$PYTHON" -I "$PROGRAM" --json --meta-only -meta m.csv "$DATA/month-axis.pdf" >/dev/null 2>&1 &&
         why="$why --meta-only with --json accepted;"

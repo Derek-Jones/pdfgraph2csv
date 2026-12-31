@@ -29,12 +29,15 @@ from ..geometry import (
     flatten_subpath,
     fmt_rect,
     height,
+    longer_side,
     median,
+    mid_point,
     mid_x,
     mid_y,
     overlap_area,
     point_in_polys,
     rect_area,
+    shorter_side,
     subpath_bbox,
     tolerance,
     union_box,
@@ -48,6 +51,7 @@ from ..model import (
     Box,
     GraphGeometry,
     Label,
+    LineWay,
     NominalMap,
     Path,
     Point,
@@ -124,7 +128,7 @@ def text_boxes(paths: list[Path], rounded: bool = False) -> list[Box]:
                 b = _rounded_box(sp)
             if b is None or not (p.fill or sp.closed or len(sp.segs) == 4):
                 continue        # (an open 4-point outline is no box: 3 sides)
-            if min(width(b), height(b)) >= _NOTE_BOX_MIN_PT:
+            if shorter_side(b) >= _NOTE_BOX_MIN_PT:
                 out.append(b)
     return out
 
@@ -418,7 +422,7 @@ def ruled_tables(paths: Sequence[Path], *, page: Page) -> list[Box]:
     height)."""
     from ..axes import page_segments
     _, segs, _ = page_segments(paths, page=page)
-    rules: dict[str, list[tuple[float, float, float]]] = {}
+    rules: dict[LineWay, list[tuple[float, float, float]]] = {}
     for which in ("h", "v"):
         by_pos: dict[float, list[Point]] = {}
         for lo, hi, pos in segs[which]:
@@ -743,12 +747,12 @@ def _points_along(rect: Box, paths: Sequence[Path]) -> int:
         for sp in p.subpaths:
             pts = [q for q in vertices(sp) if x0 < q[0] < x1 and y0 < q[1] < y1]
             b = bbox_of(vertices(sp))
-            mid = (mid_x(b), mid_y(b))
-            if max(width(b), height(b)) >= thick:
+            mid = mid_point(b)
+            if longer_side(b) >= thick:
                 if len(pts) >= _SLIVER_POINTS:
                     at |= {round(q[k] / thick * 10) for q in pts}
             elif x0 < mid[0] < x1 and y0 < mid[1] < y1:
-                if min(width(b), height(b)) == 0 and p.stroke:
+                if shorter_side(b) == 0 and p.stroke:
                     strokes.append(mid)
                 else:
                     at.add(round(mid[k] / thick * 10))

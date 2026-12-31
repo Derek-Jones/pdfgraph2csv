@@ -9,15 +9,17 @@ other ways of finding an axis.
 
 from __future__ import annotations
 
+import operator
 import sys
 from typing import TYPE_CHECKING
 
-from ..model import Box, Line, Orient, Text
+from ..model import Box, Line, Orient, Text, is_nominal
+from ..panel_grid import lend_scales
 from ..parts import parts_of
 from ..spatial import SortedIndex
 from ..text.labels import label_anchor
 from .build import axes_from_group
-from .group_tools import FRAME_MIN_PT
+from .group_tools import FRAME_MIN_PT, label_tick_group
 from .lone_names import one_name
 
 if TYPE_CHECKING:
@@ -62,7 +64,7 @@ def detect_free_space_axes(s: AxisSearch) -> None:
         named: list[tuple[Box, str]] = []
         # (by the place of the side the strip stands on: ESEUR-030's
         # 189 000 little rectangles)
-        ends = SortedIndex([p for p, _f in rects if p[al + 2] - p[al] >= FRAME_MIN_PT], key=lambda p, k=al + 2: p[k])  # type: ignore[misc]
+        ends = SortedIndex([p for p, _f in rects if p[al + 2] - p[al] >= FRAME_MIN_PT], key=operator.itemgetter(al + 2))
         for b in strips:
             name = " ".join(w for w, x, y in words if b[0] < x < b[2] and b[1] < y < b[3])
             panel = name and next((p for p in ends.between(b[al] - _SIDE_PT, b[al] + _SIDE_PT) if abs(p[ac] - b[ac]) <= _SIDE_PT and
@@ -99,3 +101,62 @@ def _one_category(s: AxisSearch, p: Box, orient: Orient) -> None:
         return
     line = Line(p[ac], p[ac + 2], p[al])
     axes_from_group(one_name(line, min(ticks, key=lambda ln: abs(ln[2] - at))[2], t), orient, line, [], s.axes, s.debug, page=s.page)
+
+
+_LOW_PT = (8.0, 30.0)       # a row of strips over panels lower than a frame (FRAME_MIN_PT): 8 to 30 pt (Story_Points_Changes_in_Agile-050: 15.5)
+_LOW_LONGER = 1.5           # yet 1.5 times as high as their strips or more (2.5)
+_LINE_LEFT_PT = 3.0         # their scale's line within 3 pt left of the first (0.0)
+_NAMES_DOWN_EMS = 2.0       # their names from 2 of their size under them (0.6)
+
+
+def detect_low_strip_rows(s: AxisSearch) -> None:
+    """A row of low panels as wide as each other, each under a grey strip as
+    wide naming it and over names of its own, one to each upright grid line,
+    a scale at the left of the first for all (Story_Points_Changes_in_Agile-
+    050: seven rows of ten or so numbered panels 15 pt high, one to nine
+    box plots each; their strips' numbers passed for an x scale): the
+    panels' axes, and their names (page.axis_facts.free_panels)."""
+    rects = [(r.box, r.fill) for r in parts_of(s.page).rects if r.fill is not None and _STRIP_GREY[0] <= min(r.fill) and max(r.fill) <= _STRIP_GREY[1]]
+    if not 2 * _PANELS_MIN <= len(rects) <= _STRIPS_MAX:
+        return
+    boxes = sorted({b for b, _f in rects})
+    rows: dict[tuple[float, float], list[tuple[Box, Box]]] = {}
+    for p in boxes:
+        if not _LOW_PT[0] <= p[3] - p[1] < _LOW_PT[1]:
+            continue
+        over = next((b for b in boxes if abs(b[1] - p[3]) <= _SIDE_PT and abs(b[0] - p[0]) <= _SIDE_PT and abs(b[2] - p[2]) <= _SIDE_PT and
+                     p[3] - p[1] >= _LOW_LONGER * (b[3] - b[1])), None)
+        if over is not None:
+            rows.setdefault((round(p[1]), round(p[3])), []).append((p, over))
+    for row in rows.values():
+        if len(row) < _PANELS_MIN or any(abs((p[2] - p[0]) - (row[0][0][2] - row[0][0][0])) > _SIDE_PT for p, _b in row):
+            continue
+        _low_row(s, sorted(row))
+
+
+def _low_row(s: AxisSearch, row: list[tuple[Box, Box]]) -> None:
+    """The axes of one row of low panels (detect_low_strip_rows)."""
+    x0, y0, x1, y1 = row[0][0][0], row[0][0][1], row[-1][0][2], row[0][0][3]
+    names = [[t for t in s.texts if b[0] < (t.bbox[0] + t.bbox[2]) / 2 < b[2] and b[1] < (t.bbox[1] + t.bbox[3]) / 2 < b[3]] for _p, b in row]
+    scale = next((a for a in s.axes if a["orient"] == "y" and not is_nominal(a) and a["labels"] and y0 - 1 <= a["lo"] and a["hi"] <= y1 + 1 and
+                  -1 <= x0 - a["pos"] <= _LINE_LEFT_PT), None)
+    if scale is None or not all(names):
+        return
+    found = []
+    for p, _b in row:
+        lines = sorted({round(ln.pos, 2) for ln in s.vs_all if p[0] < ln.pos < p[2] and ln.lo <= y0 + 1 and ln.hi >= y1 - 1})
+        under = sorted((t for t in s.texts if t.value is None and t.text.strip() and p[0] < label_anchor(t, "x", y0) < p[2] + t.size / 2 and
+                        0 <= y0 - t.bbox[3] <= _NAMES_DOWN_EMS * t.size), key=lambda t: label_anchor(t, "x", y0))
+        if not lines or len(lines) != len(under):
+            return
+        found.append((p, lines, under))
+    # (what was read along the row before: the strips' numbers as a scale)
+    s.axes[:] = [a for a in s.axes if not (a["orient"] == "x" and a["lo"] < x1 and x0 < a["hi"] and y0 - 1 <= a["pos"] <= row[0][1][3] + 1)]
+    scale["lo"], scale["hi"], scale["pos"] = y0, y1, x0
+    for (p, lines, under), words in zip(found, names):
+        line = Line(p[0], p[2], y0)
+        g = label_tick_group(line, lines, under[0].size, extended=True)
+        g["label_pairs"], g["two_known"], g["small_multiple"] = list(zip(lines, under)), True, True
+        axes_from_group(g, "x", line, [], s.axes, s.debug, page=s.page)
+        s.page.axis_facts.free_panels.append((p, "x", " ".join(t.text.strip() for t in words)))
+    s.axes += [ln.axis for ln in lend_scales([scale], [(p[0], y0, p[2], y1) for p, _lines, _under in found], 1.0)]

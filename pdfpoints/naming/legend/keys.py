@@ -12,7 +12,16 @@ from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING
 
 from ...charts.samples import legend_samples
-from ...geometry import even_step, median, mid_y, path_bbox, subpath_bbox, width
+from ...geometry import (
+    even_step,
+    inside_rect,
+    median,
+    mid_y,
+    path_bbox,
+    steps_between,
+    subpath_bbox,
+    width,
+)
 from ...marks.text_markers import MARK_CHARS
 from ...model import (
     BAND_SHAPES,
@@ -24,7 +33,6 @@ from ...model import (
     Symbol,
     Text,
     number_of,
-    text_of,
 )
 from ...parts import parts_of
 from ...scope import once_a_page
@@ -84,19 +92,6 @@ def find_legend(symbols: list[Symbol], texts: list[Text], hlines: Sequence[Line]
 _FRAME_LONG_PT = 20     # BayesianModelsCog_ReverseEngMind-114: a frame holding markers, 20 pt long or more (54)
 _FRAME_MARKS_MIN = 3    # and holding 3 marks or more (BayesianModelsCog_ReverseEngMind-114: 60 dots)
 _FRAME_ACROSS_PT = 5    # and 5 pt across (a square marker's outline is no frame: log-inset, mpl-twin-axes)
-_LEAD_LEVEL_EMS = 0.5  # a value read out after a lead-in: level within half a font size
-_LEAD_GAP_EMS = 1.5    # within 1.5 font sizes after it
-
-
-def _reads_out_value(t: Text, texts: list[Text]) -> bool:
-    """Text ending in a colon with a number just after it on its line."""
-    if not t.text.strip().endswith(":"):
-        return False
-    size = t.size
-    return any(is_number(o) and abs(o.center[1] - t.center[1]) < _LEAD_LEVEL_EMS * size and
-               0 <= o.bbox[0] - t.bbox[2] <= _LEAD_GAP_EMS * size for o in texts)
-
-
 _LABEL_MAX_CHARS = 60       # a legend label is at most 60 characters
 _PARAGRAPH_WORDS = 6   # 2105.11679-003: lines of a paragraph, six words or more each (9 and 11)
 _UNIT_KEYS_MIN = 3          # numbers with units name series for 3 keys of different looks or more (Fuchs_PhD-062)
@@ -165,8 +160,6 @@ def _label_texts(texts: list[Text]) -> tuple[set[int], SortedIndex[Text]]:
     those that are a number with its unit."""
     # possible labels (a long line of a paragraph is none), by height on
     # the page, so each marker only looks at the texts on its own line
-    # (a lead-in to a value - "RMSE: 2.14", in a fit annotation beside a
-    # stray data point, ThomasBockPhD-073 - names no series)
     # (a marker set as text, "×", names nothing - cbook1_2-1507)
     # (a number with its unit may name a series - Fuchs_PhD-062's "45nm"
     # ... "5nm", one per process - kept below only when three keys of
@@ -175,7 +168,7 @@ def _label_texts(texts: list[Text]) -> tuple[set[int], SortedIndex[Text]]:
     labels = SortedIndex([t for t in texts
                           if not ((is_number(t) and id(t) not in with_unit) or t.rotated or not t.text.strip()
                                   or t.text.strip() in MARK_CHARS or is_point_note(t)
-                                  or len(t.text.strip()) > _LABEL_MAX_CHARS) and not _reads_out_value(t, texts)
+                                  or len(t.text.strip()) > _LABEL_MAX_CHARS)
                           # (a line of a paragraph beside the plot is no
                           # label: 2105.11679-003's "critical value ... is
                           # compatible with a prob-" by its lines' ends)
@@ -233,19 +226,8 @@ def _key_sides(symbols: list[Symbol], hl_grid: BoxGrid[Line]) -> tuple[dict[int,
     return rights, lefts
 
 
-def _leaving_insets(page: Page, rights: dict[int, float],
-                    symbols: list[Symbol]) -> list[tuple[float, Box]]:
-    """The keys (their x, the inset) whose line sample runs out of an inset."""
-    insets = [r for r in page.graph_facts.graph_rects if any(
-        q is not r and q[0] <= r[0] and q[1] <= r[1] and r[2] < q[2] and r[3] <= q[3] for q in page.graph_facts.graph_rects)]
-    leaving = [(symbols[i].cx, r) for r in insets for i, right in rights.items()
-               if r[0] < symbols[i].cx < r[2] < right and r[1] < symbols[i].cy < r[3]]
-    return leaving
-
-
 def _nearest_label(labels: SortedIndex[Text], s: Symbol, reach: Pt, right: float,
-                   within: list[Box],
-                   leaving: list[tuple[float, Box]]) -> tuple[float, Text] | None:
+                   within: list[Box]) -> tuple[float, Text] | None:
     """The nearest text after a key, level with it: (gap, text), or None."""
     best = None
     for t in labels.between(s.cy - reach, s.cy + reach):
@@ -265,9 +247,8 @@ def _nearest_label(labels: SortedIndex[Text], s: Symbol, reach: Pt, right: float
         # scatter panels, a dot by the right side of one beside the
         # next panel's letter "B" read as a key)
         if any(r[0] < s.cx < r[2] and r[1] < s.cy < r[3] and
-               not (r[0] <= t.center[0] <= r[2] and r[1] <= t.center[1] <= r[3]) and
-               not (r[0] <= t.bbox[0] <= r[2] and r[1] <= t.center[1] <= r[3]) and
-               not any(q is r and abs(cx - s.cx) <= _STACKED_PT for cx, q in leaving)
+               not (inside_rect(r, t.center[0], t.center[1])) and
+               not (inside_rect(r, t.bbox[0], t.center[1]))
                for r in within):
             continue
         if best is None or gap < best[0]:
@@ -411,7 +392,7 @@ def _drop_curve_points(symbols: list[Symbol], page: Page, keys: dict[int, str], 
         # rounded a little outside - the cairo copy of the user's
         # reportlab-svg-wkhtmltopdf-sigdigits)
         h = u.size / 2
-        return any(r[0] - h <= u.cx <= r[2] + h and r[1] - h <= u.cy <= r[3] + h for r in rects)
+        return any(inside_rect(r, u.cx, u.cy, h) for r in rects)
     for i in list(keys):
         s = symbols[i]
         reach = 2.0 * s.size
@@ -421,7 +402,7 @@ def _drop_curve_points(symbols: list[Symbol], page: Page, keys: dict[int, str], 
         # the plot's corner; a point on a plot's edge is no key -
         # 0307278v2-003)
         sz = s.size
-        outside = not any(r[0] - sz <= s.cx <= r[2] + sz and r[1] - sz <= s.cy <= r[3] + sz for r in rects)
+        outside = not any(inside_rect(r, s.cx, s.cy, sz) for r in rects)
         gx, gy = int(s.cx // cell), int(s.cy // cell)
         n = int(reach // cell) + 1
         for dx in range(-n, n + 1):
@@ -494,15 +475,10 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
     numbers = SortedIndex([t for t in texts if t.value is not None], key=lambda t: t.center[1])
     whole_by_label: dict[int, str] = {}
     rights, lefts = _key_sides(symbols, hl_grid)
-    # (a key whose line sample runs out of the graph is not that graph's,
-    # nor the keys above and below it: tsai2013-002's legend, its samples
-    # begun over the corner of the inset, its names right of it.  An inset
-    # only: beside a panel stands its neighbour's letter)
     within = page.graph_facts.graph_rects + frames
-    leaving = _leaving_insets(page, rights, symbols)
     for i, right in rights.items():
         s = symbols[i]
-        best = _nearest_label(labels, s, reach, right, within, leaving)
+        best = _nearest_label(labels, s, reach, right, within)
         if best and not _past_a_number(numbers, s, right, best[1]):
             t = best[1]
             # (once per label: it depends on that alone - ESEUR page 308's
@@ -510,14 +486,14 @@ def _find_legend(symbols: list[Symbol], texts: list[Text], hlines: set[Line], we
             # the page again)
             if id(t) not in whole_by_label:
                 whole_by_label[id(t)] = _whole_label(t, by_y, by_left)
-            entries[i] = (_label_lines(s, t, whole_by_label[id(t)], labels), t)
+            entries[i] = (whole_by_label[id(t)], t)
     if with_unit:
         unit_keys = [i for i, e in entries.items() if id(e[1]) in with_unit]
         if len({(symbols[i].shape, symbols[i].rgb) for i in unit_keys}) < _UNIT_KEYS_MIN:
             for i in unit_keys:
                 del entries[i]
     _one_key_a_label(entries, symbols, rights)
-    _centred_labels(symbols, entries, rights, labels, reach, leaving, page=page)
+    _centred_labels(symbols, entries, rights, labels, reach, page=page)
     keys = {i: e[0] for i, e in entries.items()}
     # a label with a marker for its key is not named also by corners of
     # lines that pass beside it (ESEUR-213: its curves run through both
@@ -575,7 +551,7 @@ def _with_next_lines(keys: dict[int, str], texts: dict[int, Text], symbols: list
                        abs(u.bbox[0] - t.bbox[0]) <= _STACKED_PT})
         if len(rows) < _NEXT_LINES_KEYS or abs(ty - symbols[i].cy) > _TWO_LINES_OFF_EMS * size:
             continue
-        reach = min(_STACK_STEP_EMS * size, _NEXT_LINE_STEP * min(b - a for a, b in zip(rows, rows[1:])))
+        reach = min(_STACK_STEP_EMS * size, _NEXT_LINE_STEP * min(steps_between(rows)))
         under = [o for o in labels.between(ty - reach, ty - _TWO_LINES_OFF_EMS * size)
                  if id(o) not in named and not o.rotated and abs(o.bbox[0] - t.bbox[0]) <= _STACK_LEFT_EMS * size and
                  abs(o.size - size) <= 0.1 * size and o.value is None]
@@ -636,23 +612,23 @@ def _framed_alone(symbols: list[Symbol], i: int, t: Text, *, page: Page) -> bool
     return False
 
 
-_STACK_LEFT_EMS = 0.5   # lines of a label beside an upright patch: flush left within half a size
+_STACK_LEFT_EMS = 0.5   # the lines of a name: flush left within half a size
 _STACK_STEP_EMS = 1.6   # each within 1.6 sizes of the next
+_TWO_LINES_OFF_EMS = 0.25  # each line off the key's level by over 0.25 of a size
 
 
 _CENTRED_GAP_EMS = 12   # a centred label: up to 12 font sizes after its key
 
 
 def _centred_labels(symbols: list[Symbol], entries: dict[int, tuple[str, Text]], rights: dict[int, float],
-                    labels: SortedIndex[Text], reach: Pt, leaving: list[tuple[float, Box]], *, page: Page) -> None:
+                    labels: SortedIndex[Text], reach: Pt, *, page: Page) -> None:
     """Labels centred in a legend's column (pgfplots centres them: Bach-
     PhD-132's "ratio=OAG/SG", 24 pt past its sample, under four longer
     names): a key with no label within reach takes the text level with
     it (within 0.6 of a font size) that starts after it (within 12 font
     sizes of its right end, its sample's when it has one) and is centred
     (within 1.5 pt) on the label of a key found in its column (keys
-    within 1.5 pt across), in the same graph as it (`leaving`: the keys past whose graph's side
-    their line samples run).  Adds to `entries`."""
+    within 1.5 pt across), in the same graph as it.  Adds to `entries`."""
     if not entries:
         return
     taken = {id(e[1]) for e in entries.values()}
@@ -677,79 +653,13 @@ def _centred_labels(symbols: list[Symbol], entries: dict[int, tuple[str, Text]],
                     not any(abs(t.center[0] - c.center[0]) <= _STACKED_PT for c in col):
                 continue
             if any(r[0] < s.cx < r[2] and r[1] < s.cy < r[3] and
-                   not (r[0] <= t.center[0] <= r[2] and r[1] <= t.center[1] <= r[3]) and
-                   not any(q is r and abs(cx - s.cx) <= _STACKED_PT for cx, q in leaving)
+                   not (inside_rect(r, t.center[0], t.center[1]))
                    for r in page.graph_facts.graph_rects):
                 continue
             entries[i] = (t.text.strip(), t)
             bisect.insort(across, (s.cx, i))
             taken.add(id(t))
             break
-
-
-def _label_lines(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:
-    """A key's label with its other lines: those beside an upright patch
-    (_stacked_label), or the line above or below a label of two lines
-    centred on its key (_two_line_label)."""
-    if s.patch and (s.h or 0.0) > (s.w or 0.0):
-        return _stacked_label(s, t, label, labels)
-    return _two_line_label(s, t, label, labels)
-
-
-_TWO_LINES_OFF_EMS = 0.25  # a label of two lines: each line off its key's level by over 0.25 of a size
-_TWO_LINES_MID_EMS = 0.25  # and their middle level with it within 0.25 (s10664-022-10192-9-033)
-
-
-def _two_line_label(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:
-    """The label set on two lines, flush left, centred on the key's level
-    (s10664-022-10192-9-033: "LR" over "(ours)" beside each box-plot key,
-    the key between the lines): the line found joined with the other, of
-    its size, within 1.6 sizes of it, read top down.  A label level with
-    its key is one line; so is the label of a line's vertex (2610.30307v1-
-    003's vertices beside a note of two lines, "Actual: 986" over "in Sep
-    2026", each named by the line nearest it)."""
-    size = t.size
-    ty = t.center[1]
-    if s.shape == "line" or abs(ty - s.cy) <= _TWO_LINES_OFF_EMS * size:
-        return label
-    best = None
-    for o in labels.between(ty - _STACK_STEP_EMS * size, ty + _STACK_STEP_EMS * size):
-        if o is t or abs(o.bbox[0] - t.bbox[0]) > _STACK_LEFT_EMS * size or \
-                abs(o.size - size) > 0.1 * size or o.rotated:
-            continue
-        oy = o.center[1]
-        if (oy - s.cy) * (ty - s.cy) >= 0 or abs((oy + ty) / 2 - s.cy) > _TWO_LINES_MID_EMS * size:
-            continue                    # (not on the key's other side, or not centred on it)
-        if best is None or abs(oy - ty) < abs(best.center[1] - ty):
-            best = o
-    if best is None:
-        return label
-    other = best.text.strip()
-    return f"{other} {label}" if best.center[1] > ty else f"{label} {other}"
-
-
-def _stacked_label(s: Symbol, t: Text, label: str, labels: SortedIndex[Text]) -> str:
-    """The label of an upright legend patch set on two lines or more
-    beside it (2411.16433v1-050: "Main Verb +" over "All Nouns" beside a
-    patch 10.5 pt tall): lines flush left with the one found, of its size,
-    within the patch's height and each near the next, read top down."""
-    size = t.size
-    lo, hi = s.cy - s.tall / 2, s.cy + s.tall / 2
-    lines = [o for o in labels.between(lo - size, hi + size)
-             if abs(o.bbox[0] - t.bbox[0]) <= _STACK_LEFT_EMS * size and
-             abs(o.size - size) <= 0.1 * size and lo <= o.center[1] <= hi]
-    lines.sort(key=lambda o: -o.center[1])
-    k = next((j for j, o in enumerate(lines) if o is t), None)
-    if k is None or len(lines) < 2:
-        return label
-    a = b = k
-    while a > 0 and lines[a - 1].center[1] - lines[a].center[1] <= _STACK_STEP_EMS * size:
-        a -= 1
-    while b + 1 < len(lines) and lines[b].center[1] - lines[b + 1].center[1] <= _STACK_STEP_EMS * size:
-        b += 1
-    if a == b:
-        return label
-    return " ".join(label if o is t else text_of(o).strip() for o in lines[a:b + 1])
 
 
 _NUMBERED_RUN = 3  # a numbered legend: runs of 3 or more
@@ -878,11 +788,6 @@ def numbered_legend(symbols: list[Symbol], texts: list[Text]) -> dict[int, str]:
     return keys
 
 
-_ROW_LEVEL_PT = 0.5        # a row's markers level within 0.5 pt (0)
-_ROW_GAP_EMS = 2.0         # each number within 2 font sizes after its key (0.8)
-_ROW_EVEN = 0.1            # evenly spaced within a tenth (0)
-
-
 def _lines_by_level(hlines: Iterable[Line]) -> dict[int, list[Line]]:
     """Level lines by their rounded level, each under its neighbours' too."""
     out: dict[int, list[Line]] = {}
@@ -890,52 +795,6 @@ def _lines_by_level(hlines: Iterable[Line]) -> dict[int, list[Line]]:
         for k in (round(ln.pos) - 1, round(ln.pos), round(ln.pos) + 1):
             out.setdefault(k, []).append(ln)
     return out
-
-
-def numbered_row(symbols: list[Symbol], texts: list[Text], hlines: Sequence[Line] = ()) -> dict[int, str]:
-    """A legend set in a row whose names are whole numbers counting up or
-    down (pdf-stress seed 21's 640e97ed4bb0: 5, 4, 3, 2, 1 over a grid of
-    panels): three markers or more on one level, of one shape, each in a
-    colour of its own, evenly spaced, each with its number after it (after
-    the line sample it sits on)."""
-    digits = SortedIndex([t for t in texts if t.value is not None and not t.rotated and t.text.strip().isdigit()],
-                         key=lambda t: t.center[1])
-    if len(digits.items) < _NUMERIC_MIN:
-        return {}
-    reach = LABEL_LEVEL_EMS * max(t.size for t in digits.items)
-    by_level = _lines_by_level(hlines)
-    by_name: dict[int, tuple[float, int, Text]] = {}       # (the nearest marker before each number)
-    for i, s in enumerate(symbols):
-        if s.shape in ("bar", "stem", "tick", "tile", "line", "errorbar", "area", *BAND_SHAPES) or not s.rgb:
-            continue
-        near = digits.between(s.cy - reach, s.cy + reach)
-        if not near:
-            continue
-        right = max([s.cx + s.size / 2] + [ln.hi for ln in by_level.get(round(s.cy), [])
-                                               if ln.lo <= s.cx <= ln.hi and abs(ln.pos - s.cy) <= s.size / 2])
-        for t in near:
-            size = t.size
-            gap = t.bbox[0] - right
-            if 0 <= gap <= _ROW_GAP_EMS * size and abs(t.center[1] - s.cy) <= LABEL_LEVEL_EMS * size and \
-                    (id(t) not in by_name or gap < by_name[id(t)][0]):
-                by_name[id(t)] = (gap, i, t)
-    rows: dict[tuple, list[tuple[int, Text]]] = {}
-    for _gap, i, t in by_name.values():
-        rows.setdefault((symbols[i].shape, symbols[i].filled, round(symbols[i].cy / _ROW_LEVEL_PT),
-                         round(t.size, 1)), []).append((i, t))
-    keys: dict[int, str] = {}
-    for row in rows.values():
-        if len(row) < _NUMERIC_MIN or len({symbols[i].rgb for i, _ in row}) < len(row):
-            continue
-        row.sort(key=lambda it: symbols[it[0]].cx)
-        xs = [symbols[i].cx for i, _ in row]
-        ns = [int(t.text) for _, t in row]
-        step = (xs[-1] - xs[0]) / (len(xs) - 1)
-        if {b - a for a, b in zip(ns, ns[1:])} not in ({1}, {-1}) or \
-                any(abs(b - a - step) > _ROW_EVEN * step for a, b in zip(xs, xs[1:])):
-            continue
-        keys.update({i: t.text.strip() for i, t in row})
-    return keys
 
 
 def clean_label(label: str) -> str:

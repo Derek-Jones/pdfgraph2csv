@@ -8,9 +8,11 @@ see pdfpoints/__init__.py for how the extraction works.
     python3 pdfgraph2csv.py plot.pdf -o points.csv
 """
 
+import gc
 import os
 import sys
 
+gc.disable()          # (while the program loads: read.memory.collect_seldom puts it on)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from pdfpoints.cli import main

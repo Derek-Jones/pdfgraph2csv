@@ -13,6 +13,7 @@ from ..axes import (
     merge_corner_labels,
     merge_tickless_labels,
 )
+from ..axes.added import add_asked_axes
 from ..axes.numbered import add_described_axes, add_numbered_axes
 from ..axes.tick_reading import read_tick_labels
 from ..geometry import fmt_rect, height, median, transform_box, width
@@ -105,7 +106,7 @@ def find_page_graphs(it: Interpreter, texts: list[Text], boxes: list[Box], pno: 
     # (labels the axes lack, and rows of bare ticks, read top-down)
     axes = read_tick_labels(axes, texts, debug, page=page)
     apply_axis_multipliers(axes, texts)
-    axes = add_described_axes(add_numbered_axes(axes, page=page), texts, page=page)
+    axes = add_asked_axes(add_described_axes(add_numbered_axes(axes, page=page), texts, page=page), page=page)
     page.graph_facts.axes = axes
     graphs = build_page_graphs(axes, it.paths, texts, boxes, debug, page=page)
     # (event timelines: dated ticks on a line, no scale - graphs/timeline.py)

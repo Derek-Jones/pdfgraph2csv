@@ -1,0 +1,300 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,Cumulative histogram,color,color_hex,axis
+1,1,line,Cumulative histogram,0,-0.000798363,(a) Duration δ (sec),,-0.156048,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,0.997427,(a) Duration δ (sec),,463.718,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,1.00133,(a) Duration δ (sec),464.1238,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,2.00254,(a) Duration δ (sec),,806.111,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,2.00271,(a) Duration δ (sec),342.1704,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.00104,(a) Duration δ (sec),,963.994,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,3.00467,(a) Duration δ (sec),158.1548,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.99899,(a) Duration δ (sec),,1088.075,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,4.00282,(a) Duration δ (sec),124.2117,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,4.99722,(a) Duration δ (sec),,1186.857,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,5.00133,(a) Duration δ (sec),99.2061,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,6.00233,(a) Duration δ (sec),,1251.107,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,6.0025,(a) Duration δ (sec),64.117,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,7.00056,(a) Duration δ (sec),,1307.011,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,7.00398,(a) Duration δ (sec),56.1669,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,7.99906,(a) Duration δ (sec),,1360.237,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,8.0022,(a) Duration δ (sec),53.0813,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,8.99701,(a) Duration δ (sec),,1395.99,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,9.00358,(a) Duration δ (sec),36.1806,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,10.0024,(a) Duration δ (sec),,1427.842,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,10.00554,(a) Duration δ (sec),32.1155,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,11.00035,(a) Duration δ (sec),,1457.068,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,11.00392,(a) Duration δ (sec),29.1983,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,11.99857,(a) Duration δ (sec),,1479.222,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,12.00227,(a) Duration δ (sec),22.0606,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,12.99707,(a) Duration δ (sec),,1509.046,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,13.00337,(a) Duration δ (sec),30.1759,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,14.00136,(a) Duration δ (sec),,1523.321,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,14.00526,(a) Duration δ (sec),14.1065,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,14.99959,(a) Duration δ (sec),,1536.322,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,15.00349,(a) Duration δ (sec),13.1263,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,15.99754,(a) Duration δ (sec),,1555.173,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,16.00178,(a) Duration δ (sec),19.1278,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,17.0032,(a) Duration δ (sec),,1562.324,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,17.00345,(a) Duration δ (sec),7.11511,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,18.00143,(a) Duration δ (sec),,1572.075,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,18.00526,(a) Duration δ (sec),10.1935,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,18.99938,(a) Duration δ (sec),,1586.376,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,19.00355,(a) Duration δ (sec),14.1065,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,19.9976,(a) Duration δ (sec),,1597.374,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,20.00178,(a) Duration δ (sec),11.1711,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,21.00299,(a) Duration δ (sec),9.06706,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,21.00299,(a) Duration δ (sec),,1605.903,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,22.00122,(a) Duration δ (sec),,1618.202,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,22.00508,(a) Duration δ (sec),12.152,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,22.99944,(a) Duration δ (sec),,1635.103,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,23.0033,(a) Duration δ (sec),17.1921,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,23.99767,(a) Duration δ (sec),,1644.178,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,24.0047,(a) Duration δ (sec),9.06706,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,25.00278,(a) Duration δ (sec),,1651.328,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,25.00595,(a) Duration δ (sec),7.11511,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,25.6012,(a) Duration δ (sec),273.946,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,26.00404,(a) Duration δ (sec),6.13425,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,27.00254,(a) Duration δ (sec),6.13425,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,27.99746,(a) Duration δ (sec),,1668.88,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,28.0038,(a) Duration δ (sec),6.13425,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,29.00285,(a) Duration δ (sec),,1675.38,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,29.00588,(a) Duration δ (sec),6.13425,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,30.0008,(a) Duration δ (sec),,1681.205,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,30.00387,(a) Duration δ (sec),6.13425,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,-0.000684191,(b) Duration δ (sec),,0.0296835,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,0.997263,(b) Duration δ (sec),,268.947,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,1.00126,(b) Duration δ (sec),269.1038,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,2.00237,(b) Duration δ (sec),,489.121,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,2.00278,(b) Duration δ (sec),220.0963,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.00115,(b) Duration δ (sec),,586.949,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,3.00459,(b) Duration δ (sec),98.1198,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.99882,(b) Duration δ (sec),,673.079,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,4.00309,(b) Duration δ (sec),86.1292,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,4.99732,(b) Duration δ (sec),,742.862,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,5.00103,(b) Duration δ (sec),70.052,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,6.0027,(b) Duration δ (sec),46.0825,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,6.00298,(b) Duration δ (sec),,788.797,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,7.00065,(b) Duration δ (sec),,832.875,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,7.00368,(b) Duration δ (sec),44.1407,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,7.99887,(b) Duration δ (sec),,860.171,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,8.0019,(b) Duration δ (sec),27.0863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,8.99682,(b) Duration δ (sec),,878.841,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,9.00357,(b) Duration δ (sec),19.1066,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,10.00248,(b) Duration δ (sec),,901.083,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,10.00537,(b) Duration δ (sec),22.1263,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,11.00098,(b) Duration δ (sec),,920.908,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,11.00388,(b) Duration δ (sec),20.0776,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,11.99865,(b) Duration δ (sec),,934.961,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,12.00155,(b) Duration δ (sec),14.1334,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,12.99715,(b) Duration δ (sec),,959.87,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,13.00308,(b) Duration δ (sec),25.1405,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,14.00116,(b) Duration δ (sec),,980.958,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,14.00543,(b) Duration δ (sec),21.1515,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,14.99911,(b) Duration δ (sec),,989.116,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,15.00324,(b) Duration δ (sec),8.08815,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,15.99733,(b) Duration δ (sec),,998.848,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,16.00174,(b) Duration δ (sec),10.1369,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,17.00272,(b) Duration δ (sec),9.06299,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,17.00327,(b) Duration δ (sec),,1007.848,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,18.00094,(b) Duration δ (sec),,1019.936,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,18.00521,(b) Duration δ (sec),12.0827,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,18.99944,(b) Duration δ (sec),,1026.924,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,19.0037,(b) Duration δ (sec),7.11525,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,19.99711,(b) Duration δ (sec),,1042.927,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,20.00138,(b) Duration δ (sec),16.0811,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,21.0025,(b) Duration δ (sec),,1051.1,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,21.00304,(b) Duration δ (sec),8.08815,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,22.001,(b) Duration δ (sec),,1056.949,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,22.00458,(b) Duration δ (sec),6.14041,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,23.00294,(b) Duration δ (sec),7.11525,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,23.99717,(b) Duration δ (sec),,1070.971,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,24.00446,(b) Duration δ (sec),7.11525,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,25.00283,(b) Duration δ (sec),,1076.82,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,25.00585,(b) Duration δ (sec),6.14041,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,25.6011,(b) Duration δ (sec),164.366,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,26.0005,(b) Duration δ (sec),,1079.16,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,26.00436,(b) Duration δ (sec),2.15134,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,26.999,(b) Duration δ (sec),,1088.893,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,27.00217,(b) Duration δ (sec),10.1369,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,27.99667,(b) Duration δ (sec),,1099.031,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,28.00356,(b) Duration δ (sec),10.1369,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,29.00233,(b) Duration δ (sec),,1106.846,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,29.00591,(b) Duration δ (sec),8.08815,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,30.00111,(b) Duration δ (sec),,1109.17,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,30.00372,(b) Duration δ (sec),2.15134,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,0.0007957,(c) Number of key strokes κ,,45.9613,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,0.00418829,(c) Number of key strokes κ,46.0223,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,1.00122,(c) Number of key strokes κ,,91.9581,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,1.00475,(c) Number of key strokes κ,46.0223,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,2.00165,(c) Number of key strokes κ,,133.9302,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,2.00504,(c) Number of key strokes κ,42.01242,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.00181,(c) Number of key strokes κ,,144.9692,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,3.00554,(c) Number of key strokes κ,11.00719,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,4.0025,(c) Number of key strokes κ,,158.9981,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,4.00596,(c) Number of key strokes κ,14.01151,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,5.00266,(c) Number of key strokes κ,,166.0021,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,5.00632,(c) Number of key strokes κ,7.01291,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,6.00336,(c) Number of key strokes κ,,173.0321,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,6.00682,(c) Number of key strokes κ,7.01291,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,6.99658,(c) Number of key strokes κ,,183.9463,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,7.00352,(c) Number of key strokes κ,11.00719,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,7.99701,(c) Number of key strokes κ,,190.966,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,8.00073,(c) Number of key strokes κ,7.01291,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,8.99743,(c) Number of key strokes κ,,200.0499,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,9.00116,(c) Number of key strokes κ,9.01037,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,9.99786,(c) Number of key strokes κ,,204.9844,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,10.0012,(c) Number of key strokes κ,5.01415,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,10.99829,(c) Number of key strokes κ,,213.0388,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,11.00188,(c) Number of key strokes κ,8.01912,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,11.99845,(c) Number of key strokes κ,,219.0237,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,12.00205,(c) Number of key strokes κ,6.0054,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,12.99887,(c) Number of key strokes κ,,223.0639,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,13.0026,(c) Number of key strokes κ,4.00859,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,13.9993,(c) Number of key strokes κ,,227.988,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,14.00277,(c) Number of key strokes κ,5.01415,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,14.99973,(c) Number of key strokes κ,,236.0424,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,15.00339,(c) Number of key strokes κ,8.01912,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,16.00015,(c) Number of key strokes κ,,236.9419,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,16.00356,(c) Number of key strokes κ,1.01922,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,17.00085,(c) Number of key strokes κ,,242.0116,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,17.00404,(c) Number of key strokes κ,5.01415,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,18.00101,(c) Number of key strokes κ,,246.0362,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,18.00448,(c) Number of key strokes κ,4.00859,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,19.00117,(c) Number of key strokes κ,,247.9861,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,19.00457,(c) Number of key strokes κ,2.00982,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,20.00186,(c) Number of key strokes κ,,249.0417,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,20.00534,(c) Number of key strokes κ,1.01922,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,21.00202,(c) Number of key strokes κ,,253.9658,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,21.00563,(c) Number of key strokes κ,5.01415,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,22.00259,(c) Number of key strokes κ,1.01922,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,22.00272,(c) Number of key strokes κ,,255.0058,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,22.99674,(c) Number of key strokes κ,,256.0509,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,23.00021,(c) Number of key strokes κ,1.01922,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,23.99717,(c) Number of key strokes κ,,259.0303,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,24.00064,(c) Number of key strokes κ,3.01798,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,24.99733,(c) Number of key strokes κ,,262.9353,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,25.00093,(c) Number of key strokes κ,4.00859,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,25.7374,(c) Number of key strokes κ,45.6661,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,25.99802,(c) Number of key strokes κ,,262.9353,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,26.99818,(c) Number of key strokes κ,,263.9805,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,27.00165,(c) Number of key strokes κ,1.01922,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,27.99861,(c) Number of key strokes κ,,263.9805,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,28.99903,(c) Number of key strokes κ,,266.05,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,29.00264,(c) Number of key strokes κ,2.00982,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,29.99946,(c) Number of key strokes κ,,267.9947,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,30.00292,(c) Number of key strokes κ,2.00982,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,0.000955363,(d) Number of key strokes κ,,51.9514,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,0.00403036,(d) Number of key strokes κ,52.01638,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,1.00086,(d) Number of key strokes κ,,113.0065,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,1.00447,(d) Number of key strokes κ,61.03052,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,2.00131,(d) Number of key strokes κ,,130.9404,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,2.00438,(d) Number of key strokes κ,18.02896,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.00175,(d) Number of key strokes κ,,143.0141,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,3.00496,(d) Number of key strokes κ,12.01249,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,4.00193,(d) Number of key strokes κ,,146.0092,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,4.00566,(d) Number of key strokes κ,3.01863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,5.00237,(d) Number of key strokes κ,,150.0338,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,5.00598,(d) Number of key strokes κ,4.01222,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,6.00308,(d) Number of key strokes κ,,151.9837,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,6.00629,(d) Number of key strokes κ,2.02841,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,6.99632,(d) Number of key strokes κ,,153.0132,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,7.00353,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,7.99703,(d) Number of key strokes κ,,157.9633,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,8.0001,(d) Number of key strokes κ,5.02524,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,8.99774,(d) Number of key strokes κ,,163.9326,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,9.00068,(d) Number of key strokes κ,6.01799,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,9.99765,(d) Number of key strokes κ,,166.9173,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,10.00125,(d) Number of key strokes κ,3.01863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,10.99809,(d) Number of key strokes κ,,170.0423,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,11.0013,(d) Number of key strokes κ,3.01863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,11.9988,(d) Number of key strokes κ,,173.0321,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,12.002,(d) Number of key strokes κ,3.01863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,12.99871,(d) Number of key strokes κ,,173.9369,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,13.00205,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,13.99942,(d) Number of key strokes κ,,174.9768,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,14.00263,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,14.99933,(d) Number of key strokes κ,,176.9371,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,15.00334,(d) Number of key strokes κ,2.02841,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,16.00004,(d) Number of key strokes κ,,180.0518,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,16.00325,(d) Number of key strokes κ,3.01863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,17.00075,(d) Number of key strokes κ,,180.0518,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,18.00066,(d) Number of key strokes κ,,180.9513,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,18.00439,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,19.00137,(d) Number of key strokes κ,,182.0017,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,19.00511,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,20.00181,(d) Number of key strokes κ,,184.9811,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,20.00515,(d) Number of key strokes κ,3.01863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,21.00252,(d) Number of key strokes κ,,184.9811,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,22.0023,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,22.0027,(d) Number of key strokes κ,,186.021,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,22.997,(d) Number of key strokes κ,,190.0352,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,23.00007,(d) Number of key strokes κ,4.01222,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,23.99691,(d) Number of key strokes κ,,191.9955,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,24.00065,(d) Number of key strokes κ,2.02841,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,24.99762,(d) Number of key strokes κ,,193.0407,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,25.0007,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,25.7377,(d) Number of key strokes κ,59.3636,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,25.99806,(d) Number of key strokes κ,,196.0253,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,26.00127,(d) Number of key strokes κ,3.01863,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,26.99797,(d) Number of key strokes κ,,196.0253,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,27.99868,(d) Number of key strokes κ,,196.9353,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,28.00256,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,28.99966,(d) Number of key strokes κ,,197.97,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,29.0026,(d) Number of key strokes κ,1.0137,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,29.99957,(d) Number of key strokes κ,,197.97,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,-3.30853e-05,(e) Number of left clicks cL,,1030.03,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,0.000137498,(e) Number of left clicks cL,1030.282,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,0.999524,(e) Number of left clicks cL,341.218,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,0.999528,(e) Number of left clicks cL,,1371.063,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,1.999189,(e) Number of left clicks cL,,1508.844,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,2.001604,(e) Number of left clicks cL,138.58,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,2.998351,(e) Number of left clicks cL,,1581.386,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,3.00099,(e) Number of left clicks cL,72.5494,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,4.000501,(e) Number of left clicks cL,36.3171,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,4.000505,(e) Number of left clicks cL,,1616.945,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,5.000061,(e) Number of left clicks cL,25.3825,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,6.002073,(e) Number of left clicks cL,25.3825,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,7.001434,(e) Number of left clicks cL,12.5299,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,8.000894,(e) Number of left clicks cL,11.4121,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,8.40705,(e) Number of left clicks cL,580.837,,darkviolet,#9400d3,left
+1,1,bar,Histogram,0,9.000457,(e) Number of left clicks cL,6.51857,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,9.000505,(e) Number of left clicks cL,,1695.91,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,9.999966,(e) Number of left clicks cL,,1710.155,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,10.002556,(e) Number of left clicks cL,14.4178,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,0,(f) Number of left clicks cL,,602.003,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,0.00106035,(f) Number of left clicks cL,602.254,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,0.999981,(f) Number of left clicks cL,,831.991,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,1.001088,(f) Number of left clicks cL,230.241,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,1.999962,(f) Number of left clicks cL,,922.756,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,2.001214,(f) Number of left clicks cL,91.4153,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.000039,(f) Number of left clicks cL,,985.652,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,3.001003,(f) Number of left clicks cL,63.3848,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.999924,(f) Number of left clicks cL,,1024.723,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,4.001127,(f) Number of left clicks cL,39.3895,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,5.000001,(f) Number of left clicks cL,,1047.612,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,5.001013,(f) Number of left clicks cL,23.2057,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,5.999789,(f) Number of left clicks cL,,1067.858,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,6.00109,(f) Number of left clicks cL,20.2494,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,6.999866,(f) Number of left clicks cL,,1078.629,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,7.000975,(f) Number of left clicks cL,11.359,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,7.999654,(f) Number of left clicks cL,,1086.72,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,8.001052,(f) Number of left clicks cL,8.38111,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,8.45991,(f) Number of left clicks cL,414.904,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,8.999828,(f) Number of left clicks cL,,1095.71,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,9.00084,(f) Number of left clicks cL,9.20131,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,10.000001,(f) Number of left clicks cL,,1099.774,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,10.000918,(f) Number of left clicks cL,4.34592,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,-0.000366251,(g) Number of right clicks cR,,61.9874,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,0.00184752,(g) Number of right clicks cR,62.03467,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,1.000607,(g) Number of right clicks cR,,64.9806,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,1.000826,(g) Number of right clicks cR,3.01365,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,8.59975,(g) Number of right clicks cR,35.9589,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,-0.000350473,(h) Number of right clicks cR,,41.99013,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,0.00179752,(h) Number of right clicks cR,42.0138,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,1.000702,(h) Number of right clicks cR,,51.0074,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,1.000746,(h) Number of right clicks cR,9.02186,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,1.99965,(h) Number of right clicks cR,,51.0074,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,3.000703,(h) Number of right clicks cR,1.02488,,darkviolet,#9400d3,left
+1,1,line,Cumulative histogram,0,3.000789,(h) Number of right clicks cR,,51.99656,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,5.000702,(h) Number of right clicks cR,,51.99656,darkorange,#ff8c00,right
+1,1,line,Cumulative histogram,0,5.99965,(h) Number of right clicks cR,,54.00337,darkorange,#ff8c00,right
+1,1,bar,Histogram,0,6.001709,(h) Number of right clicks cR,2.01308,,darkviolet,#9400d3,left
+1,1,filled-square,Histogram,1,8.59955,(h) Number of right clicks cR,27.6557,,darkviolet,#9400d3,left

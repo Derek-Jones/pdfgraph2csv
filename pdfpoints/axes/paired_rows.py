@@ -7,11 +7,12 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from ..geometry import median, mid_y
+from ..geometry import median, mid_y, steps_between
 from ..model import Line, Text, is_nominal, text_copy, text_of
+from ..panel_grid import lend_scales
 from ..parts import filled_rects
 from .build import axes_from_group
-from .group_tools import FRAME_MIN_PT, label_tick_group, labels_in_use, unlabelled_copy
+from .group_tools import FRAME_MIN_PT, label_tick_group, labels_in_use
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -63,11 +64,10 @@ def detect_paired_row_axes(s: AxisSearch) -> None:
         _add(s, line, rows, named)
         if len(s.axes) == n:
             continue
-        for b in bare:
-            if b is not a and abs(b["pos"] - a["pos"]) <= _START_PT and \
-                    0 < b["lo"] - a["hi"] <= _BESIDE_FRAC * (a["hi"] - a["lo"]):
-                for made in [c for c in s.axes[n:] if c["orient"] == "y" and c["pos"] == a["lo"]]:
-                    s.axes.append(unlabelled_copy(made, b["lo"]))
+        beside = [a, *(b for b in bare if b is not a and abs(b["pos"] - a["pos"]) <= _START_PT and
+                       0 < b["lo"] - a["hi"] <= _BESIDE_FRAC * (a["hi"] - a["lo"]))]
+        for made in [c for c in s.axes[n:] if c["orient"] == "y" and c["pos"] == a["lo"]]:
+            s.axes += [ln.axis for ln in lend_scales([made], [(b["lo"], made["lo"], b["hi"], made["hi"]) for b in beside], _START_PT)]
 
 
 def _named_rows(rows: list[float], x: float, words: list[Text]) -> list[Text] | None:
@@ -90,7 +90,7 @@ def _named_rows(rows: list[float], x: float, words: list[Text]) -> list[Text] | 
             max(t.bbox[2] for t in own) - min(t.bbox[2] for t in own) > _EDGE_EMS * size:
         return None
     left = min(t.bbox[0] for t in own)
-    step = min(q - p for p, q in zip(rows, rows[1:]))
+    step = min(steps_between(rows))
     out: list[Text] = []
     groups: list[Text] = []
     for i in range(0, len(rows), k):

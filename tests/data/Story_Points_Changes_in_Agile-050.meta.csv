@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,,16,The rank of the metrics by their influence to the prediction of LR classifiers,,,1641,reporter−stable−sp−rate,reporter−stable−sp−rate,0,80

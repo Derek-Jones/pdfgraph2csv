@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 
+from ..geometry import inside_rect
 from ..graphs.figures import grouped, page_figures
 from ..model import Box, GraphOut, Point, Symbol, Text, pieces_of
 from ..output.row_record import Row
@@ -64,7 +65,7 @@ def _outside(rects: list[Box], rows: list[Row], hidden: set[Point]) -> tuple[str
         boxes.append((x0 - mx, y0 - my, x1 + mx, y1 + my))
     pts = [(r.pdf_x, r.pdf_y) for r in rows if not r.legend_key
            and (round(r.pdf_x, 2), round(r.pdf_y, 2)) not in hidden]
-    out = sum(1 for x, y in pts if not any(b[0] <= x <= b[2] and b[1] <= y <= b[3] for b in boxes))
+    out = sum(1 for x, y in pts if not any(inside_rect(b, x, y) for b in boxes))
     if out >= _OUT_MIN and out > _OUT_FRAC * len(pts):
         return f"{out} of {len(pts)} points outside the plot", out > _WARN_OUT_FRAC * len(pts)
     return None

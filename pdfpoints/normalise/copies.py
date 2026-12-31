@@ -83,6 +83,7 @@ def _groups(paths: list[Path]) -> list[tuple[int, int]]:
     head_form: tuple[Hashable, ...] | None = None      # (worked out once, when first wanted)
     for i, p in enumerate(paths):
         b = path_bbox(p)
+        again = False
         if box is not None and head is not None and b[0] <= box[2] and box[0] <= b[2] and b[1] <= box[3] and box[1] <= b[3]:
             grown = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
             if grown[2] - grown[0] <= _GROUP_MAX_PT and grown[3] - grown[1] <= _GROUP_MAX_PT:
@@ -95,7 +96,8 @@ def _groups(paths: list[Path]) -> list[tuple[int, int]]:
                     continue
         if box is not None:
             out.append((start, i))
-        start, box, head, head_form = i, b, p, None
+        # (the next marker's first path has the form of the one before, when that ended it)
+        start, box, head, head_form = i, b, p, head_form if again else None
     if box is not None:
         out.append((start, len(paths)))
     return out

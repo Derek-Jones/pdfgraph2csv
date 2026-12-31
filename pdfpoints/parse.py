@@ -10,8 +10,6 @@ import datetime
 import math
 import re
 
-from dateutil import parser as dateparser
-
 from .context import SETTINGS
 from .scope import PageCache
 
@@ -70,6 +68,10 @@ _SI_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))\s*([pnu\u00b5\u03bcmkKMGT]?)(W|
 # seconds: 640000.640010-007); a bare "m" is milli only where the page
 # says so (milli_labels)
 BARE_PREFIX_RE = re.compile(r"([+-]?(?:\d+\.?\d*|\.\d+))([fpnu\u00b5\u03bc])")
+
+
+# ranges in words, one or several set as one string: "0 to 0.5 0.5 to 1"
+RANGES_RE = re.compile(r"[-\u2212]?[\d.]+ to [-\u2212]?[\d.]+(?: [-\u2212]?[\d.]+ to [-\u2212]?[\d.]+)*")
 
 
 def parse_quantity(s: str) -> float | None:
@@ -339,26 +341,17 @@ def _parse_number(s: str, decimal_comma: bool) -> float | None:
     return parse_date(s)
 
 
-_DATES = dateparser.parserinfo()          # month names: Jan, January, Sept, ...
-_FULL_MONTHS = [names[-1].lower() for names in _DATES.MONTHS]
+_FULL_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
 _MONTH_MIN_LETTERS = 3  # a month name is 3 letters or more
 
 
 def month_index(s: str) -> int | None:
     """'Jan', 'January', 'Sept', 'jan.', 'Janu' -> 0 ... 'Dec' -> 11 (None if
-    not a month name).  Month names come from python-dateutil."""
-    w = s.strip().rstrip(".")
-    if not w.isalpha():
+    not a month name)."""
+    w = s.strip().rstrip(".").lower()
+    if len(w) < _MONTH_MIN_LETTERS or not w.isalpha():
         return None
-    m: int | None = _DATES.month(w)
-    if m:
-        return m - 1
-    w = w.lower()                          # other abbreviations of 3+ letters
-    if len(w) >= _MONTH_MIN_LETTERS:
-        for i, full in enumerate(_FULL_MONTHS):
-            if full.startswith(w):
-                return i
-    return None
+    return next((i for i, full in enumerate(_FULL_MONTHS) if full.startswith(w)), None)
 
 
 # dates written out in full: 2010-03-15, Mar 2010, 15 March 2010, March 15, 2010
@@ -493,6 +486,9 @@ def parse_date(s: str) -> float | None:
         return (1900 + yy if yy >= _CENTURY_PIVOT else 2000 + yy) + mi / 12.0
     if not any(r.fullmatch(s) for r in _DATE_RES):
         return None
+    from dateutil import (
+        parser as dateparser,  # (loaded for a date written out only: 6 ms)
+    )
     try:
         d = dateparser.parse(s, default=datetime.datetime(2000, 1, 1))  # noqa: DTZ001 - labels carry no time zone
     except (ValueError, OverflowError):

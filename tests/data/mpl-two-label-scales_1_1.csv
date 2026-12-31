@@ -1,9 +1,25 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-circle,,0,1.00000001,1.20000002,steelblue,#1f77b4
-1,1,filled-circle,,0,2.00000001,1.90000003,steelblue,#1f77b4
-1,1,filled-circle,,0,3.00000001,2.60000003,steelblue,#1f77b4
-1,1,filled-circle,,0,4.00000001,3.50000003,steelblue,#1f77b4
-1,1,filled-circle,,0,5.00000001,4.40000003,steelblue,#1f77b4
-1,1,filled-circle,,0,6.00000001,6.10000003,steelblue,#1f77b4
-1,1,filled-circle,,0,7.00000001,7.70000003,steelblue,#1f77b4
-1,1,filled-circle,,0,8.00000002,9.30000003,steelblue,#1f77b4
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,1.00000001,linear,1.20000002,steelblue,#1f77b4
+1,1,filled-circle,,0,2.00000001,linear,1.90000003,steelblue,#1f77b4
+1,1,filled-circle,,0,3.00000001,linear,2.60000003,steelblue,#1f77b4
+1,1,filled-circle,,0,4.00000001,linear,3.50000003,steelblue,#1f77b4
+1,1,filled-circle,,0,5.00000001,linear,4.40000003,steelblue,#1f77b4
+1,1,filled-circle,,0,6.00000001,linear,6.10000003,steelblue,#1f77b4
+1,1,filled-circle,,0,7.00000001,linear,7.70000003,steelblue,#1f77b4
+1,1,filled-circle,,0,8.00000002,linear,9.30000003,steelblue,#1f77b4
+1,1,filled-circle,,0,0.99999999,"logarithmic, 2 ticks",1.71263124,steelblue,#1f77b4
+1,1,filled-circle,,0,1.99999999,"logarithmic, 2 ticks",3.50878243,steelblue,#1f77b4
+1,1,filled-circle,,0,3,"logarithmic, 2 ticks",4.73476015,steelblue,#1f77b4
+1,1,filled-circle,,0,4,"logarithmic, 2 ticks",5.89661241,steelblue,#1f77b4
+1,1,filled-circle,,0,5,"logarithmic, 2 ticks",6.79107409,steelblue,#1f77b4
+1,1,filled-circle,,0,6,"logarithmic, 2 ticks",8.06796852,steelblue,#1f77b4
+1,1,filled-circle,,0,7,"logarithmic, 2 ticks",8.97841653,steelblue,#1f77b4
+1,1,filled-circle,,0,8,"logarithmic, 2 ticks",9.71634653,steelblue,#1f77b4
+1,1,filled-circle,,0,0.99999998,three ticks,11.9999998,steelblue,#1f77b4
+1,1,filled-circle,,0,1.99999998,three ticks,18.9999999,steelblue,#1f77b4
+1,1,filled-circle,,0,2.99999998,three ticks,25.9999999,steelblue,#1f77b4
+1,1,filled-circle,,0,3.99999998,three ticks,35,steelblue,#1f77b4
+1,1,filled-circle,,0,4.99999998,three ticks,44,steelblue,#1f77b4
+1,1,filled-circle,,0,5.99999998,three ticks,61.0000001,steelblue,#1f77b4
+1,1,filled-circle,,0,6.99999998,three ticks,77.0000002,steelblue,#1f77b4
+1,1,filled-circle,,0,7.99999998,three ticks,93.0000003,steelblue,#1f77b4

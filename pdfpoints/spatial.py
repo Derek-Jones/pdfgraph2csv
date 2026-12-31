@@ -206,9 +206,10 @@ class SortedIndex(Generic[_I]):
 
     def __init__(self, items: Iterable[_I], key: Callable[[_I], float]) -> None:
         listed = list(items)
-        pairs = sorted(((key(it), n) for n, it in enumerate(listed)), key=lambda p: p[0])
-        self.keys = [k for k, _ in pairs]
-        self.items = [listed[n] for _, n in pairs]
+        places = [key(it) for it in listed]
+        order = sorted(range(len(listed)), key=places.__getitem__)
+        self.keys = [places[n] for n in order]
+        self.items = [listed[n] for n in order]
 
     def __len__(self) -> int:
         return len(self.items)

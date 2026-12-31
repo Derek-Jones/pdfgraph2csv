@@ -13,6 +13,7 @@ from ..geometry import (
     line_strokes,
     median,
     polyline_distance,
+    steps_between,
     tolerance,
 )
 from ..model import Axis, Bar, GraphOut, Path, Symbol
@@ -99,7 +100,7 @@ def _tick_rows(stems: list[Symbol], xa: Axis, y0: float) -> set[int]:
     ticks: set[int] = set()
     for group in by_len.values():
         xs = sorted(s.cx for s in group)
-        gaps = [b - a for a, b in zip(xs, xs[1:])]
+        gaps = steps_between(xs)
         if len(xs) >= _STEMS_EVEN_MIN and max(gaps) - min(gaps) <= _STEMS_EVEN_PT:
             ticks.update(id(s) for s in group)
         elif len(xs) >= _STEMS_EVEN_MIN and xa["map"]["kind"] == "log" and all(_log_minor(xa, x) for x in xs):
@@ -150,7 +151,7 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
     if tick_len > _STEM_TICK_FRAC * h:
         tick_len = 0.0          # (grid lines for ticks: no stem is told from a tick by them - f5eea0990eb8)
     labelled: list[float] = sorted(p for p, _ in xa.get("ticks", ()))
-    step = median([b - a for a, b in zip(labelled, labelled[1:])]) if len(labelled) >= 2 else None
+    step = median(steps_between(labelled)) if len(labelled) >= 2 else None
 
     def on_tick_run(x: float) -> bool:
         if not step or step <= 0:

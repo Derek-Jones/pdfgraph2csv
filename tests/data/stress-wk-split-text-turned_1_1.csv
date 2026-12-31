@@ -25,7 +25,7 @@ page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
 1,1,cross,,0,1995.999856109,6.049512245e+10,gray,#777777
 1,1,cross,,0,1995.999856109,4.000780973e+10,darkgray,#999999
 1,1,cross,,0,1995.999856109,2.26014041e+10,silver,#bbbbbb
-1,1,cross,name),1,1997.548235063,8.805064026e+10,darkslategray,#333333
+1,1,cross,Treatment arm epsilon (long name),1,1997.548235063,8.805064026e+10,darkslategray,#333333
 1,1,cross,,0,1998.000737418,5.240337384e+10,black,#000000
 1,1,cross,,0,1998.000737418,5.850558405e+10,dimgray,#555555
 1,1,cross,Treatment arm gamma (long name),0,1998.000737418,3.520660964e+10,gray,#888888

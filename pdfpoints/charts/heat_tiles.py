@@ -14,10 +14,13 @@ from .. import parts as partsmod
 from ..geometry import (
     exact_sum,
     height,
+    inside_rect,
+    marks_in,
     median,
     mid_x,
     mid_y,
     path_bbox,
+    steps_between,
     vertices,
     width,
 )
@@ -324,7 +327,7 @@ def image_tiles(g: GraphOut, pictures: Sequence[Picture]) -> list[Symbol]:
         ys = _cells(g["y"]["map"], by0, by1, h)
         if len(xs) < 2 or len(ys) < 2 or len(xs) * len(ys) > _PICTURE_MAX_CELLS:
             continue
-        cw, ch = (min(q - p for p, q in zip(cs, cs[1:])) for cs in (xs, ys))
+        cw, ch = (min(steps_between(cs)) for cs in (xs, ys))
         tiles: list[Symbol] = []
         for cy in ys:
             r = min(h - 1, max(0, int((by1 - cy) / (by1 - by0) * h)))
@@ -388,7 +391,7 @@ def _inner_bar(g: GraphOut, bars: list[ColourBar], tiles: list[Symbol]) -> Colou
     maps, set in the empty corner of the last (ICSE24_Extrapolation-007)."""
     x0, y0, x1, y1 = g["rect"]
     inside = [b for b in bars if x0 <= b["box"][0] and b["box"][2] <= x1 and y0 <= b["box"][1] and b["box"][3] <= y1 and
-              not any(b["box"][0] <= t.cx <= b["box"][2] and b["box"][1] <= t.cy <= b["box"][3] for t in tiles)]
+              not any(inside_rect(b['box'], t.cx, t.cy) for t in tiles)]
     return inside[0] if len(inside) == 1 and _holds_colours(inside[0], tiles) else None
 
 
@@ -478,6 +481,22 @@ def _abutting(g: GraphOut, graphs: list[GraphOut]) -> list[GraphOut]:
         min(abs(a[1 - i] - h["rect"][3 - i]), abs(a[3 - i] - h["rect"][1 - i])) <= _ABUT_PT for i in (0, 1))]
 
 
+_CONTOUR_FRAC = 0.5    # 1-s2.0-S0166497225000653-main-018: a contour's arc under half the plot long (0.27)
+
+
+def _drop_contours(symbols: list[Symbol], rect: Box) -> None:
+    """The points of lines within a heat map drawn as a picture go, unless
+    the line runs along half the plot or more: contours round its hills are
+    no series."""
+    lines: dict[int, list[Symbol]] = {}
+    for s in symbols:
+        if s.shape == "line" and inside_rect(rect, s.cx, s.cy):
+            lines.setdefault(s.idx, []).append(s)
+    gone = {id(s) for ln in lines.values() if max(s.cx for s in ln) - min(s.cx for s in ln) < _CONTOUR_FRAC * (rect[2] - rect[0]) for s in ln}
+    if gone:
+        symbols[:] = [s for s in symbols if id(s) not in gone]
+
+
 def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Path], strips: list[ColourStrip], texts: list[Text],
                    pictures: Sequence[Picture] = (), parts: Parts | None = None) -> None:
     """Heat maps: for each graph with heat tiles, its other marks on the
@@ -540,6 +559,8 @@ def add_heat_tiles(graphs: list[GraphOut], symbols: list[Symbol], paths: list[Pa
                 t.filled = True
                 if isinstance(t, Tile):
                     t.cell = True
+        if bar and tiles[0].picture:
+            _drop_contours(symbols, g["rect"])
         # (marks on a tile's place, within a quarter of its size: the cell
         # squares of 2308.04785-006's correlation matrices)
         grid: PointGrid[Symbol] = PointGrid(max(tiles[0].wide, tiles[0].tall))
@@ -584,7 +605,7 @@ def add_number_cells(graphs: list[GraphOut], symbols: list[Symbol], texts: list[
         if mx["kind"] != "nominal" or my["kind"] != "nominal" or g.get("rot"):
             continue
         x0, y0, x1, y1 = g["rect"]
-        mine = [s for s in symbols if x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
+        mine = marks_in((x0, y0, x1, y1), symbols)
         if any(s.shape == "tile" or s.cell for s in mine):
             continue
         nums = [t for t in texts if _CELL_NUMBER.match(t.text.strip()) and
@@ -595,8 +616,8 @@ def add_number_cells(graphs: list[GraphOut], symbols: list[Symbol], texts: list[
         ys = sorted(p for p, _n in my["ticks"])
         if len(xs) < 2 or len(ys) < 2:
             continue
-        hx = median([b - a for a, b in zip(xs, xs[1:])]) / 2
-        hy = median([b - a for a, b in zip(ys, ys[1:])]) / 2
+        hx = median(steps_between(xs)) / 2
+        hy = median(steps_between(ys)) / 2
         fills = [p for p in paths if p.fill and p.fill_rgb is not None]
         cells: list[Symbol] = []
         for cx in xs:

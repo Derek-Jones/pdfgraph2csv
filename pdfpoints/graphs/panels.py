@@ -147,4 +147,3 @@ def trim_strips(graphs: list[GraphGeometry], paths: list[Path], texts: list[Text
     return cut
 
 
-_STRIP_FRAC = 0.25  # a strip trimmed off a panel: at most a quarter of its side

@@ -16,6 +16,8 @@ from ..geometry import (
     median,
     mid_x,
     path_bbox,
+    rectilinear,
+    steps_between,
     tolerance,
     vertices,
     width,
@@ -48,6 +50,7 @@ from .bar_rules import (
     drop_bands,
     drop_dash_feet,
     drop_legend_boxes,
+    even_row,
     flat_bars,
     floating_numbered,
     is_tick,
@@ -57,6 +60,7 @@ from .bar_rules import (
     one_of_thin,
     rect_grid,
     thin_bars,
+    uncut_ends,
     white_cuts,
     white_sides,
     with_floating_columns,
@@ -183,7 +187,7 @@ def _numbered_lying(graph: GraphOut, paths: list[Path]) -> list[Bar]:
     ticks = sorted(t for (t, _v), _tx in graph["y"]["labels"])
     if len(ticks) < 2:
         return []
-    step = median([b - a for a, b in zip(ticks, ticks[1:])])
+    step = median(steps_between(ticks))
     for thick in (0.0, ROW_WIDE_MAX * height(graph["rect"])):
         # (the thicker bars only when none of the usual thickness are rows:
         # icsme22-007's grey bands would join its rows)
@@ -235,7 +239,7 @@ def _side_bins(graph: GraphOut, turned: list[Path]) -> list[Bar]:
 
 def _level_sides(pts: list[tuple[float, float]]) -> bool:
     """Is each side of an outline upright or level?"""
-    return all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3 for a, b in zip(pts, pts[1:] + pts[:1]))
+    return rectilinear(pts)
 
 
 class _Rect(NamedTuple):
@@ -314,6 +318,7 @@ class _BarSearch:
         self.seen: set[tuple[float, float, float]] = set()
         self.at_place: dict[int, list[Bar]] = {}    # the bars by their middle, for those painted over one another
         self._clear: dict[int, Path] | None = None    # the see-through fills (made when first asked for)
+        self.row: list[PaintedRect] = []        # a long row of bars at even steps
 
     def _lines(self) -> None:
         """Where the axis lines are, inside the plot box: axis lines and
@@ -373,7 +378,7 @@ class _BarSearch:
         if len(self.cs) == 1:
             self.step = self.w
         elif self.cs:
-            gaps = [b - a for a, b in zip(self.cs, self.cs[1:])]
+            gaps = steps_between(self.cs)
             self.step = median(gaps) if self.lying else min(gaps)
         self.category = _CATEGORY_WIDTH_FRAC * self.step
         self.widest = max(_BAR_MAX_FRAC * self.w, self.category, widest)
@@ -531,6 +536,7 @@ class _BarSearch:
         self.slivers = white_sides(self.paths, self.f.rect)
         self.ruled = rect_grid(self.f, self.paths)
         self.thin = thin_bars(self.paths, self.y_line) if self.y_line is not None else {}
+        self.row = [] if self.lying or self.cs else even_row(self.paths, self.f.rect, self.bases, self.tol)
         x0, x1, tol = self.x0, self.x1, self.tol
         for r in self._rects():
             bw = r.x1 - r.x0
@@ -560,6 +566,13 @@ class _BarSearch:
             self._place(r, too_wide)
 
     # --- where they stand
+
+    def _row_bars(self, bars: list[Bar]) -> list[Bar]:
+        """The bars of a long even row, those too thin to be taken one by
+        one and those of no height with the others."""
+        have = {round(b.cx, 3) for b in bars}
+        return bars + [Bar(shape="bar", cx=mid_x(r.box), cy=r.y1, size=r.x1 - r.x0, filled=True, rgb=r.rgb, idx=r.path.idx, base=r.y0)
+                       for r in self.row if round(mid_x(r.box), 3) not in have]
 
     def _stands(self, r: _Rect) -> tuple[float, float] | None:
         """A rectangle's end and foot when it stands on a base (or hangs
@@ -706,6 +719,8 @@ class _BarSearch:
             afloat = floating_numbered(loose, self.bars + self.wide, graph, self.tol)
             if afloat:
                 return afloat
+        if not cs:
+            uncut_ends(self.bars, self.f.rect)
         abutting_wide_bars(self.bars, self.wide, self.w)
         stacked_bars(self.bars, loose, self.tol, self.seen)
         span_bars(graph, self.bars)
@@ -720,7 +735,10 @@ class _BarSearch:
             if bars:
                 bars = bars + [Bar(shape="bar", cx=c, cy=self.y0, size=bars[0].size, filled=True, rgb=rgb, idx=bars[0].idx,
                                    base=self.y0) for c, rgb in graph["x"].get("zero_bars") or ()]
-        bars = drop_bands(bars, self.f.rect, self.tol, self.paths)
+        if self.row:
+            bars = self._row_bars(bars)
+        else:
+            bars = drop_bands(bars, self.f.rect, self.tol, self.paths)
         if bars and loose:
             bars = drop_dash_feet(bars, loose)
         if bars:

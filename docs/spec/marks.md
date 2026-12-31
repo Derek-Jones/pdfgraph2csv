@@ -172,6 +172,9 @@ files with known true values slightly worse.
   plot. A rectangle so hatched is a bar even when outlined and alone or
   wider than a quarter of the plot (make-test-pdfs.sh's
   thr-stages.symbols._HATCH_MIN: one outlined bar filled with dots).
+  A tile drawn as one path of five parallel slanted lines or more, running
+  past its clip on every side, is hatching too, and no line of the data
+  (`parts._hatch_tiles`, stress-pgf-hatched-tiles).
 
 * **Fill + outline**: a filled shape directly followed by a stroke of the
   same outline (or vice versa) is one point (Excel), reported as filled.

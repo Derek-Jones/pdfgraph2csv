@@ -12,6 +12,7 @@ import re
 from ..colours import is_coloured
 from ..geometry import (
     height,
+    mid_point,
     mid_x,
     mid_y,
     path_bbox,
@@ -79,7 +80,7 @@ def stacked_fractions(words: list[Text], paths: list[Path]) -> list[Text]:
                 continue
             box = (min(top.bbox[0], bot.bbox[0]), bot.bbox[1],
                    max(top.bbox[2], bot.bbox[2]), top.bbox[3])
-            mid = (mid_x(box), mid_y(box))
+            mid = mid_point(box)
             text = top.text.strip() + "\u2044" + text_of(bot).strip()
             new.append(bot.replace(text=text, bbox=box, center=mid, p0=(box[0], bot.p0[1]), p1=(box[2], bot.p0[1]), value=float(top.text.strip()) / den, date=False))
             gone.update((id(top), id(bot)))
@@ -232,7 +233,7 @@ def attach_vector_minus(texts: list[Text], paths: list[Path]) -> None:
     sloped = set()
     for grp in rows.values():
         if len(grp) >= _DASH_ROW_MIN and any(t.value == 0 for t, _ in grp):
-            ms = [(mid_x(b), mid_y(b)) for _, b in grp]
+            ms = [mid_point(b) for _, b in grp]
             (ax, ay), (bx, by) = ms[0], max(ms, key=lambda q: math.dist(q, ms[0]))
             ln = math.dist((ax, ay), (bx, by))
             if ln > 0 and all(abs((q[0] - ax) * (by - ay) - (q[1] - ay) * (bx - ax)) / ln <= _DASH_LINE_PT for q in ms):
@@ -359,7 +360,7 @@ def join_dashed_dates(texts: list[Text], paths: list[Path]) -> list[Text]:
         if parse_date(text) is None and not months:
             continue
         box = union_box([t.bbox for t in run])
-        u: Text = a.replace(text=text, bbox=box, value=parse_number(text), date=not months, center=(0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3])))
+        u: Text = a.replace(text=text, bbox=box, value=parse_number(text), date=not months, center=mid_point(box))
         if run[-1].p1 is not None:
             u.p1 = run[-1].p1
         joined.append(u)

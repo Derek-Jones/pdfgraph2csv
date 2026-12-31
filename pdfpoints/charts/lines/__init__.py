@@ -10,12 +10,15 @@ at category slots); shared holds the helpers they share.
 """
 
 
+import collections
 import math
 from collections.abc import Callable, Sequence
 
 from ...geometry import (
     axis_aligned,
     inside_rect,
+    longer_side,
+    path_bbox,
     vertices,
 )
 from ...model import AnyLine, Box, GraphOut, LineSeries, Path, Point, StrokePiece
@@ -124,6 +127,10 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
         own = spans.get((s["rgb"], s["dashed"], s["width"]))
         if own and all(lo > b or hi < a for a, b in own):
             out.append(s)
+    # (or two values of a series the plots beside it have more of, its
+    # legend's sample in the plot: pellegrin2021-042's panel (g))
+    per_colour = collections.Counter(s["rgb"] for s in pieces)
+    out += [s for s in pieces if per_colour[s["rgb"]] <= _LINE_AND_SAMPLE and not any(s is o for o in out) and _next_plots_line(s, paths, rect)]
     # (or from one side of the plot to the other, three or more in colours
     # of their own: functions that are straight lines, 2023-78840-001-010's
     # probabilities of five sample sizes)
@@ -132,6 +139,24 @@ def find_line_series(graph: GraphOut, paths: list[Path], insets: Sequence[Box] =
     if len({s["rgb"] for s in across}) >= _ACROSS_MIN and len({s["rgb"] for s in across}) == len(across):
         out += across
     return drop_arrowheads(out, rect, paths)
+
+
+_LINE_AND_SAMPLE = 2  # the line and its sample, no more of their colour in the plot
+_SAMPLE_SPAN = 0.3    # pellegrin2021-042: a sample 0.3 of the plot long at most (0.15)
+
+
+def _next_plots_line(s: LineSeries, paths: list[Path], rect: Box) -> bool:
+    """Is a straight line of two corners a series of two values: a level
+    stroke of its colour, a legend's sample, in its plot, and a line of
+    three corners or more of its colour, and nothing of it but level
+    strokes, in the plots beside it?"""
+    alike = [(b, len(p.subpaths[0].segs)) for p in paths if p.stroke and p.stroke_rgb == s["rgb"] and len(p.subpaths) == 1 and not p.subpaths[0].segs.has_curves()
+             for b in [path_bbox(p)]]
+    here = [(b, n) for b, n in alike if inside_rect(rect, b[0], b[1]) and inside_rect(rect, b[2], b[3])]
+    level = [b for b, n in here if n == 1 and b[3] - b[1] <= SAME_POINT_PT and 0 < b[2] - b[0] <= _SAMPLE_SPAN * (rect[2] - rect[0])]
+    others = [(b, n) for b, n in alike if not any(b is c for c, _n in here)]
+    return len(level) == 1 and len(here) == len(level) + 1 and any(n > 1 for _b, n in others) and \
+        all(n > 1 or b[3] - b[1] <= SAME_POINT_PT for b, n in others)
 
 
 _ACROSS_SPAN = 0.98   # straight lines from side to side of the plot (2023-78840-001-010: 1.0)
@@ -201,7 +226,7 @@ def _plot_inside(graph: GraphOut, paths: list[Path], insets: Sequence[Box] = ())
     """A graph's plot, the tolerance its lines are read with and the test
     of a point inside it and in none of its inner frames or insets."""
     rect = graph["rect"]
-    tol = max(1.0, LINE_TOL_FRAC * max(rect[2] - rect[0], rect[3] - rect[1]))
+    tol = max(1.0, LINE_TOL_FRAC * longer_side(rect))
     frames = inner_frames(rect, paths) + list(insets)
 
     x0, y0, x1, y1 = rect[0] - tol, rect[1] - tol, rect[2] + tol, rect[3] + tol

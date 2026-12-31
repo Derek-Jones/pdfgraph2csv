@@ -394,8 +394,7 @@ def _find_title(rect: Box, texts: list[Text], symbols: list[Symbol], *, page: Pa
     not a running header of the page.  `used`, if given, gets the texts the
     title is made of (devtools/roles.py).  The best candidate above
     (_title_candidate: biggest font first, then closest), completed by
-    _complete_title; else a sub-caption below (_caption_below).  (Split
-    from one function of 311 lines, 2026-12-20.)"""
+    _complete_title; else a sub-caption below (_caption_below)."""
     if used is None:
         used = []
     ts = _TitleSearch(rect, texts, symbols, page)

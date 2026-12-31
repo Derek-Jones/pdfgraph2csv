@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-from ..geometry import subpath_bbox, vertices
+from ..geometry import mid_point, steps_between, subpath_bbox, vertices
 from ..model import Box, GraphOut, Path, Point, Shape, Subpath, Symbol, is_nominal
 from .boxes import BoxPoints
 from .frame import Frame, frame_of, lies
@@ -48,7 +48,7 @@ _BOX_CORNER_PT = 0.1     # a box's corners on its bounding box's within 0.1 pt
 def _box_like(sp: Subpath) -> Box | None:
     """The box of a subpath of 3 to 5 straight edges whose corners all lie
     on its bounding box's corners (within 0.1 pt), else None."""
-    if not 3 <= len(sp.segs) <= 5 or any(s[0] != "l" for s in sp.segs):
+    if not 3 <= len(sp.segs) <= 5 or sp.segs.has_curves():
         return None
     b = subpath_bbox(sp)
     if b[2] - b[0] <= _BOX_CORNER_PT or b[3] - b[1] <= _BOX_CORNER_PT:
@@ -65,7 +65,7 @@ def _dodged(centres: list[float], place: float) -> bool:
     pt): violins dodged about it."""
     if len(centres) < 2:
         return False
-    steps = [b - a for a, b in zip(centres, centres[1:])]
+    steps = steps_between(centres)
     return max(steps) - min(steps) <= _DODGE_EVEN_PT and abs((centres[0] + centres[-1]) / 2 - place) <= _OUTLINE_CENTRE_PT
 
 
@@ -99,7 +99,7 @@ def _violin_profile(pts: list[Point], b: Box) -> bool:
     of the widest off an ellipse's - a confidence ellipse, a round
     marker), nor mirrored top to bottom too (a contour round a middle, the
     user's 2001.10488v4-126)."""
-    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    cx, cy = mid_point(b)
     half_w, half_h = (b[2] - b[0]) / 2, (b[3] - b[1]) / 2
     if half_w <= 0 or half_h <= 0:
         return False
@@ -149,7 +149,7 @@ def _flat_violins(f: Frame, paths: list[Path]) -> list[BoxPoints]:
     places = sorted(f.ticks())
     if len(places) < _FLAT_MIN:
         return []
-    spacing = min(b - a for a, b in zip(places, places[1:]))
+    spacing = min(steps_between(places))
     found: dict[int, tuple[Box, Path, int]] = {}
     tall: list[Box] = []
     for p in paths:
@@ -203,7 +203,7 @@ def _outline_violins(f: Frame, paths: list[Path]) -> list[BoxPoints]:
     lone = len(places) == 1
     if not numeric and len(places) < _OUTLINE_MIN and not lone:
         return []
-    spacing = min(b - a for a, b in zip(places, places[1:])) if len(places) > 1 else x1 - x0
+    spacing = min(steps_between(places)) if len(places) > 1 else x1 - x0
     # (each violin's outline box, centre, path and nearest category)
     found: list[tuple[Box, float, Path, int]] = []
     blunt: list[tuple[Box, float, Path, list[Point]]] = []     # (mirrored, not narrow at its tips)

@@ -6,7 +6,17 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from ...context import PRODUCER
-from ...geometry import height, path_bbox, width
+from ...geometry import (
+    encloses,
+    height,
+    inside_rect,
+    mid_x,
+    mid_y,
+    path_bbox,
+    shorter_side,
+    union_box,
+    width,
+)
 from ...model import RGB, Box, GraphOut, Path, Symbol, Text, label_box
 from ...parts import Parts
 
@@ -118,7 +128,7 @@ def heading_patches(paths: list[Path], texts: list[Text], graphs: list[GraphOut]
             continue
         for p, b in row:
             out.append(Symbol(shape="square", cx=0.5 * (b[0] + b[2]), cy=0.5 * (b[1] + b[3]),
-                        size=min(width(b), height(b)), w=width(b), h=height(b), filled=True,
+                        size=shorter_side(b), w=width(b), h=height(b), filled=True,
                         rgb=p.fill_rgb, idx=p.idx, clip=p.clip, patch=True))
     return out
 
@@ -189,7 +199,7 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
         cx, cy = (xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2
         # (taller outside every plot: a legend beside it)
         edged = bool(p.stroke) and p.stroke_rgb is not None and p.stroke_rgb != p.fill_rgb
-        outside = not any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in rects)
+        outside = not any(inside_rect(g, cx, cy) for g in rects)
         hmax = _SWATCH_OUT_MAX_H if outside \
             else _SWATCH_EDGED_MAX_H if edged else _SWATCH_MAX_H
         if not _patch_sized(w, h, hmax) \
@@ -293,6 +303,56 @@ def patch_swatches(paths: list[Path], texts: list[Text], graphs: list[GraphOut],
     return out
 
 
+_LONE_PATCHES = 1        # a legend of one entry has one patch of its size with a name (two or more: patch_swatches, legend_blocks)
+_LONE_REACH = 0.35       # it stands in the plot or within 0.35 of its size of it (matplotlib's beside, over or under it: 0.13)
+_LONE_GAP_EMS = (0.2, 1.5)  # its name 0.2 to 1.5 of its size after it (matplotlib: 0.8)
+_LONE_THICK_EMS = 0.4    # and the patch 0.4 of the name's size thick or more (0.7; a bar's sliver before its value is less)
+
+
+def _round_frames(paths: list[Path]) -> list[Box]:
+    """The boxes of the outlines with curved corners and straight sides that
+    may frame a legend (matplotlib's fancybox)."""
+    return [path_bbox(p) for p in paths if len(p.subpaths) == 1 and (p.stroke or p.fill) and
+            p.subpaths[0].segs.curves() == _FRAME_CORNERS and len(p.subpaths[0].segs) <= 2 * _FRAME_CORNERS + 1]
+
+
+_FRAME_CORNERS = 4       # four corners
+
+
+def lone_patches(paths: list[Path], texts: list[Text], graphs: list[GraphOut], bars: Sequence[Symbol], parts: Parts) -> list[Symbol]:
+    """The patch of a legend of one entry (the user, 2026-12-30: "One entry
+    legends do exist"): the one oblong in proportion to the name just after
+    it, in the colour of some bars, boxes or areas and none of them itself,
+    in a plot or beside it.  The name is words; or a number, outside every
+    plot or in a frame of the two alone, for a number after an oblong in a
+    plot is a bar's value."""
+    drawn = {b.idx for b in bars}
+    found: list[tuple[Path, Box, Text]] = []
+    for r in parts.rects:
+        rgb = _fill_rgb(r.path)
+        if not r.filled or rgb is None or r.path.idx in drawn or len(r.path.subpaths) != 1 or r.w < _SWATCH_ASPECT * r.h or r.h < _SWATCH_MIN_H or \
+                not any(b.rgb is not None and max(abs(u - v) for u, v in zip(rgb, b.rgb)) <= _SWATCH_BAR_RGB for b in bars) or \
+                not any(g["rect"][0] - _LONE_REACH * width(g["rect"]) <= r.cx <= g["rect"][2] + _LONE_REACH * width(g["rect"]) and
+                        g["rect"][1] - _LONE_REACH * height(g["rect"]) <= r.cy <= g["rect"][3] + _LONE_REACH * height(g["rect"]) for g in graphs):
+            continue
+        after = [t for t in texts if t.text.strip() and not t.rotated and _LONE_GAP_EMS[0] * t.size <= t.bbox[0] - r.box[2] <= _LONE_GAP_EMS[1] * t.size and
+                 abs(t.center[1] - r.cy) <= _SWATCH_LEVEL * t.size and _LONE_THICK_EMS * t.size <= r.h <= _SWATCH_TALL_EMS * t.size and
+                 r.w <= _SWATCH_WIDE_EMS * t.size]
+        if len(after) == 1:
+            found.append((r.path, r.box, after[0]))
+    if len(found) != _LONE_PATCHES:
+        return []
+    p, b, t = found[0]
+    if (t.value is not None or not any(ch.isalpha() for ch in t.text)) and any(inside_rect(g["rect"], mid_x(b), mid_y(b)) for g in graphs):
+        both = union_box([b, t.bbox])
+        frames = [f for f in [*(f.box for f in parts.frames), *_round_frames(paths)] if encloses(f, both) and height(f) <= _LONE_FRAME * height(both)]
+        if not frames:
+            return []
+    return [Symbol(shape="square", cx=mid_x(b), cy=mid_y(b), size=shorter_side(b), w=width(b), h=height(b), filled=True,
+                   rgb=p.fill_rgb, idx=p.idx, clip=p.clip, patch=True)]
+
+
+_LONE_FRAME = 3.0        # its frame three times as high as the entry or less (matplotlib: 1.9)
 _SAMPLE_SAME_PT = 0.1   # 2101.10789-010: a line sample's ends over its patch's within 0.1 pt (0.0)
 _SAMPLE_NEAR = 4.0      # within four of its heights of it (2.1)
 _SWATCH_BAR_RGB = 0.01  # a lone patch of a bar's colour: each channel within 0.01

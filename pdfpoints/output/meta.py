@@ -2,19 +2,24 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal, TypedDict, Union
+from typing import TYPE_CHECKING, Any, Literal, NamedTuple, TypedDict
 
 from ..graphs.lookup import facet_grid
-from ..model import Axis, GraphOut
+from ..model import Axis, GraphOut, resolve_named_tuple
 from ..scales import map_number
 
 if TYPE_CHECKING:
     from .row_record import Row
 
 
-# an axis's lowest and highest labelled ticks: values on a scale, names on
-# a category axis, None if unknown (a run-time alias: no X | Y on Python 3.9)
-TickEnds = Union[tuple[float, float], tuple[str, str], None]
+class TickEnds(NamedTuple):
+    """An axis's lowest and highest labelled ticks: numbers on a scale,
+    names on a category axis, neither if unknown."""
+    numbers: tuple[float, float] | None = None
+    names: tuple[str, str] | None = None
+
+
+resolve_named_tuple(TickEnds)
 
 
 class MetaRecord(TypedDict):
@@ -41,7 +46,7 @@ def meta_cells(m: MetaRecord) -> dict[str, object]:
     out: dict[str, object] = {k: v for k, v in m.items() if not k.endswith("_ticks")}
     out["graph"] = "" if m["graph"] is None else m["graph"]
     for axis, ends in (("x", m["x_ticks"]), ("y", m["y_ticks"]), ("axis2", m["axis2_ticks"])):
-        out[f"{axis}_tick_min"], out[f"{axis}_tick_max"] = ("", "") if ends is None else ends
+        out[f"{axis}_tick_min"], out[f"{axis}_tick_max"] = ends.numbers or ends.names or ("", "")
     return out
 
 
@@ -148,7 +153,7 @@ def graph_meta(pno: int, graphs: list[GraphOut], rows: list[Row]) -> list[MetaRe
              "tool": g.get("tool", ""), "tool_guess": g.get("tool_guess", ""),
              "points": counts.get(g["no"], 0), "x_ticks": tick_ends(g["x"]), "y_ticks": tick_ends(g["y"]),
              "axis2": "{} {}".format(k2[0], g["twin"]["sides"][1]) if k2 and "twin" in g else "",
-             "axis2_ticks": tick_ends(g[k2]) if k2 else None,
+             "axis2_ticks": tick_ends(g[k2]) if k2 else TickEnds(),
              # heat maps: what the tiles' value column holds (the colour bar's title)
              "value_name": g.get("value_name", "")}
         if "third" in g:
@@ -165,20 +170,17 @@ _TICK_AGREE = 0.02  # a labelled tick agrees with its value within 2% of the ran
 
 
 def tick_ends(axis: Axis) -> TickEnds:
-    """tick_range, or category_range on a category axis; None if
-    unknown."""
-    return tick_range(axis) or category_range(axis)
+    """tick_range, or category_range on a category axis."""
+    return TickEnds(tick_range(axis), category_range(axis))
 
 
 def _wider(ends: TickEnds, more: tuple[float, float] | None) -> TickEnds:
     """A scale's tick ends widened to take in another cell's (a facet
     grid's); names or unknown ends are kept."""
-    if more is None or ends is None:
+    if more is None or ends.numbers is None:
         return ends
-    lo, hi = ends
-    if isinstance(lo, str) or isinstance(hi, str):
-        return ends
-    return min(lo, more[0]), max(hi, more[1])
+    lo, hi = ends.numbers
+    return TickEnds((min(lo, more[0]), max(hi, more[1])))
 
 
 def category_range(axis: Axis) -> tuple[str, str] | None:

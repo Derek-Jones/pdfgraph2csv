@@ -14,9 +14,9 @@ from typing import NamedTuple
 from ..geometry import (
     encloses,
     exact_sum,
+    inside_rect,
     median,
-    mid_x,
-    mid_y,
+    mid_point,
     path_bbox,
     quarter_of,
     rects_gap,
@@ -148,14 +148,14 @@ def _labels_right(g: GraphGeometry) -> bool:
 
 
 def _in(b: Box, q: Point) -> bool:
-    return b[0] <= q[0] <= b[2] and b[1] <= q[1] <= b[3]
+    return inside_rect(b, q[0], q[1])
 
 
 def keep_part(it: Interpreter, box: Box, inside: bool) -> None:
     """Leave of a page's drawing what lies in the box (by its middle), or
     what lies outside it."""
     def kept(b: Box) -> bool:
-        return _in(box, (mid_x(b), mid_y(b))) == inside
+        return _in(box, mid_point(b)) == inside
     def shown(p: Path) -> Box:
         # (a bar of a broken axis's upper half starts far below its clip)
         b, c = path_bbox(p), p.clip

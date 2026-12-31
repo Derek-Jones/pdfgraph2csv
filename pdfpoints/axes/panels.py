@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..geometry import exact_sum, median, mid_x
+from ..geometry import exact_sum, median, mid_x, steps_between
 from ..model import (
     Axis,
     Line,
@@ -89,7 +89,7 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
         lab = sorted(c for c, _ in a["ticks"])
         if len(lab) < 2:
             continue
-        step = median([q - p for p, q in zip(lab, lab[1:])])
+        step = median(steps_between(lab))
         left = [c for c in cuts if c > max(lab)]
         right = [c for c in cuts if c < min(lab)]
         new_lo = max(right) if right else lo
@@ -106,7 +106,7 @@ def _clip_at_panel_borders(axes: list[Axis], hs_dark: list[Line], vs_dark: list[
             if not rest and b_hi - b_lo <= _PANEL_TITLE_FRAC * (hi - lo) and _titled(a, b_lo, b_hi, meet, page=page):
                 strip = True
                 continue        # a strip (panel title box) at the line's end
-            gaps = [q - p for p, q in zip(rest, rest[1:])]
+            gaps = steps_between(rest)
             if len(rest) < RUN_MIN_TICKS or any(abs(g - step) > _STEP_TOL_FRAC * step + _STEP_TOL_PT for g in gaps):
                 uneven = True
                 break

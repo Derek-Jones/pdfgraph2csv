@@ -142,7 +142,7 @@ class Assembly:
         insets = [h["rect"] for h in self.graphs if h is not g and
                   x0 <= h["rect"][0] and h["rect"][2] <= x1 and y0 <= h["rect"][1] and h["rect"][3] <= y1 and
                   rect_area(h["rect"]) < rect_area(g["rect"])]
-        tiles = parts_of(self.page).tile_paths
+        tiles = (pt := parts_of(self.page)).tile_paths | pt.pattern_paths
         paths = self.paths if among is None else among
         if tiles:
             paths = [p for p in paths if p.idx not in tiles]

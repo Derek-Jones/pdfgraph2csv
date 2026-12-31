@@ -7,7 +7,14 @@ from __future__ import annotations
 import bisect
 import math
 
-from ..geometry import flatten_subpath, height, inside_rect, vertices, width
+from ..geometry import (
+    flatten_subpath,
+    inside_rect,
+    longer_side,
+    straight_curve,
+    vertices,
+    width,
+)
 from ..model import (
     RGB,
     AreaPoint,
@@ -41,20 +48,8 @@ def _curves_straight(sp: Subpath) -> bool:
     """Whether every curve of a subpath is a straight line drawn as a
     curve (its control points on the chord): Excel draws a stacked area's
     baseline so (ssrn-1029383-026)."""
-    q = sp.start
-    for seg in sp.segs:
-        if seg[0] == "c":
-            a, b, end = seg[1], seg[2], seg[3]
-            dx, dy = end[0] - q[0], end[1] - q[1]
-            length = math.hypot(dx, dy)
-            if length == 0:
-                return False
-            if any(abs((c[0] - q[0]) * dy - (c[1] - q[1]) * dx) / length > _STRAIGHT_PT for c in (a, b)):
-                return False
-            q = end
-        else:
-            q = seg[1]
-    return True
+    at = [sp.start, *sp.segs.ends()]
+    return all(straight_curve(a, seg, _STRAIGHT_PT) for a, seg in zip(at, sp.segs))
 
 
 # a band's x positions and its top and bottom edge at each (band_chains)
@@ -164,12 +159,12 @@ def band_chains(p: Path, rect: Box, tol: Pt, min_points: int = _BAND_MIN_POINTS,
     # (a few curves among the straight edges, their end points the band's
     # corners: InDesign's smoothing - 460-314's credible band, 3 of 178)
     if n_segs < least or (sp.segs.has_curves() and not _curves_straight(sp) and
-                          (not smoothed or sum(1 for q in sp.segs if q[0] == "c") > curves_frac * len(sp.segs))):
+                          (not smoothed or sp.segs.curves() > curves_frac * len(sp.segs))):
         return None
     pts = vertices(sp)
     # (many curves: read along them, flattened - each spans several
     # x positions of the other edge; jrsssc_66_5_893)
-    if smoothed and sum(1 for q in sp.segs if q[0] == "c") > _BAND_CURVES_FRAC * len(sp.segs):
+    if smoothed and sp.segs.curves() > _BAND_CURVES_FRAC * len(sp.segs):
         pts = list(flatten_subpath(sp))
     if len(pts) > 2 and math.dist(pts[0], pts[-1]) < _BAND_STEP_PT:
         pts = pts[:-1]
@@ -355,16 +350,20 @@ def _without_padding(xs: list[float], top: list[float], bot: list[float]) -> tup
     # (inside first: a vertex with steps of both sizes, neither of them
     # under 0.05 pt - a vertex repeated at one x is a step of Excel's, kept;
     # ggplot2's padding is a quarter of a point or more)
-    keep = [0]
+    off: dict[int, float] = {}       # (padding, and how far off the straight piece it is)
     for i in range(1, n - 1):
         a, b = step(i - 1, i), step(i, i + 1)
-        if min(a, b) <= line or min(a, b) > _PAD_FRAC * max(a, b):
-            keep.append(i)
-            continue
-        f = (xs[i] - xs[i - 1]) / (xs[i + 1] - xs[i - 1])
-        if not all(abs(v[i - 1] + f * (v[i + 1] - v[i - 1]) - v[i]) <= line for v in (top, bot)):
-            keep.append(i)
-    keep.append(n - 1)
+        if line < min(a, b) <= _PAD_FRAC * max(a, b):
+            f = (xs[i] - xs[i - 1]) / (xs[i + 1] - xs[i - 1])
+            d = max(abs(v[i - 1] + f * (v[i + 1] - v[i - 1]) - v[i]) for v in (top, bot))
+            if d <= line:
+                off[i] = d
+    # (of two next to each other, a small step apart, one is a point of the data,
+    # its other padding left out by the drawing program on a level piece:
+    # pdf-stress seed 26's d478bb30c5b8; not where the area has no height)
+    for i in [i for i in off if i + 1 in off and abs(top[i] - bot[i]) > line and step(i, i + 1) <= _PAD_FRAC * min(step(i - 1, i), step(i + 1, i + 2))]:
+        off.pop(max((i, i + 1), key=lambda j: off.get(j, -1.0)), None)
+    keep = [i for i in range(n) if i not in off]
     # (then the ends, against their neighbour's next step)
     if len(keep) >= 4:
         for e, j, k in ((keep[0], keep[1], keep[2]), (keep[-1], keep[-2], keep[-3])):
@@ -385,7 +384,7 @@ def find_stacked_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     top is a point ("area") at the band's top, with the band's bottom in
     "base_y": the series' own share is the difference."""
     rect = graph["rect"]
-    tol = max(1.0, LINE_TOL_FRAC * max(width(rect), height(rect)))
+    tol = max(1.0, LINE_TOL_FRAC * longer_side(rect))
     bands: list[tuple[Path, BandChain]] = []
     for p in paths:
         # (fewer x positions when bands stack: the sharing of their edges
@@ -447,7 +446,7 @@ def find_baseline_areas(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     line of its own (_traced_tops: the line is reported).  Each vertex of a band's
     top is a point ("area") with the baseline in "base_y"."""
     rect = graph["rect"]
-    tol = max(1.0, LINE_TOL_FRAC * max(width(rect), height(rect)))
+    tol = max(1.0, LINE_TOL_FRAC * longer_side(rect))
     bands: list[tuple[Path, BandChain]] = []
     for p in paths:
         ch = band_chains(p, rect, tol)
@@ -554,7 +553,7 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
     if graph.get("rot"):
         return []
     rect = graph["rect"]
-    tol = max(1.0, LINE_TOL_FRAC * max(width(rect), height(rect)))
+    tol = max(1.0, LINE_TOL_FRAC * longer_side(rect))
     bands: list[tuple[Path, BandChain]] = []
     for p in paths:
         ch = band_chains(p, rect, tol, _CI_MIN_POINTS, inside=False, repeats=True, smoothed=True)

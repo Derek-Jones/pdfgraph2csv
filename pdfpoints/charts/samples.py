@@ -8,7 +8,16 @@ from __future__ import annotations
 
 from typing import Literal, NamedTuple
 
-from ..geometry import bbox_of, capsule, height, mid_x, rect_of, vertices, width
+from ..geometry import (
+    bbox_of,
+    capsule,
+    height,
+    longer_side,
+    mid_x,
+    rect_of,
+    vertices,
+    width,
+)
 from ..model import RGB, Box, Path, Point, Subpath
 from ..model.basic import resolve_named_tuple
 from ..scope import once_a_page
@@ -87,7 +96,7 @@ def sample_piece(p: Path, sp: Subpath) -> Sample | None:
     if p.stroke:
         return None
     if (len(sp.segs) in (3, 4) or len(p.subpaths) >= _ROUND_DOTS_MIN) and \
-            _DOT_MIN_PT <= max(width(b), height(b)) <= 1 and abs(height(b)) < _DASH_FILL_PT:
+            _DOT_MIN_PT <= longer_side(b) <= 1 and abs(height(b)) < _DASH_FILL_PT:
         return Sample("dot", p.fill_rgb, b, [], ends, b)
     if len(sp.segs) in (3, 4) and 0 < height(b) < _BAND_MAX_PT and _BAND_MIN_PT <= width(b) < _SAMPLE_MAX_PT and \
             width(b) >= _BAND_ASPECT * height(b) and rect_of(sp):

@@ -1,25 +1,65 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,filled-diamond,Isol. CPU-CG (10 cores),1,-0.4365129576,6181.254259534,lightsteelblue,#a6c8e0
-1,2,filled-square,Isol. CPU-CG (2 cores),1,-0.436512764396,15061.5130643,darkslateblue,#3a4f8a
-1,2,filled-triangle,GPU-resident,0,0.9999998,17.408,orchid,#bc80bd
-1,2,filled-square,Isol. CPU-CG (2 cores),0,0.9999998,90.64603,darkslateblue,#3a4f8a
-1,2,filled-diamond,Isol. CPU-CG (10 cores),0,0.9999998,89.935,lightsteelblue,#a6c8e0
-1,2,filled-polygon,Isol. CPU-CG (6 cores),0,0.9999998,90.03502,skyblue,#80b1d3
-1,2,filled-triangle,GPU-resident,0,4.9999999,24.576,orchid,#bc80bd
-1,2,filled-square,Isol. CPU-CG (2 cores),0,4.9999999,294.55201,darkslateblue,#3a4f8a
-1,2,filled-diamond,Isol. CPU-CG (10 cores),0,4.9999999,332.01801,lightsteelblue,#a6c8e0
-1,2,filled-polygon,Isol. CPU-CG (6 cores),0,4.9999999,334.92303,skyblue,#80b1d3
-1,2,filled-triangle,GPU-resident,0,9.9999999,50.176,orchid,#bc80bd
-1,2,filled-square,Isol. CPU-CG (2 cores),0,9.9999999,580.27101,darkslateblue,#3a4f8a
-1,2,filled-polygon,Isol. CPU-CG (6 cores),0,9.9999999,585.71004,skyblue,#80b1d3
-1,2,filled-diamond,Isol. CPU-CG (10 cores),0,9.9999999,1113.60254,lightsteelblue,#a6c8e0
-1,2,filled-triangle,GPU-resident,0,15,35.84,orchid,#bc80bd
-1,2,filled-square,Isol. CPU-CG (2 cores),0,15,1145.78904,darkslateblue,#3a4f8a
-1,2,filled-polygon,Isol. CPU-CG (6 cores),0,15,1158.86904,skyblue,#80b1d3
-1,2,filled-diamond,Isol. CPU-CG (10 cores),0,15,1161.87404,lightsteelblue,#a6c8e0
-1,2,filled-triangle,GPU-resident,0,20.0000001,41.984,orchid,#bc80bd
-1,2,filled-square,Isol. CPU-CG (2 cores),0,20.0000001,1155.63404,darkslateblue,#3a4f8a
-1,2,filled-polygon,Isol. CPU-CG (6 cores),0,20.0000001,1166.25104,skyblue,#80b1d3
-1,2,filled-diamond,Isol. CPU-CG (10 cores),0,20.0000001,1196.46704,lightsteelblue,#a6c8e0
-1,2,filled-triangle,GPU-resident,1,43.58389496833,6181.254259534,orchid,#bc80bd
-1,2,filled-polygon,Isol. CPU-CG (6 cores),1,43.58389496833,15061.5130643,skyblue,#80b1d3
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,filled-diamond,Isol. CPU-CG (10 cores),1,-0.4365129576,(a) p99.9 (μs),6181.254259534,lightsteelblue,#a6c8e0
+1,2,filled-square,Isol. CPU-CG (2 cores),1,-0.436512764396,(a) p99.9 (μs),15061.5130643,darkslateblue,#3a4f8a
+1,2,filled-triangle,GPU-resident,0,0.9999998,(a) p99.9 (μs),17.408,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,0.9999998,(a) p99.9 (μs),90.64603,darkslateblue,#3a4f8a
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,0.9999998,(a) p99.9 (μs),89.935,lightsteelblue,#a6c8e0
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,0.9999998,(a) p99.9 (μs),90.03502,skyblue,#80b1d3
+1,2,filled-triangle,GPU-resident,0,4.9999999,(a) p99.9 (μs),24.576,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,4.9999999,(a) p99.9 (μs),294.55201,darkslateblue,#3a4f8a
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,4.9999999,(a) p99.9 (μs),332.01801,lightsteelblue,#a6c8e0
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,4.9999999,(a) p99.9 (μs),334.92303,skyblue,#80b1d3
+1,2,filled-triangle,GPU-resident,0,9.9999999,(a) p99.9 (μs),50.176,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,9.9999999,(a) p99.9 (μs),580.27101,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,9.9999999,(a) p99.9 (μs),585.71004,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,9.9999999,(a) p99.9 (μs),1113.60254,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,15,(a) p99.9 (μs),35.84,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,15,(a) p99.9 (μs),1145.78904,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,15,(a) p99.9 (μs),1158.86904,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,15,(a) p99.9 (μs),1161.87404,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,20.0000001,(a) p99.9 (μs),41.984,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,20.0000001,(a) p99.9 (μs),1155.63404,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,20.0000001,(a) p99.9 (μs),1166.25104,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,20.0000001,(a) p99.9 (μs),1196.46704,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,1,43.58389496833,(a) p99.9 (μs),6181.254259534,orchid,#bc80bd
+1,2,filled-polygon,Isol. CPU-CG (6 cores),1,43.58389496833,(a) p99.9 (μs),15061.5130643,skyblue,#80b1d3
+1,2,filled-triangle,GPU-resident,0,1.0000001,(b) max (ms),0.026624001,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,1.0000001,(b) max (ms),0.092449002,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,1.0000001,(b) max (ms),0.090766002,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,1.0000001,(b) max (ms),0.097687002,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,5.0000001,(b) max (ms),0.36761601,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,5.0000001,(b) max (ms),0.295233,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,5.0000001,(b) max (ms),0.83708701,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,5.0000001,(b) max (ms),0.82151401,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,10,(b) max (ms),0.40448001,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,10,(b) max (ms),8.973694,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,10,(b) max (ms),1.494647,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,10,(b) max (ms),1.850262,lightsteelblue,#a6c8e0
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,15,(b) max (ms),3.415698,skyblue,#80b1d3
+1,2,filled-triangle,GPU-resident,0,15,(b) max (ms),0.50585601,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,15,(b) max (ms),1.151237,darkslateblue,#3a4f8a
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,15,(b) max (ms),2.021096,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,19.9999999,(b) max (ms),0.65536001,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,19.9999999,(b) max (ms),4.280258,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,19.9999999,(b) max (ms),3.901198,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,19.9999999,(b) max (ms),4.373505,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,0.9999999,(c) stddev (μs),0.4332625,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,0.9999999,(c) stddev (μs),2.4343632,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,0.9999999,(c) stddev (μs),1.4630631,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,0.9999999,(c) stddev (μs),1.2005985,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,4.9999999,(c) stddev (μs),3.4454464,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,4.9999999,(c) stddev (μs),2.0477582,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,4.9999999,(c) stddev (μs),8.4475728,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,4.9999999,(c) stddev (μs),6.5167887,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,10,(c) stddev (μs),7.5849699,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,10,(c) stddev (μs),33.3749756,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,10,(c) stddev (μs),8.4682726,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,10,(c) stddev (μs),29.2975124,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,15.0000001,(c) stddev (μs),7.1241009,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,15.0000001,(c) stddev (μs),4.0685058,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,15.0000001,(c) stddev (μs),13.1783659,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,15.0000001,(c) stddev (μs),13.9591475,lightsteelblue,#a6c8e0
+1,2,filled-triangle,GPU-resident,0,20.0000001,(c) stddev (μs),8.5397007,orchid,#bc80bd
+1,2,filled-square,Isol. CPU-CG (2 cores),0,20.0000001,(c) stddev (μs),17.1532386,darkslateblue,#3a4f8a
+1,2,filled-polygon,Isol. CPU-CG (6 cores),0,20.0000001,(c) stddev (μs),16.2525566,skyblue,#80b1d3
+1,2,filled-diamond,Isol. CPU-CG (10 cores),0,20.0000001,(c) stddev (μs),23.057182,lightsteelblue,#a6c8e0

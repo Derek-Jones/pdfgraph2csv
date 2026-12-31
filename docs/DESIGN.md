@@ -423,6 +423,9 @@ variant for bars, tiles, corners of areas, capped bars and printed values)
   number (`x_num`) or a category's name (`x_cat`) - and a small dict for
   the optional columns that are not empty.  Read by attribute
   (`row.graph`); `row.has(column)` asks whether an optional column is set.
+  Each optional column has one type (`row_record.RowExtras`): one that
+  may hold a number or words (`value`, `x_top`, `y_right`, `x_coord_2`)
+  has a key for each, the words' ending in `_words`.
 
 **Axis** (`find_axes`)
 : `orient` ("x"/"y"); `lo`, `hi` (extent along the axis); `pos` (position

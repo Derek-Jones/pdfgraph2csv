@@ -15,7 +15,6 @@ import time
 from typing import IO, TYPE_CHECKING, Any, Callable
 
 from .context import SETTINGS
-from .output import jsonout
 from .output.meta import RunInfo, meta_cells
 
 # Imported at run time, not only for type checking: `_cell_writer`'s
@@ -26,7 +25,7 @@ from .pipeline import extract_pages
 from .producers.profiles import ENV as PRODUCERS_ENV
 from .producers.profiles import ProducersError
 from .producers.profiles import configure as producers_configure
-from .read.memory import release, set_memory_limit
+from .read.memory import collect_seldom, release, set_memory_limit
 from .thresholds import apply_overrides
 
 if TYPE_CHECKING:
@@ -38,7 +37,7 @@ if TYPE_CHECKING:
 # depends on the Python version and the terminal's width.  The options for
 # users first, then those for developers (what the program saw and why).
 HELP = """\
-usage: pdfgraph2csv.py [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
+usage: pdfgraph2csv.py [--add-axis AXIS LOWER,UPPER] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
                    [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--log AXIS] [--max-symbol-frac MAX_SYMBOL_FRAC]
                    [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
                    [--progress] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
@@ -48,6 +47,7 @@ positional arguments:
    pdf                  input PDF file
 
 options:
+  --add-axis AXIS LOWER,UPPER values at the two ends of an axis (x or y) drawn without tick labels, e.g. --add-axis x 0,100: read as a linear scale in every plot without that axis (may be given twice, once for x and once for y)
   --decimal-comma       comma treated as decimal point; default comma separates thousands
   --digits N            significant digits output (default: based on accuracy of graph drawing tool, if known (see --producers), else the precision of the pdf's coordinates, at least 6)
   -dir DIR, --dir DIR   write csv files to directory DIR
@@ -113,6 +113,8 @@ def _progress(pno: int, seconds: float) -> None:
 def _options() -> _Parser:
     """The command line's options."""
     ap = _Parser(prog="pdfgraph2csv.py")
+    # (--add-axis y -5,5: a value, no option)
+    ap._negative_number_matcher = re.compile(r"-[\d.][\d.,eE+-]*$")
     ap.add_argument("pdf", help="input PDF file")
     ap.add_argument("-o", "--output", help="write every graph's csv to file OUTPUT, one after another, each with "
                                            "its header (default: a file per graph, INPUT_PAGE_GRAPH.csv)")
@@ -156,6 +158,10 @@ def _options() -> _Parser:
     ap.add_argument("--log", action="append", choices=("x", "y"), default=[], metavar="AXIS",
                     help="the axis (x or y; may be given twice) has a logarithmic scale, where its "
                          "tick labels do not show it: two labels fit both scales and are read as linear")
+    ap.add_argument("--add-axis", action="append", nargs=2, default=[], metavar=("AXIS", "LOWER,UPPER"),
+                    help="the values at the two ends of an axis (x or y) that is drawn without tick "
+                         "labels, e.g. --add-axis x 0,100: read as a linear scale in every plot "
+                         "that lacks that axis (may be given once for x and once for y)")
     ap.add_argument("--internal", action="store_true",
                     help="output the symbol centres in PDF page coordinates")
     ap.add_argument("--password", default="",
@@ -187,6 +193,27 @@ def _options() -> _Parser:
                          "the program guess with its scores and evidence, the rules that acted) to FILE; "
                          "the normal output is unchanged")
     return ap
+
+
+def _added_axes(given: list[list[str]]) -> tuple[tuple[str, float, float], ...]:
+    """What --add-axis was given, [["x", "0,100"]]: (axis, lower, upper) of
+    each; ValueError where it is not an axis and two different numbers, or
+    names an axis twice."""
+    out: list[tuple[str, float, float]] = []
+    for way, bounds in given:
+        ends = bounds.split(",")
+        if way not in ("x", "y"):
+            raise ValueError(f"the axis is x or y, not {way!r}")
+        try:
+            lower, upper = map(float, ends)
+        except ValueError:
+            raise ValueError(f"the bounds are two numbers, lower,upper, not {bounds!r}") from None
+        if not (math.isfinite(lower) and math.isfinite(upper)) or lower >= upper:
+            raise ValueError(f"the lower bound must be less than the upper one: {bounds!r}")
+        if any(way == w for w, _lo, _hi in out):
+            raise ValueError(f"given twice for {way}")
+        out.append((way, lower, upper))
+    return tuple(out)
 
 
 def _check_options(args: argparse.Namespace, ap: _Parser) -> int:
@@ -233,6 +260,10 @@ def _apply_options(args: argparse.Namespace, ap: _Parser) -> None:
     SETTINGS.value_name = args.value_name
     SETTINGS.decimal_comma = args.decimal_comma
     SETTINGS.log_axes = tuple(sorted(set(args.log)))
+    try:
+        SETTINGS.added_axes = _added_axes(args.add_axis)
+    except ValueError as e:
+        ap.error(f"argument --add-axis: {e}")
     # (thresholds changed for this run: PDFPOINTS_SET="name=value,...")
     if os.environ.get("PDFPOINTS_SET"):
         try:
@@ -260,6 +291,7 @@ def main() -> None:
     """Parse the command line, run the extraction and write the CSV."""
     ap = _options()
     start = time.monotonic()
+    collect_seldom()
     args = ap.parse_args()
     jobs = _check_options(args, ap)
     num = f"%.{int(args.digits)}g" if args.digits else "%g"
@@ -288,7 +320,7 @@ def main() -> None:
                                              progress=_progress if args.progress else None, jobs=jobs,
                                              max_memory=args.max_memory):
             for axis in set(args.integer):
-                round_values(page_rows, axis + "_coord")
+                round_values(page_rows, axis)
             store.add(page_rows, last)
             if files is not None:
                 files.page(page_rows)
@@ -390,6 +422,7 @@ def _write_habits(args: argparse.Namespace, info: RunInfo, store: RowStore, num:
     [internal] fields, written beside whatever else is written: pdf_x and
     pdf_y as read (repr: no rounding), each graph's "habit" block, and the
     rules that acted on each page.  pdf-habits.sh reads it."""
+    from .output import jsonout
     rows = store.all() if store.use.count else []
     saved = info.json_internal
     info.json_internal = True
@@ -437,6 +470,7 @@ _JSON_OPTIONS = ("errbars", "sizesymbol", "rotation", "internal", "inside_only",
 def _write_json(args: argparse.Namespace, info: RunInfo, rows: list[Row], num: str, processing_time: float) -> None:
     """--json: the JSON document (output/jsonout.py) where the CSV would go:
     -o FILE, DIR/INPUT.json with --dir, else standard output."""
+    from .output import jsonout  # (loaded when it is written only: 10 ms)
     cols = _columns(rows, args)
     options = {k: getattr(args, k) for k in _JSON_OPTIONS if hasattr(args, k)}
     thresholds: dict[str, Any] = {}
@@ -621,13 +655,14 @@ def _columns(rows: list[Row], args: argparse.Namespace) -> list[str]:
     return cols
 
 
-def round_values(rows: list[Row], col: str) -> None:
-    """--integer: a column's numeric values rounded to whole numbers (category
+def round_values(rows: list[Row], axis: str) -> None:
+    """--integer: an axis's values rounded to whole numbers (category
     labels are left alone)."""
     for r in rows:
-        v = r.get(col)
-        if isinstance(v, float) and math.isfinite(v):
-            r[col] = round(v)
+        if axis == "x" and r.x_num is not None and math.isfinite(r.x_num):
+            r.x_num = round(r.x_num)
+        elif axis == "y" and r.y_num is not None and math.isfinite(r.y_num):
+            r.y_num = round(r.y_num)
 
 
 # columns holding data values: written with the digits the PDF's precision

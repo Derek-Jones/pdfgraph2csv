@@ -30,7 +30,7 @@ def _frames(s: AxisSearch) -> list[Box]:
         if not p.stroke or p.fill or len(p.subpaths) != 1:
             continue
         sp = p.subpaths[0]
-        if not 3 <= len(sp.segs) <= 5 or any(q[0] != "l" for q in sp.segs):
+        if not 3 <= len(sp.segs) <= 5 or sp.segs.has_curves():
             continue
         pts = [sp.start] + [q[-1] for q in sp.segs]
         if all(abs(a[0] - b[0]) <= 0.1 or abs(a[1] - b[1]) <= 0.1 for a, b in zip(pts, pts[1:])):

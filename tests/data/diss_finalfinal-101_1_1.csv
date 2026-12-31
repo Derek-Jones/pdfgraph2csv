@@ -1,114 +1,226 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,line,Exponential fit,0,0,0.0007403525021708,steelblue,#4c72b0
-1,1,bar,,0,32.5549991533,0.0004328220222835,steelblue,#4c72b0
-1,1,bar,,0,97.6649991269,0.0006820225723343,steelblue,#4c72b0
-1,1,line,Exponential fit,0,99.9999977497,0.0006875201778742,steelblue,#4c72b0
-1,1,bar,,0,162.7749991005,0.000695138390758,steelblue,#4c72b0
-1,1,line,Exponential fit,0,210.0000055258,0.0006337486314511,steelblue,#4c72b0
-1,1,bar,,0,227.8849990742,0.0006689067539106,steelblue,#4c72b0
-1,1,bar,,0,292.9949990478,0.0004328220222835,steelblue,#4c72b0
-1,1,line,Exponential fit,0,319.9999899651,0.0005841826059002,steelblue,#4c72b0
-1,1,bar,,0,358.1049990214,0.0006557909354869,steelblue,#4c72b0
-1,1,bar,,0,423.214998995,0.0005770960249445,steelblue,#4c72b0
-1,1,line,Exponential fit,0,429.9999977413,0.0005384931918623,steelblue,#4c72b0
-1,1,bar,,0,488.3249989686,0.0004459378407072,steelblue,#4c72b0
-1,1,line,Exponential fit,0,549.9999913737,0.0004927158017209,steelblue,#4c72b0
-1,1,bar,,0,553.4349989422,0.0004459378407072,steelblue,#4c72b0
-1,1,bar,,0,618.5449989158,0.0005246327512496,steelblue,#4c72b0
-1,1,line,Exponential fit,0,670.0000083429,0.0004508299670175,steelblue,#4c72b0
-1,1,bar,,0,683.6549988894,0.0005115169328258,steelblue,#4c72b0
-1,1,bar,,0,748.764998863,0.0004590536591309,steelblue,#4c72b0
-1,1,line,Exponential fit,0,790.0000019753,0.000412504847838,steelblue,#4c72b0
-1,1,bar,,0,813.8749988366,0.0004852852959784,steelblue,#4c72b0
-1,1,bar,,0,878.9849988102,0.0004721694775547,steelblue,#4c72b0
-1,1,line,Exponential fit,0,920.0000048007,0.0003746537013457,steelblue,#4c72b0
-1,1,bar,Median,0,944.0949987838,0.0003680295812498,darkorange,#ff7f0e
-1,1,bar,,0,1009.2049987574,0.0003541271117411,steelblue,#4c72b0
-1,1,line,Exponential fit,0,1050.0000076262,0.0003402757375864,steelblue,#4c72b0
-1,1,bar,,0,1074.314998731,0.0003278954748936,steelblue,#4c72b0
-1,1,bar,,0,1139.4249987046,0.0003278954748936,steelblue,#4c72b0
-1,1,line,Exponential fit,0,1189.9999963078,0.0003067726584228,steelblue,#4c72b0
-1,1,bar,,0,1204.5349986782,0.0002098530947797,steelblue,#4c72b0
-1,1,bar,,0,1269.6449986518,0.0002492005500509,steelblue,#4c72b0
-1,1,line,Exponential fit,0,1330.0000083263,0.0002765682398258,steelblue,#4c72b0
-1,1,bar,Mean,0,1334.7549986254,0.0002755963269691,crimson,#d62728
-1,1,bar,,0,1399.864998599,0.0002492005500509,steelblue,#4c72b0
-1,1,bar,,0,1464.9749985726,0.0002885480196224,steelblue,#4c72b0
-1,1,line,Exponential fit,0,1480.000006201,0.0002474985442186,steelblue,#4c72b0
-1,1,bar,,0,1530.0849985462,0.0002229689132034,steelblue,#4c72b0
-1,1,bar,,0,1595.1949985198,0.0001573898210847,steelblue,#4c72b0
-1,1,line,Exponential fit,0,1639.9999899318,0.0002198506236693,steelblue,#4c72b0
-1,1,bar,,0,1660.3049984934,0.000144274002661,steelblue,#4c72b0
-1,1,bar,,0,1725.4149984671,0.0001836214579322,steelblue,#4c72b0
-1,1,bar,,0,1790.5249984407,0.0001705056395085,steelblue,#4c72b0
-1,1,line,Exponential fit,0,1810.0000061926,0.0001938507249162,steelblue,#4c72b0
-1,1,bar,,0,1855.6349984143,0.0001967372763559,steelblue,#4c72b0
-1,1,bar,,0,1920.7449983879,0.0001705056395085,steelblue,#4c72b0
-1,1,bar,,0,1985.8549983615,0.0001967372763559,steelblue,#4c72b0
-1,1,line,Exponential fit,0,1990.0000083096,0.0001696648327825,steelblue,#4c72b0
-1,1,bar,,0,2050.9649983351,7.86949105424e-05,steelblue,#4c72b0
-1,1,bar,,0,2116.0749983087,0.0001180423658136,steelblue,#4c72b0
-1,1,line,Exponential fit,0,2179.9999962828,0.0001474011727478,steelblue,#4c72b0
-1,1,bar,,0,2181.1849982823,0.0001180423658136,steelblue,#4c72b0
-1,1,bar,,0,2246.2949982559,0.0001836214579322,steelblue,#4c72b0
-1,1,bar,,0,2311.4049982295,7.86949105424e-05,steelblue,#4c72b0
-1,1,bar,,0,2376.5149982031,0.0001836214579322,steelblue,#4c72b0
-1,1,line,Exponential fit,0,2390.0000026421,0.0001261767804865,steelblue,#4c72b0
-1,1,bar,,0,2441.6249981767,0.0002360847316271,steelblue,#4c72b0
-1,1,bar,,0,2506.7349981503,0.0001180423658136,steelblue,#4c72b0
-1,1,bar,,0,2571.8449981239,0.0001049265473898,steelblue,#4c72b0
-1,1,line,Exponential fit,0,2609.9999948575,0.0001072118096193,steelblue,#4c72b0
-1,1,bar,,0,2636.9549980975,0.0001836214579322,steelblue,#4c72b0
-1,1,bar,,0,2702.0649980711,0.0001180423658136,steelblue,#4c72b0
-1,1,bar,,0,2767.1749980447,0.0001049265473898,steelblue,#4c72b0
-1,1,bar,,0,2832.2849980183,0.0002360847316271,steelblue,#4c72b0
-1,1,line,Exponential fit,0,2850.0000054592,8.97584203656e-05,steelblue,#4c72b0
-1,1,bar,,0,2897.3949979919,0.000144274002661,steelblue,#4c72b0
-1,1,bar,,0,2962.5049979655,5.24632736949e-05,steelblue,#4c72b0
-1,1,bar,,0,3027.6149979391,0.0001311581842373,steelblue,#4c72b0
-1,1,bar,,0,3092.7249979127,7.86949105424e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,3109.9999877731,7.40418298343e-05,steelblue,#4c72b0
-1,1,bar,,0,3157.8349978863,7.86949105424e-05,steelblue,#4c72b0
-1,1,bar,,0,3222.94499786,0.0001049265473898,steelblue,#4c72b0
-1,1,bar,,0,3288.0549978336,9.18107289661e-05,steelblue,#4c72b0
-1,1,bar,,0,3353.1649978072,0.0001049265473898,steelblue,#4c72b0
-1,1,line,Exponential fit,0,3399.9999976663,5.97355883359e-05,steelblue,#4c72b0
-1,1,bar,,0,3418.2749977808,0.0001049265473898,steelblue,#4c72b0
-1,1,bar,,0,3483.3849977544,6.55790921186e-05,steelblue,#4c72b0
-1,1,bar,,0,3548.494997728,0.0001049265473898,steelblue,#4c72b0
-1,1,bar,,0,3613.6049977016,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,3678.7149976752,2.62316368475e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,3729.999997658,4.6787284879e-05,steelblue,#4c72b0
-1,1,bar,,0,3743.8249976488,3.93474552712e-05,steelblue,#4c72b0
-1,1,bar,,0,3808.9349976224,6.55790921186e-05,steelblue,#4c72b0
-1,1,bar,,0,3874.044997596,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,3939.1549975696,6.55790921186e-05,steelblue,#4c72b0
-1,1,bar,,0,4004.2649975432,5.24632736949e-05,steelblue,#4c72b0
-1,1,bar,,0,4069.3749975168,5.24632736949e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,4099.9999877481,3.55763521607e-05,steelblue,#4c72b0
-1,1,bar,,0,4134.4849974904,3.93474552712e-05,steelblue,#4c72b0
-1,1,bar,,0,4199.594997464,3.93474552712e-05,steelblue,#4c72b0
-1,1,bar,,0,4264.7049974376,3.93474552712e-05,steelblue,#4c72b0
-1,1,bar,,0,4329.8149974112,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,4460.0349973584,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,4525.144997332,3.93474552712e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,4529.9999863229,2.58763575376e-05,steelblue,#4c72b0
-1,1,bar,,0,4590.2549973056,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,4655.3649972792,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,4720.4749972528,1.31158184237e-05,steelblue,#4c72b0
-1,1,bar,,0,4785.5849972265,1.31158184237e-05,steelblue,#4c72b0
-1,1,bar,,0,4850.6949972001,3.93474552712e-05,steelblue,#4c72b0
-1,1,bar,,0,4915.8049971737,3.93474552712e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,5030.0000025754,1.78705321239e-05,steelblue,#4c72b0
-1,1,bar,,0,5111.1349970945,1.31158184237e-05,steelblue,#4c72b0
-1,1,bar,,0,5176.2449970681,1.31158184237e-05,steelblue,#4c72b0
-1,1,bar,,0,5241.3549970417,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,5306.4649970153,2.62316368475e-05,steelblue,#4c72b0
-1,1,bar,,0,5371.5749969889,2.62316368475e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,5640.0000032672,1.13763741261e-05,steelblue,#4c72b0
-1,1,bar,,0,6218.0049966457,1.31158184237e-05,steelblue,#4c72b0
-1,1,bar,,0,6283.1149966194,1.31158184237e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,6419.9999968829,6.385718012e-06,steelblue,#4c72b0
-1,1,bar,,0,6478.4449965402,1.31158184237e-05,steelblue,#4c72b0
-1,1,line,Exponential fit,0,6509.9999862729,5.9740950989e-06,steelblue,#4c72b0
-1,1,line,Exponential fit,0,6509.9999862729,5.9740950989e-06,steelblue,#4c72b0
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,line,Exponential fit,0,0,(a) Histogram for heuristic data,0.0007403525021708,steelblue,#4c72b0
+1,1,bar,,0,32.5549991533,(a) Histogram for heuristic data,0.0004328220222835,steelblue,#4c72b0
+1,1,bar,,0,97.6649991269,(a) Histogram for heuristic data,0.0006820225723343,steelblue,#4c72b0
+1,1,line,Exponential fit,0,99.9999977497,(a) Histogram for heuristic data,0.0006875201778742,steelblue,#4c72b0
+1,1,bar,,0,162.7749991005,(a) Histogram for heuristic data,0.000695138390758,steelblue,#4c72b0
+1,1,line,Exponential fit,0,210.0000055258,(a) Histogram for heuristic data,0.0006337486314511,steelblue,#4c72b0
+1,1,bar,,0,227.8849990742,(a) Histogram for heuristic data,0.0006689067539106,steelblue,#4c72b0
+1,1,bar,,0,292.9949990478,(a) Histogram for heuristic data,0.0004328220222835,steelblue,#4c72b0
+1,1,line,Exponential fit,0,319.9999899651,(a) Histogram for heuristic data,0.0005841826059002,steelblue,#4c72b0
+1,1,bar,,0,358.1049990214,(a) Histogram for heuristic data,0.0006557909354869,steelblue,#4c72b0
+1,1,bar,,0,423.214998995,(a) Histogram for heuristic data,0.0005770960249445,steelblue,#4c72b0
+1,1,line,Exponential fit,0,429.9999977413,(a) Histogram for heuristic data,0.0005384931918623,steelblue,#4c72b0
+1,1,bar,,0,488.3249989686,(a) Histogram for heuristic data,0.0004459378407072,steelblue,#4c72b0
+1,1,line,Exponential fit,0,549.9999913737,(a) Histogram for heuristic data,0.0004927158017209,steelblue,#4c72b0
+1,1,bar,,0,553.4349989422,(a) Histogram for heuristic data,0.0004459378407072,steelblue,#4c72b0
+1,1,bar,,0,618.5449989158,(a) Histogram for heuristic data,0.0005246327512496,steelblue,#4c72b0
+1,1,line,Exponential fit,0,670.0000083429,(a) Histogram for heuristic data,0.0004508299670175,steelblue,#4c72b0
+1,1,bar,,0,683.6549988894,(a) Histogram for heuristic data,0.0005115169328258,steelblue,#4c72b0
+1,1,bar,,0,748.764998863,(a) Histogram for heuristic data,0.0004590536591309,steelblue,#4c72b0
+1,1,line,Exponential fit,0,790.0000019753,(a) Histogram for heuristic data,0.000412504847838,steelblue,#4c72b0
+1,1,bar,,0,813.8749988366,(a) Histogram for heuristic data,0.0004852852959784,steelblue,#4c72b0
+1,1,bar,,0,878.9849988102,(a) Histogram for heuristic data,0.0004721694775547,steelblue,#4c72b0
+1,1,line,Exponential fit,0,920.0000048007,(a) Histogram for heuristic data,0.0003746537013457,steelblue,#4c72b0
+1,1,bar,Median,0,944.0949987838,(a) Histogram for heuristic data,0.0003680295812498,darkorange,#ff7f0e
+1,1,bar,,0,1009.2049987574,(a) Histogram for heuristic data,0.0003541271117411,steelblue,#4c72b0
+1,1,line,Exponential fit,0,1050.0000076262,(a) Histogram for heuristic data,0.0003402757375864,steelblue,#4c72b0
+1,1,bar,,0,1074.314998731,(a) Histogram for heuristic data,0.0003278954748936,steelblue,#4c72b0
+1,1,bar,,0,1139.4249987046,(a) Histogram for heuristic data,0.0003278954748936,steelblue,#4c72b0
+1,1,line,Exponential fit,0,1189.9999963078,(a) Histogram for heuristic data,0.0003067726584228,steelblue,#4c72b0
+1,1,bar,,0,1204.5349986782,(a) Histogram for heuristic data,0.0002098530947797,steelblue,#4c72b0
+1,1,bar,,0,1269.6449986518,(a) Histogram for heuristic data,0.0002492005500509,steelblue,#4c72b0
+1,1,line,Exponential fit,0,1330.0000083263,(a) Histogram for heuristic data,0.0002765682398258,steelblue,#4c72b0
+1,1,bar,Mean,0,1334.7549986254,(a) Histogram for heuristic data,0.0002755963269691,crimson,#d62728
+1,1,bar,,0,1399.864998599,(a) Histogram for heuristic data,0.0002492005500509,steelblue,#4c72b0
+1,1,bar,,0,1464.9749985726,(a) Histogram for heuristic data,0.0002885480196224,steelblue,#4c72b0
+1,1,line,Exponential fit,0,1480.000006201,(a) Histogram for heuristic data,0.0002474985442186,steelblue,#4c72b0
+1,1,bar,,0,1530.0849985462,(a) Histogram for heuristic data,0.0002229689132034,steelblue,#4c72b0
+1,1,bar,,0,1595.1949985198,(a) Histogram for heuristic data,0.0001573898210847,steelblue,#4c72b0
+1,1,line,Exponential fit,0,1639.9999899318,(a) Histogram for heuristic data,0.0002198506236693,steelblue,#4c72b0
+1,1,bar,,0,1660.3049984934,(a) Histogram for heuristic data,0.000144274002661,steelblue,#4c72b0
+1,1,bar,,0,1725.4149984671,(a) Histogram for heuristic data,0.0001836214579322,steelblue,#4c72b0
+1,1,bar,,0,1790.5249984407,(a) Histogram for heuristic data,0.0001705056395085,steelblue,#4c72b0
+1,1,line,Exponential fit,0,1810.0000061926,(a) Histogram for heuristic data,0.0001938507249162,steelblue,#4c72b0
+1,1,bar,,0,1855.6349984143,(a) Histogram for heuristic data,0.0001967372763559,steelblue,#4c72b0
+1,1,bar,,0,1920.7449983879,(a) Histogram for heuristic data,0.0001705056395085,steelblue,#4c72b0
+1,1,bar,,0,1985.8549983615,(a) Histogram for heuristic data,0.0001967372763559,steelblue,#4c72b0
+1,1,line,Exponential fit,0,1990.0000083096,(a) Histogram for heuristic data,0.0001696648327825,steelblue,#4c72b0
+1,1,bar,,0,2050.9649983351,(a) Histogram for heuristic data,7.86949105424e-05,steelblue,#4c72b0
+1,1,bar,,0,2116.0749983087,(a) Histogram for heuristic data,0.0001180423658136,steelblue,#4c72b0
+1,1,line,Exponential fit,0,2179.9999962828,(a) Histogram for heuristic data,0.0001474011727478,steelblue,#4c72b0
+1,1,bar,,0,2181.1849982823,(a) Histogram for heuristic data,0.0001180423658136,steelblue,#4c72b0
+1,1,bar,,0,2246.2949982559,(a) Histogram for heuristic data,0.0001836214579322,steelblue,#4c72b0
+1,1,bar,,0,2311.4049982295,(a) Histogram for heuristic data,7.86949105424e-05,steelblue,#4c72b0
+1,1,bar,,0,2376.5149982031,(a) Histogram for heuristic data,0.0001836214579322,steelblue,#4c72b0
+1,1,line,Exponential fit,0,2390.0000026421,(a) Histogram for heuristic data,0.0001261767804865,steelblue,#4c72b0
+1,1,bar,,0,2441.6249981767,(a) Histogram for heuristic data,0.0002360847316271,steelblue,#4c72b0
+1,1,bar,,0,2506.7349981503,(a) Histogram for heuristic data,0.0001180423658136,steelblue,#4c72b0
+1,1,bar,,0,2571.8449981239,(a) Histogram for heuristic data,0.0001049265473898,steelblue,#4c72b0
+1,1,line,Exponential fit,0,2609.9999948575,(a) Histogram for heuristic data,0.0001072118096193,steelblue,#4c72b0
+1,1,bar,,0,2636.9549980975,(a) Histogram for heuristic data,0.0001836214579322,steelblue,#4c72b0
+1,1,bar,,0,2702.0649980711,(a) Histogram for heuristic data,0.0001180423658136,steelblue,#4c72b0
+1,1,bar,,0,2767.1749980447,(a) Histogram for heuristic data,0.0001049265473898,steelblue,#4c72b0
+1,1,bar,,0,2832.2849980183,(a) Histogram for heuristic data,0.0002360847316271,steelblue,#4c72b0
+1,1,line,Exponential fit,0,2850.0000054592,(a) Histogram for heuristic data,8.97584203656e-05,steelblue,#4c72b0
+1,1,bar,,0,2897.3949979919,(a) Histogram for heuristic data,0.000144274002661,steelblue,#4c72b0
+1,1,bar,,0,2962.5049979655,(a) Histogram for heuristic data,5.24632736949e-05,steelblue,#4c72b0
+1,1,bar,,0,3027.6149979391,(a) Histogram for heuristic data,0.0001311581842373,steelblue,#4c72b0
+1,1,bar,,0,3092.7249979127,(a) Histogram for heuristic data,7.86949105424e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,3109.9999877731,(a) Histogram for heuristic data,7.40418298343e-05,steelblue,#4c72b0
+1,1,bar,,0,3157.8349978863,(a) Histogram for heuristic data,7.86949105424e-05,steelblue,#4c72b0
+1,1,bar,,0,3222.94499786,(a) Histogram for heuristic data,0.0001049265473898,steelblue,#4c72b0
+1,1,bar,,0,3288.0549978336,(a) Histogram for heuristic data,9.18107289661e-05,steelblue,#4c72b0
+1,1,bar,,0,3353.1649978072,(a) Histogram for heuristic data,0.0001049265473898,steelblue,#4c72b0
+1,1,line,Exponential fit,0,3399.9999976663,(a) Histogram for heuristic data,5.97355883359e-05,steelblue,#4c72b0
+1,1,bar,,0,3418.2749977808,(a) Histogram for heuristic data,0.0001049265473898,steelblue,#4c72b0
+1,1,bar,,0,3483.3849977544,(a) Histogram for heuristic data,6.55790921186e-05,steelblue,#4c72b0
+1,1,bar,,0,3548.494997728,(a) Histogram for heuristic data,0.0001049265473898,steelblue,#4c72b0
+1,1,bar,,0,3613.6049977016,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,3678.7149976752,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,3729.999997658,(a) Histogram for heuristic data,4.6787284879e-05,steelblue,#4c72b0
+1,1,bar,,0,3743.8249976488,(a) Histogram for heuristic data,3.93474552712e-05,steelblue,#4c72b0
+1,1,bar,,0,3808.9349976224,(a) Histogram for heuristic data,6.55790921186e-05,steelblue,#4c72b0
+1,1,bar,,0,3874.044997596,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,3939.1549975696,(a) Histogram for heuristic data,6.55790921186e-05,steelblue,#4c72b0
+1,1,bar,,0,4004.2649975432,(a) Histogram for heuristic data,5.24632736949e-05,steelblue,#4c72b0
+1,1,bar,,0,4069.3749975168,(a) Histogram for heuristic data,5.24632736949e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,4099.9999877481,(a) Histogram for heuristic data,3.55763521607e-05,steelblue,#4c72b0
+1,1,bar,,0,4134.4849974904,(a) Histogram for heuristic data,3.93474552712e-05,steelblue,#4c72b0
+1,1,bar,,0,4199.594997464,(a) Histogram for heuristic data,3.93474552712e-05,steelblue,#4c72b0
+1,1,bar,,0,4264.7049974376,(a) Histogram for heuristic data,3.93474552712e-05,steelblue,#4c72b0
+1,1,bar,,0,4329.8149974112,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,4460.0349973584,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,4525.144997332,(a) Histogram for heuristic data,3.93474552712e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,4529.9999863229,(a) Histogram for heuristic data,2.58763575376e-05,steelblue,#4c72b0
+1,1,bar,,0,4590.2549973056,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,4655.3649972792,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,4720.4749972528,(a) Histogram for heuristic data,1.31158184237e-05,steelblue,#4c72b0
+1,1,bar,,0,4785.5849972265,(a) Histogram for heuristic data,1.31158184237e-05,steelblue,#4c72b0
+1,1,bar,,0,4850.6949972001,(a) Histogram for heuristic data,3.93474552712e-05,steelblue,#4c72b0
+1,1,bar,,0,4915.8049971737,(a) Histogram for heuristic data,3.93474552712e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,5030.0000025754,(a) Histogram for heuristic data,1.78705321239e-05,steelblue,#4c72b0
+1,1,bar,,0,5111.1349970945,(a) Histogram for heuristic data,1.31158184237e-05,steelblue,#4c72b0
+1,1,bar,,0,5176.2449970681,(a) Histogram for heuristic data,1.31158184237e-05,steelblue,#4c72b0
+1,1,bar,,0,5241.3549970417,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,5306.4649970153,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,bar,,0,5371.5749969889,(a) Histogram for heuristic data,2.62316368475e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,5640.0000032672,(a) Histogram for heuristic data,1.13763741261e-05,steelblue,#4c72b0
+1,1,bar,,0,6218.0049966457,(a) Histogram for heuristic data,1.31158184237e-05,steelblue,#4c72b0
+1,1,bar,,0,6283.1149966194,(a) Histogram for heuristic data,1.31158184237e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,6419.9999968829,(a) Histogram for heuristic data,6.385718012e-06,steelblue,#4c72b0
+1,1,bar,,0,6478.4449965402,(a) Histogram for heuristic data,1.31158184237e-05,steelblue,#4c72b0
+1,1,line,Exponential fit,0,6509.9999862729,(a) Histogram for heuristic data,5.9740950989e-06,steelblue,#4c72b0
+1,1,line,Exponential fit,0,6509.9999862729,(a) Histogram for heuristic data,5.9740950989e-06,steelblue,#4c72b0
+1,1,line,Exponential fit,0,0,(b) Histogram for ground truth data,0.0008105668662665,coral,#ff7f50
+1,1,bar,,0,32.5549991533,(b) Histogram for ground truth data,0.0009574547829285,coral,#ff7f50
+1,1,bar,,0,97.6649991269,(b) Histogram for ground truth data,0.0009705706037132,coral,#ff7f50
+1,1,line,Exponential fit,0,99.9999977497,(b) Histogram for ground truth data,0.0007474572779966,coral,#ff7f50
+1,1,bar,,0,162.7749991005,(b) Histogram for ground truth data,0.0009574547829285,coral,#ff7f50
+1,1,line,Exponential fit,0,199.9999963328,(b) Histogram for ground truth data,0.0006892612997974,coral,#ff7f50
+1,1,bar,,0,227.8849990742,(b) Histogram for ground truth data,0.0006820225839441,coral,#ff7f50
+1,1,bar,,0,292.9949990478,(b) Histogram for ground truth data,0.0005770960364137,coral,#ff7f50
+1,1,line,Exponential fit,0,310.000004109,(b) Histogram for ground truth data,0.0006304652791808,coral,#ff7f50
+1,1,bar,,0,358.1049990214,(b) Histogram for ground truth data,0.0007082542255135,coral,#ff7f50
+1,1,line,Exponential fit,0,419.9999885482,(b) Histogram for ground truth data,0.0005766847410534,coral,#ff7f50
+1,1,bar,,0,423.214998995,(b) Histogram for ground truth data,0.0005508643948442,coral,#ff7f50
+1,1,bar,,0,488.3249989686,(b) Histogram for ground truth data,0.0004065903849597,coral,#ff7f50
+1,1,line,Exponential fit,0,529.9999963244,(b) Histogram for ground truth data,0.0005274918362555,coral,#ff7f50
+1,1,bar,,0,553.4349989422,(b) Histogram for ground truth data,0.0004590536493513,coral,#ff7f50
+1,1,bar,,0,618.5449989158,(b) Histogram for ground truth data,0.0004590536493513,coral,#ff7f50
+1,1,line,Exponential fit,0,649.9999899568,(b) Histogram for ground truth data,0.0004786000868734,coral,#ff7f50
+1,1,bar,,0,683.6549988894,(b) Histogram for ground truth data,0.0005115169324901,coral,#ff7f50
+1,1,bar,,0,748.764998863,(b) Histogram for ground truth data,0.0004328220265291,coral,#ff7f50
+1,1,line,Exponential fit,0,770.0000069261,(b) Histogram for ground truth data,0.0004342399916082,coral,#ff7f50
+1,1,bar,Median,0,813.8749988366,(b) Histogram for ground truth data,0.0004190682189444,darkorange,#ff7f0e
+1,1,bar,,0,878.9849988102,(b) Histogram for ground truth data,0.0003672429226056,coral,#ff7f50
+1,1,line,Exponential fit,0,900.0000097515,(b) Histogram for ground truth data,0.0003908108460218,coral,#ff7f50
+1,1,bar,,0,944.0949987838,(b) Histogram for ground truth data,0.0002885480166446,coral,#ff7f50
+1,1,bar,,0,1009.2049987574,(b) Histogram for ground truth data,0.0002623163750751,coral,#ff7f50
+1,1,line,Exponential fit,0,1029.99998924,(b) Histogram for ground truth data,0.0003517251136702,coral,#ff7f50
+1,1,bar,,0,1074.314998731,(b) Histogram for ground truth data,0.0002885480166446,coral,#ff7f50
+1,1,bar,,0,1139.4249987046,(b) Histogram for ground truth data,0.0003016638374293,coral,#ff7f50
+1,1,line,Exponential fit,0,1170.0000012585,(b) Histogram for ground truth data,0.0003139929684285,coral,#ff7f50
+1,1,bar,Mean,0,1204.5349986782,(b) Histogram for ground truth data,0.0003053252641279,crimson,#d62728
+1,1,bar,,0,1269.6449986518,(b) Histogram for ground truth data,0.0002623163750751,coral,#ff7f50
+1,1,line,Exponential fit,0,1319.9999991332,(b) Histogram for ground truth data,0.0002780457276928,coral,#ff7f50
+1,1,bar,,0,1334.7549986254,(b) Histogram for ground truth data,0.0001705056483294,coral,#ff7f50
+1,1,bar,,0,1399.864998599,(b) Histogram for ground truth data,5.24632800143e-05,coral,#ff7f50
+1,1,bar,,0,1464.9749985726,(b) Histogram for ground truth data,0.0002360847335057,coral,#ff7f50
+1,1,line,Exponential fit,0,1480.000006201,(b) Histogram for ground truth data,0.000244226203212,coral,#ff7f50
+1,1,bar,,0,1530.0849985462,(b) Histogram for ground truth data,0.0002885480166446,coral,#ff7f50
+1,1,bar,,0,1595.1949985198,(b) Histogram for ground truth data,0.0002098530919363,coral,#ff7f50
+1,1,line,Exponential fit,0,1649.9999991249,(b) Histogram for ground truth data,0.0002127884573738,coral,#ff7f50
+1,1,bar,,0,1660.3049984934,(b) Histogram for ground truth data,0.000222968912721,coral,#ff7f50
+1,1,bar,,0,1725.4149984671,(b) Histogram for ground truth data,0.0001049265444059,coral,#ff7f50
+1,1,bar,,0,1790.5249984407,(b) Histogram for ground truth data,0.00014427400676,coral,#ff7f50
+1,1,line,Exponential fit,0,1830.0000012419,(b) Histogram for ground truth data,0.0001839008027605,coral,#ff7f50
+1,1,bar,,0,1855.6349984143,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,bar,,0,1920.7449983879,(b) Histogram for ground truth data,0.00014427400676,coral,#ff7f50
+1,1,bar,,0,1985.8549983615,(b) Histogram for ground truth data,0.0001311581859753,coral,#ff7f50
+1,1,line,Exponential fit,0,2019.999989215,(b) Histogram for ground truth data,0.0001576518012611,coral,#ff7f50
+1,1,bar,,0,2050.9649983351,(b) Histogram for ground truth data,0.0001049265444059,coral,#ff7f50
+1,1,bar,,0,2116.0749983087,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,bar,,0,2181.1849982823,(b) Histogram for ground truth data,9.18107236212e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,2229.9999955743,(b) Histogram for ground truth data,0.0001329761418383,coral,#ff7f50
+1,1,bar,,0,2246.2949982559,(b) Histogram for ground truth data,0.0001836214691141,coral,#ff7f50
+1,1,bar,,0,2311.4049982295,(b) Histogram for ground truth data,6.55790820518e-05,coral,#ff7f50
+1,1,bar,,0,2376.5149982031,(b) Histogram for ground truth data,0.0001049265444059,coral,#ff7f50
+1,1,bar,,0,2441.6249981767,(b) Histogram for ground truth data,9.18107236212e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,2459.9999969829,(b) Histogram for ground truth data,0.0001103590776533,coral,#ff7f50
+1,1,bar,,0,2506.7349981503,(b) Histogram for ground truth data,0.0001180423651906,coral,#ff7f50
+1,1,bar,,0,2571.8449981239,(b) Histogram for ground truth data,0.0001049265444059,coral,#ff7f50
+1,1,bar,,0,2636.9549980975,(b) Histogram for ground truth data,0.0001836214691141,coral,#ff7f50
+1,1,bar,,0,2702.0649980711,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,2709.9999934407,(b) Histogram for ground truth data,9.01159932654e-05,coral,#ff7f50
+1,1,bar,,0,2767.1749980447,(b) Histogram for ground truth data,6.55790820518e-05,coral,#ff7f50
+1,1,bar,,0,2832.2849980183,(b) Histogram for ground truth data,0.0001180423651906,coral,#ff7f50
+1,1,bar,,0,2897.3949979919,(b) Histogram for ground truth data,9.18107236212e-05,coral,#ff7f50
+1,1,bar,,0,2962.5049979655,(b) Histogram for ground truth data,6.55790820518e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,2989.9999941408,(b) Histogram for ground truth data,7.18182708789e-05,coral,#ff7f50
+1,1,bar,,0,3027.6149979391,(b) Histogram for ground truth data,0.0001311581859753,coral,#ff7f50
+1,1,bar,,0,3092.7249979127,(b) Histogram for ground truth data,0.0001180423651906,coral,#ff7f50
+1,1,bar,,0,3157.8349978863,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,bar,,0,3222.94499786,(b) Histogram for ground truth data,5.24632800143e-05,coral,#ff7f50
+1,1,bar,,0,3288.0549978336,(b) Histogram for ground truth data,0.0001180423651906,coral,#ff7f50
+1,1,line,Exponential fit,0,3299.9999990832,(b) Histogram for ground truth data,5.58608207796e-05,coral,#ff7f50
+1,1,bar,,0,3353.1649978072,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,bar,,0,3418.2749977808,(b) Histogram for ground truth data,0.0001049265444059,coral,#ff7f50
+1,1,bar,,0,3483.3849977544,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,bar,,0,3548.494997728,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,bar,,0,3613.6049977016,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,3649.9999941241,(b) Histogram for ground truth data,4.20628447337e-05,coral,#ff7f50
+1,1,bar,,0,3678.7149976752,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,bar,,0,3743.8249976488,(b) Histogram for ground truth data,3.93474592296e-05,coral,#ff7f50
+1,1,bar,,0,3808.9349976224,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,bar,,0,3874.044997596,(b) Histogram for ground truth data,3.93474592296e-05,coral,#ff7f50
+1,1,bar,,0,3939.1549975696,(b) Histogram for ground truth data,5.24632800143e-05,coral,#ff7f50
+1,1,bar,,0,4004.2649975432,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,4059.9999976496,(b) Histogram for ground truth data,3.01695304646e-05,coral,#ff7f50
+1,1,bar,,0,4069.3749975168,(b) Histogram for ground truth data,5.24632800143e-05,coral,#ff7f50
+1,1,bar,,0,4134.4849974904,(b) Histogram for ground truth data,5.24632800143e-05,coral,#ff7f50
+1,1,bar,,0,4199.594997464,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,bar,,0,4264.7049974376,(b) Histogram for ground truth data,3.93474592296e-05,coral,#ff7f50
+1,1,bar,,0,4329.8149974112,(b) Histogram for ground truth data,6.55790820518e-05,coral,#ff7f50
+1,1,bar,,0,4394.9249973848,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,bar,,0,4460.0349973584,(b) Histogram for ground truth data,3.93474592296e-05,coral,#ff7f50
+1,1,bar,,0,4525.144997332,(b) Histogram for ground truth data,6.55790820518e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,4550.0000047091,(b) Histogram for ground truth data,2.02803882403e-05,coral,#ff7f50
+1,1,bar,,0,4590.2549973056,(b) Histogram for ground truth data,7.86949028365e-05,coral,#ff7f50
+1,1,bar,,0,4655.3649972792,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,bar,,0,4720.4749972528,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,bar,,0,4785.5849972265,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,bar,,0,4850.6949972001,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,bar,,0,4915.8049971737,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,bar,,0,5111.1349970945,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,5160.0000054008,(b) Histogram for ground truth data,1.23691906936e-05,coral,#ff7f50
+1,1,bar,,0,5241.3549970417,(b) Histogram for ground truth data,3.93474592296e-05,coral,#ff7f50
+1,1,bar,,0,5306.4649970153,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,bar,,0,5371.5749969889,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,5950.0000082096,(b) Histogram for ground truth data,6.5199066436e-06,coral,#ff7f50
+1,1,bar,,0,6022.6749967249,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,bar,,0,6218.0049966457,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,bar,,0,6283.1149966194,(b) Histogram for ground truth data,2.62316384449e-05,coral,#ff7f50
+1,1,bar,,0,6478.4449965402,(b) Histogram for ground truth data,1.31158176602e-05,coral,#ff7f50
+1,1,line,Exponential fit,0,6509.9999862729,(b) Histogram for ground truth data,4.1410150736e-06,coral,#ff7f50
+1,1,line,Exponential fit,0,6509.9999862729,(b) Histogram for ground truth data,4.1410150736e-06,coral,#ff7f50

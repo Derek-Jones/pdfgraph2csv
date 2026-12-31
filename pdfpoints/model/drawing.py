@@ -145,6 +145,10 @@ class Segs(_abc.Sequence[Seg]):
         """Whether any segment is a curve."""
         return _C in self.kinds
 
+    def curves(self) -> int:
+        """How many of the segments are curves."""
+        return self.kinds.count(_C)
+
     def straight(self) -> bool:
         """Whether every segment is a line (and there is one or more)."""
         return bool(self.kinds) and _C not in self.kinds

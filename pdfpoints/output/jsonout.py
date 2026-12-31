@@ -14,13 +14,14 @@ rounding, renumbering, the heat-map value column).  Fields tagged
 
 from __future__ import annotations
 
+import collections
 import hashlib
 import json
 import math
 import re
 import resource
 import sys
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from typing import TYPE_CHECKING, Any, Callable
 
 from ..colours import color_name
@@ -34,7 +35,7 @@ from .meta import tick_ends
 
 # Imported at run time, not only for type checking: Callable[[Row, str], ...]
 # in the signatures must resolve for typeguard (dyn7, dyn8).
-from .row_record import Row
+from .row_record import PointExtras, Row, panel_key
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -42,7 +43,7 @@ if TYPE_CHECKING:
 
 FORMAT = "pdfgraph2csv-json"
 VERSION = "2026-12-07"
-SCHEMA_VERSION = 3        # the version of docs/output.schema.json the output follows
+SCHEMA_VERSION = 4        # the version of docs/output.schema.json the output follows
 
 J = dict[str, Any]
 
@@ -61,9 +62,14 @@ def graph_records(pno: int, graphs: list[GraphOut], info: RunInfo,
     internal = info.json_internal or habit
     numbered = [g for g in graphs if g.get("no", 0)]
     out: list[J] = []
+    panels = collections.Counter(g["no"] for g in numbered)
     for k, g in enumerate(numbered, 1):
         try:
-            out.append(_graph_record(pno, k, g, numbered, info, internal, page, habit))
+            rec = _graph_record(pno, k, g, numbered, info, internal, page, habit)
+            if panels[g["no"]] > 1:
+                # (a lattice is named as its CSV file is: PAGE_GRAPH)
+                rec["lattice"] = f"{pno}_{g['no']}"
+            out.append(dict(rec, _panel=panel_key(g["rect"])))
         except Exception as e:  # noqa: BLE001 - (the JSON must not lose the points of a page)
             out.append({"page": pno, "graph": g["no"], "error": f"{type(e).__name__}: {e}"})
     return out
@@ -278,10 +284,10 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: Orient
     lab["decimal_comma"] = bool(SETTINGS.decimal_comma)
     rec["labels"] = lab
     ends = tick_ends(a)
-    if ends is not None:
-        lo, hi = ends
-        rec["tick_min"], rec["tick_max"] = (float(f"{lo:.12g}") if isinstance(lo, float) else lo,
-                                            float(f"{hi:.12g}") if isinstance(hi, float) else hi)
+    if ends.numbers is not None:
+        rec["tick_min"], rec["tick_max"] = (float(f"{v:.12g}") for v in ends.numbers)
+    elif ends.names is not None:
+        rec["tick_min"], rec["tick_max"] = ends.names
     if m["kind"] != "nominal" and a.get("lo") is not None:
         try:
             v0, v1 = map_number(m, a["lo"]), map_number(m, a["hi"])
@@ -548,7 +554,8 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
             if sym.startswith(pre):
                 sym, filled = sym[len(pre):], f
         put("symbol", i, sym)
-        j = r.json or {}
+        j: PointExtras = r.json or {}
+        by_name: Mapping[str, object] = j
         if filled is None and "filled" in j:
             filled = j["filled"]
         put("filled", i, filled)
@@ -611,8 +618,8 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
         put("color_hex", i, r.color_hex)
         for col in ("x_unc", "y_unc", "width", "height", "fill_hex", "outline_hex", "hatched", "picture",
                     "x_text", "clipped"):
-            if j.get(col) is not None:
-                put(col, i, j[col])
+            if (extra := by_name.get(col)) is not None:
+                put(col, i, extra)
         if internal:
             put("pdf_x", i, _number(cell(r, "pdf_x")))
             put("pdf_y", i, _number(cell(r, "pdf_y")))
@@ -861,6 +868,26 @@ def peak_memory_mb() -> float:
     return round(r / (1024 * 1024) if sys.platform == "darwin" else r / 1024, 1)
 
 
+def _rows_of_panels(records: list[J], by_graph: dict[tuple[int, int], list[Row]]) -> dict[int, list[Row]]:
+    """The rows each record holds, by its place in `records`: a graph's, or
+    in a lattice those of its panel alone (one record a panel: the user,
+    2026-12-30); a row of no panel known is the first one's."""
+    places: dict[tuple[int, int], list[int]] = {}
+    for k, rec in enumerate(records):
+        places.setdefault((rec["page"], rec["graph"]), []).append(k)
+    out: dict[int, list[Row]] = {}
+    for key, ks in places.items():
+        if key not in by_graph:
+            continue
+        if len(ks) == 1:
+            out[ks[0]] = by_graph[key]
+            continue
+        of = {records[k].get("_panel"): k for k in reversed(ks)}
+        for r in by_graph[key]:
+            out.setdefault(of.get((r.json or {}).get("panel"), ks[0]), []).append(r)
+    return out
+
+
 def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str], cell: Callable[[Row, str], Any],
                    options: J, command_line: list[str], thresholds: J, processing_time: float,
                    habit: bool = False) -> J:
@@ -882,9 +909,11 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
     for w in info.warnings:
         m = re.match(r"page (\d+)", w)
         warnings.append(dict(({"page": int(m.group(1))} if m else {}), kind=_warning_kind(w), message=w))
+    records = info.habit_graphs if habit else info.json_graphs
     by_graph: dict[tuple[int, int], list[Row]] = {}
     for r in rows:
         by_graph.setdefault((r.page, r.graph), []).append(r)
+    by_record = _rows_of_panels(records, by_graph)
     pages_with_points = {k[0] for k in by_graph}
     # (a page without a graph, or whose graphs gave no points, is no
     # warning and is not listed: the user's request)
@@ -907,12 +936,11 @@ def build_document(pdf: str, info: RunInfo, rows: list[Row], csv_cols: list[str]
         pages.append(pe)
     doc["pages"] = pages
     graphs: list[J] = []
-    for rec in (info.habit_graphs if habit else info.json_graphs):
-        key = (rec["page"], rec["graph"])
-        if key not in by_graph:
+    for k, rec in enumerate(records):
+        if not (part := by_record.get(k, [])):
             continue
-        part = by_graph[key]
         g = dict(rec)
+        g.pop("_panel", None)
         kind, kinds = graph_kind(part, (rec.get("radial") or {}).get("kind"))
         g["kind"] = kind
         if len(kinds) > 1:

@@ -16,12 +16,13 @@ from ...geometry import (
     flatten_subpath,
     height,
     line_intersection,
+    mean_point,
     median,
-    mid_x,
-    mid_y,
-    nearest_on_segment,
+    mid_point,
     path_bbox,
     polygon_area,
+    polyline_distance,
+    steps_between,
     strip_ends,
     vertices,
     width,
@@ -333,7 +334,7 @@ def _pattern_line(p: Path, graph: GraphOut, inside: Callable[[Point], bool]) -> 
         if width(b) + height(b) > _PATTERN_PIECE_PT:
             return None
         round_ = exact_sum(math.dist(u, v) for u, v in zip(q, [*q[1:], q[0]]))
-        pieces.append((q, round_, abs(polygon_area(q)), (mid_x(b), mid_y(b))))
+        pieces.append((q, round_, abs(polygon_area(q)), mid_point(b)))
     n = len(pieces)
     if n < _PATTERN_MIN:
         return None
@@ -555,15 +556,15 @@ def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes:
         segs = [(a, b) for sr in found if sr["rgb"] == rgb for a, b in zip(sr["pts"], sr["pts"][1:])]
         if segs:
             def on_line(q: list[Point], segs: list[tuple[Point, Point]] = segs) -> bool:
-                c = (exact_sum(v[0] for v in q) / len(q), exact_sum(v[1] for v in q) / len(q))
-                return any(math.dist(c, nearest_on_segment(c, a, b)) <= _DOTTED_ON_LINE_PT for a, b in segs
+                c = mean_point(q)
+                return any(polyline_distance(c, (a, b)) <= _DOTTED_ON_LINE_PT for a, b in segs
                            if min(a[0], b[0]) - 2 <= c[0] <= max(a[0], b[0]) + 2)
             free = [(q, i) for q, i in free if not on_line(q)]
         # (axis-aligned squares are tiles: the sparse edges of ESEUR-
         # slowpages' heat maps; Excel's dots are oblongs and rhombi turned
         # along the curve)
         free = [(q, i) for q, i in free if not _tile_like(q)]
-        mids = [((exact_sum(v[0] for v in q) / len(q), exact_sum(v[1] for v in q) / len(q)), max(math.dist(q[k], q[(k + 1) % len(q)]) for k in range(len(q))), i)
+        mids = [(mean_point(q), max(math.dist(q[k], q[(k + 1) % len(q)]) for k in range(len(q))), i)
                 for q, i in free]
         mids.sort()
         runs: list[list[tuple[Point, float, int]]] = []
@@ -583,7 +584,7 @@ def _dotted_lines(dots: dict[RGB | None, list[tuple[list[Point], int]]], dashes:
             # Rediscoveries-007's Year 3 took a dot 6.6 pt off at one x)
             cs = [c for c, _, _ in r]
             keep = [cs[0]] + [b for a, b, c in zip(cs, cs[1:], cs[2:])
-                              if math.dist(b, nearest_on_segment(b, a, c)) <= _DOTTED_STRAY * size] + [cs[-1]]
+                              if polyline_distance(b, (a, c)) <= _DOTTED_STRAY * size] + [cs[-1]]
             pts = simplify(keep, max(SAME_POINT_PT, 0.5 * size))
             out.append({"pts": pts, "rgb": rgb, "dashed": True, "width": None, "idx": min(i for *_, i in r),
                         "dash_lens": [z for _, z, _ in r], "steps": sorted({i for *_, i in r}), "holes": []})
@@ -639,7 +640,7 @@ def _sample_chain(ds: list[Dash], xs: list[float]) -> list[Point]:
     for a, b, _ in ds:
         chain += [a, b]
     samp = []
-    reach = 0.5 * min(b - a for a, b in zip(xs, xs[1:]))
+    reach = 0.5 * min(steps_between(xs))
     for xv in xs:
         if not (chain[0][0] - reach <= xv <= chain[-1][0] + reach):
             continue

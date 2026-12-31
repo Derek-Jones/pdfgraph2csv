@@ -25,7 +25,7 @@ def _open_head(p: Path) -> tuple[float, float, float, float] | None:
     if p.fill or not p.stroke or p.stroke_rgb is None or len(p.subpaths) != 1:
         return None
     sp = p.subpaths[0]
-    if len(sp.segs) != 2 or any(s[0] != "l" for s in sp.segs):
+    if len(sp.segs) != 2 or sp.segs.has_curves():
         return None
     b1, apex, b2 = sp.start, sp.segs[0][-1], sp.segs[1][-1]
     if abs(b1[0] - b2[0]) <= _ARROW_APEX_PT and abs(apex[0] - b1[0]) > _ARROW_APEX_PT and \

@@ -17,7 +17,14 @@ from typing import (
 from .axes import AnyAxis, Axis, FuncMap, LinearMap, LogMap, NominalMap, PiecewiseMap
 from .basic import CHECKING, QUARTERS, SHAPES, DrawStyle, Orient, Side
 from .drawing import Drawn, Path, Poly, Segs, Subpath
-from .graphs import GRAPH_RECORDS, GraphGeometry, GraphOut, LegendParts, RectPart
+from .graphs import (
+    GRAPH_RECORDS,
+    GraphGeometry,
+    GraphOut,
+    LegendParts,
+    RectPart,
+    axes_of,
+)
 from .labels import Blob, LabelRecord, NameTicks, ScaleTicks, Text
 from .marks import VARIANTS, Symbol
 
@@ -345,8 +352,8 @@ def check_step(where: str, *, paths: Iterable[Path] | None = None, texts: Iterab
     if graphs is not None:
         graphs = list(graphs)
         check_records("graph", graphs, where)
-        check_records("axis", (g[k] for g in graphs for k in ("x", "y", "x2", "y2", "y3") if k in g), where)
+        check_records("axis", (a for g in graphs for _k, a in axes_of(g)), where)
     if described is not None:
         out = list(described)
         check_records("graph out", out, where)
-        check_records("axis", (g[k] for g in out for k in ("x", "y", "x2", "y2", "y3") if k in g), where)
+        check_records("axis", (a for g in out for _k, a in axes_of(g)), where)

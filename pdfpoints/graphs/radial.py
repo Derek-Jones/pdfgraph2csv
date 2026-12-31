@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from ..geometry import height, overlap_share, width
+from ..geometry import covered_share, overlap_share
 from ..model import (
     Axis,
     Box,
@@ -38,6 +38,7 @@ from ..model import (
     Path,
     Symbol,
     Text,
+    axes_of,
 )
 from .parallel import parallel_chart
 from .polar import ring_groups, round_chart
@@ -57,7 +58,7 @@ def find_radial(paths: list[Path], texts: list[Text], axes: Sequence[Axis] = (),
     (see the module's docstring); `axes` the page's axes and `graphs` its
     graphs of axes (whose axes parallel coordinates do not take)."""
     charts: list[Chart] = []
-    used = {id(g[k]) for g in graphs for k in ("x", "y", "x2", "y2") if k in g}
+    used = {id(a) for g in graphs for _k, a in axes_of(g)}
     par = parallel_chart(axes, used, texts)
     if par is not None:
         charts.append(par)
@@ -83,17 +84,7 @@ _GRAPH_INSIDE = 0.5  # a graph of axes half inside a chart is a misreading of it
 def drop_covered_graphs(graphs: list[GraphGeometry], charts: list[Chart]) -> list[GraphGeometry]:
     """The graphs of x and y axes less those lying half or more inside a
     polar, radar or ternary chart (its labels and grid read as axes)."""
-    def covered(g: GraphGeometry) -> bool:
-        r = g["rect"]
-        area = max((width(r)) * (height(r)), 1e-9)
-        for c in charts:
-            b = c.box
-            w = min(r[2], b[2]) - max(r[0], b[0])
-            h = min(r[3], b[3]) - max(r[1], b[1])
-            if w > 0 and h > 0 and w * h >= _GRAPH_INSIDE * area:
-                return True
-        return False
-    return [g for g in graphs if not covered(g)]
+    return [g for g in graphs if not any(covered_share(c.box, g["rect"]) >= _GRAPH_INSIDE for c in charts)]
 
 
 _MARK_MAX_FRAC = 0.15  # a chart's marker is under 15% of its radius (or side)

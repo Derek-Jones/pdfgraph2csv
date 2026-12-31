@@ -13,6 +13,7 @@ from ..geometry import (
     median,
     mid_x,
     mid_y,
+    steps_between,
     vertices,
     width,
 )
@@ -38,6 +39,13 @@ from ..spatial import SortedIndex
 
 if TYPE_CHECKING:
     from ..page import Page
+
+
+def by_place(name: str, lines: Sequence[Line], page: Page) -> SortedIndex[Line]:
+    """Lines of one direction by their position across it, sorted once per
+    list (`name`: what the page keeps it by; ESEUR page 308's 9000 rows of
+    ticks against every line took 58 s)."""
+    return page.index.get("by place " + name, lines, lambda: SortedIndex(lines, key=lambda ln: ln.pos))
 
 
 TICK_SAME_PT = 0.05         # ticks this close (pt) are one tick (filled and outlined)
@@ -110,7 +118,7 @@ _EVEN_GAPS_FRAC = 0.05  # evenly spaced: every gap within 5% of the median
 def evenly_spaced(cs: list[float], frac: float = _EVEN_GAPS_FRAC) -> bool:
     """Whether the sorted positions cs step evenly (within `frac`; one position
     does, with no step)."""
-    gaps = [q - p for p, q in zip(cs, cs[1:])]
+    gaps = steps_between(cs)
     if not gaps:
         return True
     med = median(gaps)
@@ -141,13 +149,6 @@ def small_filled_boxes(paths: list[Path], most: float = KEY_BOX_MAX_PT) -> list[
 
 
 _LABEL_TICK_EMS = 0.25  # ticks made up for labels: a quarter of the font size long
-
-
-def unlabelled_copy(a: Axis, pos: float) -> Axis:
-    """Axis a at another panel's side, its labels left to a."""
-    b = a.copy()
-    b["pos"], b["labels"], b["shared"] = pos, [], True
-    return b
 
 
 def label_tick_group(line: Line, cs: list[float], size: float, *,

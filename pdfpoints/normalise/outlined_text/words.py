@@ -8,7 +8,7 @@ import math
 from collections.abc import Sequence
 from typing import Callable
 
-from ...geometry import median, union_box
+from ...geometry import longer_side, median, steps_between, union_box
 from ...model import QUARTERS, RGB, Box, PartKey, Pt
 from ...spatial import BoxGrid, DisjointSets, PointGrid
 from .common import READ_QUALITY, WORD_MAX, readable
@@ -25,7 +25,7 @@ def crowded_words(shapes: Sequence[Part]) -> Callable[[list[Glyph]], bool]:
     (hundreds of overlapping pieces) can read as '1' or '-1'."""
     if not shapes:
         return lambda _word: False
-    grid: BoxGrid[tuple[tuple[int, int], Box]] = BoxGrid(max(median(max(g[3][2] - g[3][0], g[3][3] - g[3][1]) for g in shapes), 1.0))
+    grid: BoxGrid[tuple[tuple[int, int], Box]] = BoxGrid(max(median(longer_side(g[3]) for g in shapes), 1.0))
     for g in shapes:
         grid.add(((g[0], g[1]), g[3]), g[3])
 
@@ -228,7 +228,7 @@ def column_digits(singles: list[list[Glyph]], read: ReadWord) -> dict[int, Best]
             continue
         col.sort(key=lambda c: (c[1][3][1] + c[1][3][3]) / 2)
         ys = [(bb[3][1] + bb[3][3]) / 2 for _, bb in col]
-        gaps = [y2 - y1 for y1, y2 in zip(ys, ys[1:])]
+        gaps = steps_between(ys)
         if min(gaps) <= 0 or max(gaps) - min(gaps) > _COLUMN_EVEN * max(gaps):
             continue
         for p, bb in col:
@@ -292,7 +292,7 @@ def near_real(glyphs: list[Glyph], markerlike_keys: set[PartKey], reach: Pt = 6.
     for g in real:
         r, lim = g["box"], reach * size(g)
         grown.append((r[0] - lim, r[1] - lim, r[2] + lim, r[3] + lim))
-    grid: BoxGrid[int] = BoxGrid(max(1.0, median(max(u[2] - u[0], u[3] - u[1]) for u in grown)))
+    grid: BoxGrid[int] = BoxGrid(max(1.0, median(longer_side(u) for u in grown)))
     for k, u in enumerate(grown):
         grid.add(k, u)
     # (only distance: dropping marker-like shapes that overlap others too
@@ -324,7 +324,7 @@ def words_with_markerlike(words: list[list[Glyph]], markerlike_keys: set[PartKey
     "No bigger" allows a capital among small letters ('N' of "New")."""
     def size(g: Glyph) -> float:
         b: Box = g["box"]
-        return max(b[2] - b[0], b[3] - b[1])
+        return longer_side(b)
 
     out = []
     lone = []

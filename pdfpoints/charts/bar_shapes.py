@@ -13,6 +13,7 @@ from ..geometry import (
     bbox_of,
     on_box_outline,
     outline_corners,
+    rectilinear,
     single_line,
     vertices,
 )
@@ -59,8 +60,7 @@ def open_bar_outlines(p: Path) -> list[Box]:
             return []
         if len(pts) > 4 and math.dist(pts[0], pts[-1]) < _OUTLINE_END_PT:
             pts = pts[:-1]
-        if len(pts) != 4 or not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3
-                                    for a, b in zip(pts, pts[1:] + pts[:1])):
+        if len(pts) != 4 or not rectilinear(pts):
             return []
         out.append(bbox_of(pts))
     return out
@@ -192,9 +192,9 @@ def rounded_bar_box(sp: Subpath) -> Box | None:
         if len(segs) > _LONG_SEGS:
             return _polygon_rounded_once(sp)
         return _polygon_rounded_box(sp) if len(segs) >= _ROUNDED_POLY_MIN_SEGS else None
-    if not segs or len(segs) > _ROUNDED_MAX_SEGS or any(s[0] not in ("l", "c") for s in segs):
+    if not segs or len(segs) > _ROUNDED_MAX_SEGS:
         return None
-    n_c = sum(1 for s in segs if s[0] == "c")
+    n_c = segs.curves()
     if not 1 <= n_c <= _ROUNDED_MAX_CURVES:
         return None
     pts = [sp.start] + [s[-1] for s in segs]

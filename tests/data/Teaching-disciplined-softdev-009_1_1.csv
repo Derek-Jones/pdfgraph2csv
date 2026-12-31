@@ -1,5 +1,13 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-circle,,0,Level 0,57.3637,blue,#0000ff
-1,1,filled-circle,,0,Level 1,39.2263,blue,#0000ff
-1,1,filled-circle,,0,Level 2,16.8296,blue,#0000ff
-1,1,filled-circle,,0,Level 3,11.9377,blue,#0000ff
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,Level 0,"Repeated Measures ANOVA Defect Density, Compile Current effect: F(3, 4893)=1494.6, p<0.01 Vertical bars denote 0,95 confidence intervals",57.3637,blue,#0000ff
+1,1,filled-circle,,0,Level 1,"Repeated Measures ANOVA Defect Density, Compile Current effect: F(3, 4893)=1494.6, p<0.01 Vertical bars denote 0,95 confidence intervals",39.2263,blue,#0000ff
+1,1,filled-circle,,0,Level 2,"Repeated Measures ANOVA Defect Density, Compile Current effect: F(3, 4893)=1494.6, p<0.01 Vertical bars denote 0,95 confidence intervals",16.8296,blue,#0000ff
+1,1,filled-circle,,0,Level 3,"Repeated Measures ANOVA Defect Density, Compile Current effect: F(3, 4893)=1494.6, p<0.01 Vertical bars denote 0,95 confidence intervals",11.9377,blue,#0000ff
+1,1,filled-circle,,0,Level 0,"Repeated Measures ANOVA Defect Density, Test Current effect: F(3, 4893)=1110.2, p<0.01 Vertical bars denote 0,95 confidence intervals",42.4015,blue,#0000ff
+1,1,filled-circle,,0,Level 1,"Repeated Measures ANOVA Defect Density, Test Current effect: F(3, 4893)=1110.2, p<0.01 Vertical bars denote 0,95 confidence intervals",26.5896,blue,#0000ff
+1,1,filled-circle,,0,Level 2,"Repeated Measures ANOVA Defect Density, Test Current effect: F(3, 4893)=1110.2, p<0.01 Vertical bars denote 0,95 confidence intervals",15.787,blue,#0000ff
+1,1,filled-circle,,0,Level 3,"Repeated Measures ANOVA Defect Density, Test Current effect: F(3, 4893)=1110.2, p<0.01 Vertical bars denote 0,95 confidence intervals",10.7164,blue,#0000ff
+1,1,filled-circle,,0,Level 0,"Repeated Measures ANOVA Defect Density, Overall Current effect: F(3, 4893)=703.75, p<0.01 Vertical bars denote 0,95 confidence intervals",103.88,blue,#0000ff
+1,1,filled-circle,,0,Level 1,"Repeated Measures ANOVA Defect Density, Overall Current effect: F(3, 4893)=703.75, p<0.01 Vertical bars denote 0,95 confidence intervals",69.2515,blue,#0000ff
+1,1,filled-circle,,0,Level 2,"Repeated Measures ANOVA Defect Density, Overall Current effect: F(3, 4893)=703.75, p<0.01 Vertical bars denote 0,95 confidence intervals",70.6433,blue,#0000ff
+1,1,filled-circle,,0,Level 3,"Repeated Measures ANOVA Defect Density, Overall Current effect: F(3, 4893)=703.75, p<0.01 Vertical bars denote 0,95 confidence intervals",49.5373,blue,#0000ff

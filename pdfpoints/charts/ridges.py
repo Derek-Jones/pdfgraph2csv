@@ -5,8 +5,20 @@ the next.
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 from ..geometry import even_step, vertices
-from ..model import RGB, AreaPoint, GraphOut, Path, Point, Symbol, text_of
+from ..model import (
+    RGB,
+    AreaPoint,
+    DrawStep,
+    GraphOut,
+    Path,
+    Point,
+    Symbol,
+    resolve_named_tuple,
+    text_of,
+)
 from .areas import band_chains
 
 _RIDGE_MIN = 3          # a ridgeline plot has 3 ridges or more
@@ -15,6 +27,29 @@ _RIDGE_POINTS = 5       # a ridge has 5 corners or more
 _RIDGE_SPAN = 0.3       # spanning 30% of the plot or more
 _RIDGE_BASE = 0.25      # its lowest corner within a quarter of the spacing above its baseline
 _RIDGE_SHARE = 0.5      # ridges at half the categories or more
+
+
+class _Ridge(NamedTuple):
+    """One category's ridge: its corners over its baseline."""
+    category: int           # (its place among the labels)
+    pts: list[Point]
+    base: float
+    rgb: RGB | None
+    idx: DrawStep
+
+
+resolve_named_tuple(_Ridge, globals())
+
+
+def _enough(ridges: list[_Ridge], places: list[float]) -> bool:
+    """Ridges at half the categories or more, three at least?"""
+    return len({r.category for r in ridges}) >= max(_RIDGE_MIN, _RIDGE_SHARE * len(places))
+
+
+def _corner(r: _Ridge, x: float, y: float, name: str, height: float, turned: bool = False) -> Symbol:
+    """A ridge's corner as a point: its category and its height over the
+    baseline, in units of the spacing."""
+    return AreaPoint(shape="line", cx=x, cy=y, size=0.0, filled=False, rgb=r.rgb, idx=r.idx, ridge=(name, height), ridge_x=turned)
 
 
 def _curve(p: Path) -> list[Point] | None:
@@ -70,7 +105,7 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
         k = min(range(len(places)), key=lambda i: abs(places[i] - base))
         return k if -0.02 * step <= base - places[k] <= _RIDGE_BASE * step else None
 
-    ridges: list[tuple[int, list[Point], RGB | None, int]] = []
+    ridges: list[_Ridge] = []
     for p in paths:
         pts = _curve(p)
         if pts is None or abs(pts[-1][0] - pts[0][0]) < _RIDGE_SPAN * w or \
@@ -78,8 +113,8 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
             continue
         k = category(min(q[1] for q in pts))
         if k is not None:
-            ridges.append((k, pts, p.stroke_rgb, p.idx))
-    if len({k for k, *_ in ridges}) < max(_RIDGE_MIN, _RIDGE_SHARE * len(places)):
+            ridges.append(_Ridge(k, pts, places[k], p.stroke_rgb, p.idx))
+    if not _enough(ridges, places):
         ridges = []
         tol = max(1.0, 0.01 * w)
         for p in paths:
@@ -88,16 +123,10 @@ def find_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
                 continue
             k = category(min(ch[2]))
             if k is not None:
-                ridges.append((k, list(zip(ch[0], ch[1])), p.fill_rgb, p.idx))
-        if len({k for k, *_ in ridges}) < max(_RIDGE_MIN, _RIDGE_SHARE * len(places)):
+                ridges.append(_Ridge(k, list(zip(ch[0], ch[1])), places[k], p.fill_rgb, p.idx))
+        if not _enough(ridges, places):
             return []
-    out: list[Symbol] = []
-    for k, pts, rgb, idx in ridges:
-        name = str(ticks[k][1])
-        for x, y in pts:
-            out.append(AreaPoint(shape="line", cx=x, cy=y, size=0.0, filled=False, rgb=rgb,
-                        idx=idx, ridge=(name, (y - places[k]) / step)))
-    return out
+    return [_corner(r, x, y, str(ticks[r.category][1]), (y - r.base) / step) for r in ridges for x, y in r.pts]
 
 
 _TURNED_BASE_PT = 0.02  # a turned ridge's baseline: corners level in x within 0.02 pt (Maj-Petr_PhD-135)
@@ -129,7 +158,7 @@ def find_turned_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
     if step is None:
         return []
     x0, y0, x1, y1 = graph["rect"]
-    ridges: list[tuple[int, list[Point], float, RGB | None, int]] = []
+    ridges: list[_Ridge] = []
     for p in paths:
         if not p.fill or len(p.subpaths) != 1:
             continue
@@ -156,13 +185,7 @@ def find_turned_ridges(graph: GraphOut, paths: list[Path]) -> list[Symbol]:
             key = round(q[1], 3)
             if key not in far or sign * (q[0] - far[key][0]) > 0:
                 far[key] = q
-        ridges.append((k, sorted(far.values(), key=lambda q: q[1]), base, p.fill_rgb, p.idx))
-    cats = {k for k, *_ in ridges}
-    if len(cats) < max(_RIDGE_MIN, _RIDGE_SHARE * len(places)) or len(cats) < len(ridges):
+        ridges.append(_Ridge(k, sorted(far.values(), key=lambda q: q[1]), base, p.fill_rgb, p.idx))
+    if not _enough(ridges, places) or len({r.category for r in ridges}) < len(ridges):
         return []
-    out: list[Symbol] = []
-    for k, pts, base, rgb, idx in ridges:
-        for x, y in pts:
-            out.append(AreaPoint(shape="line", cx=x, cy=y, size=0.0, filled=False, rgb=rgb,
-                        idx=idx, ridge=(labs[k][1], abs(x - base) / step), ridge_x=True))
-    return out
+    return [_corner(r, x, y, labs[r.category][1], abs(x - r.base) / step, turned=True) for r in ridges for x, y in r.pts]

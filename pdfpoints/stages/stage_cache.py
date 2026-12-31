@@ -146,7 +146,7 @@ def _path(run: PageRun, it: Interpreter) -> str | None:
         return None
     o = run.opts
     key = repr((digest, run.pno, run.page.turn, run.part, SETTINGS.glyph_centre, SETTINGS.max_words, SETTINGS.value_name,
-                SETTINGS.decimal_comma, SETTINGS.log_axes, SETTINGS.json, o.inside_only, o.max_frac, o.exclude_legend, o.errbars,
+                SETTINGS.decimal_comma, SETTINGS.log_axes, SETTINGS.added_axes, SETTINGS.json, o.inside_only, o.max_frac, o.exclude_legend, o.errbars,
                 os.environ.get("PDFPOINTS_SET", ""), _producers_config()))
     name = hashlib.sha256(key.encode()).hexdigest()[:24]
     return os.path.join(os.environ[ENV], f"{fingerprint()}-{name}.pkl")

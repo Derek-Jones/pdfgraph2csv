@@ -4,10 +4,9 @@ values, as the CSV and JSON writers read it, and a symbol's reported size.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
+from typing import Any, TypedDict
 
-from ..model import RowValues, Symbol
+from ..model import Box, RowValues, Symbol
 
 
 def symbol_size(s: Symbol) -> float:
@@ -23,18 +22,74 @@ def symbol_size(s: Symbol) -> float:
     return (w + h) / 2
 
 
-# columns a row leaves out when empty (the CSV writes "" for a missing
-# one): most rows have none of them
-OPTIONAL_COLUMNS = frozenset((
-    "part_1", "part_2",
-    "z_coord", "y_floor", "x_coord_2", "x_printed", "x_top", "x_top_group", "y_right", "label", "confidence", "x_group", "value", "axis", "y_base",
-    "x_coord_low", "x_coord_high", "y_coord_low", "y_coord_high",
-    "x_low", "x_high", "y_low", "y_high"))
+class RowExtras(TypedDict, total=False):
+    """The columns a row has only when they are not empty: most rows have
+    none of them.  A column that holds a number or words has a key for
+    each, the words' after WORDS."""
+    axis: str               # the scale it is read on, of two
+    label: str
+    confidence: float
+    x_group: str
+    part_1: str
+    part_2: str
+    value: float            # what a tile's colour stands for
+    value_words: str        # (or a range, or four numbers)
+    x_exp: bool             # its axis labelled in exponent form
+    y_exp: bool
+    y_base: float
+    y_floor: float
+    y_right: float
+    y_right_words: str      # a side strip's name (after the number, when both)
+    y_right_digits: int
+    x_top: float
+    x_top_words: str        # a top strip's name, or one over a group of columns
+    x_top_digits: int
+    x_top_group: str
+    x_coord_2: float
+    x_coord_2_words: str    # a number as it is printed
+    x_coord_2_digits: int
+    x_printed: str
+    x_coord_low: float
+    x_coord_high: float
+    y_coord_low: float
+    y_coord_high: float
+    x_low: float
+    x_high: float
+    y_low: float
+    y_high: float
+    z_coord: float
+    z_digits: int
 
 
+class PointExtras(TypedDict, total=False):
+    """What only --json writes of a point (row_values.point_extras)."""
+    d: float                # its distance outside the plot
+    res: float | None       # the step its drawing's coordinates are written to
+    idx: int                # its drawing step
+    made_by: str
+    filled: bool
+    x_unc: float | None
+    y_unc: float | None
+    width: float            # a bar's or tile's size, in the axes' units
+    height: float
+    fill_hex: str
+    outline_hex: str
+    hatched: int
+    picture: int
+    x_text: str
+    rank: int
+    clipped: int
+    panel: tuple[float, ...]    # its plot (panel_key): which record of a lattice it is written in
+
+
+def panel_key(rect: Box) -> tuple[float, ...]:
+    """A plot by its box, to 0.01 pt: a point's panel in a lattice."""
+    return tuple(round(v, 2) for v in rect)
+
+
+WORDS = "_words"
 _DIGITS = 6             # the significant digits written when none are worked out
-_MISSING = object()
-_NONE: Mapping[str, Any] = {}
+_NONE: RowExtras = {}
 
 
 class Row:
@@ -42,9 +97,9 @@ class Row:
     (slots); the others, empty ones left out, are in a small dict made
     only when needed: a dict of 27 keys took 800 bytes a row, a row of
     slots 170 (Eljabri-PhD-155: 78 000 vertices of R curves, 62 MB of
-    rows).  `has` says whether a row has an optional column; row[column]
-    and get read any column by its name, for the writers, whose columns
-    are known only when they run.
+    rows).  `optional` reads them and `more` writes them, each with its
+    type; `has`, row[column] and get read any column by its name, for the
+    writers, whose columns are known only when they run.
 
     x and y are each kept as two typed fields, a number (`x_num`) or a
     category's name (`x_cat`), one of them set; row["x_coord"] is
@@ -78,14 +133,14 @@ class Row:
     pdf_x: float
     pdf_y: float
     x_base: float | None       # the near end of a floating bar's x range
-    json: dict[str, Any] | None    # what only --json writes of the point (output.jsonout.point_extras)
+    json: PointExtras | None
 
     def __init__(self, page: int, graph: int, symbol: str,
                  x_num: float | None, x_cat: str | None, y_num: float | None, y_cat: str | None,
                  x_digits: int, y_digits: int, color: str, color_hex: str, series: str,
                  rotation: float, symbol_size: float, legend_key: int, pdf_x: float, pdf_y: float,
-                 x_base: float | None = None, json: dict[str, Any] | None = None,
-                 extra: dict[str, Any] | None = None) -> None:
+                 x_base: float | None = None, json: PointExtras | None = None,
+                 extra: RowExtras | None = None) -> None:
         """x and y each come as a number or a category's name, never merged.
         `extra`: the optional columns that are not empty, in the order they
         are written."""
@@ -114,59 +169,48 @@ class Row:
                 self.symbol_size, self.legend_key, self.pdf_x, self.pdf_y, self.x_base, self.json, self._extra)
 
     @property
-    def optional(self) -> Mapping[str, Any]:
-        """The optional columns the row has."""
+    def optional(self) -> RowExtras:
+        """The optional columns the row has (to read)."""
         return self._extra or _NONE
+
+    @property
+    def more(self) -> RowExtras:
+        """The optional columns, to give the row one."""
+        if self._extra is None:
+            self._extra = {}
+        return self._extra
 
     @property
     def side(self) -> str:
         """Which scale the point is read on, in a graph with one on each
         side ("left", "right", "bottom", "top"), else ""."""
-        ex = self._extra
-        return ex.get("axis", "") if ex is not None else ""
+        return self.optional.get("axis", "")
 
     def has(self, column: str) -> bool:
-        """Has the row this optional column, not empty?"""
+        """Has the row this optional column?"""
         ex = self._extra
-        return ex is not None and ex.get(column, "") != ""
+        return ex is not None and (column in ex or column + WORDS in ex)
 
     def __getitem__(self, k: str) -> Any:
-        v = self.get(k, _MISSING)
-        if v is _MISSING:
+        v = self.get(k)
+        if v is None:
             raise KeyError(k)
         return v
 
-    def __setitem__(self, k: str, v: Any) -> None:
-        if k == "x_coord":
-            self.x_num, self.x_cat = (None, v) if isinstance(v, str) else (v, None)
-        elif k == "y_coord":
-            self.y_num, self.y_cat = (None, v) if isinstance(v, str) else (v, None)
-        elif k in Row._SLOT:
-            setattr(self, k, v)
-        elif k in OPTIONAL_COLUMNS and isinstance(v, str) and v == "":
-            if self._extra:
-                self._extra.pop(k, None)
-        else:
-            if self._extra is None:
-                self._extra = {}
-            self._extra[k] = v
-
     def get(self, k: str, default: Any = None) -> Any:
         """A column's value by its name, or `default` when the row has none."""
+        v: object
         if k == "x_coord":
             v = self.x_num if self.x_cat is None else self.x_cat
         elif k == "y_coord":
             v = self.y_num if self.y_cat is None else self.y_cat
         elif k in Row._SLOT:
             v = getattr(self, k)
+        elif (ex := self._extra) is None:
+            return default
         else:
-            ex = self._extra
-            return ex.get(k, default) if ex else default
+            v = ex.get(k + WORDS, ex.get(k))
         return default if v is None else v
-
-    def update(self, values: Mapping[str, Any]) -> None:
-        for k, v in values.items():
-            self[k] = v
 
     def keys(self) -> list[str]:
         return [k for k in Row._KEYS if self.get(k) is not None] + list(self._extra or ())

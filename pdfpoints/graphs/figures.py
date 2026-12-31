@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from typing import Literal, TypedDict, Union
 
+from ..geometry import covered_share, rect_area
 from ..model import Box, GraphGeometry
 
 FigureKind = Literal["panel_grid", "broken_axis", "twin_scale", "inset"]
@@ -69,12 +70,7 @@ def _within(a: Box, b: Box) -> bool:
     inset poking out of its host's plot)?"""
     if b[0] <= a[0] and b[1] <= a[1] and a[2] <= b[2] and a[3] <= b[3] and a != b:
         return True
-    area_a = (a[2] - a[0]) * (a[3] - a[1])
-    area_b = (b[2] - b[0]) * (b[3] - b[1])
-    w = min(a[2], b[2]) - max(a[0], b[0])
-    h = min(a[3], b[3]) - max(a[1], b[1])
-    return (area_a > 0 and w > 0 and h > 0 and w * h >= _INSET_IN_FRAC * area_a
-            and area_a <= _INSET_AREA_FRAC * area_b)
+    return covered_share(b, a) >= _INSET_IN_FRAC and rect_area(a) <= _INSET_AREA_FRAC * rect_area(b)
 
 
 def page_figures(graphs: list[GraphGeometry]) -> list[Figure]:

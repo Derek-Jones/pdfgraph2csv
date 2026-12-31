@@ -8,7 +8,15 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Callable
 
-from ..geometry import exact_sum, line_strokes, mid_x, same_box, tolerance, width
+from ..geometry import (
+    exact_sum,
+    line_strokes,
+    mid_x,
+    same_box,
+    steps_between,
+    tolerance,
+    width,
+)
 from ..model import Axis, BareAxis, Box, GraphGeometry, Point, is_nominal
 from ..parts import filled_boxes, parts_of
 from ..spatial import SortedIndex
@@ -405,7 +413,7 @@ def _bars_past(rect: Box, xa: Axis, boxes: Iterable[Box]) -> bool:
     first and last categories past its sides (19f490cc2e7c)?"""
     x0, y0, x1, y1 = rect
     ticks = xa["tick_pos"]
-    step = min((q - p for p, q in zip(ticks, ticks[1:])), default=0.0)
+    step = min(steps_between(ticks), default=0.0)
     bars = [b for b in boxes if width(b) <= _BAR_OF_STEP * step and b[1] < y1 and b[3] > y0 and
             any(abs(mid_x(b) - t) <= _GRID_END_PT for t in ticks)]
     return sum(1 for b in bars if b[1] < y0 - _BAR_PAST_PT or b[3] > y1 + _BAR_PAST_PT) >= _BARS_PAST_MIN or \

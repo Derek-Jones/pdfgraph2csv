@@ -1,161 +1,321 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,line,,0,"1,3",135.01,darkcyan,#009e73
-1,2,line,,0,"1,3",40.997,darkcyan,#009e73
-1,2,line,,0,"1,3",10,darkcyan,#009e73
-1,2,line,,0,"1,3",5.9998,chocolate,#d55e00
-1,2,line,,0,"1,3",14,chocolate,#d55e00
-1,2,line,,0,"1,3",182.99,darkcyan,#009e73
-1,2,line,,0,"1,3",247.99,darkcyan,#009e73
-1,2,line,,0,"1,3",5.0004,chocolate,#d55e00
-1,2,line,,0,"1,3",10,chocolate,#d55e00
-1,2,line,,0,"1,3",38.998,darkcyan,#009e73
-1,2,line,,0,"1,3",14,chocolate,#d55e00
-1,2,line,,0,"1,3",5.9998,chocolate,#d55e00
-1,2,line,,0,"1,3",111,darkcyan,#009e73
-1,2,line,,0,"1,3",50.001,chocolate,#d55e00
-1,2,line,,0,"1,3",5.9998,chocolate,#d55e00
-1,2,line,,0,"1,3",13,darkcyan,#009e73
-1,2,line,,0,"1,3",8.001,chocolate,#d55e00
-1,2,line,,0,"1,3",47.001,darkcyan,#009e73
-1,2,line,,0,"1,3",3.0003,chocolate,#d55e00
-1,2,line,,0,"1,3",53.003,darkcyan,#009e73
-1,2,line,,0,"4,6",162.99,darkcyan,#009e73
-1,2,line,,0,"4,6",38.998,darkcyan,#009e73
-1,2,line,,0,"4,6",19,darkcyan,#009e73
-1,2,line,,0,"4,6",5.9998,chocolate,#d55e00
-1,2,line,,0,"4,6",14,chocolate,#d55e00
-1,2,line,,0,"4,6",207.01,darkcyan,#009e73
-1,2,line,,0,"4,6",221.01,darkcyan,#009e73
-1,2,line,,0,"4,6",5.0004,chocolate,#d55e00
-1,2,line,,0,"4,6",19,chocolate,#d55e00
-1,2,line,,0,"4,6",28,darkcyan,#009e73
-1,2,line,,0,"4,6",8.001,chocolate,#d55e00
-1,2,line,,0,"4,6",3.0003,chocolate,#d55e00
-1,2,line,,0,"4,6",128.99,darkcyan,#009e73
-1,2,line,,0,"4,6",53.003,chocolate,#d55e00
-1,2,line,,0,"4,6",3.0003,chocolate,#d55e00
-1,2,line,,0,"4,6",9,darkcyan,#009e73
-1,2,line,,0,"4,6",5.0004,chocolate,#d55e00
-1,2,line,,0,"4,6",38,darkcyan,#009e73
-1,2,line,,0,"4,6",1,chocolate,#d55e00
-1,2,line,,0,"4,6",53.999,darkcyan,#009e73
-1,2,line,,0,"7,9",166,darkcyan,#009e73
-1,2,line,,0,"7,9",35.001,darkcyan,#009e73
-1,2,line,,0,"7,9",19.999,darkcyan,#009e73
-1,2,line,,0,"7,9",5.9998,chocolate,#d55e00
-1,2,line,,0,"7,9",2.0001,chocolate,#d55e00
-1,2,line,,0,"7,9",128.99,darkcyan,#009e73
-1,2,line,,0,"7,9",199.01,darkcyan,#009e73
-1,2,line,,0,"7,9",5.9998,chocolate,#d55e00
-1,2,line,,0,"7,9",15.999,chocolate,#d55e00
-1,2,line,,0,"7,9",40.997,darkcyan,#009e73
-1,2,line,,0,"7,9",5.9998,chocolate,#d55e00
-1,2,line,,0,"7,9",3.0003,chocolate,#d55e00
-1,2,line,,0,"7,9",113,darkcyan,#009e73
-1,2,line,,0,"7,9",38.998,chocolate,#d55e00
-1,2,line,,0,"7,9",5.9998,chocolate,#d55e00
-1,2,line,,0,"7,9",14,darkcyan,#009e73
-1,2,line,,0,"7,9",3.0003,chocolate,#d55e00
-1,2,line,,0,"7,9",26.001,darkcyan,#009e73
-1,2,line,,0,"7,9",3.0003,chocolate,#d55e00
-1,2,line,,0,"7,9",40.997,darkcyan,#009e73
-1,2,line,,0,"10,12",167.99,darkcyan,#009e73
-1,2,line,,0,"10,12",38,darkcyan,#009e73
-1,2,line,,0,"10,12",10,darkcyan,#009e73
-1,2,line,,0,"10,12",49.001,chocolate,#d55e00
-1,2,line,,0,"10,12",5.0004,chocolate,#d55e00
-1,2,line,,0,"10,12",170,darkcyan,#009e73
-1,2,line,,0,"10,12",261,darkcyan,#009e73
-1,2,line,,0,"10,12",14,chocolate,#d55e00
-1,2,line,,0,"10,12",19,chocolate,#d55e00
-1,2,line,,0,"10,12",61,darkcyan,#009e73
-1,2,line,,0,"10,12",1,chocolate,#d55e00
-1,2,line,,0,"10,12",3.0003,chocolate,#d55e00
-1,2,line,,0,"10,12",116,darkcyan,#009e73
-1,2,line,,0,"10,12",44.998,chocolate,#d55e00
-1,2,line,,0,"10,12",5.0004,chocolate,#d55e00
-1,2,line,,0,"10,12",17.001,darkcyan,#009e73
-1,2,line,,0,"10,12",7,chocolate,#d55e00
-1,2,line,,0,"10,12",17.001,darkcyan,#009e73
-1,2,line,,0,"10,12",5.0004,chocolate,#d55e00
-1,2,line,,0,"10,12",57.004,darkcyan,#009e73
-1,2,line,,0,"13,15",172.01,darkcyan,#009e73
-1,2,line,,0,"13,15",43.997,darkcyan,#009e73
-1,2,line,,0,"13,15",17.001,darkcyan,#009e73
-1,2,line,,0,"13,15",7,chocolate,#d55e00
-1,2,line,,0,"13,15",7,chocolate,#d55e00
-1,2,line,,0,"13,15",140.99,darkcyan,#009e73
-1,2,line,,0,"13,15",259.99,darkcyan,#009e73
-1,2,line,,0,"13,15",15,chocolate,#d55e00
-1,2,line,,0,"13,15",15.999,chocolate,#d55e00
-1,2,line,,0,"13,15",90,darkcyan,#009e73
-1,2,line,,0,"13,15",3.0003,chocolate,#d55e00
-1,2,line,,0,"13,15",2.0001,chocolate,#d55e00
-1,2,line,,0,"13,15",105.99,darkcyan,#009e73
-1,2,line,,0,"13,15",40,chocolate,#d55e00
-1,2,line,,0,"13,15",2.0001,chocolate,#d55e00
-1,2,line,,0,"13,15",17.001,darkcyan,#009e73
-1,2,line,,0,"13,15",4.0002,chocolate,#d55e00
-1,2,line,,0,"13,15",13,darkcyan,#009e73
-1,2,line,,0,"13,15",2.0001,chocolate,#d55e00
-1,2,line,,0,"13,15",51,darkcyan,#009e73
-1,2,line,,0,"16,18",178,darkcyan,#009e73
-1,2,line,,0,"16,18",29,darkcyan,#009e73
-1,2,line,,0,"16,18",19,darkcyan,#009e73
-1,2,line,,0,"16,18",8.001,chocolate,#d55e00
-1,2,line,,0,"16,18",10,chocolate,#d55e00
-1,2,line,,0,"16,18",182.99,darkcyan,#009e73
-1,2,line,,0,"16,18",210.99,darkcyan,#009e73
-1,2,line,,0,"16,18",10,chocolate,#d55e00
-1,2,line,,0,"16,18",5.0004,chocolate,#d55e00
-1,2,line,,0,"16,18",98,darkcyan,#009e73
-1,2,line,,0,"16,18",1,chocolate,#d55e00
-1,2,line,,0,"16,18",2.0001,chocolate,#d55e00
-1,2,line,,0,"16,18",128.99,darkcyan,#009e73
-1,2,line,,0,"16,18",52.003,chocolate,#d55e00
-1,2,line,,0,"16,18",3.0003,chocolate,#d55e00
-1,2,line,,0,"16,18",19.999,darkcyan,#009e73
-1,2,line,,0,"16,18",9,chocolate,#d55e00
-1,2,line,,0,"16,18",15,darkcyan,#009e73
-1,2,line,,0,"16,18",8.001,chocolate,#d55e00
-1,2,line,,0,"16,18",48.001,darkcyan,#009e73
-1,2,line,,0,"19,21",147,darkcyan,#009e73
-1,2,line,,0,"19,21",33,darkcyan,#009e73
-1,2,line,,0,"19,21",23,darkcyan,#009e73
-1,2,line,,0,"19,21",9,chocolate,#d55e00
-1,2,line,,0,"19,21",4.0002,chocolate,#d55e00
-1,2,line,,0,"19,21",225.01,darkcyan,#009e73
-1,2,line,,0,"19,21",273.99,darkcyan,#009e73
-1,2,line,,0,"19,21",10,chocolate,#d55e00
-1,2,line,,0,"19,21",9,chocolate,#d55e00
-1,2,line,,0,"19,21",93,darkcyan,#009e73
-1,2,line,,0,"19,21",0.708,chocolate,#d55e00
-1,2,line,,0,"19,21",9,chocolate,#d55e00
-1,2,line,,0,"19,21",119.99,darkcyan,#009e73
-1,2,line,,0,"19,21",36.002,chocolate,#d55e00
-1,2,line,,0,"19,21",2.0001,chocolate,#d55e00
-1,2,line,,0,"19,21",10,darkcyan,#009e73
-1,2,line,,0,"19,21",13,chocolate,#d55e00
-1,2,line,,0,"19,21",15.999,darkcyan,#009e73
-1,2,line,,0,"19,21",3.0003,chocolate,#d55e00
-1,2,line,,0,"19,21",63.999,darkcyan,#009e73
-1,2,line,,0,"22,24",158,darkcyan,#009e73
-1,2,line,,0,"22,24",46.002,darkcyan,#009e73
-1,2,line,,0,"22,24",19.999,darkcyan,#009e73
-1,2,line,,0,"22,24",8.001,chocolate,#d55e00
-1,2,line,,0,"22,24",2.0001,chocolate,#d55e00
-1,2,line,,0,"22,24",176,darkcyan,#009e73
-1,2,line,,0,"22,24",244.99,darkcyan,#009e73
-1,2,line,,0,"22,24",5.0004,chocolate,#d55e00
-1,2,line,,0,"22,24",5.9998,chocolate,#d55e00
-1,2,line,,0,"22,24",105.99,darkcyan,#009e73
-1,2,line,,0,"22,24",5.9998,chocolate,#d55e00
-1,2,line,,0,"22,24",5.9998,chocolate,#d55e00
-1,2,line,,0,"22,24",131,darkcyan,#009e73
-1,2,line,,0,"22,24",40,chocolate,#d55e00
-1,2,line,,0,"22,24",2.0001,chocolate,#d55e00
-1,2,line,,0,"22,24",11.001,darkcyan,#009e73
-1,2,line,,0,"22,24",8.001,chocolate,#d55e00
-1,2,line,,0,"22,24",37.001,darkcyan,#009e73
-1,2,line,,0,"22,24",1,chocolate,#d55e00
-1,2,line,,0,"22,24",58,darkcyan,#009e73
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,line,,0,"1,3",(c) Pull requests,304.02,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,44.998,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,3.0003,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,13,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,152.99,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,95.01,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,5.9998,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,26.001,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,12,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,11.001,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,26.999,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,19,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,18.001,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,10,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,19.999,darkcyan,#009e73
+1,2,line,,0,"1,3",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"1,3",(c) Pull requests,124.99,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,382,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,36.002,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,1,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,10,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,5.0004,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,123.99,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,79,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,9,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,10,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,10,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,28,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,10,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,15.999,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,13,darkcyan,#009e73
+1,2,line,,0,"4,6",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"4,6",(c) Pull requests,132,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,353.97,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,53.003,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,17.001,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,12,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,77,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,81,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,3.0003,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,13,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,5.0004,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,11.001,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,57.004,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,10,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,18.001,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,5.0004,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,15.999,darkcyan,#009e73
+1,2,line,,0,"7,9",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"7,9",(c) Pull requests,38,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,379,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,36.002,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,7,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,82,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,109,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,113.99,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,3.0003,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,11.001,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,5.0004,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,5.0004,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,56,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,12,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,15.999,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,8.001,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,12,darkcyan,#009e73
+1,2,line,,0,"10,12",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"10,12",(c) Pull requests,78,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,310.98,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,54.999,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,9,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,8.001,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,119,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,81,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,5.9998,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,15.999,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,29,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,7,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,18.001,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,13,darkcyan,#009e73
+1,2,line,,0,"13,15",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"13,15",(c) Pull requests,75,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,385.02,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,38.998,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,23,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,17.001,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,166,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,61,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,22.001,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,63.999,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,15,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,28,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,3.0003,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,13,darkcyan,#009e73
+1,2,line,,0,"16,18",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"16,18",(c) Pull requests,182.99,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,372.01,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,62.004,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,28,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,15,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,160.99,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,75,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,8.001,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,29,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,66,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,8.001,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,37.001,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,8.001,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,12,darkcyan,#009e73
+1,2,line,,0,"19,21",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"19,21",(c) Pull requests,74,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,299.99,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,57.004,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,40.997,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,15.999,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,3.0003,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,122,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,77,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,3.0003,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,15.999,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,4.0002,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,1,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,113.99,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,5.9998,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,31.999,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,2.0001,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,19.999,darkcyan,#009e73
+1,2,line,,0,"22,24",(c) Pull requests,0.708,chocolate,#d55e00
+1,2,line,,0,"22,24",(c) Pull requests,67,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,412,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,27.999,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,19.002,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,57.005,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,26.002,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,188.01,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,59.001,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,26.002,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,18.001,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,78,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,15.001,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,10,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,23,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,36.004,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,6.0003,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,27.999,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,16,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,69.01,darkcyan,#009e73
+1,2,line,,0,"1,3",(d) Forks,2.9999,chocolate,#d55e00
+1,2,line,,0,"1,3",(d) Forks,71,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,405,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,29.002,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,24.001,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,57.999,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,17,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,219,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,63.01,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,49.006,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,17,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,61,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,11.001,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,9,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,50.004,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,38.001,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,11.001,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,38.001,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,7,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,67.01,darkcyan,#009e73
+1,2,line,,0,"4,6",(d) Forks,6.0003,chocolate,#d55e00
+1,2,line,,0,"4,6",(d) Forks,75,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,356.02,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,33.002,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,17,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,74.01,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,22,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,247.03,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,70,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,33.002,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,15.001,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,86.01,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,10,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,2.0001,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,29.999,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,33.002,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,9,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,29.002,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,5.0004,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,63.01,darkcyan,#009e73
+1,2,line,,0,"7,9",(d) Forks,7,chocolate,#d55e00
+1,2,line,,0,"7,9",(d) Forks,57.999,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,341.99,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,40,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,19.002,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,240.01,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,14.001,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,227.02,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,61,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,33.002,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,16,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,138,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,11.001,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,9,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,29.002,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,27.999,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,2.0001,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,23,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,5.0004,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,50.004,darkcyan,#009e73
+1,2,line,,0,"10,12",(d) Forks,6.0003,chocolate,#d55e00
+1,2,line,,0,"10,12",(d) Forks,77,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,323.04,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,32.001,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,38.999,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,93.01,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,25,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,270.02,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,78,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,46.002,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,18.001,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,127,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,8,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,2.0001,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,29.002,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,33.002,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,5.0004,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,20.999,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,4,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,48.005,darkcyan,#009e73
+1,2,line,,0,"13,15",(d) Forks,6.0003,chocolate,#d55e00
+1,2,line,,0,"13,15",(d) Forks,69.01,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,354.03,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,40,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,46.002,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,102.01,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,17,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,297.01,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,78,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,43,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,11.001,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,141.01,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,5.0004,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,7,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,41.001,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,37,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,5.0004,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,19.002,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,5.0004,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,61,darkcyan,#009e73
+1,2,line,,0,"16,18",(d) Forks,27.002,chocolate,#d55e00
+1,2,line,,0,"16,18",(d) Forks,102.01,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,310.03,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,51,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,36.004,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,119,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,15.001,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,339,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,87,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,43,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,9,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,174.02,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,4,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,9,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,37,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,26.002,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,4,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,25,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,13,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,46.002,darkcyan,#009e73
+1,2,line,,0,"19,21",(d) Forks,8,chocolate,#d55e00
+1,2,line,,0,"19,21",(d) Forks,82.01,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,319,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,45.002,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,43,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,88,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,20.001,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,287,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,99,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,49.006,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,6.0003,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,169,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,8,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,5.0004,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,31.003,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,51.999,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,2.0001,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,29.999,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,2.9999,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,66,darkcyan,#009e73
+1,2,line,,0,"22,24",(d) Forks,7,chocolate,#d55e00
+1,2,line,,0,"22,24",(d) Forks,65.01,darkcyan,#009e73

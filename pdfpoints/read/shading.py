@@ -17,6 +17,7 @@ from typing import Any
 
 from pdfminer.pdftypes import PDFStream, resolve1
 
+from ..geometry import mid_point
 from ..model import RGB, Point
 from .tint import numbers_of, tint_function
 
@@ -141,7 +142,7 @@ def axis_ends(sh: Any, ctm: tuple[float, ...], box: tuple[float, float, float, f
     if axis is None:
         return None
     p0, vx, vy, n2 = axis
-    mx, my = 0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3])
+    mx, my = mid_point(box)
     ends = [(mx, box[1]), (mx, box[3])] if upright else [(box[0], my), (box[2], my)]
     t0, t1 = (min(1.0, max(0.0, ((x - p0[0]) * vx + (y - p0[1]) * vy) / n2)) for x, y in ends)
     return t0, t1

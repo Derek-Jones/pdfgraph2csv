@@ -24,7 +24,7 @@ from ..geometry import (
     width,
 )
 from ..graphs import graph_for_symbol
-from ..model import Box, GraphOut, Path, Point, Symbol
+from ..model import Box, GraphOut, LineWay, Path, Point, Symbol
 from .assembly import Assembly, Chart
 from .legend_blocks import (
     ENTRIES_MIN,
@@ -43,6 +43,7 @@ from .reflines import RefLine, drawn_alike, straight_piece
 _DASHED_SPAN = 0.08    # a dashed straight line 8% of the plot long or more (2304_10304v3-005's "1 month": 10%)
 _SOLID_SPAN = 0.9      # a solid one across nine tenths of it
 _CURVE_SPAN = 0.3      # a curve or slanted line three tenths of it either way (log-inset: 0.66)
+_TWO_VALUES = 2        # (charts.lines._next_plots_line)
 _GRID_LINES = 4        # four or more straight ones one way are grid lines (log-inset, 2607.05188v1-008: 1)
 _EDGE_PT = 0.5         # not on the plot's edge, within 0.5 pt
 _SAMPLE_PIECES = 4     # a sample: a path of four pieces at most
@@ -57,7 +58,7 @@ def _box_of(r: Block) -> Box:
 def _straight(g: GraphOut, style: Path, paths: list[Path], legend: Box, written: set[int]) -> list[RefLine]:
     """The level and upright lines across graph g drawn as the sample is."""
     rect = x0, y0, x1, y1 = g["rect"]
-    out: dict[str, list[RefLine]] = {"h": [], "v": []}
+    out: dict[LineWay, list[RefLine]] = {"h": [], "v": []}
     # (a solid black or grey one is a line of the data when no other straight
     # line in the plot is drawn as it is, axis or grid: Energy-Efficient_GPU_
     # AllocFreqMan-008's "default")
@@ -91,7 +92,9 @@ def _curves(a: Assembly, c: Chart, paths: list[Path], written: set[int]) -> list
         b = bbox_of(pts)
         return width(b) >= _CURVE_SPAN * (x1 - x0) or height(b) >= _CURVE_SPAN * (y1 - y0)
     return [{"points": ln["points"], "rgb": ln["rgb"], "idx": ln["idx"], "name": "", "clip": ln.get("clip") or g["rect"]}
-            for ln in unmarked_lines(found, c.marks, marks_by_colour(c.marks), g["rect"]) if long(ln["points"])]
+            for ln in unmarked_lines(found, c.marks, marks_by_colour(c.marks), g["rect"])
+            # (two values, found by the lines of the plots beside: pellegrin2021-042's panel (g))
+            if long(ln["points"]) or len(ln["points"]) == _TWO_VALUES]
 
 
 def _for_graph(r: Block, g: GraphOut, graphs: list[GraphOut]) -> bool:

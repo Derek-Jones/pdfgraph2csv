@@ -363,6 +363,12 @@ Some PDF writers convert every character into a filled path. Then:
   tick labels up to four times over: each "1910" was eight overlapping
   glyphs, which form no line of text, so no label was read, the scales
   fell back to tick numbers (#1, #2 ...) and the third panel was lost.
+* After an outlined word on its baseline, a lone shape that is a Greek
+  letter in some font and no other letter in any is that letter (gnuplot's
+  "Duration δ (sec)"), and a letter lower than the end of a line of eight
+  letters or more is its index ("Number of left clicks cL"); panels' letters
+  "(a)", "(b)", two or more of one font and size, are read
+  (`outlined_text.letters`, pellegrin2021-042).
 * A word under 1 pt both across and up is a speck: its glyphs are read
   only from their proportions ('1', '.', '-'), never rasterised against
   the digit templates. BehavioralNetworkScience-305's network diagram

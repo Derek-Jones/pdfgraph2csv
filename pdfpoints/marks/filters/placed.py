@@ -25,11 +25,13 @@ from ...geometry import (
     exact_sum,
     in_a_plot,
     inside_rect,
+    marks_in,
     median,
     overlap_area,
     path_bbox,
     rect_area,
     rect_distance,
+    shorter_side,
     vertices,
 )
 from ...model import (
@@ -516,7 +518,7 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
         if pts:
             b = boxes[p.idx] = bbox_of(pts)
             grid.add(p.idx, b)
-            if min(b[2] - b[0], b[3] - b[1]) >= smallest:
+            if shorter_side(b) >= smallest:
                 frames.add(p.idx, b)
     # (words filed by height, each box judged once: 2204.07073-010's
     # thousands of shapes outside its graphs, each against every word of
@@ -549,7 +551,7 @@ def drop_diagram_icons(symbols: list[Symbol], paths: list[Path], texts: list[Tex
             own = {s.idx + d for d in (-1, 0, 1)}
             if not any(j not in own and j != idx and boxes[j][0] >= b[0] and boxes[j][2] <= b[2] and
                        boxes[j][1] >= b[1] and boxes[j][3] <= b[3] and
-                       not (boxes[j][0] <= s.cx <= boxes[j][2] and boxes[j][1] <= s.cy <= boxes[j][3])
+                       not (inside_rect(boxes[j], s.cx, s.cy))
                        for j in grid.near(b)):
                 continue
             gone.add(id(s))
@@ -745,7 +747,7 @@ def _huge_discs(g: GraphGeometry, symbols: list[Symbol], paths: list[Path], text
         return []
     x0, y0, x1, y1 = g["rect"]
     side = min(x1 - x0, y1 - y0)
-    mine = [s for s in symbols if x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
+    mine = marks_in((x0, y0, x1, y1), symbols)
     if not mine or any(s.shape != "circle" or not s.filled or not _BIG_SMALL_SIDE * side < s.size <= _HUGE_SIDE * side or
                        s.rgb != mine[0].rgb or abs(s.size - mine[0].size) > _BIG_SAME_PT for s in mine):
         return []

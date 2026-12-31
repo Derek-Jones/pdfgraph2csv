@@ -8,7 +8,7 @@ import math
 import sys
 from typing import TYPE_CHECKING
 
-from ..geometry import median, mid_x, mid_y
+from ..geometry import median, mid_x, mid_y, steps_between
 from ..model import (
     Axis,
     AxisMoves,
@@ -50,7 +50,7 @@ def _steps_as_names(a: Axis, page: Page) -> bool:
     values = [t.value for _, t in a["labels"] if t.value is not None and t.value > 0]
     if len(values) < len(places):
         return False
-    gaps = [q - p for p, q in zip(places, places[1:])]
+    gaps = steps_between(places)
     logs = [abs(math.log10(q / p)) for p, q in zip(values, values[1:])]
     if max(gaps) - min(gaps) > _EVEN_FRAC * min(gaps) or max(logs) - min(logs) < _LOGS_APART * max(logs):
         return False
@@ -58,6 +58,29 @@ def _steps_as_names(a: Axis, page: Page) -> bool:
     standing = [b for b in filled_boxes(page) if b[1] - _LEVEL_PT <= a["pos"] < b[3] and a["lo"] <= b[0] and b[2] <= a["hi"] and
                 b[2] - b[0] < min(gaps)]
     return all(any(abs(mid_x(b) - c) < min(gaps) / 2 for b in standing) for c in places)
+
+
+_OFF_SCALE_MIN = 2     # numbers one step apart that no scale of equal steps has: two or more (tawosi2022esem-009: 8 and 13)
+
+
+def _uneven_steps(a: Axis) -> bool:
+    """Are the numbers of a linear axis one step apart, rising, though two
+    or more of them are off its scale: categories (tawosi2022esem-009's
+    story points 1, 2, 3, 4, 5, 8, 13 under box plots, five of which passed
+    for a scale)?"""
+    m = a["map"]
+    if m["kind"] != "linear" or len(a["labels"]) < _NAMED_MIN:
+        return False
+    # (the scale's own values: "2h" is 2 there, 7200 by itself - green-fuzzing-011)
+    values = [float(v) for (_c, v), t in a["labels"] if t.value is not None and isinstance(v, (int, float))]
+    places = [float(c) for (c, _v), _t in a["labels"]]
+    if len(values) < len(places) or any(q <= p for p, q in zip(values, values[1:])):
+        return False
+    gaps = steps_between(places)
+    if max(gaps) - min(gaps) > _EVEN_FRAC * min(gaps):
+        return False
+    step = min(q - p for p, q in zip(values, values[1:]))
+    return sum(abs(m["a"] * c + m["b"] - v) > step / 2 for c, v in zip(places, values)) >= _OFF_SCALE_MIN    # whole numbers
 
 
 def detect_numbers_as_names(s: AxisSearch) -> None:
@@ -69,9 +92,9 @@ def detect_numbers_as_names(s: AxisSearch) -> None:
     their own categories: 0.5 ... 1.5, 0.5 ... 1, 0.5 0.75).  A panel's
     line with the first name alone at its middle is such an axis as well
     ("0.5" under its last two columns).  First, a log axis whose numbers
-    are only names (_steps_as_names)."""
+    are only names (_steps_as_names), or a linear one (_uneven_steps)."""
     for k, a in enumerate(s.axes):
-        if a["orient"] == "x" and _steps_as_names(a, s.page):
+        if a["orient"] == "x" and (_steps_as_names(a, s.page) or _uneven_steps(a)):
             s.axes[k] = named_axis(a, [((float(c), text_of(t).strip()), t) for (c, _v), t in a["labels"]])
     named = [a for a in s.axes if a["orient"] == "x" and a["map"]["kind"] == "nominal" and a["has_line"] and
              len(a["labels"]) >= _NAMED_MIN and all(t.value is not None for _, t in a["labels"])]
@@ -81,7 +104,7 @@ def detect_numbers_as_names(s: AxisSearch) -> None:
             continue
         done.add(a["pos"])
         values = [t.value or 0.0 for _, t in a["labels"]]
-        steps = [q - p for p, q in zip(values, values[1:])]
+        steps = steps_between(values)
         if max(steps) - min(steps) <= _EVEN_FRAC * max(abs(v) for v in steps):
             continue                # (evenly spaced numbers may be a scale: ISSRE21-006's 0, 10, 20 ...)
         names = [text_of(t).strip() for _, t in a["labels"]]

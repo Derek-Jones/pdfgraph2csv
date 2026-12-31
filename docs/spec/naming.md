@@ -160,9 +160,6 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   labels, however close (s10664-022-10192-9-024's "11%" "12%" "14%" over
   neighbouring bars, nearly touching, and VaskeBeaman2006-Lessonslearned-003's
   206 210 211 over three bars were each read as one label).
-* A label that ends in a colon with a number just after it ("RMSE: 2.14",
-  a fit annotation beside a stray data point, ThomasBockPhD-073) reads
-  out a value: it names no series.
 * Subscripts/superscripts continuing the label are appended - a
   subscript and a superscript set one over the other both, the lower
   first (2411.16433v1-066's "N2PO × N2DO") - and so are
@@ -178,7 +175,9 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   key size, one to three key sizes above or below), as in SPSS's "marker
   series + fitted line" legend.
 * A key stands apart on its line: markers with neighbours just left and
-  right of them along a dense data curve are not keys. The corners of
+  right of them along a dense data curve are not keys. Nor is a line's corner
+  beside its own name, where the legend has a sample of the line for it
+  (stress-pgf-corner-by-key). The corners of
   lines passing a key are no such neighbours (ESEUR-213: its curves run
   through both legends, and their corners took the squares' keys away),
   nor, for a key farther than its size outside every plot, a point in a
@@ -297,7 +296,7 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   slope chart's line without markers takes the word just past either
   end, the same at both when both have one (mpl-slope-lines), and its
   end is no legend key.  So does any data line with a short name just
-  past an end (30 characters at most, under half the plot wide, level):
+  past an end (30 characters at most, under half the plot wide, or in the line's own colour; level):
   matplotlib's inline legends (stress-mpl-inline-label: "alpha" right of
   the last point, which stays a data point); a line of body text beside
   the plot names nothing (ESEUR-213).
@@ -467,12 +466,19 @@ predictions", solid red over dashed blue).
 *When series are named* the legends are looked for again, every mark now
 known: a line whose entry is in none any more is taken back.
 
-It works beside the search key by key, which says what each symbol is:
+It works beside the search key by key, which says what each symbol is
+(five of whose rules went on 2026-12-30, idle on every test PDF and stress
+drawing or worse than the whole legend: names on two lines, beside a tall
+patch, in a row counting up, a label that reads out a value, samples running
+out of an inset):
 - `settle`: where half of a legend's entries or more are keys named alike,
   a mark beside a name that is not its entry's symbol is a data point, not
   a key (pdf-stress 52a2d44c64c8); a symbol drawn two or three times in
   every entry is one key, written once (0609184v2-002, 1707.08356v2-018).
-  The ends of a box drawn as a key stay with it (Seongmin-PhD-044).
+  The ends of a box drawn as a key stay with it (Seongmin-PhD-044). A key
+  found with a part of its entry's name - one line of two, one piece of
+  several - takes the whole (s10664-022-10192-9-033 "LR" over "(ours)",
+  2411.16433v1-050 "Main Verb +" over "All Nouns", stress-wk-split-text-turned).
 - `name_from_blocks`, the second look: each series of a graph, named or not,
   is compared with the entries of the legend that serves the graph - one in
   it; else its own, in no graph; else that of a panel of its size; never one
@@ -491,6 +497,20 @@ It works beside the search key by key, which says what each symbol is:
   legend's twice as far away or more, or any where the legend is in the graph
   and has just its series (2610.25546v1-003, named by tick labels). Not where
   marks alike have two names already, nor for a part of the name it has.
+
+**The same symbol** (`blocks._entry_of`, `homes.by_colour`; 2026-12-30). A marker is
+compared with a key by shape, filling, colour and outline together; then by
+shape and colour, filled or not; by its colour alone last, and only where the
+key stands for a colour: a patch, a legend of squares only, one whose keys
+are all of one shape (2020.01.30.927558.full-029's squares for circles), or a
+shape several keys have in colours (2411.16433v1-066). So a black arrowhead is
+no black cross (ITRS_2011ExecSum-031). A legend standing in another panel, its
+keys drawn like that panel's marks and like none here, gives this panel no
+name by colour alone (mpl-legend-of-next-panel: filled squares there, open
+triangles here). The same holds for a legend outside every plot, but for that last test.
+Shape without colour names a mark only along a colour scale: every key of
+another shape, the marks of this shape in three colours or more
+(`namer._by_form`, horowitz2014-004).
 
 Rows and columns next to one another, their texts as far from their symbols,
 are one legend, and so is an entry left over in line with one. An entry's name
@@ -557,6 +577,15 @@ clipping window is no legend's frame.
 **A lone patch** in line with a line
 sample of its own width, in the colour of the bars, is a key without a frame
 round it (`swatches._SAMPLE_NEAR`).
+
+**A legend of one patch** (`swatches.lone_patches`; the user, 2026-12-30:
+one-entry legends do exist): on a page where no other patch is a key, the one
+oblong in proportion to the name just after it (0.4 to 0.9 of its size thick,
+2.5 of it wide at most, 0.2 to 1.5 before it), in the colour of some bars,
+boxes or areas and none of them itself, in a plot or within 0.35 of its size
+of it.  The name is words; a number only outside the plots, or in a frame of
+the two alone, round corners too: a number after an oblong in a plot is a
+bar's value.
 
 **The legend as a check.** `--debug` compares what is written with the legend
 that serves each graph (`output/legend_check.py`): "legend check: graph 5:

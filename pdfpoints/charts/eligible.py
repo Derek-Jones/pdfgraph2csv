@@ -11,9 +11,9 @@ from typing import TYPE_CHECKING
 
 from ..axes import page_segments
 from ..colours import color_name
-from ..geometry import overlap_area, rect_area
+from ..geometry import longer_side, overlap_area, rect_area
 from ..graphs import clip_graph
-from ..model import GraphOut, Legend, Line, Shape, Symbol
+from ..model import GraphOut, Legend, Line, LineWay, Shape, Symbol
 from ..parts import parts_of
 from . import BOX_SHAPES
 from .finance import PRICE_SHAPES
@@ -132,7 +132,7 @@ def reportable(graphs: list[GraphOut], s: Symbol, g: GraphOut, d: float, opts: O
         # squares level with the plot, past the last tick; a key's under the
         # plot stays out, 2311.12139-014)
         if d > s.size and any(
-                (max(f[2] - f[0], f[3] - f[1]) > _FRAME_SIZES * s.size or not y0 - _LEVEL_SIZES * s.size <= s.cy <= y1) and f[0] <= s.cx <= f[2] and f[1] <= s.cy <= f[3] and
+                (longer_side(f) > _FRAME_SIZES * s.size or not y0 - _LEVEL_SIZES * s.size <= s.cy <= y1) and f[0] <= s.cx <= f[2] and f[1] <= s.cy <= f[3] and
                 overlap_area(g["rect"], f) < _CLIP_SHARE * max(rect_area(f), 1e-9)
                 for f in (r.box for r in parts_of(page).frames)):
             return False
@@ -173,12 +173,12 @@ def _line_between(r: tuple[float, float, float, float], s: Symbol, page: Page) -
 _CORNER_PT = 1.0  # an axis corner: the lines' ends within 1 pt (song2025rigorous-004: 0.0)
 
 
-def _axis_corners(page: Page) -> dict[str, list[Line]]:
+def _axis_corners(page: Page) -> dict[LineWay, list[Line]]:
     """The page's level ("h") and upright ("v") lines that are one arm of
     an axis pair's corner (_corner), 20 pt long or longer."""
     paths = page.drawn.paths
 
-    def find() -> dict[str, list[Line]]:
+    def find() -> dict[LineWay, list[Line]]:
         _open, lines, _dark = page_segments(paths, page=page)
         hs, vs = ([ln for ln in lines[k] if ln[1] - ln[0] >= _BETWEEN_LINE_PT] for k in ("h", "v"))
         return {"h": [ln for ln in hs if _corner(*ln, vs, lines["h"])], "v": [ln for ln in vs if _corner(*ln, hs, lines["v"])]}

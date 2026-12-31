@@ -31,7 +31,7 @@ def written_dashes(paths: Sequence[Path]) -> set[int]:
         pts = None
         if p is not None and p.stroke and not p.fill and not p.dash and len(p.subpaths) == 1:
             sp = p.subpaths[0]
-            if not sp.closed and 1 <= len(sp.segs) <= _SEGS_MAX and all(s[0] == "l" for s in sp.segs):
+            if not sp.closed and 1 <= len(sp.segs) <= _SEGS_MAX and not sp.segs.has_curves():
                 pts = vertices(sp)
                 if _long(pts) > _LONG_MAX_PT:
                     pts = None

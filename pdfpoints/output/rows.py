@@ -9,7 +9,7 @@ import collections
 import math
 import re
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Callable, Literal, NamedTuple, cast
+from typing import TYPE_CHECKING, Callable, Literal, NamedTuple
 
 from ..charts import BOX_SHAPES
 from ..charts.eligible import legend_looks, reportable
@@ -22,7 +22,6 @@ from ..marks.symbols import LINE_SHAPES
 from ..model import (
     RGB,
     Axis,
-    AxisMap,
     Drawn,
     GraphOut,
     Legend,
@@ -42,7 +41,7 @@ from ..scales import (
     value_digits,
 )
 from .box_slots import name_box_slots
-from .row_record import Row, symbol_size
+from .row_record import Row, RowExtras, panel_key, symbol_size
 from .row_values import (
     XOrder,
     category_pair,
@@ -122,8 +121,9 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
     (its values), _strips (facet and panel names), _digits_step (the
     producer's accuracy), _optional_columns, the row, then _span_columns,
     _printed_columns, _twin_columns and _strip_columns; then the rows sorted
-    (_sorted_rows).  (Split from one function of 340 lines, 2026-12-20.)"""
+    (_sorted_rows)."""
     st = _RowsState(graphs, symbols, legend, page)
+    panels: dict[tuple[float, ...], tuple[float, ...]] = {}
     for si, s in enumerate(symbols):
         is_key = s in legend
         found = _reported(st, graphs, s, is_key, opts, page)
@@ -149,7 +149,7 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             s.cx, s.cy = s.cx - off[0], s.cy - off[1]
         rd = _read_axes(st, s, g, symbols, is_key)
         xc, yc, x_num, x_cat, y_num, y_cat, est = rd
-        strip_x, strip_y, top_group, series = _strips(g, series, x_cat, y_cat)
+        strip_x, strip_y, top_group = _strips(g)
         # (a category of two rows of labels: the outer one its group's
         # name - axes.categories.grouped_category_ticks_axis)
         group = s.x_group
@@ -182,7 +182,7 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             (g["rot"] + page.turn + 180) % 360 - 180 if page.turn else g["rot"],
             symbol_size(s), 1 if is_key else 0, px, py, extra=_optional_columns(s, side, group, is_key))
         if (parts := g.get("legend_parts")) is not None and (own := parts.of.get(s.series_name or series)) is not None:
-            row["part_1"], row["part_2"] = own
+            row.more["part_1"], row.more["part_2"] = own
         if (tb := st.touching.get(id(seen))) is not None:
             # (the data axis along that page axis: swapped in a turned graph)
             data_x = (tb[0] == "x") != bool(g["rot"])
@@ -200,20 +200,21 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
         # (an axis labelled in exponent form, "10^154" or "2e5": its values
         # written so too - the user asked for this; cli.cell)
         if exponent_labels(g["x"]):
-            row["x_exp"] = True
+            row.more["x_exp"] = True
         if exponent_labels(g["y"]):
-            row["y_exp"] = True
+            row.more["y_exp"] = True
         _span_columns(row, s, g, x_num, y_num)
         _printed_columns(st, row, s, g, symbols, xc, yc, is_key)
         _twin_columns(row, g, xc, yc, x_num, y_num, both, unsure, (d_res, d_least, d_guard))
         _strip_columns(row, s, g, strip_x, strip_y, top_group)
-        if opts.errbars:
-            row.update(error_bar_values(g, x_num if x_cat is None else None, y_num if y_cat is None else None,
-                                        (bars or {}).get(si)))
+        if opts.errbars and (ends := (bars or {}).get(si)) is not None:
+            row.more.update(error_bar_values(g, x_num if x_cat is None else None, y_num if y_cat is None else None, ends))
         if SETTINGS.json:
             # (--json: the fields only the JSON output writes, kept apart
             # from the CSV's columns: output/jsonout.py)
             row.json = point_extras(s, g, xc, yc, res, d, is_key, step)
+            key = panel_key(g["rect"])
+            row.json["panel"] = panels.setdefault(key, key)     # (one tuple for all its rows)
     _feet_at_zero(st.rows)
     return _sorted_rows(st, graphs)
 
@@ -338,11 +339,11 @@ def _read_axes(st: _RowsState, s: Symbol, g: GraphOut, symbols: list[Symbol], is
     return _Reading(xc, yc, x_num, x_cat, y_num, y_cat, est)
 
 
-def _strips(g: GraphOut, series: str, x_cat: str | None, y_cat: str | None) -> tuple[str, str, str, str]:
-    """(strip on top, strip at the side, the group over the top strip, the
-    series): a facet strip's name (or a titled or numbered panel's), in a
-    column of its own - one on top with the top axis's values, one at the
-    side with the right axis's (the user asked for each value in its own
+def _strips(g: GraphOut) -> tuple[str, str, str]:
+    """(strip on top, strip at the side, the group over the top strip): a
+    facet strip's name (or a titled or numbered panel's), in a column of its
+    own - one on top with the top axis's values, one at the side, or a row's
+    name, with the right axis's (the user asked for each value in its own
     column: BayesianModelsCog_ReverseEngMind-505's 25 numbered panels,
     460-066's lattice "Mokotow", Strategies of Deception UnderLies-016's
     "win" under "all" beside "cooperative")."""
@@ -356,18 +357,13 @@ def _strips(g: GraphOut, series: str, x_cat: str | None, y_cat: str | None) -> t
         if "x_names" in f or "y_names" in f:
             strip_x = ",".join(f.get("x_names", []))
             strip_y = ",".join(f.get("y_names", []))
-        elif f["names"] and ((is_nominal(g["x"]) and x_cat is not None) or
-                             (is_nominal(g["y"]) and y_cat is not None)):
+        else:
             strip_x = ",".join(f["names"])
-        elif f["names"]:
-            # (no strip and no category: the panels numbered or titled
-            # go with the series)
-            series = ",".join(([series] if series else []) + f["names"])
     elif sn := g.get("strip_names"):
         # (a panel of its own named by its grid's strips - facets.strip_named_panels, lattice.find_lattices)
         strip_x = sn.get("x") or ""
         strip_y = sn.get("y") or ""
-    return strip_x, strip_y, top_group, series
+    return strip_x, strip_y, top_group
 
 
 def _digits_step(st: _RowsState, s: Symbol, g: GraphOut, drawn: dict[int, Drawn] | None) -> tuple[float | None, float | None]:
@@ -407,9 +403,9 @@ def _scale_step(a: Axis, res: float | None, step: float | None) -> float | None:
     return res if unc is None or not step or res is None else max(res, 2 * unc)
 
 
-def _optional_columns(s: Symbol, side: str, group: str, is_key: bool) -> dict[str, Any]:
+def _optional_columns(s: Symbol, side: str, group: str, is_key: bool) -> RowExtras:
     """The optional columns that are not empty, in the order written."""
-    extra: dict[str, Any] = {}
+    extra: RowExtras = {}
     if side:
         extra["axis"] = side
     if (lab := s.label) != "":
@@ -423,7 +419,7 @@ def _optional_columns(s: Symbol, side: str, group: str, is_key: bool) -> dict[st
             not (is_key and s.shape != "tile"):
         extra["value"] = val
     elif (kv := s.key_value) is not None:
-        extra["value"] = kv             # (a key's range, "a,b")
+        extra["value_words"] = kv       # (a key's range, "a,b")
     return extra
 
 
@@ -436,10 +432,10 @@ def _order_key(s: Symbol, g: GraphOut, xc: float, x_num: float | None, x_cat: st
         # (by the category's place along x, so that they sort among
         # other rows on the same categories: a bean plot's lines,
         # charts.beans)
-        names = [nm for _, nm in sorted(cast(list[tuple[float, str]], g["x"]["map"].get("ticks") or []))]
-        return (1, names.index(s.ridge[0]) if s.ridge[0] in names else 0)
+        names = [nm for _, nm in sorted(m["ticks"])] if (m := g["x"]["map"])["kind"] == "nominal" else []
+        return XOrder(1, names.index(s.ridge[0]) if s.ridge[0] in names else 0)
     slot = s.slot
-    return (1, slot[1]) if slot is not None and not g["rot"] else x_order(g["x"]["map"], xc, x_num, x_cat)
+    return XOrder(1, slot[1]) if slot is not None and not g["rot"] else x_order(g["x"]["map"], xc, x_num, x_cat)
 
 
 def _span_columns(row: Row, s: Symbol, g: GraphOut, x_num: float | None, y_num: float | None) -> None:
@@ -450,33 +446,39 @@ def _span_columns(row: Row, s: Symbol, g: GraphOut, x_num: float | None, y_num: 
         return
     mx, my = g["x"]["map"], g["y"]["map"]
 
-    def put(col: str, m: AxisMap, c: float) -> None:
-        if (v := value_at(m, c)) is not None:
-            row[col] = v
+    def foot(c: float) -> None:
+        if (v := value_at(my, c)) is not None:
+            row.more["y_base"] = v
+
+    def near_end(c: float) -> None:
+        if (v := value_at(mx, c)) is not None:
+            row.x_base = v
     if (c := s.base_y) is not None:
         # a band of a stacked area chart: the value at its bottom
-        put("y_base", my, c)
-    if (c := s.floor_y) is not None:
+        foot(c)
+    if (c := s.floor_y) is not None and (v := value_at(my, c)) is not None:
         # an upright bar standing on nothing: its bottom (y "min,max": cli.y_cell)
-        put("y_floor", my, c)
+        row.more["y_floor"] = v
     base = s.base
     if (span := s.span_x) is not None and x_num is not None:
         # a bar whose width carries a value: x its span "min,max"
         # (cli.x_cell), y its foot as well (a Marimekko segment)
-        put("x_coord", mx, span[1])
-        put("x_base", mx, span[0])
+        if (v := value_at(mx, span[1])) is not None:
+            row.x_num, row.x_cat = v, None
+        near_end(span[0])
         if base is not None:
-            put("y_base", my, base)
+            foot(base)
     if (span := s.span_y) is not None and y_num is not None:
         # a horizontal bin: y its top with its bottom in y_base, x its
         # foot and far end "min,max" (cli.x_cell)
-        put("y_coord", my, span[1])
-        put("y_base", my, span[0])
+        if (v := value_at(my, span[1])) is not None:
+            row.y_num, row.y_cat = v, None
+        foot(span[0])
         if base is not None:
-            put("x_base", mx, base)
+            near_end(base)
     if (c := s.base_x) is not None:
         # a segment of a floating stack of horizontal bars: its near end
-        put("x_base", mx, c)
+        near_end(c)
 
 
 def _printed_columns(st: _RowsState, row: Row, s: Symbol, g: GraphOut, symbols: list[Symbol],
@@ -489,9 +491,8 @@ def _printed_columns(st: _RowsState, row: Row, s: Symbol, g: GraphOut, symbols: 
         # in x_coord_2 (the user asked for this: phd-thesis-048;
         # naming.barpairs)
         _printed_x(row, pr, g)
-    for col, cv in label_tick_ranges(g, xc, yc).items():
-        if cv != "":
-            row[col] = cv
+    if (ranges := label_tick_ranges(g, xc, yc)):
+        row.more.update(ranges)
     if pr is None and (s.shape in ("bar", "tile") or s.cell) and s.label and not is_key:
         if s.shape == "tile" and st.tile_span is None:
             tv = [v for t in symbols if t.shape == "tile" and isinstance(v := t.value, float)]
@@ -508,37 +509,43 @@ def _twin_columns(row: Row, g: GraphOut, xc: float, yc: float, x_num: float | No
     if unsure == "y" and y_num is not None:
         # (a series whose scale is not known: both readings)
         y_n, y_c = axis_reading(g["y2"]["map"], yc)
-        row["y_right"] = y_n if y_c is None else y_c
-        row["y_right_digits"] = value_digits(g["y2"]["map"], y_n, _scale_step(g["y2"], d_res, d_res if not d_guard else None), d_least, guard=d_guard)
+        if y_c is not None:
+            row.more["y_right_words"] = y_c
+        elif y_n is not None:
+            row.more["y_right"] = y_n
+        row.more["y_right_digits"] = value_digits(g["y2"]["map"], y_n, _scale_step(g["y2"], d_res, d_res if not d_guard else None), d_least, guard=d_guard)
     if (both or unsure == "x") and x_num is not None:
         x_n, x_c = axis_reading(g["x2"]["map"], xc)
-        row["x_top"] = x_n if x_c is None else x_c
-        row["x_top_digits"] = value_digits(g["x2"]["map"], x_n, _scale_step(g["x2"], d_res, d_res if not d_guard else None), d_least, guard=d_guard)
+        if x_c is not None:
+            row.more["x_top_words"] = x_c
+        elif x_n is not None:
+            row.more["x_top"] = x_n
+        row.more["x_top_digits"] = value_digits(g["x2"]["map"], x_n, _scale_step(g["x2"], d_res, d_res if not d_guard else None), d_least, guard=d_guard)
     elif x_num is None and (cp := category_pair(g["x"], xc)) is not None:
         # (a category named under a number in brackets: the number -
         # 2401.16228v1-005's "(17.1)" over "=")
-        row["x_coord_2"] = cp
-        row["x_coord_2_digits"] = max(len(repr(cp).rstrip("0").rstrip(".").replace(".", "").lstrip("-0")), 1)
+        row.more["x_coord_2"] = cp
+        row.more["x_coord_2_digits"] = max(len(repr(cp).rstrip("0").rstrip(".").replace(".", "").lstrip("-0")), 1)
     elif x_num is not None and (xp := pair_value(g["x"], xc)) is not None:
         # (with the digits the positions resolve on its own scale)
-        row["x_coord_2"] = xp[0]
-        row["x_coord_2_digits"] = value_digits(LinearMap(kind="linear", a=xp[1], b=0.0, n=0, resid=0.0, range=0.0), xp[0], d_res, d_least, guard=d_guard)
+        row.more["x_coord_2"] = xp[0]
+        row.more["x_coord_2_digits"] = value_digits(LinearMap(kind="linear", a=xp[1], b=0.0, n=0, resid=0.0, range=0.0), xp[0], d_res, d_least, guard=d_guard)
 
 
 def _strip_columns(row: Row, s: Symbol, g: GraphOut, strip_x: str, strip_y: str, top_group: str) -> None:
     """The facet strips' names (_strips), names over groups of columns, and
     no low/high readings for a printed value or a turned ridge's x."""
     if strip_x:
-        row["x_top"] = strip_x if not row.has("x_top") else f"{row['x_top']},{strip_x}"
-    elif (spans := g.get("x_top_spans")) and not row.has("x_top"):
+        row.more["x_top_words"] = strip_x if not row.has("x_top") else f"{row['x_top']},{strip_x}"
+    elif not row.has("x_top") and (over := next((n for a, b, n in g.get("x_top_spans", []) if a <= s.cx <= b), "")):
         # (names over groups of columns: the one over this point's)
-        row["x_top"] = next((n for a, b, n in spans if a <= s.cx <= b), "")
+        row.more["x_top_words"] = over
     if top_group:
-        row["x_top_group"] = top_group
+        row.more["x_top_group"] = top_group
     if strip_y:
-        row["y_right"] = strip_y if not row.has("y_right") else f"{row['y_right']},{strip_y}"
-    if (s.x_value is not None or s.ridge_x) and row.get("x_coord_low") is not None:
-        row["x_coord_low"] = row["x_coord_high"] = ""     # (printed: exact; a turned ridge's x a category)
+        row.more["y_right_words"] = strip_y if not row.has("y_right") else f"{row['y_right']},{strip_y}"
+    if (s.x_value is not None or s.ridge_x) and row.has("x_coord_low"):
+        del row.more["x_coord_low"], row.more["x_coord_high"]     # (printed: exact; a turned ridge's x a category)
 
 
 def _sorted_rows(st: _RowsState, graphs: list[GraphOut]) -> list[Row]:
@@ -712,15 +719,15 @@ def printed_cell_misfits(rows: list[Row]) -> list[tuple[Row, str]]:
     (_printed_value kept the colour's value): each row and its printed
     text.  The user asked to be warned of these (2607.04614v1-022's
     Fig. 7: a cell's printed value against its colour)."""
-    cells = [(r, t) for r in rows if r.symbol == "tile" and not r.legend_key and
-             isinstance(r.get("value"), float) and
-             _PLAIN_NUMBER.fullmatch(t := _plain_printed(str(r.get("label", "")).strip().replace("\u2212", "-")))]
+    cells = [(r, v, t) for r in rows if r.symbol == "tile" and not r.legend_key and
+             (v := r.optional.get("value")) is not None and
+             _PLAIN_NUMBER.fullmatch(t := _plain_printed(r.optional.get("label", "").strip().replace("\u2212", "-")))]
     if not cells:
         return []
-    vals = [r["value"] for r, _t in cells]
+    vals = [v for _r, v, _t in cells]
     span = max(vals) - min(vals)
-    return [(r, t) for r, t in cells if float(t) != r["value"] and
-            _agreed(r["value"], t, span * _PRINTED_TILE_FRAC / _PRINTED_AXIS_FRAC) is None]
+    return [(r, t) for r, v, t in cells if float(t) != v and
+            _agreed(v, t, span * _PRINTED_TILE_FRAC / _PRINTED_AXIS_FRAC) is None]
 
 
 def _axis_span(g: GraphOut, orient: Orient) -> float:
@@ -737,13 +744,13 @@ def _printed_x(row: Row, printed: tuple[str, str], g: GraphOut) -> None:
     x: the printed number alone where the measured x agrees with it
     (_agreed), else the measured x and then the printed number."""
     text, after = printed
-    got = _agreed(row["x_coord"], text, _axis_span(g, "x"))
+    got = _agreed(row.x_num, text, _axis_span(g, "x")) if row.x_num is not None else None
     if got is not None:
-        row["x_coord"], row.x_digits = got
+        row.x_num, row.x_digits = got
     else:
-        row["x_printed"] = text
+        row.more["x_printed"] = text
     if after:
-        row["x_coord_2"] = _BRACKETED.sub(r"\1", after)
+        row.more["x_coord_2_words"] = _BRACKETED.sub(r"\1", after)
 
 
 _BRACKETED = re.compile(r"^\((.*)\)$")   # "(166)": the number in brackets
@@ -785,7 +792,8 @@ def _printed_value(row: Row, s: Symbol, g: GraphOut, tile_span: float = 0.0) -> 
     Bars written as ranges keep their ends."""
     text = _plain_printed(str(s.label).strip().replace("\u2212", "-"))
     if s.shape == "tile" and text in _NO_VALUE:
-        row["value"] = ""               # (a cell marked empty: 2610.03095v1-019's "-")
+        row.more.pop("value", None)
+        row.more.pop("value_words", None)    # (a cell marked empty: 2610.03095v1-019's "-")
         return
     if s.shape == "tile" and text.endswith("%") and _PLAIN_NUMBER.fullmatch(text[:-1]):
         text = text[:-1]                # (a share: its number - 2401.16228v1-005's "94%")
@@ -794,40 +802,38 @@ def _printed_value(row: Row, s: Symbol, g: GraphOut, tile_span: float = 0.0) -> 
         # 2510.06844v1-039's upper matrix, each cell's coefficient; its
         # lower one's four, "top,right,bottom,left": add_number_cells)
         if _PLAIN_NUMBER.fullmatch(text):
-            row["value"] = float(text)
+            row.more["value"] = float(text)
         elif all(_PLAIN_NUMBER.fullmatch(q) for q in text.split(",")):
-            row["value"] = text
+            row.more["value_words"] = text
         return
     if not _PLAIN_NUMBER.fullmatch(text) and not (s.shape == "bar" and _SUFFIXED.fullmatch(text)):
         return
     if s.shape == "tile":
-        measured = row.get("value")
-        if measured in (None, "") and _PLAIN_NUMBER.fullmatch(text):
+        measured = row.optional.get("value")
+        if not row.has("value") and _PLAIN_NUMBER.fullmatch(text):
             # (no colour bar to read the colour on: the number printed in
             # the cell is its value - 3030207.3030221-007's speedups over
             # 2x, rounded and printed, the key giving only ranges)
-            row["value"] = float(text)
+            row.more["value"] = float(text)
             return
         # (a colour read off a bar: within 5% of the values the tiles span
         # - near-white cells read coarsely, 2610.03095v1-019's .029 for .02)
-        if isinstance(measured, float) and \
+        if measured is not None and \
                 (got := _agreed(measured, text, tile_span * _PRINTED_TILE_FRAC / _PRINTED_AXIS_FRAC)) is not None:
-            row["value"] = got[0]
+            row.more["value"] = got[0]
         return
     if g["rot"]:
         return
-    col, ends = ("x_coord", ("x_base",)) if s.horizontal else ("y_coord", ("y_floor", "y_base"))
-    if not isinstance(row.get(col), float) or any(row.get(e, "") != "" for e in ends):
-        return
-    got = _agreed(row[col], text, _axis_span(g, "x" if s.horizontal else "y"))
-    if got is None:
-        return
-    if col == "x_coord":
-        row["x_coord"], row.x_digits = got
-    else:
-        row["y_coord"], row.y_digits = got
-    if row.get(col + "_low", "") != "":
-        row[col + "_low"] = row[col + "_high"] = ""       # (printed: exact)
+    if s.horizontal:
+        if row.x_num is not None and row.x_base is None and (got := _agreed(row.x_num, text, _axis_span(g, "x"))) is not None:
+            row.x_num, row.x_digits = got
+            if row.has("x_coord_low"):
+                del row.more["x_coord_low"], row.more["x_coord_high"]       # (printed: exact)
+    elif row.y_num is not None and not row.has("y_floor") and not row.has("y_base") and \
+            (got := _agreed(row.y_num, text, _axis_span(g, "y"))) is not None:
+        row.y_num, row.y_digits = got
+        if row.has("y_coord_low"):
+            del row.more["y_coord_low"], row.more["y_coord_high"]
 
 
 # the profile accuracy a symbol's digits follow: line vertices and bar ends

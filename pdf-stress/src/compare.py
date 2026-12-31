@@ -1348,13 +1348,8 @@ def compare(case: dict[str, Any], doc: dict[str, Any] | None, stderr: str, rc: i
     outlined = case["factors"].get("tx") in ("outlined", "notounicode") or case["route"] in OUTLINING_ROUTES
     ographs = []
     whys = parse_why(why or "")
-    seen: set[tuple[Any, Any]] = set()
+    lattice_at: dict[str, int] = {}
     for g in doc.get("graphs", []):
-        # (the cells of a lattice read as one graph: one record a cell in
-        # the JSON, each with all the graph's rows - taken once)
-        if g.get("facet") and (g.get("page"), g.get("graph")) in seen:
-            continue
-        seen.add((g.get("page"), g.get("graph")))
         w = whys.get("{}/{}".format(g.get("page"), g.get("graph")))
         if w:
             g = dict(g, _why=w)
@@ -1367,7 +1362,12 @@ def compare(case: dict[str, Any], doc: dict[str, Any] | None, stderr: str, rc: i
         # the truth: seed 21's a38b76b349d1)
         if case["factors"].get("overlay") == "fit" and case["factors"].get("kind") == "hist":
             rows = [r for r in rows if r["symbol"] != "line"]
-        if rows:
+        # (the panels of a lattice, a record each in the JSON, are one graph)
+        if rows and g.get("lattice") in lattice_at:
+            ographs[lattice_at[g["lattice"]]][1].extend(rows)
+        elif rows:
+            if g.get("lattice"):
+                lattice_at[g["lattice"]] = len(ographs)
             ographs.append((g, rows))
     if exp.get("no_rows"):
         n = sum(len(rows) for _g, rows in ographs)
@@ -1383,12 +1383,12 @@ def compare(case: dict[str, Any], doc: dict[str, Any] | None, stderr: str, rc: i
         # seed 20's 6162f0be3d34)
         strips |= {str(i + 1) for i in range(len(truths))}
     # (titled panels read as one lattice: pdfpoints names each panel's rows
-    # by its title, in the series column, where no legend names them -
-    # its lattice step's _titled_panels, the user's rule of 2026-12-19)
+    # by its title - its lattice step's _titled_panels, the user's rule of
+    # 2026-12-19)
     # (a title several panels share is numbered)
     titles = set().union(*lattice_rules.names_of(truths))
-    # (untitled panels joined: pdfpoints numbers them 1 ... n in the series
-    # column - matplotlib's shared scales, seed 20's 7a3930907874)
+    numbered = False
+    # (untitled panels joined: pdfpoints numbers them 1 ... n - matplotlib's shared scales, seed 20's 7a3930907874)
     if not strips and len(titles) <= 1 and len(truths) > 1 and \
             all((t.get("lattice") or {}).get("joined") for t in truths):
         titles = {str(i + 1) for i in range(len(truths))}
@@ -1396,34 +1396,22 @@ def compare(case: dict[str, Any], doc: dict[str, Any] | None, stderr: str, rc: i
         split = []
         for g, rows in ographs:
             tops = {str(r["x_top"]) for r in rows if r.get("x_top") is not None}
-            named = {str(r.get("series")) for r in rows}
             if len(tops) > 1 and (tops <= strips or tops <= titles):
-                for top in sorted(tops):
-                    split.append((dict(g, graph="{}/{}".format(g.get("graph"), top)),
-                                  [r for r in rows if str(r.get("x_top")) == top]))
-            elif not tops and len(named) > 1 and (named <= titles or named <= strips) and \
-                    not (len(ographs) >= len(truths) and any(named <= {str(q) for q in t.get("series") or ()} for t in truths)):
-                # (not the legend's own names, each panel a graph of its own:
-                # seed 13's cbfaa62c9902, series "5" ... "1" in 24 panels)
-                for top in sorted(named):
-                    split.append((dict(g, graph="{}/{}".format(g.get("graph"), top)),
-                                  [dict(r, series=None) for r in rows if str(r.get("series")) == top]))
-            elif not tops and len(named) > 1 and (ends := {n.rpartition(",")[2] for n in named if "," in n}) and \
-                    len(ends) > 1 and all("," in n or n in ends for n in named) and (ends <= titles or ends <= strips):
-                # (each row's series, then its panel: "alpha,1" - seed 20's
-                # cfa8f9739a17, two named series in nine numbered panels; the
-                # panel alone where the series' name could not be read: seed
-                # 13's d4088e9efbd4, its legend cut off by the page's edge)
-                for top in sorted(ends):
-                    split.append((dict(g, graph="{}/{}".format(g.get("graph"), top)),
-                                  [dict(r, series=str(r["series"]).rpartition(",")[0] or None) for r in rows
-                                   if str(r.get("series")).rpartition(",")[2] == top]))
+                numbered = numbered or tops == {str(i + 1) for i in range(len(truths))}
+                # (the same titles in every row of a grid: the rows by their
+                # own names, "Group 1", in the right column - layout=row-headings)
+                sides = {str(r["y_right"]) for r in rows if r.get("y_right") is not None}
+                cells = {(str(r.get("x_top")), str(r.get("y_right"))) for r in rows}
+                by_row = len(tops) < len(truths) and len(cells) == len(tops) * len(sides) <= len(truths)
+                for top, side in sorted(cells) if by_row else [(t, "") for t in sorted(tops)]:
+                    mine = [r for r in rows if str(r.get("x_top")) == top and (not by_row or str(r.get("y_right")) == side)]
+                    split.append((dict(g, graph="{}/{}".format(g.get("graph"), top)), [dict(r, y_right=None) for r in mine] if by_row else mine))
             else:
                 split.append((g, rows))
         ographs = split
     # (graphs as like each other in their places - heat maps of one set of
     # names - told apart by their panels' names: seed 24's b444bd2fd4ae)
-    called = [{fold(n) for n in own} for own in lattice_rules.names_of(truths)]
+    called = [{str(i + 1)} for i in range(len(truths))] if numbered else [{fold(n) for n in own} for own in lattice_rules.names_of(truths)]
     cost = [[graph_cost(t, g, rows) + (NAMELESS if own and not own & _words_of(g, rows) else 0.0) for g, rows in ographs]
             for t, own in zip(truths, called)]
     pairs = hungarian(cost) if ographs else []

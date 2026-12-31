@@ -17,7 +17,7 @@ graph's producer is known):
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Union, cast
+from typing import Any, Callable
 
 from ..geometry import exact_sum, median
 from ..model import (
@@ -26,11 +26,9 @@ from ..model import (
     GraphGeometry,
     GraphOut,
     Label,
-    LinearMap,
-    LogMap,
     Path,
-    Point,
-    ScaleAxis,
+    ScaleMap,
+    axes_of,
     is_nominal,
 )
 from .profiles import Profile
@@ -46,7 +44,7 @@ _SNAPPED_UNITS = 0.02  # each a whole number of pixels from the first to 0.02 (0
 _SCALE_LIMITS = 2.0    # and by twice as much as the markers
 
 # the scales moved on a page: id of the scale as it was -> (it, the scale moved, by how much, whether little is left)
-MovedScales = dict[int, tuple[Union[LinearMap, LogMap], Union[LinearMap, LogMap], float, bool]]
+MovedScales = dict[int, tuple[ScaleMap, ScaleMap, float, bool]]
 
 
 def _row_of(labels: list[Label], pos: float, orient: str) -> tuple[str, float]:
@@ -93,14 +91,22 @@ def label_shift(prof: Profile, guess: str, a: Axis) -> tuple[float, bool] | None
     return ems * median(t.size for t in labels), row in ("x", "y") and not prof.version_note
 
 
-def _moved(m: LinearMap | LogMap, shift: float) -> LinearMap | LogMap:
+def _moved(m: ScaleMap, shift: float) -> ScaleMap:
     """A linear or log scale read `shift` further along."""
-    out: dict[str, Any] = {**m, "b": m["b"] + m["a"] * shift}
-    if days := out.get("days"):
-        out["days"] = (days[0], days[1] + days[0] * shift)
-    if months := out.get("months"):
-        out["months"] = [(c - shift, v) for c, v in months]
-    return cast("LinearMap | LogMap", out)
+    b = m["b"] + m["a"] * shift
+    if m["kind"] == "log":
+        log = m.copy()
+        log["b"] = b
+        return log
+    if m["kind"] != "linear":
+        return m
+    out = m.copy()
+    out["b"] = b
+    if "days" in m:
+        out["days"] = (m["days"][0], m["days"][1] + m["days"][0] * shift)
+    if "months" in m:
+        out["months"] = [(c - shift, v) for c, v in m["months"]]
+    return out
 
 
 def scale_uncertainty(accuracy_pt: float, ticks: list[float], lo: float, hi: float) -> float | None:
@@ -160,24 +166,24 @@ def tick_figures(g: GraphGeometry, prof: Profile | None, guess: str, paths: list
     scale as it was: panels that share one share it moved."""
     if prof is None or not prof.routes or g.get("rot"):
         return
-    axes: list[Axis] = [cast("dict[str, Axis]", g)[k] for k in ("x", "y", "x2", "y2", "y3") if k in g]
+    axes = [a for _k, a in axes_of(g)]
     for a in axes:
         found = None if a.get("label_shift") is not None or id(a["map"]) in shared else label_shift(prof, guess, a)
-        if found is not None:
-            m = cast("LinearMap | LogMap", a["map"])
+        if found is not None and not is_nominal(a):
+            m = a["map"]
             shared[id(m)] = (m, _moved(m, found[0]), *found)
     scale = None
     for a in axes:
-        if (moved := shared.get(id(a["map"]))) is not None:
-            _old, cast(ScaleAxis, a)["map"], shift, level = moved
+        if not is_nominal(a) and (moved := shared.get(id(a["map"]))) is not None:
+            _old, a["map"], shift, level = moved
             a["label_shift"] = shift
             if level and a.get("tick_unc") and a.get("labels"):
                 # (the label size's share of the bound: axes.build.label_tick_uncertainty)
                 size = median(t.size for _, t in a.get("labels") or ())
                 a["tick_unc"] = max(0.0, a["tick_unc"] - _SETTABLE_EMS * size) + _KNOWN_EMS * size
-        elif not a.get("label_ticks") and not a.get("from_labels") and a["map"]["kind"] in ("linear", "log", "func"):
+        elif not is_nominal(a) and not a.get("label_ticks") and not a.get("from_labels") and a["map"]["kind"] in ("linear", "log", "func"):
             scale = scale or _drawn_scale(paths, g)
-            ticks = [(float(c), float(v)) for c, v in cast("list[Point]", a.get("ticks") or [])]
+            ticks = list(a["ticks"])
             seen = _seen_off(a, ticks, scale) if scale else 0.0
             acc = prof.tick_accuracy(scale, guess, seen) if scale else None
             places = [c for c, _v in ticks]

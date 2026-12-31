@@ -1,133 +1,133 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,bar,"heterotrophs,prokaryotes",0,0.06272208,1.2410598,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,0.15764047,2.2292271,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,0.24992626,3.2243532,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,0.39620047,4.2125205,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,0.6237079,9.2299049,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,0.9957774,10.2180721,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,1.5674276,16.2236238,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,2.48503,15.2354565,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,3.9398145,23.2243016,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,6.245668,26.1957622,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,9.901067,26.1957622,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,15.697343,16.2236238,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,24.884519,14.2403303,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,39.452397,6.2514853,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,62.54268,1.2410598,orange,#faa61a
-1,1,bar,"heterotrophs,prokaryotes",0,157.18958,1.2410598,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,0.6206618,1.0884339,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,0.9840946,3.0742273,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,1.561076,3.0742273,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,2.4763454,6.0849463,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,3.9245311,3.0742273,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,6.219627,11.0786735,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,9.866236,8.0679545,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,15.650877,7.0875909,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,24.827092,4.0768719,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,39.383385,3.0742273,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,62.00335,2.0910785,orange,#faa61a
-1,1,bar,"heterotrophs,protozoa",0,155.72857,1.0884339,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,0.24682066,4.542917,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,0.3915244,14.591766,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,0.6210637,24.494068,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,0.9851752,49.637125,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,1.5627546,52.609909,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,2.4766093,77.585485,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,3.9248604,72.561061,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,6.225891,31.570133,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,9.875949,26.545708,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,15.66593,28.576413,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,24.850407,15.533845,orange,#faa61a
-1,1,bar,"heterotrophs,insects",0,39.382222,8.478716,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.015650802,3.477826,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.024953754,2.432823,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.06213981,2.432823,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.09887187,7.448837,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.15731697,6.403834,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.24671935,26.370356,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.39256,35.357382,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.6246099,50.419357,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,0.9795723,54.390368,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,1.5586168,46.448346,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,2.4799458,41.418399,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,3.9458904,26.370356,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,6.175558,27.415359,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,9.826051,24.377884,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,15.634423,14.457323,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,24.519381,4.411362,orange,#faa61a
-1,1,bar,"heterotrophs,aquatic invertebrates",0,39.013268,4.411362,orange,#faa61a
-1,1,filled-square,"heterotrophs,ectothermic vertebrates",1,0.0030473789,292.134339,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.015552285,4.880256,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.024769304,6.726429,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.038881699,7.771433,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.06192483,14.80779,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.09862441,27.870336,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.15449611,73.885329,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.2460578,124.846674,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.39188329,126.692847,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.6247777,98.721583,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,0.9797331,64.724131,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,1.5603692,18.743971,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,2.4851177,11.672779,orange,#faa61a
-1,1,bar,"heterotrophs,ectothermic vertebrates",0,3.901022,4.880256,orange,#faa61a
-1,1,filled-square,"photoautotrophs,ectothermic vertebrates",1,863.4056,293.040009,yellowgreen,#8cc63f
-1,1,bar,"heterotrophs,endothermic vertebrates",0,0.6254568,9.245443,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,0.9913563,33.968148,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,1.5594914,74.149521,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,2.4858496,116.060925,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,3.910462,172.147424,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,6.198128,205.241249,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,9.824104,162.102081,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,15.57132,138.216487,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,24.680722,31.010353,orange,#faa61a
-1,1,bar,"heterotrophs,endothermic vertebrates",0,39.082327,9.245443,orange,#faa61a
-1,1,bar,"photoautotrophs,cyanobacteria",0,0.1559407,1.0365765,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,0.39488619,1.0365765,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,0.6241451,2.0419074,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,0.9865932,2.0419074,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,1.559519,3.0366323,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,2.4649281,1.0365765,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,3.9491454,1.0365765,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,6.241899,5.0366882,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,9.86664,5.0366882,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,15.59491,2.0419074,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,cyanobacteria",0,24.817532,2.0419074,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,0.6241522,1.1110676,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,1.559028,3.104465,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,2.4638606,2.1240985,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,3.950154,7.1239243,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,6.242754,4.1174959,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,9.86594,15.0979495,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,15.591959,7.1239243,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,24.818798,3.104465,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,microalgae",0,39.505794,5.1305268,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,0.24659581,6.1067199,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,0.38974908,7.110334,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,0.6198878,5.1031059,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,0.9868041,11.1247901,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,1.561062,7.110334,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,2.4672863,8.113948,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,3.8995899,11.1247901,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,6.241307,11.1247901,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,9.864498,14.5122487,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,15.591015,8.113948,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,macroalgae",0,24.664004,1.1195816,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,0.24997441,4.718427,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,0.39504674,15.689261,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,0.6243116,51.582605,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,0.98663,71.487608,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,1.570453,71.487608,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,2.4997441,36.536353,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,3.9504674,17.571348,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,green leaves",0,6.243116,3.621762,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,tree saplings",0,0.15592195,6.366806,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,tree saplings",0,0.24641105,17.354719,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,tree saplings",0,0.38941537,45.348675,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,tree saplings",0,0.6154121,35.319619,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,tree saplings",0,0.98663,12.383775,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,tree saplings",0,1.5592195,3.313575,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,seedlings",0,1.3637236,37.660257,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,seedlings",0,2.1554664,141.736957,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,seedlings",0,3.4068746,191.892524,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,seedlings",0,5.3848183,52.705813,yellowgreen,#8cc63f
-1,1,bar,"photoautotrophs,seedlings",0,8.564752,9.658032,yellowgreen,#8cc63f
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,bar,heterotrophs,0,0.06272208,prokaryotes,1.2410598,orange,#faa61a
+1,1,bar,heterotrophs,0,0.15764047,prokaryotes,2.2292271,orange,#faa61a
+1,1,bar,heterotrophs,0,0.24992626,prokaryotes,3.2243532,orange,#faa61a
+1,1,bar,heterotrophs,0,0.39620047,prokaryotes,4.2125205,orange,#faa61a
+1,1,bar,heterotrophs,0,0.6237079,prokaryotes,9.2299049,orange,#faa61a
+1,1,bar,heterotrophs,0,0.9957774,prokaryotes,10.2180721,orange,#faa61a
+1,1,bar,heterotrophs,0,1.5674276,prokaryotes,16.2236238,orange,#faa61a
+1,1,bar,heterotrophs,0,2.48503,prokaryotes,15.2354565,orange,#faa61a
+1,1,bar,heterotrophs,0,3.9398145,prokaryotes,23.2243016,orange,#faa61a
+1,1,bar,heterotrophs,0,6.245668,prokaryotes,26.1957622,orange,#faa61a
+1,1,bar,heterotrophs,0,9.901067,prokaryotes,26.1957622,orange,#faa61a
+1,1,bar,heterotrophs,0,15.697343,prokaryotes,16.2236238,orange,#faa61a
+1,1,bar,heterotrophs,0,24.884519,prokaryotes,14.2403303,orange,#faa61a
+1,1,bar,heterotrophs,0,39.452397,prokaryotes,6.2514853,orange,#faa61a
+1,1,bar,heterotrophs,0,62.54268,prokaryotes,1.2410598,orange,#faa61a
+1,1,bar,heterotrophs,0,157.18958,prokaryotes,1.2410598,orange,#faa61a
+1,1,bar,heterotrophs,0,0.6206618,protozoa,1.0884339,orange,#faa61a
+1,1,bar,heterotrophs,0,0.9840946,protozoa,3.0742273,orange,#faa61a
+1,1,bar,heterotrophs,0,1.561076,protozoa,3.0742273,orange,#faa61a
+1,1,bar,heterotrophs,0,2.4763454,protozoa,6.0849463,orange,#faa61a
+1,1,bar,heterotrophs,0,3.9245311,protozoa,3.0742273,orange,#faa61a
+1,1,bar,heterotrophs,0,6.219627,protozoa,11.0786735,orange,#faa61a
+1,1,bar,heterotrophs,0,9.866236,protozoa,8.0679545,orange,#faa61a
+1,1,bar,heterotrophs,0,15.650877,protozoa,7.0875909,orange,#faa61a
+1,1,bar,heterotrophs,0,24.827092,protozoa,4.0768719,orange,#faa61a
+1,1,bar,heterotrophs,0,39.383385,protozoa,3.0742273,orange,#faa61a
+1,1,bar,heterotrophs,0,62.00335,protozoa,2.0910785,orange,#faa61a
+1,1,bar,heterotrophs,0,155.72857,protozoa,1.0884339,orange,#faa61a
+1,1,bar,heterotrophs,0,0.24682066,insects,4.542917,orange,#faa61a
+1,1,bar,heterotrophs,0,0.3915244,insects,14.591766,orange,#faa61a
+1,1,bar,heterotrophs,0,0.6210637,insects,24.494068,orange,#faa61a
+1,1,bar,heterotrophs,0,0.9851752,insects,49.637125,orange,#faa61a
+1,1,bar,heterotrophs,0,1.5627546,insects,52.609909,orange,#faa61a
+1,1,bar,heterotrophs,0,2.4766093,insects,77.585485,orange,#faa61a
+1,1,bar,heterotrophs,0,3.9248604,insects,72.561061,orange,#faa61a
+1,1,bar,heterotrophs,0,6.225891,insects,31.570133,orange,#faa61a
+1,1,bar,heterotrophs,0,9.875949,insects,26.545708,orange,#faa61a
+1,1,bar,heterotrophs,0,15.66593,insects,28.576413,orange,#faa61a
+1,1,bar,heterotrophs,0,24.850407,insects,15.533845,orange,#faa61a
+1,1,bar,heterotrophs,0,39.382222,insects,8.478716,orange,#faa61a
+1,1,bar,heterotrophs,0,0.015650802,aquatic invertebrates,3.477826,orange,#faa61a
+1,1,bar,heterotrophs,0,0.024953754,aquatic invertebrates,2.432823,orange,#faa61a
+1,1,bar,heterotrophs,0,0.06213981,aquatic invertebrates,2.432823,orange,#faa61a
+1,1,bar,heterotrophs,0,0.09887187,aquatic invertebrates,7.448837,orange,#faa61a
+1,1,bar,heterotrophs,0,0.15731697,aquatic invertebrates,6.403834,orange,#faa61a
+1,1,bar,heterotrophs,0,0.24671935,aquatic invertebrates,26.370356,orange,#faa61a
+1,1,bar,heterotrophs,0,0.39256,aquatic invertebrates,35.357382,orange,#faa61a
+1,1,bar,heterotrophs,0,0.6246099,aquatic invertebrates,50.419357,orange,#faa61a
+1,1,bar,heterotrophs,0,0.9795723,aquatic invertebrates,54.390368,orange,#faa61a
+1,1,bar,heterotrophs,0,1.5586168,aquatic invertebrates,46.448346,orange,#faa61a
+1,1,bar,heterotrophs,0,2.4799458,aquatic invertebrates,41.418399,orange,#faa61a
+1,1,bar,heterotrophs,0,3.9458904,aquatic invertebrates,26.370356,orange,#faa61a
+1,1,bar,heterotrophs,0,6.175558,aquatic invertebrates,27.415359,orange,#faa61a
+1,1,bar,heterotrophs,0,9.826051,aquatic invertebrates,24.377884,orange,#faa61a
+1,1,bar,heterotrophs,0,15.634423,aquatic invertebrates,14.457323,orange,#faa61a
+1,1,bar,heterotrophs,0,24.519381,aquatic invertebrates,4.411362,orange,#faa61a
+1,1,bar,heterotrophs,0,39.013268,aquatic invertebrates,4.411362,orange,#faa61a
+1,1,filled-square,heterotrophs,1,0.0030473789,ectothermic vertebrates,292.134339,orange,#faa61a
+1,1,bar,heterotrophs,0,0.015552285,ectothermic vertebrates,4.880256,orange,#faa61a
+1,1,bar,heterotrophs,0,0.024769304,ectothermic vertebrates,6.726429,orange,#faa61a
+1,1,bar,heterotrophs,0,0.038881699,ectothermic vertebrates,7.771433,orange,#faa61a
+1,1,bar,heterotrophs,0,0.06192483,ectothermic vertebrates,14.80779,orange,#faa61a
+1,1,bar,heterotrophs,0,0.09862441,ectothermic vertebrates,27.870336,orange,#faa61a
+1,1,bar,heterotrophs,0,0.15449611,ectothermic vertebrates,73.885329,orange,#faa61a
+1,1,bar,heterotrophs,0,0.2460578,ectothermic vertebrates,124.846674,orange,#faa61a
+1,1,bar,heterotrophs,0,0.39188329,ectothermic vertebrates,126.692847,orange,#faa61a
+1,1,bar,heterotrophs,0,0.6247777,ectothermic vertebrates,98.721583,orange,#faa61a
+1,1,bar,heterotrophs,0,0.9797331,ectothermic vertebrates,64.724131,orange,#faa61a
+1,1,bar,heterotrophs,0,1.5603692,ectothermic vertebrates,18.743971,orange,#faa61a
+1,1,bar,heterotrophs,0,2.4851177,ectothermic vertebrates,11.672779,orange,#faa61a
+1,1,bar,heterotrophs,0,3.901022,ectothermic vertebrates,4.880256,orange,#faa61a
+1,1,filled-square,photoautotrophs,1,863.4056,ectothermic vertebrates,293.040009,yellowgreen,#8cc63f
+1,1,bar,heterotrophs,0,0.6254568,endothermic vertebrates,9.245443,orange,#faa61a
+1,1,bar,heterotrophs,0,0.9913563,endothermic vertebrates,33.968148,orange,#faa61a
+1,1,bar,heterotrophs,0,1.5594914,endothermic vertebrates,74.149521,orange,#faa61a
+1,1,bar,heterotrophs,0,2.4858496,endothermic vertebrates,116.060925,orange,#faa61a
+1,1,bar,heterotrophs,0,3.910462,endothermic vertebrates,172.147424,orange,#faa61a
+1,1,bar,heterotrophs,0,6.198128,endothermic vertebrates,205.241249,orange,#faa61a
+1,1,bar,heterotrophs,0,9.824104,endothermic vertebrates,162.102081,orange,#faa61a
+1,1,bar,heterotrophs,0,15.57132,endothermic vertebrates,138.216487,orange,#faa61a
+1,1,bar,heterotrophs,0,24.680722,endothermic vertebrates,31.010353,orange,#faa61a
+1,1,bar,heterotrophs,0,39.082327,endothermic vertebrates,9.245443,orange,#faa61a
+1,1,bar,photoautotrophs,0,0.1559407,cyanobacteria,1.0365765,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.39488619,cyanobacteria,1.0365765,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.6241451,cyanobacteria,2.0419074,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.9865932,cyanobacteria,2.0419074,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,1.559519,cyanobacteria,3.0366323,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,2.4649281,cyanobacteria,1.0365765,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,3.9491454,cyanobacteria,1.0365765,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,6.241899,cyanobacteria,5.0366882,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,9.86664,cyanobacteria,5.0366882,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,15.59491,cyanobacteria,2.0419074,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,24.817532,cyanobacteria,2.0419074,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.6241522,microalgae,1.1110676,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,1.559028,microalgae,3.104465,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,2.4638606,microalgae,2.1240985,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,3.950154,microalgae,7.1239243,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,6.242754,microalgae,4.1174959,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,9.86594,microalgae,15.0979495,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,15.591959,microalgae,7.1239243,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,24.818798,microalgae,3.104465,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,39.505794,microalgae,5.1305268,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.24659581,macroalgae,6.1067199,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.38974908,macroalgae,7.110334,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.6198878,macroalgae,5.1031059,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.9868041,macroalgae,11.1247901,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,1.561062,macroalgae,7.110334,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,2.4672863,macroalgae,8.113948,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,3.8995899,macroalgae,11.1247901,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,6.241307,macroalgae,11.1247901,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,9.864498,macroalgae,14.5122487,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,15.591015,macroalgae,8.113948,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,24.664004,macroalgae,1.1195816,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.24997441,green leaves,4.718427,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.39504674,green leaves,15.689261,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.6243116,green leaves,51.582605,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.98663,green leaves,71.487608,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,1.570453,green leaves,71.487608,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,2.4997441,green leaves,36.536353,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,3.9504674,green leaves,17.571348,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,6.243116,green leaves,3.621762,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.15592195,tree saplings,6.366806,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.24641105,tree saplings,17.354719,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.38941537,tree saplings,45.348675,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.6154121,tree saplings,35.319619,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,0.98663,tree saplings,12.383775,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,1.5592195,tree saplings,3.313575,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,1.3637236,seedlings,37.660257,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,2.1554664,seedlings,141.736957,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,3.4068746,seedlings,191.892524,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,5.3848183,seedlings,52.705813,yellowgreen,#8cc63f
+1,1,bar,photoautotrophs,0,8.564752,seedlings,9.658032,yellowgreen,#8cc63f

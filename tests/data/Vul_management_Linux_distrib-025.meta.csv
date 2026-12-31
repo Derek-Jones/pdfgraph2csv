@@ -1,0 +1,3 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+1,1,(a) CVSS score 2.0,15,"The comparison between the embargoed and non-embargoed CSVs in Fedora. (a) shows the distribution of the base, impact and exploitability scores. (b), (c), and (d) reflect the three phases from the maintainer perspective. (e) and (f) reflect the two phases from the user perspective",,,2797,base,exploitability,2.5,10
+1,2,b) Awareness,15,"The comparison between the embargoed and non-embargoed CSVs in Fedora. (a) shows the distribution of the base, impact and exploitability scores. (b), (c), and (d) reflect the three phases from the maintainer perspective. (e) and (f) reflect the two phases from the user perspective",,,66,<0,90+,0,7500

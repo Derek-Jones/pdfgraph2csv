@@ -15,6 +15,7 @@ from .areas import find_confidence_bands as find_confidence_bands
 from .areas import find_stacked_areas as find_stacked_areas
 from .bars import find_bars as find_bars
 from .boxes import BOX_SHAPES as BOX_SHAPES
+from .boxes import boxes_in_order as boxes_in_order
 from .boxes import boxless_boxes as boxless_boxes
 from .boxes import constant_boxes as constant_boxes
 from .boxes import find_boxes as find_boxes

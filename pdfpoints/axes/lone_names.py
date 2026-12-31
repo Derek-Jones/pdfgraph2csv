@@ -7,13 +7,15 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from ..geometry import path_bbox, rect_of
+from ..geometry import mid_x, path_bbox, rect_of
 from ..model import Axis, Box, Line, Orient, Text, TickGroup
+from ..panel_grid import at_side, lend_scales
 from ..parts import parts_of
+from ..spatial import SortedIndex
 from ..text.label_lines import joined_word_runs
 from ..text.labels import label_anchor
 from .build import axes_from_group
-from .group_tools import FRAME_MIN_PT, label_tick_group, labels_in_use, unlabelled_copy
+from .group_tools import FRAME_MIN_PT, label_tick_group, labels_in_use
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -65,7 +67,7 @@ def detect_lone_name_axes(s: AxisSearch) -> None:
         for i in range(n, len(s.axes)):
             s.axes[i]["from_labels"] = True
             if id(name) in given:
-                s.axes[i] = unlabelled_copy(s.axes[i], line.pos)
+                s.axes[i] = at_side(s.axes[i], line.pos)
         given.add(id(name))
     for a in scales:
         row = [box for box, _at in panels if box[1] - _LONE_PT <= a["lo"] and a["hi"] <= box[3] + _LONE_PT]
@@ -74,9 +76,7 @@ def detect_lone_name_axes(s: AxisSearch) -> None:
             continue
         # (each panel as high as its upright grid line)
         a["lo"], a["hi"] = own[0][1], own[0][3]
-        for box in row:
-            if box != own[0]:
-                s.axes.append(unlabelled_copy(a, box[0]))
+        s.axes += [ln.axis for ln in lend_scales([a], [(box[0], a["lo"], box[2], a["hi"]) for box in row], _LONE_PT)]
     if s.debug:
         print(f"[debug] one name under each column of panels: {[t.text for t in names.values()]}", file=sys.stderr)
 
@@ -162,14 +162,16 @@ def _ruled_box(s: AxisSearch, a: Axis, shapes: list[Box]) -> list[Box]:
     # (a box plot's whiskers past the outer grid lines: seaborn's one box
     # on a white grid, its lower whisker 23 pt under the lowest - seed 24's
     # 4ff240e3a50b)
-    whiskers = [ln for b in shapes if x0 <= b[0] and b[2] <= x1 and b[1] < a["hi"] and b[3] > a["lo"] for ln in s.vs_all
-                if abs(ln.pos - (b[0] + b[2]) / 2) <= _BAR_ON_PT and min(abs(ln.lo - b[3]), abs(ln.hi - b[1])) <= _BAR_ON_PT and ln.hi - ln.lo > _BAR_TICK_PT]
+    upright = SortedIndex(s.vs_all, key=lambda ln: ln.pos)
+    whiskers = [ln for b in shapes if x0 <= b[0] and b[2] <= x1 and b[1] < a["hi"] and b[3] > a["lo"]
+                for ln in upright.between(mid_x(b) - _BAR_ON_PT, mid_x(b) + _BAR_ON_PT)
+                if min(abs(ln.lo - b[3]), abs(ln.hi - b[1])) <= _BAR_ON_PT and ln.hi - ln.lo > _BAR_TICK_PT]
     if whiskers and min(ln.lo for ln in whiskers) < a["lo"]:
         return [(x0, min(ln.lo for ln in whiskers), x1, max(a["hi"], *(ln.hi for ln in whiskers)))]
     return [(x0, a["lo"], x1, max([a["hi"], *(b[3] for b in shapes if x0 <= b[0] and b[2] <= x1 and abs(b[1] - a["lo"]) <= _BAR_ON_PT)]))]
 
 
-def _one_shapes(s: AxisSearch) -> tuple[list[Box], list[Box], set[Box]]:
+def one_shapes(s: AxisSearch) -> tuple[list[Box], list[Box], set[Box]]:
     """The boxes of the coloured rectangles on the page, those of the
     violins (outlines of many pieces), and which of the first stand between
     whiskers."""
@@ -199,7 +201,7 @@ def _one_bar_sides(s: AxisSearch) -> None:
     f7f2469bb5d9, seaborn's violin "2013" a panel)."""
     rects = parts_of(s.page).rects
     framed = sorted({r.box for r in rects if (r.filled or r.stroked) and min(r.w, r.h) >= FRAME_MIN_PT})
-    bars, violins, whiskered = _one_shapes(s)
+    bars, violins, whiskered = one_shapes(s)
     for a in [a for a in s.axes if a["map"].get("kind") != "nominal"]:
         # (al along the scale, ac across it: the bar's thickness)
         al, ac = (0, 1) if a["orient"] == "x" else (1, 0)

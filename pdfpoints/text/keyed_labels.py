@@ -8,10 +8,12 @@ from typing import TYPE_CHECKING
 
 from ..colours import is_coloured
 from ..geometry import (
+    longer_side,
     mid_x,
     mid_y,
     path_bbox,
     rect_of,
+    shorter_side,
     subpath_bbox,
 )
 from ..model import (
@@ -145,9 +147,9 @@ def marker_keyed(labels: list[Label], *, page: Page) -> bool:
                     continue
                 b = subpath_bbox(sp)
                 # (nor a tick: Derex_Mesoudi_TICS_2020-003's right scale)
-                if max(b[2] - b[0], b[3] - b[1]) <= _KEY_SIZE_EMS[1] * _KEY_FONT_MAX_PT and \
-                        min(b[2] - b[0], b[3] - b[1]) >= _KEY_ROUND * max(b[2] - b[0], b[3] - b[1]):
-                    marks.setdefault(round(mid_y(b)), []).append((b[2], max(b[2] - b[0], b[3] - b[1]), b[0]))
+                if longer_side(b) <= _KEY_SIZE_EMS[1] * _KEY_FONT_MAX_PT and \
+                        shorter_side(b) >= _KEY_ROUND * longer_side(b):
+                    marks.setdefault(round(mid_y(b)), []).append((b[2], longer_side(b), b[0]))
         _KEYS_CACHE.clear()          # (one page's at a time)
         _KEYS_CACHE[key] = marks
     for t in labels:

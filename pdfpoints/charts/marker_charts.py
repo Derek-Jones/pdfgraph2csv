@@ -8,6 +8,9 @@ from collections.abc import Iterator
 
 from ..colours import color_name
 from ..geometry import (
+    inside_rect,
+    marks_in,
+    mid_point,
     path_bbox,
     polyline_distance,
 )
@@ -31,6 +34,7 @@ from ..text.grouplabels import (
     unlabelled_groups,
 )
 from . import (
+    boxes_in_order,
     boxless_boxes,
     constant_boxes,
     find_boxes,
@@ -138,7 +142,7 @@ def violin_plots(a: Assembly, c: Chart) -> bool:
             divider_groups(c.g, [s for _, pts in outlines for s in pts] + c.marks, a.paths, a.texts)
         return bool(outlines)
     a.drop({id(s) for s in c.marks if any(
-        r[0] - IN_BOX_PT <= s.cx <= r[2] + IN_BOX_PT and r[1] - IN_BOX_PT <= s.cy <= r[3] + IN_BOX_PT
+        inside_rect(r, s.cx, s.cy, IN_BOX_PT)
         for r, _ in violins)})
     for _, pts in violins:
         a.symbols += pts
@@ -176,7 +180,7 @@ def _key_grounds(boxes: list[BoxPoints], marks: list[Symbol]) -> bool:
         at = {q.shape: (q.cx, q.cy) for q in pts}
         if at.get("box-min") != at.get("box-q1") or at.get("box-max") != at.get("box-q3") or at.get("box-q1") == at.get("box-q3"):
             return False
-        cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+        cx, cy = mid_point(r)
         if any(abs(m.cx - cx) <= _KEY_MIDDLE_PT and abs(m.cy - cy) <= _KEY_MIDDLE_PT for m in marks):
             keys.append(r)
     return len(keys) >= _KEY_GROUNDS_MIN and all(
@@ -203,7 +207,10 @@ def _line_keys(boxes: list[BoxPoints]) -> bool:
 def box_plots(a: Assembly, c: Chart) -> bool:
     """A box plot: its boxes, instead of the square / rectangle "markers"
     their rectangles made; other markers (outliers) stay."""
-    boxes = find_boxes(c.g, c.near) or constant_boxes(c.g, c.near) or boxless_boxes(c.g, c.near)
+    boxes = find_boxes(c.g, c.near)
+    if len(ordered := boxes_in_order(c.g, c.near)) > len(boxes):
+        boxes = ordered
+    boxes = boxes or constant_boxes(c.g, c.near) or boxless_boxes(c.g, c.near)
     outlined = [] if boxes else outlined_boxes(c.g, c.near)
     boxes = boxes or outlined
     if not boxes or _key_grounds(boxes, c.marks) or _line_keys(boxes):
@@ -214,7 +221,7 @@ def box_plots(a: Assembly, c: Chart) -> bool:
 
     def in_box(s: Symbol) -> bool:
         return s.shape in ("square", "rectangle") and any(
-            r[0] - IN_BOX_PT <= s.cx <= r[2] + IN_BOX_PT and r[1] - IN_BOX_PT <= s.cy <= r[3] + IN_BOX_PT
+            inside_rect(r, s.cx, s.cy, IN_BOX_PT)
             for r in [r for r, _ in boxes] + spans)
 
     # (one filled dot at the median of a box longer than twice the dot is
@@ -257,7 +264,7 @@ def short_bars(a: Assembly, c: Chart) -> bool:
         # the marks - too big for markers until a legend key of their look
         # lets them in: phd-thesis-048's short grey bars, as grey keys)
         x0, y0, x1, y1 = g["rect"]
-        inside = [s for s in a.squares() if x0 <= s.cx <= x1 and y0 <= s.cy <= y1]
+        inside = marks_in((x0, y0, x1, y1), a.squares())
         if inside:
             by_path: dict[int, list[Symbol]] = {}
             for b in a.bars_of(g):
@@ -317,7 +324,7 @@ def marks_outside(a: Assembly, c: Chart) -> bool:
     the legend over the plot): the graph's marks are cleared.  Never
     finishes a graph."""
     x0, y0, x1, y1 = c.g["rect"]
-    inside = [m for m in c.marks if x0 <= m.cx <= x1 and y0 <= m.cy <= y1]
+    inside = marks_in((x0, y0, x1, y1), c.marks)
     if c.marks and not inside:
         c.marks = []
     elif inside and all(m.shape in ("square", "rectangle") for m in inside):
@@ -394,7 +401,7 @@ def _lines_of_other_scale(a: Assembly, c: Chart, marks: list[Symbol]) -> None:
     g = c.g
     if "y2" not in g:
         return
-    inks = [axis_colours(g[k], axis_title(g[k], a.texts, side)) for k, side in (("y", -1), ("y2", 1))]  # type: ignore[literal-required]
+    inks = [axis_colours(a_, axis_title(a_, a.texts, side)) for a_, side in ((g["y"], -1), (g["y2"], 1))]
     marked = {color_name(m.rgb)[1] for m in marks}
     for own, other in (inks, inks[::-1]):
         if marked and marked <= own and other and not other & marked:

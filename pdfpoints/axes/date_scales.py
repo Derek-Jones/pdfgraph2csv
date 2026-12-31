@@ -7,6 +7,7 @@ import datetime
 import re
 from typing import TYPE_CHECKING
 
+from ..geometry import steps_between
 from ..model import (
     AxisMap,
     FittedMap,
@@ -79,7 +80,7 @@ def _week_ticks(lab: list[NameLabel]) -> tuple[FittedMap, ScaleTicks] | None:
             return None
         months.append((int(v + 1e-6), round((v - int(v + 1e-6)) * 12) + 1))
     at = [c[0] for c, _tx in lab]
-    gaps = [b - a for a, b in zip(at, at[1:])]
+    gaps = steps_between(at)
     if len(lab) < _WEEK_LABELS_MIN or len(set(months)) == len(months) or min(gaps) <= 0 or \
             max(gaps) - min(gaps) > _WEEK_EVEN * max(gaps):
         return None

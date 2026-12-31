@@ -10,11 +10,14 @@ from collections.abc import Set as AbstractSet
 
 from ..context import PRODUCER
 from ..geometry import (
+    longer_side,
     median,
+    mid_point,
     overlap_area,
     path_bbox,
     rect_area,
     rect_of,
+    shorter_side,
     subpath_bbox,
     vertices,
 )
@@ -51,7 +54,7 @@ def bold_letters(paths: list[Path]) -> list[Path]:
     full stops between them, go.  Marker shapes keep their edges."""
     letters = {i for i, (a, b) in enumerate(zip(paths, paths[1:])) if _restroked(a, b)}
     sizes = [path_bbox(paths[i])[3] - path_bbox(paths[i])[1] for i in letters
-             if sum(1 for sp in paths[i].subpaths for g in sp.segs if g[0] == "c") >= _LETTER_CURVES and
+             if sum(sp.segs.curves() for sp in paths[i].subpaths) >= _LETTER_CURVES and      # whole numbers
              classify_subpath(paths[i].subpaths[0]) is None]
     if len(sizes) < _RESTROKED_MIN:
         return paths
@@ -176,9 +179,9 @@ def half_markers(paths: list[Path], text_parts: AbstractSet[PartKey] = frozenset
             continue
         # (an open half may leave out the shared side: a hexagon's)
         b = subpath_bbox(sp)
-        if 1 < max(b[2] - b[0], b[3] - b[1]) <= _HALF_MAX_PT:
+        if 1 < longer_side(b) <= _HALF_MAX_PT:
             boxes[i] = b
-    thin = {i for i, b in boxes.items() if min(b[2] - b[0], b[3] - b[1]) <= _HALF_THIN * max(b[2] - b[0], b[3] - b[1])}
+    thin = {i for i, b in boxes.items() if shorter_side(b) <= _HALF_THIN * longer_side(b)}
     if len(thin) < _HALF_ALIKE:
         return paths
     # (a closed outline of curves alone, a circle, has no side to share:
@@ -190,7 +193,7 @@ def half_markers(paths: list[Path], text_parts: AbstractSet[PartKey] = frozenset
     grid: PointGrid[tuple[int, tuple[Point, Point]]] = PointGrid(_HALF_GRID_PT)
     for i, (r, b) in held.items():
         for at, g in r:
-            if g[0] == "l" and math.dist(at, g[-1]) >= _HALF_CHORD * max(b[2] - b[0], b[3] - b[1]):
+            if g[0] == "l" and math.dist(at, g[-1]) >= _HALF_CHORD * longer_side(b):
                 grid.add((i, (at, g[-1])), (at[0] + g[-1][0]) / 2, (at[1] + g[-1][1]) / 2)
                 sides.append((i, (at, g[-1])))
 
@@ -341,10 +344,10 @@ def _stroke(p: Path, a: Point, b: Point, width: float) -> Path:
 
 def _middle_line(p: Path, r: Box) -> Path:
     """A filled bar as the stroke along its middle."""
-    x, y = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+    x, y = mid_point(r)
     level = r[2] - r[0] > r[3] - r[1]
     ends = ((r[0], y), (r[2], y)) if level else ((x, r[1]), (x, r[3]))
-    return _stroke(p, ends[0], ends[1], min(r[2] - r[0], r[3] - r[1]))
+    return _stroke(p, ends[0], ends[1], shorter_side(r))
 
 
 def _painted_twice(a: Path, b: Path) -> bool:

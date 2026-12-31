@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..geometry import median
+from ..geometry import median, steps_between
 from ..model import Label, Line, is_nominal
 from .build import axes_from_group
 from .group_tools import FRAME_MIN_PT, axes_on, label_tick_group, labels_in_use
@@ -50,7 +50,7 @@ def detect_interval_name_axes(s: AxisSearch) -> None:
         ticks = sorted({round(x, 1) for a, b, x in s.vs_open if abs(b - pos) <= _TOUCH_PT and
                         _TICK_PT[0] <= b - a <= _TICK_PT[1] and lo + _TOUCH_PT < x < hi - _TOUCH_PT})
         edges = [lo, *ticks, hi]
-        wide = [q - p for p, q in zip(edges, edges[1:])]
+        wide = steps_between(edges)
         if len(wide) < _INTERVALS_MIN or max(wide) < _UNEVEN * min(wide):
             continue
         taken = labels_in_use(s.axes) if taken is None else taken

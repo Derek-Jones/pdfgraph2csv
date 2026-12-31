@@ -19,6 +19,8 @@ from ..geometry import (
     path_bbox,
     rect_area,
     rect_of,
+    shorter_side,
+    steps_between,
     straight_segments,
     vertices,
     width,
@@ -182,6 +184,61 @@ def one_of_thin(p: Path, bw: float, by0: float, thin: dict[tuple[RGB | None, flo
     return thin.get((p.fill_rgb, round(bw, 1), round(by0, 1)), 0) > _BESIDE_MIN
 
 
+_ROW_MIN = 20         # libprobe-ease-25-009: a row of bars of one paint and width at even steps: twenty or more (24)
+_ROW_EVEN = 0.02      # their steps alike within 2% (0.006)
+_ROW_FILL = (0.5, 0.95)  # each half to 95% of its step wide (0.8: bins side by side are a histogram's, empty ones no data)
+_ROW_FOOT_PT = 0.05   # on one foot within 0.05 pt (0.0)
+
+
+@once_a_page
+def _painted_feet(paths: list[Path]) -> dict[RGB, list[tuple[Box, Path]]]:
+    """The filled rectangles of a page by paint, those of no height too."""
+    out: dict[RGB, list[tuple[Box, Path]]] = {}
+    for p in paths:
+        if p.fill and p.fill_rgb is not None:
+            for sp in p.subpaths:
+                if not sp.segs.has_curves() and len(sp.segs) <= _ZERO_BOX_POINTS and width(b := bbox_of(vertices(sp))) > 0:
+                    out.setdefault(p.fill_rgb, []).append((b, p))
+    return out
+
+
+def _even_part(row: list[tuple[Box, Path]]) -> list[tuple[Box, Path]]:
+    """The longest part of a row, from the left, whose steps are all alike
+    (the same PDF: the left axis's tick at its foot is as wide as the bars
+    of VORBIS, 4.7 pt before the first, their step 1.0)."""
+    best: list[tuple[Box, Path]] = []
+    part = row[:1]
+    for bp in row[1:]:
+        step = mid_x(bp[0]) - mid_x(part[-1][0])
+        if len(part) > 1 and abs(step - (first := mid_x(part[1][0]) - mid_x(part[0][0]))) > _ROW_EVEN * first:
+            best, part = max(best, part, key=len), part[-1:]
+        part.append(bp)
+    return max(best, part, key=len)
+
+
+def even_row(paths: list[Path], rect: Box, bases: Sequence[float], tol: Pt) -> list[PaintedRect]:
+    """The rectangles of a long row of bars on a base of the plot: one
+    paint and width at even steps, however thin, those of no height too
+    (the user's libprobe-ease-25-009: 24 to 5142 bars a panel, one for each
+    function of a library, 0.01 to 3 pt wide, a value of 0 drawn flat)."""
+    for rgb, drawn in _painted_feet(paths).items():
+        if len(drawn) < _ROW_MIN:
+            continue
+        inside = [(b, p) for b, p in drawn if rect[0] - tol <= mid_x(b) <= rect[2] + tol]
+        for base in bases:
+            row = [(b, p) for b, p in inside if abs(b[1] - base) <= _ROW_FOOT_PT]
+            if len(row) < _ROW_MIN:
+                continue
+            wide = median(width(b) for b, _ in row)
+            row = _even_part(sorted((bp for bp in row if abs(width(bp[0]) - wide) <= _ROW_EVEN * wide), key=lambda bp: bp[0][0]))
+            if len(row) < _ROW_MIN or not _ROW_FILL[0] <= wide / (mid_x(row[1][0]) - mid_x(row[0][0])) <= _ROW_FILL[1]:
+                continue
+            tall = [height(b) for b, _ in row]
+            if max(tall) - min(tall) > tol:
+                return [PaintedRect(*b, p, rgb) for b, p in row]
+    return []
+
+
 def flat_bars(bars: list[Bar], tol: Pt) -> None:
     """A bar going down from zero by one step of the grid its program
     rounds to is a bar of 0, its value at its top: every other bar's
@@ -194,6 +251,33 @@ def flat_bars(bars: list[Bar], tol: Pt) -> None:
             others = [h / step for h in heights if h > (1 + _STEP_OFF) * step]
             if len(others) >= _STEP_BARS_MIN and all(abs(q - round(q)) <= _STEP_OFF for q in others):
                 b.cy, b.base = b.foot(), b.cy
+
+
+_CUT_MIN = 4           # pellegrin2021-042: four bars or more of one width at even steps (30), then one cut
+_CUT_SAME = 0.02       # widths and steps alike within 2% (0.004)
+_CUT_GAP = 0.95        # with gaps between them: each under 95% of its step wide (0.8)
+_CUT_SIDE_PT = 0.3     # the cut bar ends on the plot's side within 0.3 pt (0.02)
+
+
+def uncut_ends(bars: list[Bar], rect: Box) -> None:
+    """The last (or first) of a row of bars at even steps, cut off by the
+    side of the plot: its middle is where the whole bar's would be (the
+    user's pellegrin2021-042, gnuplot: the bar of 30 at the end of an axis
+    to 30, half of it drawn, read as 29.6)."""
+    row = sorted(bars, key=lambda b: b.cx)
+    for sign, side in ((1, rect[2]), (-1, rect[0])):
+        whole, cut = (row[:-1], row[-1:]) if sign > 0 else (row[1:], row[:1])
+        if len(whole) < _CUT_MIN:
+            return
+        wide = median(b.size for b in whole)
+        step = min(b.cx - a.cx for a, b in zip(whole, whole[1:]))
+        last = cut[0]
+        near = last.cx - sign * last.size / 2
+        beside = whole[-1] if sign > 0 else whole[0]
+        steps = abs(near + sign * wide / 2 - beside.cx) / step if step > 0 else 0.0
+        if last.size < (1 - _CUT_SAME) * wide and all(abs(b.size - wide) <= _CUT_SAME * wide for b in whole) and wide < _CUT_GAP * step and \
+                abs(last.cx + sign * last.size / 2 - side) <= _CUT_SIDE_PT and steps >= 1 - _CUT_SAME and abs(steps - round(steps)) <= _CUT_SAME:
+            last.cx, last.size = near + sign * wide / 2, wide
 
 
 _PRINTED_END_EMS = 1.5   # a value printed at a bar's end starts within 1.5 of its size of it (2017-sqj-024: 0.7)
@@ -245,7 +329,7 @@ def printed_zeros(g: GraphOut, found: Sequence[Symbol], texts: Sequence[Text]) -
 
 def least_step(places: Sequence[float]) -> float:
     """The smallest step between places in order."""
-    return min((b - a for a, b in zip(places, places[1:])), default=0.0)
+    return min(steps_between(places), default=0.0)
 
 
 def numbered_places(bars: list[Bar], axis: Axis) -> list[float]:
@@ -567,7 +651,7 @@ def inner_frames(rect: Box, paths: list[Path]) -> list[Box]:
     third of it: the frames of insets and legends."""
     area = rect_area(rect)
     return [b for b in _dark_frames(paths)
-            if rect_area(b) < area / _INNER_FRAME_AREA and min(width(b), height(b)) >= _INNER_FRAME_MIN_PT and
+            if rect_area(b) < area / _INNER_FRAME_AREA and shorter_side(b) >= _INNER_FRAME_MIN_PT and
             rect[0] - _INNER_FRAME_PT <= b[0] and b[2] <= rect[2] + _INNER_FRAME_PT and
             rect[1] - _INNER_FRAME_PT <= b[1] and b[3] <= rect[3] + _INNER_FRAME_PT]
 

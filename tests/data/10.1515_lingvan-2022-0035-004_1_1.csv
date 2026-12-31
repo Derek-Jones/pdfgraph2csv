@@ -1,64 +1,127 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color-coded,color,color_hex,label
-1,1,tile,,0,#1,#1,3,yellow,#f1ff00,3
-1,1,tile,,0,#1,#2,4,yellow,#ecff00,4
-1,1,tile,,0,#1,#3,11,yellow,#ccff00,11
-1,1,tile,,0,#1,#4,6,yellow,#e3ff00,6
-1,1,tile,,0,#1,#5,0,yellow,#ffff00,0
-1,1,tile,,0,#1,#6,4,yellow,#ecff00,4
-1,1,tile,,0,#1,#7,39,limegreen,#53ff2c,39
-1,1,tile,,0,#2,#1,97,mediumblue,#0015ba,97
-1,1,tile,,0,#2,#2,19,chartreuse,#a7ff00,19
-1,1,tile,,0,#2,#3,7,yellow,#deff00,7
-1,1,tile,,0,#2,#4,15,greenyellow,#b9ff00,15
-1,1,tile,,0,#2,#5,0,yellow,#ffff00,0
-1,1,tile,,0,#2,#6,0,yellow,#ffff00,0
-1,1,tile,,0,#2,#7,30,lawngreen,#73ff00,30
-1,1,tile,,0,#3,#1,0,yellow,#ffff00,0
-1,1,tile,,0,#3,#2,78,deepskyblue,#00a7e5,78
-1,1,tile,,0,#3,#3,0,yellow,#ffff00,0
-1,1,tile,,0,#3,#4,0,yellow,#ffff00,0
-1,1,tile,,0,#3,#5,0,yellow,#ffff00,0
-1,1,tile,,0,#3,#6,0,yellow,#ffff00,0
-1,1,tile,,0,#3,#7,0,yellow,#ffff00,0
-1,1,tile,,0,#4,#1,0,yellow,#ffff00,0
-1,1,tile,,0,#4,#2,0,yellow,#ffff00,0
-1,1,tile,,0,#4,#3,81,dodgerblue,#0090de,81
-1,1,tile,,0,#4,#4,0,yellow,#ffff00,0
-1,1,tile,,0,#4,#5,0,yellow,#ffff00,0
-1,1,tile,,0,#4,#6,0,yellow,#ffff00,0
-1,1,tile,,0,#4,#7,0,yellow,#ffff00,0
-1,1,tile,,0,#5,#1,0,yellow,#ffff00,0
-1,1,tile,,0,#5,#2,0,yellow,#ffff00,0
-1,1,tile,,0,#5,#3,0,yellow,#ffff00,0
-1,1,tile,,0,#5,#4,73,deepskyblue,#00cef0,73
-1,1,tile,,0,#5,#5,0,yellow,#ffff00,0
-1,1,tile,,0,#5,#6,3,yellow,#f1ff00,3
-1,1,tile,,0,#5,#7,0,yellow,#ffff00,0
-1,1,tile,,0,#6,#1,0,yellow,#ffff00,0
-1,1,tile,,0,#6,#2,0,yellow,#ffff00,0
-1,1,tile,,0,#6,#3,0,yellow,#ffff00,0
-1,1,tile,,0,#6,#4,0,yellow,#ffff00,0
-1,1,tile,,0,#6,#5,75,deepskyblue,#00beec,75
-1,1,tile,,0,#6,#6,0,yellow,#ffff00,0
-1,1,tile,,0,#6,#7,0,yellow,#ffff00,0
-1,1,tile,,0,#7,#1,0,yellow,#ffff00,0
-1,1,tile,,0,#7,#2,0,yellow,#ffff00,0
-1,1,tile,,0,#7,#3,0,yellow,#ffff00,0
-1,1,tile,,0,#7,#4,3,yellow,#f1ff00,3
-1,1,tile,,0,#7,#5,18,chartreuse,#abff00,18
-1,1,tile,,0,#7,#6,90,mediumblue,#004bca,90
-1,1,tile,,0,#7,#7,2,yellow,#f6ff00,2
-1,1,tile,,0,#8,#1,0,yellow,#ffff00,0
-1,1,tile,,0,#8,#2,0,yellow,#ffff00,0
-1,1,tile,,0,#8,#3,0,yellow,#ffff00,0
-1,1,tile,,0,#8,#4,3,yellow,#f1ff00,3
-1,1,tile,,0,#8,#5,7,yellow,#deff00,7
-1,1,tile,,0,#8,#6,3,yellow,#f1ff00,3
-1,1,tile,,0,#8,#7,0,yellow,#ffff00,0
-1,1,tile,,0,#9,#1,0,yellow,#ffff00,0
-1,1,tile,,0,#9,#2,0,yellow,#ffff00,0
-1,1,tile,,0,#9,#3,0,yellow,#ffff00,0
-1,1,tile,,0,#9,#4,0,yellow,#ffff00,0
-1,1,tile,,0,#9,#5,0,yellow,#ffff00,0
-1,1,tile,,0,#9,#6,0,yellow,#ffff00,0
-1,1,tile,,0,#9,#7,29,lawngreen,#78ff00,29
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color-coded,color,color_hex,label
+1,1,tile,,0,#1,(a) police context,#1,3,yellow,#f1ff00,3
+1,1,tile,,0,#1,(a) police context,#2,4,yellow,#ecff00,4
+1,1,tile,,0,#1,(a) police context,#3,11,yellow,#ccff00,11
+1,1,tile,,0,#1,(a) police context,#4,6,yellow,#e3ff00,6
+1,1,tile,,0,#1,(a) police context,#5,0,yellow,#ffff00,0
+1,1,tile,,0,#1,(a) police context,#6,4,yellow,#ecff00,4
+1,1,tile,,0,#1,(a) police context,#7,39,limegreen,#53ff2c,39
+1,1,tile,,0,#2,(a) police context,#1,97,mediumblue,#0015ba,97
+1,1,tile,,0,#2,(a) police context,#2,19,chartreuse,#a7ff00,19
+1,1,tile,,0,#2,(a) police context,#3,7,yellow,#deff00,7
+1,1,tile,,0,#2,(a) police context,#4,15,greenyellow,#b9ff00,15
+1,1,tile,,0,#2,(a) police context,#5,0,yellow,#ffff00,0
+1,1,tile,,0,#2,(a) police context,#6,0,yellow,#ffff00,0
+1,1,tile,,0,#2,(a) police context,#7,30,lawngreen,#73ff00,30
+1,1,tile,,0,#3,(a) police context,#1,0,yellow,#ffff00,0
+1,1,tile,,0,#3,(a) police context,#2,78,deepskyblue,#00a7e5,78
+1,1,tile,,0,#3,(a) police context,#3,0,yellow,#ffff00,0
+1,1,tile,,0,#3,(a) police context,#4,0,yellow,#ffff00,0
+1,1,tile,,0,#3,(a) police context,#5,0,yellow,#ffff00,0
+1,1,tile,,0,#3,(a) police context,#6,0,yellow,#ffff00,0
+1,1,tile,,0,#3,(a) police context,#7,0,yellow,#ffff00,0
+1,1,tile,,0,#4,(a) police context,#1,0,yellow,#ffff00,0
+1,1,tile,,0,#4,(a) police context,#2,0,yellow,#ffff00,0
+1,1,tile,,0,#4,(a) police context,#3,81,dodgerblue,#0090de,81
+1,1,tile,,0,#4,(a) police context,#4,0,yellow,#ffff00,0
+1,1,tile,,0,#4,(a) police context,#5,0,yellow,#ffff00,0
+1,1,tile,,0,#4,(a) police context,#6,0,yellow,#ffff00,0
+1,1,tile,,0,#4,(a) police context,#7,0,yellow,#ffff00,0
+1,1,tile,,0,#5,(a) police context,#1,0,yellow,#ffff00,0
+1,1,tile,,0,#5,(a) police context,#2,0,yellow,#ffff00,0
+1,1,tile,,0,#5,(a) police context,#3,0,yellow,#ffff00,0
+1,1,tile,,0,#5,(a) police context,#4,73,deepskyblue,#00cef0,73
+1,1,tile,,0,#5,(a) police context,#5,0,yellow,#ffff00,0
+1,1,tile,,0,#5,(a) police context,#6,3,yellow,#f1ff00,3
+1,1,tile,,0,#5,(a) police context,#7,0,yellow,#ffff00,0
+1,1,tile,,0,#6,(a) police context,#1,0,yellow,#ffff00,0
+1,1,tile,,0,#6,(a) police context,#2,0,yellow,#ffff00,0
+1,1,tile,,0,#6,(a) police context,#3,0,yellow,#ffff00,0
+1,1,tile,,0,#6,(a) police context,#4,0,yellow,#ffff00,0
+1,1,tile,,0,#6,(a) police context,#5,75,deepskyblue,#00beec,75
+1,1,tile,,0,#6,(a) police context,#6,0,yellow,#ffff00,0
+1,1,tile,,0,#6,(a) police context,#7,0,yellow,#ffff00,0
+1,1,tile,,0,#7,(a) police context,#1,0,yellow,#ffff00,0
+1,1,tile,,0,#7,(a) police context,#2,0,yellow,#ffff00,0
+1,1,tile,,0,#7,(a) police context,#3,0,yellow,#ffff00,0
+1,1,tile,,0,#7,(a) police context,#4,3,yellow,#f1ff00,3
+1,1,tile,,0,#7,(a) police context,#5,18,chartreuse,#abff00,18
+1,1,tile,,0,#7,(a) police context,#6,90,mediumblue,#004bca,90
+1,1,tile,,0,#7,(a) police context,#7,2,yellow,#f6ff00,2
+1,1,tile,,0,#8,(a) police context,#1,0,yellow,#ffff00,0
+1,1,tile,,0,#8,(a) police context,#2,0,yellow,#ffff00,0
+1,1,tile,,0,#8,(a) police context,#3,0,yellow,#ffff00,0
+1,1,tile,,0,#8,(a) police context,#4,3,yellow,#f1ff00,3
+1,1,tile,,0,#8,(a) police context,#5,7,yellow,#deff00,7
+1,1,tile,,0,#8,(a) police context,#6,3,yellow,#f1ff00,3
+1,1,tile,,0,#8,(a) police context,#7,0,yellow,#ffff00,0
+1,1,tile,,0,#9,(a) police context,#1,0,yellow,#ffff00,0
+1,1,tile,,0,#9,(a) police context,#2,0,yellow,#ffff00,0
+1,1,tile,,0,#9,(a) police context,#3,0,yellow,#ffff00,0
+1,1,tile,,0,#9,(a) police context,#4,0,yellow,#ffff00,0
+1,1,tile,,0,#9,(a) police context,#5,0,yellow,#ffff00,0
+1,1,tile,,0,#9,(a) police context,#6,0,yellow,#ffff00,0
+1,1,tile,,0,#9,(a) police context,#7,29,lawngreen,#78ff00,29
+1,1,tile,,0,#1,response expressions (categorized),#1,6,yellow,#e3ff00,6
+1,1,tile,,0,#1,response expressions (categorized),#2,16,greenyellow,#b5ff00,16
+1,1,tile,,0,#1,response expressions (categorized),#3,18,chartreuse,#abff00,18
+1,1,tile,,0,#1,response expressions (categorized),#4,16,greenyellow,#b5ff00,16
+1,1,tile,,0,#1,response expressions (categorized),#5,6,yellow,#e3ff00,6
+1,1,tile,,0,#1,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#1,response expressions (categorized),#7,36,lawngreen,#5cff15,36
+1,1,tile,,0,#2,response expressions (categorized),#1,94,mediumblue,#002cc1,94
+1,1,tile,,0,#2,response expressions (categorized),#2,41,limegreen,#4dff3b,41
+1,1,tile,,0,#2,response expressions (categorized),#3,26,chartreuse,#86ff00,26
+1,1,tile,,0,#2,response expressions (categorized),#4,13,greenyellow,#c2ff00,13
+1,1,tile,,0,#2,response expressions (categorized),#5,6,yellow,#e3ff00,6
+1,1,tile,,0,#2,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#2,response expressions (categorized),#7,47,springgreen,#3bff69,47
+1,1,tile,,0,#3,response expressions (categorized),#1,0,yellow,#ffff00,0
+1,1,tile,,0,#3,response expressions (categorized),#2,41,limegreen,#4dff3b,41
+1,1,tile,,0,#3,response expressions (categorized),#3,0,yellow,#ffff00,0
+1,1,tile,,0,#3,response expressions (categorized),#4,0,yellow,#ffff00,0
+1,1,tile,,0,#3,response expressions (categorized),#5,0,yellow,#ffff00,0
+1,1,tile,,0,#3,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#3,response expressions (categorized),#7,0,yellow,#ffff00,0
+1,1,tile,,0,#4,response expressions (categorized),#1,0,yellow,#ffff00,0
+1,1,tile,,0,#4,response expressions (categorized),#2,3,yellow,#f1ff00,3
+1,1,tile,,0,#4,response expressions (categorized),#3,53,mediumspringgreen,#29ff97,53
+1,1,tile,,0,#4,response expressions (categorized),#4,0,yellow,#ffff00,0
+1,1,tile,,0,#4,response expressions (categorized),#5,0,yellow,#ffff00,0
+1,1,tile,,0,#4,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#4,response expressions (categorized),#7,0,yellow,#ffff00,0
+1,1,tile,,0,#5,response expressions (categorized),#1,0,yellow,#ffff00,0
+1,1,tile,,0,#5,response expressions (categorized),#2,0,yellow,#ffff00,0
+1,1,tile,,0,#5,response expressions (categorized),#3,0,yellow,#ffff00,0
+1,1,tile,,0,#5,response expressions (categorized),#4,61,aqua,#11ffd5,61
+1,1,tile,,0,#5,response expressions (categorized),#5,0,yellow,#ffff00,0
+1,1,tile,,0,#5,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#5,response expressions (categorized),#7,0,yellow,#ffff00,0
+1,1,tile,,0,#6,response expressions (categorized),#1,0,yellow,#ffff00,0
+1,1,tile,,0,#6,response expressions (categorized),#2,0,yellow,#ffff00,0
+1,1,tile,,0,#6,response expressions (categorized),#3,0,yellow,#ffff00,0
+1,1,tile,,0,#6,response expressions (categorized),#4,0,yellow,#ffff00,0
+1,1,tile,,0,#6,response expressions (categorized),#5,59,mediumspringgreen,#17ffc5,59
+1,1,tile,,0,#6,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#6,response expressions (categorized),#7,2,yellow,#f6ff00,2
+1,1,tile,,0,#7,response expressions (categorized),#1,0,yellow,#ffff00,0
+1,1,tile,,0,#7,response expressions (categorized),#2,0,yellow,#ffff00,0
+1,1,tile,,0,#7,response expressions (categorized),#3,0,yellow,#ffff00,0
+1,1,tile,,0,#7,response expressions (categorized),#4,6,yellow,#e3ff00,6
+1,1,tile,,0,#7,response expressions (categorized),#5,22,chartreuse,#98ff00,22
+1,1,tile,,0,#7,response expressions (categorized),#6,100,mediumblue,#0000b4,100
+1,1,tile,,0,#7,response expressions (categorized),#7,0,yellow,#ffff00,0
+1,1,tile,,0,#8,response expressions (categorized),#1,0,yellow,#ffff00,0
+1,1,tile,,0,#8,response expressions (categorized),#2,0,yellow,#ffff00,0
+1,1,tile,,0,#8,response expressions (categorized),#3,3,yellow,#f1ff00,3
+1,1,tile,,0,#8,response expressions (categorized),#4,3,yellow,#f1ff00,3
+1,1,tile,,0,#8,response expressions (categorized),#5,6,yellow,#e3ff00,6
+1,1,tile,,0,#8,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#8,response expressions (categorized),#7,2,yellow,#f6ff00,2
+1,1,tile,,0,#9,response expressions (categorized),#1,0,yellow,#ffff00,0
+1,1,tile,,0,#9,response expressions (categorized),#2,0,yellow,#ffff00,0
+1,1,tile,,0,#9,response expressions (categorized),#3,0,yellow,#ffff00,0
+1,1,tile,,0,#9,response expressions (categorized),#4,0,yellow,#ffff00,0
+1,1,tile,,0,#9,response expressions (categorized),#5,0,yellow,#ffff00,0
+1,1,tile,,0,#9,response expressions (categorized),#6,0,yellow,#ffff00,0
+1,1,tile,,0,#9,response expressions (categorized),#7,13,greenyellow,#c2ff00,13

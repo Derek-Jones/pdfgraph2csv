@@ -18,6 +18,7 @@ from ..geometry import (
     median,
     mid_x,
     mid_y,
+    steps_between,
 )
 from ..model import (
     Label,
@@ -121,7 +122,7 @@ def _flush_column(apos: float, places: list[float], *, page: Page) -> Point | No
     if len(places) < _FLUSH_MIN:
         return None
     ps = sorted(places)
-    spacing = min(b - a for a, b in zip(ps, ps[1:]))
+    spacing = min(steps_between(ps))
     cands = []
     for tx in page.text_facts.nominal_labels:
         b = tx.bbox
@@ -253,8 +254,7 @@ def nominal_axis(g: TickGroup, orient: Orient, line: Line | None, debug: bool, *
     axis order.  The steps: the layout that names more of its places, on
     or between the ticks (_best_layout, each by _match_places), refined
     (_slanted_middles, _filled_gaps, _end_places, _between_ends), tested as
-    a row of names (_accepted_pairs) and named (_named_labels).  (Split
-    from one function of 402 lines, 2026-12-20.)"""
+    a row of names (_accepted_pairs) and named (_named_labels)."""
     # (one position only with its label known: a lone category centred on
     # the line - axes.categories.category_label_ticks_axis, icsme22-007)
     if line is None or (len(g["pos"]) < 2 and len(g.get("label_pairs") or ()) != 1):
@@ -337,7 +337,7 @@ def _place_candidates(ns: _NominalSearch, places: list[float], labels: list[Labe
     """Each label beside the axis paired with each place it may name."""
     orient, apos, alo, ahi, g = ns.orient, ns.apos, ns.alo, ns.ahi, ns.g
     page = ns.page
-    gaps = [b - a for a, b in zip(places, places[1:])]
+    gaps = steps_between(places)
     # (a heat map's frame sides stand half a step off its outer ticks:
     # pdf-stress seed 20, ed3c4f3318e6)
     if centred and len(gaps) >= _END_GAPS_MIN and max(gaps[0], gaps[-1]) <= _END_GAP_FRAC * min(gaps[1:-1]):
@@ -543,7 +543,7 @@ def _slanted_middles(ns: _NominalSearch, best: _Layout | None, n_on: int) -> _La
         # outer ticks, are no names' places - pdf-stress seed 20,
         # ed3c4f3318e6)
         named = sorted(t for t, _, _ in mids)
-        step = min((b - a for a, b in zip(named, named[1:])), default=min(b - a for a, b in zip(ticks, ticks[1:])))
+        step = min((b - a for a, b in zip(named, named[1:])), default=min(steps_between(ticks)))
         if mids and len(mids) > (len(best[1]) if best is not None else 0) and \
                 all(d <= _NOM_MIDDLE_FIT * step for _, _, d in mids) and len(mids) >= n_on:
             best = ((1.0, -exact_sum(d for _, _, d in mids) / len(mids)), mids, "on", n_on)
@@ -564,7 +564,7 @@ def _name_for_each(ns: _NominalSearch, best: _Layout | None) -> _Layout | None:
     ticks = sorted(ns.ticks)
     if ns.orient != "x" or len(ticks) < _EACH_MIN or (best is not None and len(best[1]) >= len(ticks)):
         return best
-    step = min(b - a for a, b in zip(ticks, ticks[1:]))
+    step = min(steps_between(ticks))
     names: list[tuple[float, Label]] = []
     for tx in ns.page.text_facts.nominal_labels:
         if not (tx.text or "").strip() or not tx.rotated or abs(abs(tx.angle) % 180 - 90) <= SLANT_DEG or \
@@ -592,7 +592,7 @@ def _filled_gaps(ns: _NominalSearch, best: _Layout | None) -> _Layout | None:
     keeps every name placed."""
     ticks, alo, ahi = ns.ticks, ns.alo, ns.ahi
     if best is not None and best[2] == "between" and len(ticks) >= _GAP_FILL_MIN:
-        gaps = [b - a for a, b in zip(ticks, ticks[1:])]
+        gaps = steps_between(ticks)
         step = median(gaps)
         ks = [round(d / step) if step > 0 else 0 for d in gaps]
         if step > 0 and all(1 <= k <= _GAP_FILL_K and abs(d - k * step) <= _GAP_FILL_FRAC * step for d, k in zip(gaps, ks)) \
@@ -621,7 +621,7 @@ def _end_places(ns: _NominalSearch, best: _Layout | None) -> _Layout | None:
     ticks, alo, ahi = ns.ticks, ns.alo, ns.ahi
     if best is not None and best[2] == "between" and len(ticks) - 1 >= _END_PLACE_ROW and \
             len(best[1]) >= _END_PLACE_FULL * (len(ticks) - 1):
-        step = median([b - a for a, b in zip(ticks, ticks[1:])])
+        step = median(steps_between(ticks))
         edges = list(ticks)
         if abs((ticks[0] - alo) - step) <= _END_PLACE_FRAC * step:
             edges.insert(0, alo)
@@ -666,7 +666,7 @@ def _between_ends(ns: _NominalSearch, best: _Layout | None) -> _Layout | None:
     (outlined) between three ticks; numbers are no such names."""
     ticks, alo, ahi, orient, apos = ns.ticks, ns.alo, ns.ahi, ns.orient, ns.apos
     if len(ticks) >= 2 and (best is None or best[2] == "between" and len(best[1]) < len(ticks) + 1):
-        step = median([b - a for a, b in zip(ticks, ticks[1:])])
+        step = median(steps_between(ticks))
         if step > 0 and abs((ticks[0] - alo) - step) <= _END_BOTH_FRAC * step and \
                 abs((ahi - ticks[-1]) - step) <= _END_BOTH_FRAC * step:
             edges = [alo] + list(ticks) + [ahi]

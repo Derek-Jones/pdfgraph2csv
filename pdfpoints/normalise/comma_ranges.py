@@ -24,7 +24,10 @@ def comma_ranges(texts: list[Text]) -> None:
         def line(f: tuple[Text, int, int], k: int = k) -> tuple[int, int]:
             t = f[0]
             return round(t.center[1 - k] / (_LEVEL_EMS * t.size)), round(10 * t.size)
-        for _key, group in groupby(sorted(found, key=lambda f, k=k: (*line(f), f[0].center[k])), key=line):  # type: ignore[misc]
+
+        def place(f: tuple[Text, int, int], k: int = k) -> tuple[int, int, float]:
+            return *line(f), f[0].center[k]
+        for _key, group in groupby(sorted(found, key=place), key=line):
             run: list[tuple[Text, int, int]] = []
             for f in [*group, None]:
                 if f is not None and f[1] < f[2] and (not run or f[1] - run[-1][2] in (0, 1)):

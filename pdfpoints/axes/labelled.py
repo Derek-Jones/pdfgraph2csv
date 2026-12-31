@@ -18,6 +18,7 @@ from ..geometry import (
     mid_x,
     mid_y,
     path_bbox,
+    steps_between,
 )
 from ..model import (
     Axis,
@@ -402,6 +403,12 @@ def _middle_level(t: Text) -> float:
 _RowNumber = tuple[float, Text, int]     # (its place along the line, the number, the side of the line it is on)
 
 
+def _lie(orient: Orient, row: Sequence[tuple[float, Text, int]]) -> tuple[bool, bool]:
+    """Are most of a row's labels slanted; or, under an x axis, turned?"""
+    slanted = sum(1 for _, t, _ in row if is_slanted(t, orient)) > 0.5 * len(row)
+    return slanted, not slanted and orient == "x" and sum(1 for _, t, _ in row if t.rotated) > 0.5 * len(row)
+
+
 def _number_row(orient: Orient, line: Line, numeric: list[Text], taken: set[int], least: int, *, page: Page,
                 middles: bool = False) -> list[_RowNumber]:
     """The row of `least` or more numbers beside an axis line, on one side
@@ -445,8 +452,7 @@ def _number_row(orient: Orient, line: Line, numeric: list[Text], taken: set[int]
     # one side of the line, one baseline (x) / one edge (y)
     side = max((-1, 1), key=lambda k: sum(1 for r in row if r[2] == k))
     row = sorted((r for r in row if r[2] == side), key=lambda r: r[0])
-    slanted = sum(1 for _, t, _ in row if is_slanted(t, orient)) > 0.5 * len(row)
-    turned_row = not slanted and orient == "x" and sum(1 for _, t, _ in row if t.rotated) > 0.5 * len(row)
+    slanted, turned_row = _lie(orient, row)
     key: Callable[[Text], float]
     if slanted or turned_row:
         # (slanted labels end level at the line, their other ends ragged)
@@ -498,8 +504,7 @@ def label_ticks_axis(orient: Orient, line: Line, numeric: list[Text], axes: list
             row = mids
     if not row:
         return False
-    slanted = sum(1 for _, t, _ in row if is_slanted(t, orient)) > 0.5 * len(row)
-    turned_row = not slanted and orient == "x" and sum(1 for _, t, _ in row if t.rotated) > 0.5 * len(row)
+    slanted, turned_row = _lie(orient, row)
     if orient == "y" and _legend_names([t for _, t, _ in row], page=page):
         if debug:
             names = [t.text for _, t, _ in row]
@@ -520,7 +525,7 @@ def label_ticks_axis(orient: Orient, line: Line, numeric: list[Text], axes: list
     placed = not slanted and _placed_by_value(cs, vals, [t for _, t, _ in row])
     if not slanted and not placed and not evenly_spaced(cs, _LABELS_EVEN if len(cs) >= _LABELS_EVEN_MIN else _EVEN_FEW):
         return False
-    steps = [q - p for p, q in zip(vals, vals[1:])]
+    steps = steps_between(vals)
     if placed:
         pass        # (values rounded, each where it falls on the scale)
     elif any(abs(d - steps[0]) > 1e-9 * max(1.0, abs(steps[0])) for d in steps) or steps[0] == 0:
@@ -872,7 +877,7 @@ def _snap_on(cs: list[float], cols: list[float], size: float) -> list[float] | N
     lattice the labels fit."""
     if len(cols) < _SNAP_COLS_MIN * len(cs):
         return None
-    step = median([b - a for a, b in zip(cols, cols[1:])])
+    step = median(steps_between(cols))
     if step <= 0:
         return None
     # (numbered gap by gap: steps rounded alternately, 3.44 and 3.67 pt,

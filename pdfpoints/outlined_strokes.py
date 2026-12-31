@@ -25,16 +25,19 @@ from .geometry import (
     exact_sum,
     flatten_subpath,
     height,
+    longer_side,
+    mean_point,
     memoized,
     mid_x,
     mid_y,
+    shorter_side,
     straight_segments,
     subpath_bbox,
     traced_box,
     vertices,
     width,
 )
-from .model import Box, DrawStyle, Path, Point, Segs, Subpath
+from .model import Box, DrawStyle, LineWay, Path, Point, Segs, Subpath
 from .scope import once_a_page
 
 
@@ -99,8 +102,7 @@ def slanted_stroke(sp: Subpath) -> tuple[Point, Point] | None:
     if L <= 1e-6 or L > _OUTLINED_MAX_PT:
         return None
     ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-    cx = exact_sum(p[0] for p in pts) / len(pts)
-    cy = exact_sum(p[1] for p in pts) / len(pts)
+    cx, cy = mean_point(pts)
     along = [(p[0] - cx) * ux + (p[1] - cy) * uy for p in pts]
     across = [(p[0] - cx) * -uy + (p[1] - cy) * ux for p in pts]
     width = max(across) - min(across)
@@ -118,14 +120,14 @@ _OUTLINED_OVERLAP_FRAC = 0.8  # the two sides of an outlined stroke overlap by 8
 _OUTLINED_SIDE_PT = 0.01      # and are more than 0.01 pt apart
 
 
-def long_strokes(subpaths: list[Subpath], min_len: float = 20.0, max_width: float = 2.0) -> list[tuple[str, float, float, float]]:
+def long_strokes(subpaths: list[Subpath], min_len: float = 20.0, max_width: float = 2.0) -> list[tuple[LineWay, float, float, float]]:
     """The centre lines of long straight strokes converted to filled
     outlines that are not thin bars on their own: a panel border drawn as
     the band between an outer and an inner rectangle (two contours, or one
     contour joining them).  Two parallel edges at most `max_width` apart,
     each at least `min_len` long and overlapping along most of their
     length, are the two sides of one stroke."""
-    edges: dict[str, list[tuple[float, float, float]]] = {"h": [], "v": []}
+    edges: dict[LineWay, list[tuple[float, float, float]]] = {"h": [], "v": []}
     for a, b in straight_segments(subpaths):
         aa = axis_aligned(a, b)
         if aa and aa[2] - aa[1] >= min_len:
@@ -195,7 +197,7 @@ def paired_rings(p: Path) -> list[Box]:
         # band no filled box itself)
         q = boxes[mate]
         band = max(q[0] - o[0], q[1] - o[1], o[2] - q[2], o[3] - q[3])
-        if min(o[2] - o[0], o[3] - o[1]) <= 3 * band:
+        if shorter_side(o) <= 3 * band:
             return []
         used |= {i, mate}
         out.append(o)
@@ -278,7 +280,7 @@ def as_strokes(paths: list[Path]) -> list[Path]:
         line = thin_stroke(p.subpaths[0]) if p.fill and not p.stroke and len(p.subpaths) == 1 else None
         if line is not None:
             b = subpath_bbox(p.subpaths[0])
-            p = _stroked(p, line[0], line[1], min(width(b), height(b)))
+            p = _stroked(p, line[0], line[1], shorter_side(b))
         out.append(p)
     return out
 
@@ -316,7 +318,7 @@ def pen_strokes(paths: list[Path]) -> list[Path]:
             up = height(b) > width(b)
             thin[i] = b, up
             edges.update(key(not up, mid_y(b) if up else mid_x(b), e) for e in ((b[0], b[2]) if up else (b[1], b[3])))
-        elif max(width(b), height(b)) <= _OUTLINED_STUB_PT and traced_box(p.subpaths[0]) is not None:
+        elif longer_side(b) <= _OUTLINED_STUB_PT and traced_box(p.subpaths[0]) is not None:
             stubs[i] = b
     if not thin:
         return []

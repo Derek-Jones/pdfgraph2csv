@@ -39,10 +39,6 @@ KNOWN: dict[str, tuple[int, str]] = {
         ("route=pgfplots/lualatex;colour=default;ctx=twocol;decimal=comma;font=6;habit=split-at-vertex;"
         "kind=sbar;layout=side2;lglabels=long;names=nonascii;overlay=title-in;panel=grey;pp=pdftocairo;"
         "pscale=0.5;rot=270;scale=mult;series=8;titles=none;tx=notounicode;values=huge")),
-    "numbered_row": (21,
-        ("route=ggplot2/pdf;angle=60;axline=gridonly;colour=default;ctx=twocol;err=asym;font=12;"
-        "habit=split-dashes;kind=eb;layout=grid2x2;legend=above;lgframe=plain;lglabels=numbers;n=3;"
-        "pscale=0.5;rot=90;scale=mult;series=5;special=clip")),
     "_rounded_linear_steps": (20, "route=pstricks/dvips"),
     "_alone": (20, "route=matplotlib/cairo;layout=inset;scale=log"),
     "_run_together": (20, "route=octave/qt;kind=hist;n=25"),
@@ -141,7 +137,6 @@ HINTS: dict[str, tuple[str, ...]] = {
     "_type3_outline": ("route=matplotlib/pdf,seaborn/pdf;pp=pdftocairo",),
     "letters_of": ("route=matplotlib/pdf,seaborn/pdf;pp=pdftocairo", "tx=notounicode;pp=pdftocairo"),
     "outline_parts": ("route=matplotlib/pdf,seaborn/pdf;pp=pdftocairo", "tx=notounicode;pp=pdftocairo"),
-    "numbered_row": ("legend=above,shared;lglabels=numbers;series=3,5;kind=sc,lm,eb;layout=grid2x2",),
     "_calculator": ("pp=gs,mutool;kind=bar;colour=grey",),
     "_joins": ("angle=0;habit=split-runs,glyph-tj;scale=sci,mult,pct", "decimal=comma;habit=split-runs;values=huge"),
     "_rounded_linear_steps": ("route=pstricks,grace,plotutils,grap", "values=int;ticks=data"),
@@ -185,8 +180,8 @@ HINTS: dict[str, tuple[str, ...]] = {
     "hatched_bars": ("kind=bar,gbar;colour=black",),
     "_drop_note_keys": ("kind=ln,lm;overlay=annot;route=base-r,matplotlib,ggplot2",),
     "_turned_columns": ("route=base-r;side=right,twin;tx=outlined;series=2",),
-    "_group_headings": ("layout=row-headings;kind=sc",),
-    "_row_headings": ("layout=row-headings",),
+    "_runs": ("layout=row-headings;kind=sc",),
+    "row_names": ("layout=row-headings",),
     "tick_names": ("names=numeric;kind=bar,box;route=base-r,gnuplot", "kind=sc;ticks=data"),
     "drop_broken_copies": ("layout=stack2;special=clip;kind=sc",),
     "_stack_order": ("kind=sbar;colour=dupes;series=3,5;legend=out-right,in-tr",),

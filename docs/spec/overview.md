@@ -130,6 +130,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | (no `-o`) | a CSV file of its own for each graph with data points, named `INPUT_PAGE_GRAPH.csv`: INPUT the input's file name without `.pdf`, PAGE the page number, GRAPH the graph's count among the graphs with points on that page (1, 2, ...). Each file has its own header and only the columns its rows need; the `graph` column holds the same number (counted on each page; it was counted through the document until the user asked for this). Nothing on stdout. Replaced the single CSV of every graph (and the `--individual` option) at the user's request. |
 | `-o FILE`, `--output FILE` | write what the per-graph CSV files would hold to FILE instead, one after another, each with its header; no per-graph files. The file is created only when points are found. |
 | `--dir DIR` | write every CSV file generated to directory DIR (made if missing): the per-graph files, the `-o` file and the `-meta` file, their names taken as relative to DIR; with `--json` and no `-o`, the document goes to DIR/INPUT.json (the input's file name with `.pdf` replaced by `.json`), not stdout. Added at the user's request. |
+| `--add-axis AXIS LOWER,UPPER` | the values at the two ends of an axis (x or y) drawn without tick labels: a linear scale in every plot without that axis (`axes/added.py`); may be given for each axis. |
 | `--namecol` | name the `x_coord` and `y_coord` columns after the graph's x and y axis descriptions (its axis titles: the words beside the axis beyond its tick labels, centred on it within 25% of its length, at most 1.5 times as long, 12 words at most, not a figure caption and not nearer another graph - the graph measured with its own axes' labels, another graph only on a side where it has an axis: diss_finalfinal-067's "CWE-664" and "N/ A" between two plots; for a facet grid, of the whole grid; for a lattice of described panels, its shared y description and no x name), `x_coord` / `y_coord` where there is none; a header of column names before each graph's rows. A name is the description's first four words once small words are left out ("the", "of", "a", "per", ...; any case: "Installs per year (thousands)" gives "Installs year (thousands)"; the user asked for this; a word broken after a slash, "N/ A", is one word). For a graph with a scale on both sides the y name is the left (first) scale's; the `axis` column says which scale each value is read against. Added at the user's request. |
 | `-meta FILE`, `--meta FILE` | also write the per-graph meta CSV (section 4.2); created only when graphs are found. Both the single-dash and double-dash spellings must work. |
 | `--meta-only` | write only the -meta file: no CSV of data points. Needs `-meta FILE`; cannot be given with `-o`. |
@@ -142,7 +143,7 @@ python3 pdfgraph2csv.py FILE.pdf [options]
 | `--sizesymbol` | add a `symbol_size` column: the size of each point's marker in PDF points (1/72 inch). Added at the user's request. |
 | `--digits N` | fixed number of significant digits (1..17) for numbers; default: as many as the accuracy of the program that drew the graph justifies when it is recorded and known, else the PDF's precision (section 16). |
 | `--internal` | add `pdf_x`, `pdf_y` columns (marker centre in page coordinates); with `--json`, the fields tagged [internal] in docs/json-output.txt as well. |
-| `--json` | write one JSON document (docs/json-output.txt, schema docs/output.schema.json) instead of the CSV files, one document for the PDF: to `-o FILE`, `DIR/INPUT.json` with `--dir`, else standard output. Its points are the CSV's rows, with the same digits, as column arrays (a column whose values are all the same written as that one value), beside each graph's description, axes, legend and counts; pages without a graph, or whose graphs gave no points, are not listed. The run time is `extractor.processing_time` (seconds). Cannot be given with `--meta-only`. Added at the user's request. |
+| `--json` | write one JSON document (docs/json-output.txt, schema docs/output.schema.json) instead of the CSV files, one document for the PDF: to `-o FILE`, `DIR/INPUT.json` with `--dir`, else standard output. Its points are the CSV's rows, with the same digits, as column arrays (a column whose values are all the same written as that one value), beside each graph's description, axes, legend and counts; pages without a graph, or whose graphs gave no points, are not listed. The run time is `extractor.processing_time` (seconds). Cannot be given with `--meta-only`. Added at the user's request. A lattice, one CSV file, is one record a panel, each with its own axes and points and the same `lattice` (`output/jsonout._rows_of_panels`; the user, 2026-12-30). |
 | `--errbars` | add `x_low,x_high,y_low,y_high` columns: the ends of each point's error bars (section 12.1). |
 | (colour bars) | always: a graded grey or colour scale (a colour bar) beside a graph adds a column, after `y_coord`, of the value each point's (marker's or heat-map tile's) colour stands for on it, named after the scale; the meta file gains `value_name` (sections 12.2, 12.3). Once the `--heatmap` option; made the default, and the option removed, at the user's request. |
 | `--max-words N` | the most words of running text a graph's plot area may hold (default 20; section 10). Added at the user's request. |
@@ -280,6 +281,9 @@ plus `symbol_size` with `--sizesymbol`, plus `pdf_x,pdf_y` with `--internal`.
 * `value` — only when the output holds heat-map tiles: placed after
   `y_coord`, the value a tile's colour stands for on the graph's colour
   bar (section 12.2); empty for other points and for tiles without a bar.
+* the top and right columns also hold what names a point's panel in a lattice:
+  its strip, title or number, or its column's name, in the top one, its row's
+  name or description in the right one (graphs.md, **Rows and columns named**).
 * `x_group` — only when some point of the output has one (the user asked
   for tick marks labelled twice): placed after `x_coord`, the name of the
   group of bars the point belongs to, from a second row of x labels
@@ -624,6 +628,8 @@ reworking those found before:
 | legend_categories | `axes/legend_categories.py` | bar charts without an x axis line or x labels: each bar on the zero grid line a category named by the legend entry of its colour |
 | bar_feet | `axes/bar_feet.py` | upright bar charts with no x axis at the bars' zero level: a line along the bars' feet takes the labels under them (words, numbers, two names over two groups, unread outlines one per group) |
 | bare_bars | `axes/bare_bars.py` | horizontal bar charts with no axis lines, ticks or grid: the numbers under the bars and the bars' feet make the axes |
+| bare_boxes | `axes/bare_bars.py` | box plots beside a scale with nothing under them: categories #1, #2 |
+| low_strip_rows | `axes/free_space.py` | rows of low panels under strips, the scale at the first of each row |
 | logs | `axes/logs.py` | log axes labelled once or twice, scaled by their minor ticks |
 
 then `axes/checks.py` (`finish_axes`) checks them: each axis's inside

@@ -11,9 +11,12 @@ from ...geometry import (
     bbox_of,
     encloses,
     flatten_subpath,
+    longer_side,
     median,
+    mid_point,
     overlap_share,
     polygon_area,
+    shorter_side,
     subpath_bbox,
 )
 from ...model import RGB, Box, PartKey, Path, Point, Subpath
@@ -54,7 +57,7 @@ def overlap_test(word: list[Glyph]) -> Callable[[Glyph, list[Glyph]], bool]:
 
     if len(word) <= _OVERLAP_MAX_WORD:
         return lambda g, _w: any(o is not g and overlap(g["box"], o["box"]) for o in word)
-    grid: BoxGrid[int] = BoxGrid(max(median(max(o["box"][2] - o["box"][0], o["box"][3] - o["box"][1])
+    grid: BoxGrid[int] = BoxGrid(max(median(longer_side(o['box'])
                               for o in word), _OVERLAP_REACH_PT))
     for k, o in enumerate(word):
         grid.add(k, o["box"])
@@ -92,9 +95,9 @@ def _marker_outline(prev: Path, p: Path, box: Box) -> bool:
             not is_marker_subpath(prev.subpaths[0]):
         return False
     q = subpath_bbox(prev.subpaths[0])
-    size = max(q[2] - q[0], q[3] - q[1])
+    size = longer_side(q)
     return size > 0 and box[0] <= q[0] and box[1] <= q[1] and q[2] <= box[2] and q[3] <= box[3] and \
-        max(box[2] - box[0], box[3] - box[1]) <= _OUTLINE_GROW * size and \
+        longer_side(box) <= _OUTLINE_GROW * size and \
         abs((box[0] + box[2]) - (q[0] + q[2])) / 2 <= _OUTLINE_CENTRE * size
 
 
@@ -124,10 +127,10 @@ def sliver_paths(paths: Sequence[Path], pictures: int) -> set[int]:
         if not p.fill or p.stroke or not p.subpaths:
             continue
         boxes = [subpath_bbox(sp) for sp in p.subpaths]
-        n = sum(1 for b in boxes if min(b[2] - b[0], b[3] - b[1]) <= _SLIVER_PT)
+        n = sum(1 for b in boxes if shorter_side(b) <= _SLIVER_PT)
         if n == len(p.subpaths):
             thin.add(p.idx)
-            if all(max(b[2] - b[0], b[3] - b[1]) <= _SLIVER_PT for b in boxes):
+            if all(longer_side(b) <= _SLIVER_PT for b in boxes):
                 k = tuple(round(c, 2) for c in (p.fill_rgb or ()))
                 speck_rgbs[k] = speck_rgbs.get(k, 0) + 1
         elif len(p.subpaths) >= _CUT_PARTS_MIN and n >= _CUT_THIN_FRAC * len(p.subpaths):
@@ -286,9 +289,9 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page
         # cumulative-evol-hollywood-film-crews-007)
         if len(info) == 1 and not info[0][3].segs.has_curves():
             b = info[0][2]
-            if max(b[2] - b[0], b[3] - b[1]) >= _EMPTY_MIN_PT and abs(polygon_area(info[0][1])) < 1e-4:
+            if longer_side(b) >= _EMPTY_MIN_PT and abs(polygon_area(info[0][1])) < 1e-4:
                 continue
-        big = max(max(b[2] - b[0], b[3] - b[1]) for _, _, b, _ in info)
+        big = max(longer_side(b) for _, _, b, _ in info)
         if big > _GLYPH_MAX_PT:                               # far larger than a glyph
             continue
         if at and _marker_outline(paths[at - 1], p, info[0][2]):
@@ -340,7 +343,7 @@ def glyph_parts(paths: list[Path], covers: Sequence[Cover], *, page: Page
     for d, at in zip(discs, disc_at):
         disc_poly = flatten_subpath(d.sp)
         db = bbox_of(disc_poly)
-        if max(db[2] - db[0], db[3] - db[1]) <= _GLYPH_MAX_PT:
+        if longer_side(db) <= _GLYPH_MAX_PT:
             full.append((at, Part(d.path, 0, disc_poly, db, d.rgb)))
     if full:
         full.extend(zip(ml_at, markerlike))
@@ -372,7 +375,7 @@ def letter_dots(markerlike: list[Part], stems: list[Box], in_words: set[PartKey]
     dots: set[tuple[int, int]] = set()
     if not stems:
         return dots
-    grid: BoxGrid[Box] = BoxGrid(max(_DOT_CELL_STEMS * median(min(s[2] - s[0], s[3] - s[1]) for s in stems), 1.0))
+    grid: BoxGrid[Box] = BoxGrid(max(_DOT_CELL_STEMS * median(shorter_side(s) for s in stems), 1.0))
     for s in stems:
         grid.add(s, s)
     for idx, k, _poly, b, _rgb in markerlike:
@@ -380,7 +383,7 @@ def letter_dots(markerlike: list[Part], stems: list[Box], in_words: set[PartKey]
             continue
         w, h = b[2] - b[0], b[3] - b[1]
         sz = max(w, h)
-        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        cx, cy = mid_point(b)
         for s in grid.near(b, _DOT_REACH_SIZES * sz):
             sw, sh = s[2] - s[0], s[3] - s[1]
             # (a dot is about as wide as its stem: a marker disc at the end
@@ -408,7 +411,7 @@ def _round_blob(sp: Subpath) -> bool:
     x0, y0, x1, y1 = subpath_bbox(sp)
     w, h = x1 - x0, y1 - y0
     return (w > 0 and h > 0 and min(w, h) / max(w, h) > _ROUND_ASPECT and
-            sum(1 for s in sp.segs if s[0] == "c") >= _ROUND_CURVES)
+            sp.segs.curves() >= _ROUND_CURVES)
 
 
 def group_glyphs(parts: list[Part]) -> list[Glyph]:

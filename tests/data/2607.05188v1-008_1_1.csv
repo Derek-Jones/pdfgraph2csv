@@ -1,93 +1,93 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,line,"Random,WELL-FORMEDNESS",0,-0.9499999,0.5,silver,#c2c2c2
-1,1,filled-polygon,"Laguna-XS.2 (Verified),WELL-FORMEDNESS",0,1.0000001,0.501776677,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),WELL-FORMEDNESS",0,1.0000001,0.499151527,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),WELL-FORMEDNESS",0,1.0000001,0.759866564,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),WELL-FORMEDNESS",0,1.0000001,0.726586731,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),WELL-FORMEDNESS",0,11,0.560357724,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),WELL-FORMEDNESS",0,11,0.576241471,firebrick,#bf360c
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),WELL-FORMEDNESS",0,11,0.71869782,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Pro),WELL-FORMEDNESS",0,11,0.779337725,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Laguna-XS.2 (Verified),WELL-FORMEDNESS",0,21,0.566046901,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),WELL-FORMEDNESS",0,21,0.552554729,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),WELL-FORMEDNESS",0,21,0.741216746,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),WELL-FORMEDNESS",0,21,0.714916976,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),WELL-FORMEDNESS",0,31,0.570918294,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),WELL-FORMEDNESS",0,31,0.58651384,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),WELL-FORMEDNESS",0,31,0.754079721,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),WELL-FORMEDNESS",0,31,0.721607568,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),WELL-FORMEDNESS",0,40,0.54822551,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),WELL-FORMEDNESS",0,40,0.583942047,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),WELL-FORMEDNESS",0,40,0.758877585,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),WELL-FORMEDNESS",0,40,0.737046328,salmon,#ff8a65
-1,1,line,"Random,WELL-FORMEDNESS",0,41.95,0.5,silver,#c2c2c2
-1,1,line,"Random,FULL CORRECTNESS",0,-0.9499999,0.5,silver,#c2c2c2
-1,1,filled-polygon,"Laguna-XS.2 (Verified),FULL CORRECTNESS",0,1.0000001,0.59084075,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),FULL CORRECTNESS",0,1.0000001,0.647642879,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),FULL CORRECTNESS",0,1.0000001,0.586865219,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),FULL CORRECTNESS",0,1.0000001,0.663685958,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),FULL CORRECTNESS",0,11,0.70507758,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),FULL CORRECTNESS",0,11,0.805770517,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),FULL CORRECTNESS",0,11,0.692203931,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),FULL CORRECTNESS",0,11,0.797348179,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),FULL CORRECTNESS",0,21,0.726863173,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),FULL CORRECTNESS",0,21,0.820461341,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),FULL CORRECTNESS",0,21,0.731533161,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),FULL CORRECTNESS",0,21,0.82452263,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),FULL CORRECTNESS",0,31,0.705001088,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),FULL CORRECTNESS",0,31,0.827845829,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),FULL CORRECTNESS",0,31,0.712015606,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),FULL CORRECTNESS",0,31,0.831819827,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Pro),FULL CORRECTNESS",0,40,0.673165998,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Laguna-XS.2 (Verified),FULL CORRECTNESS",0,40,0.649032819,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),FULL CORRECTNESS",0,40,0.750635081,firebrick,#bf360c
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),FULL CORRECTNESS",0,40,0.777405083,salmon,#ff8a65
-1,1,line,"Random,FULL CORRECTNESS",0,41.95,0.5,silver,#c2c2c2
-1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",1,-18.653673435283,0.21476737919438,royalblue,#1565c0
-1,1,line,"Random,PARTIAL CORRECTNESS",0,-0.9499999,0.5,silver,#c2c2c2
-1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",0,1.0000001,0.61475479,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),PARTIAL CORRECTNESS",0,1.0000001,0.646498029,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",0,1.0000001,0.654562884,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",0,1.0000001,0.739766082,salmon,#ff8a65
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),PARTIAL CORRECTNESS",1,8.930200454658,0.21476737919438,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",0,11,0.682417543,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),PARTIAL CORRECTNESS",0,11,0.796480719,firebrick,#bf360c
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",0,11,0.831647868,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",0,11,0.70008241,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",0,21,0.70804278,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),PARTIAL CORRECTNESS",0,21,0.807333718,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",0,21,0.721936501,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",0,21,0.84134933,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",0,31,0.680435208,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),PARTIAL CORRECTNESS",0,31,0.807810464,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",0,31,0.699604693,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",0,31,0.831362294,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),PARTIAL CORRECTNESS",0,40,0.64052314,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),PARTIAL CORRECTNESS",0,40,0.738576963,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",0,40,0.665079225,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",0,40,0.792242908,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Pro),PARTIAL CORRECTNESS",1,41.423737999072,0.21476737859564,cornflowerblue,#64b5f6
-1,1,line,"Random,PARTIAL CORRECTNESS",0,41.95,0.5,silver,#c2c2c2
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),PARTIAL CORRECTNESS",1,65.218228875972,0.21476737919438,salmon,#ff8a65
-1,1,line,"Random,REGRESSION",0,-0.9499999,0.5,silver,#c2c2c2
-1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,1.0000001,0.547603349,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,1.0000001,0.533180038,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,1.0000001,0.682356603,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",0,1.0000001,0.713271389,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,11,0.645380662,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,11,0.594239632,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,11,0.736487647,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",0,11,0.777654243,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,21,0.677989453,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,21,0.720597975,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,21,0.736624487,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",0,21,0.792390581,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,31,0.660718284,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,31,0.721351764,firebrick,#bf360c
-1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,31,0.745008174,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",0,31,0.77761701,salmon,#ff8a65
-1,1,filled-polygon,"Laguna-XS.2 (Pro),REGRESSION",0,40,0.72526312,cornflowerblue,#64b5f6
-1,1,filled-polygon,"Laguna-XS.2 (Verified),REGRESSION",0,40,0.602797451,royalblue,#1565c0
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Verified),REGRESSION",0,40,0.680502516,firebrick,#bf360c
-1,1,filled-polygon,"Qwen3.6-35B-A3B (Pro),REGRESSION",0,40,0.73227181,salmon,#ff8a65
-1,1,line,"Random,REGRESSION",0,41.95,0.5,silver,#c2c2c2
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,line,Random,0,-0.9499999,WELL-FORMEDNESS,0.5,silver,#c2c2c2
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,1.0000001,WELL-FORMEDNESS,0.501776677,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,1.0000001,WELL-FORMEDNESS,0.499151527,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,1.0000001,WELL-FORMEDNESS,0.759866564,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,1.0000001,WELL-FORMEDNESS,0.726586731,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,11,WELL-FORMEDNESS,0.560357724,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,11,WELL-FORMEDNESS,0.576241471,firebrick,#bf360c
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,11,WELL-FORMEDNESS,0.71869782,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,11,WELL-FORMEDNESS,0.779337725,cornflowerblue,#64b5f6
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,21,WELL-FORMEDNESS,0.566046901,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,21,WELL-FORMEDNESS,0.552554729,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,21,WELL-FORMEDNESS,0.741216746,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,21,WELL-FORMEDNESS,0.714916976,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,31,WELL-FORMEDNESS,0.570918294,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,31,WELL-FORMEDNESS,0.58651384,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,31,WELL-FORMEDNESS,0.754079721,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,31,WELL-FORMEDNESS,0.721607568,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,40,WELL-FORMEDNESS,0.54822551,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,40,WELL-FORMEDNESS,0.583942047,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,40,WELL-FORMEDNESS,0.758877585,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,40,WELL-FORMEDNESS,0.737046328,salmon,#ff8a65
+1,1,line,Random,0,41.95,WELL-FORMEDNESS,0.5,silver,#c2c2c2
+1,1,line,Random,0,-0.9499999,FULL CORRECTNESS,0.5,silver,#c2c2c2
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,1.0000001,FULL CORRECTNESS,0.59084075,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,1.0000001,FULL CORRECTNESS,0.647642879,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,1.0000001,FULL CORRECTNESS,0.586865219,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,1.0000001,FULL CORRECTNESS,0.663685958,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,11,FULL CORRECTNESS,0.70507758,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,11,FULL CORRECTNESS,0.805770517,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,11,FULL CORRECTNESS,0.692203931,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,11,FULL CORRECTNESS,0.797348179,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,21,FULL CORRECTNESS,0.726863173,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,21,FULL CORRECTNESS,0.820461341,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,21,FULL CORRECTNESS,0.731533161,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,21,FULL CORRECTNESS,0.82452263,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,31,FULL CORRECTNESS,0.705001088,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,31,FULL CORRECTNESS,0.827845829,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,31,FULL CORRECTNESS,0.712015606,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,31,FULL CORRECTNESS,0.831819827,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,40,FULL CORRECTNESS,0.673165998,cornflowerblue,#64b5f6
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,40,FULL CORRECTNESS,0.649032819,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,40,FULL CORRECTNESS,0.750635081,firebrick,#bf360c
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,40,FULL CORRECTNESS,0.777405083,salmon,#ff8a65
+1,1,line,Random,0,41.95,FULL CORRECTNESS,0.5,silver,#c2c2c2
+1,1,filled-polygon,Laguna-XS.2 (Verified),1,-18.653673435283,PARTIAL CORRECTNESS,0.21476737919438,royalblue,#1565c0
+1,1,line,Random,0,-0.9499999,PARTIAL CORRECTNESS,0.5,silver,#c2c2c2
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,1.0000001,PARTIAL CORRECTNESS,0.61475479,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,1.0000001,PARTIAL CORRECTNESS,0.646498029,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,1.0000001,PARTIAL CORRECTNESS,0.654562884,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,1.0000001,PARTIAL CORRECTNESS,0.739766082,salmon,#ff8a65
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),1,8.930200454658,PARTIAL CORRECTNESS,0.21476737919438,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,11,PARTIAL CORRECTNESS,0.682417543,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,11,PARTIAL CORRECTNESS,0.796480719,firebrick,#bf360c
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,11,PARTIAL CORRECTNESS,0.831647868,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,11,PARTIAL CORRECTNESS,0.70008241,cornflowerblue,#64b5f6
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,21,PARTIAL CORRECTNESS,0.70804278,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,21,PARTIAL CORRECTNESS,0.807333718,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,21,PARTIAL CORRECTNESS,0.721936501,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,21,PARTIAL CORRECTNESS,0.84134933,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,31,PARTIAL CORRECTNESS,0.680435208,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,31,PARTIAL CORRECTNESS,0.807810464,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,31,PARTIAL CORRECTNESS,0.699604693,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,31,PARTIAL CORRECTNESS,0.831362294,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,40,PARTIAL CORRECTNESS,0.64052314,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,40,PARTIAL CORRECTNESS,0.738576963,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,40,PARTIAL CORRECTNESS,0.665079225,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,40,PARTIAL CORRECTNESS,0.792242908,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Pro),1,41.423737999072,PARTIAL CORRECTNESS,0.21476737859564,cornflowerblue,#64b5f6
+1,1,line,Random,0,41.95,PARTIAL CORRECTNESS,0.5,silver,#c2c2c2
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),1,65.218228875972,PARTIAL CORRECTNESS,0.21476737919438,salmon,#ff8a65
+1,1,line,Random,0,-0.9499999,REGRESSION,0.5,silver,#c2c2c2
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,1.0000001,REGRESSION,0.547603349,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,1.0000001,REGRESSION,0.533180038,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,1.0000001,REGRESSION,0.682356603,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,1.0000001,REGRESSION,0.713271389,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,11,REGRESSION,0.645380662,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,11,REGRESSION,0.594239632,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,11,REGRESSION,0.736487647,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,11,REGRESSION,0.777654243,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,21,REGRESSION,0.677989453,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,21,REGRESSION,0.720597975,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,21,REGRESSION,0.736624487,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,21,REGRESSION,0.792390581,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,31,REGRESSION,0.660718284,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,31,REGRESSION,0.721351764,firebrick,#bf360c
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,31,REGRESSION,0.745008174,cornflowerblue,#64b5f6
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,31,REGRESSION,0.77761701,salmon,#ff8a65
+1,1,filled-polygon,Laguna-XS.2 (Pro),0,40,REGRESSION,0.72526312,cornflowerblue,#64b5f6
+1,1,filled-polygon,Laguna-XS.2 (Verified),0,40,REGRESSION,0.602797451,royalblue,#1565c0
+1,1,filled-polygon,Qwen3.6-35B-A3B (Verified),0,40,REGRESSION,0.680502516,firebrick,#bf360c
+1,1,filled-polygon,Qwen3.6-35B-A3B (Pro),0,40,REGRESSION,0.73227181,salmon,#ff8a65
+1,1,line,Random,0,41.95,REGRESSION,0.5,silver,#c2c2c2

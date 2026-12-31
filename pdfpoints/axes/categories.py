@@ -8,7 +8,7 @@ import bisect
 import re
 from typing import TYPE_CHECKING, NamedTuple, cast
 
-from ..geometry import median, mid_x, mid_y
+from ..geometry import median, mid_point, mid_x, mid_y, steps_between
 from ..model import (
     Axis,
     Box,
@@ -168,8 +168,7 @@ def category_label_ticks_axis(orient: Orient, line: Line, axes: list[Axis], debu
     (unblocked) and a subfigure caption (without_caption); or one name
     alone (lone_name); less an axis title's row (_without_title_row);
     pieces of words joined (joined_words), one category a place
-    (one_per_place), and the tests of a row of names (_category_places).
-    (Split from one function of 423 lines, 2026-12-20.)"""
+    (one_per_place), and the tests of a row of names (_category_places)."""
     cs = CatSearch(orient, line, axes, page, least, numbers)
     row = _name_row(cs)
     if orient == "x" and _slanted_under(line, page):
@@ -336,7 +335,7 @@ def _framed_words(texts: list[Label], orient: Orient, line: Line, page: Page) ->
     or a note, not its labels."""
     lo, hi, pos = line
     pt = parts_of(page)
-    cs = [(mid_x(t.bbox), mid_y(t.bbox)) for t in texts]
+    cs = [mid_point(t.bbox) for t in texts]
     # (stroked frames, and outlines drawn as filled bands: the mission list's)
     for x0, y0, x1, y1 in [r.box for r in pt.frames] + list(pt.rings):
         if not all(x0 <= cx <= x1 and y0 <= cy <= y1 for cx, cy in cs):
@@ -451,7 +450,7 @@ def grouped_category_ticks_axis(orient: Orient, line: Line, axes: list[Axis], de
             oc = [mid_x(t.bbox) for t in outs]
             if len(oc) > 2 and not evenly_spaced(oc):
                 continue
-            step = median([b - a for a, b in zip(oc, oc[1:])])
+            step = median(steps_between(oc))
             m = len(ins) // len(outs)
             groups = [ins[i * m:(i + 1) * m] for i in range(len(outs))]
             names = [[text_of(t).strip() for t in grp] for grp in groups]

@@ -1,0 +1,91 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,open-circle,K+1 (max k−core + 1),0,21.389567869,Peter instances,1.005782168,blue,#0000ff
+1,2,open-square,size of k−core,0,21.3895679395,Peter instances,23.004370305,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,21.7001259023,Peter instances,1.005782168,blue,#0000ff
+1,2,open-square,size of k−core,0,21.7001259023,Peter instances,15.002496968,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,22.3894656951,Peter instances,1.005782168,blue,#0000ff
+1,2,open-square,size of k−core,0,22.3894727533,Peter instances,50.997973235,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.1999796291,Peter instances,2.002807425,blue,#0000ff
+1,2,open-square,size of k−core,0,23.1999796291,Peter instances,14.005464808,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,23.6999285422,Peter instances,37.001183274,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.6999356004,Peter instances,2.002807425,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),1,24.1151798291,Peter instances,55.395115145,blue,#0000ff
+1,2,open-square,size of k−core,1,24.1151869367,Peter instances,51.02352042,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,24.1998774553,Peter instances,5.006636006,blue,#0000ff
+1,2,open-square,size of k−core,0,24.1998845134,Peter instances,20.000465796,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,24.999804186,Peter instances,7.00070186,blue,#0000ff
+1,2,open-square,size of k−core,0,24.999804186,Peter instances,15.999529128,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,25.599745705,Peter instances,5.006636006,blue,#0000ff
+1,2,open-square,size of k−core,0,25.599745705,Peter instances,45.999996737,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,26.3902568829,Peter instances,7.00070186,blue,#0000ff
+1,2,open-square,size of k−core,0,26.3902575887,Peter instances,32.003199107,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,26.9996068965,Peter instances,35.007103615,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,26.9996146605,Peter instances,6.003668933,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,27.6995410214,Peter instances,5.006636006,blue,#0000ff
+1,2,open-square,size of k−core,0,27.6995417272,Peter instances,31.006166947,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,20.8998496496,Carl instances,46.997020047,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,20.8998583605,Carl instances,2.002814894,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,21.1996238393,Carl instances,2.999845807,blue,#0000ff
+1,2,open-square,size of k−core,0,21.1996249685,Carl instances,7.997745502,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,21.6002099758,Carl instances,2.999845807,blue,#0000ff
+1,2,open-square,size of k−core,0,21.600218848,Carl instances,24.998436378,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,22.1002784436,Carl instances,2.002814894,blue,#0000ff
+1,2,open-square,size of k−core,0,22.1002865092,Carl instances,45.002964358,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.2603862175,Carl instances,2.999845807,blue,#0000ff
+1,2,open-square,size of k−core,0,23.2603878306,Carl instances,10.004614582,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.6596337857,Carl instances,2.999845807,blue,#0000ff
+1,2,open-square,size of k−core,0,23.6596353989,Carl instances,29.996326103,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,24.1301256711,Carl instances,10.004614582,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,24.1301337367,Carl instances,5.006643561,blue,#0000ff
+1,2,open-square,size of k−core,0,25.2001648067,Carl instances,37.001163903,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,25.2001656132,Carl instances,5.006643561,blue,#0000ff
+1,2,open-square,size of k−core,0,25.8601984668,Carl instances,50.997939448,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,25.8602065324,Carl instances,3.996885156,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,26.8294175094,Carl instances,5.006643561,blue,#0000ff
+1,2,open-square,size of k−core,0,26.8294175094,Carl instances,33.997253173,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,27.2595813576,Carl instances,57.005684213,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,27.2595902297,Carl instances,5.006643561,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,20.9002269742,Simulated instances from Peter,4.1483020906,blue,#0000ff
+1,2,open-square,size of k−core,0,20.9002343085,Simulated instances from Peter,11.9011821434,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,21.2001575208,Simulated instances from Peter,9.801269778,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,21.2001653089,Simulated instances from Peter,4.2983164821,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,21.5996392451,Simulated instances from Peter,5.0014184178,blue,#0000ff
+1,2,open-square,size of k−core,0,21.5996471088,Simulated instances from Peter,9.3512845391,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,22.0999423556,Simulated instances from Peter,11.4511969045,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,22.0999499169,Simulated instances from Peter,4.4998530585,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.2593260674,Simulated instances from Peter,4.89831555,blue,#0000ff
+1,2,open-square,size of k−core,0,23.2593336287,Simulated instances from Peter,10.1996754589,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.660070439,Simulated instances from Peter,5.0998521263,blue,#0000ff
+1,2,open-square,size of k−core,0,23.6600780002,Simulated instances from Peter,14.1511083377,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,24.1301277083,Simulated instances from Peter,15.8995006717,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,24.1301360256,Simulated instances from Peter,7.4482125917,blue,#0000ff
+1,2,open-square,size of k−core,0,25.2000403244,Simulated instances from Peter,15.1026583735,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,25.2000478856,Simulated instances from Peter,7.7481840016,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,25.8591279576,Simulated instances from Peter,7.4013578787,blue,#0000ff
+1,2,open-square,size of k−core,0,25.8591287137,Simulated instances from Peter,15.7026293173,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,26.8294813055,Simulated instances from Peter,19.4524969332,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,26.8294896228,Simulated instances from Peter,8.5497202083,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,27.2592078125,Simulated instances from Peter,9.5997045151,blue,#0000ff
+1,2,open-square,size of k−core,0,27.2592161298,Simulated instances from Peter,17.6994388148,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,21.389567148,Simulated instances from Carl,17.9006037953,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,21.389567995,Simulated instances from Carl,2.3487269636,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,21.7001256822,Simulated instances from Carl,2.2004358084,blue,#0000ff
+1,2,open-square,size of k−core,0,21.7001256822,Simulated instances from Carl,9.2009524131,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,22.3894656313,Simulated instances from Carl,4.8511074445,blue,#0000ff
+1,2,open-square,size of k−core,0,22.3894726895,Simulated instances from Carl,12.852576464,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.199979583,Simulated instances from Carl,3.0469452863,blue,#0000ff
+1,2,open-square,size of k−core,0,23.199979583,Simulated instances from Carl,10.3007770905,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,23.6999292129,Simulated instances from Carl,10.5973556936,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,23.6999348594,Simulated instances from Carl,4.8511074445,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,24.1998781369,Simulated instances from Carl,6.7974045274,blue,#0000ff
+1,2,open-square,size of k−core,0,24.1998844892,Simulated instances from Carl,13.1985724769,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,24.9998041793,Simulated instances from Carl,9.3986961968,blue,#0000ff
+1,2,open-square,size of k−core,0,24.9998048851,Simulated instances from Carl,20.0013441858,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,25.5997457114,Simulated instances from Carl,9.6025939864,blue,#0000ff
+1,2,open-square,size of k−core,0,25.5997457114,Simulated instances from Carl,18.9015602881,fuchsia,#ff00ff
+1,2,open-square,size of k−core,0,26.3902562008,Simulated instances from Carl,26.3530939841,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,26.3902576124,Simulated instances from Carl,11.1967039782,blue,#0000ff
+1,2,open-square,size of k−core,0,26.9996069336,Simulated instances from Carl,18.0983105066,fuchsia,#ff00ff
+1,2,open-circle,K+1 (max k−core + 1),0,26.9996139917,Simulated instances from Carl,8.8487653219,blue,#0000ff
+1,2,open-circle,K+1 (max k−core + 1),0,27.6995417795,Simulated instances from Carl,9.1021175937,blue,#0000ff
+1,2,open-square,size of k−core,0,27.6995417795,Simulated instances from Carl,15.3487673495,fuchsia,#ff00ff

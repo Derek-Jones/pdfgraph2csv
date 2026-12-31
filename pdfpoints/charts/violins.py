@@ -9,8 +9,8 @@ from typing import NamedTuple
 from ..geometry import (
     exact_sum,
     height,
+    mid_point,
     mid_x,
-    mid_y,
     subpath_bbox,
     width,
 )
@@ -103,7 +103,7 @@ def _violin_pieces(paths: list[Path],
                 continue
             b = f.box(subpath_bbox(sp))
             w, h = width(b), height(b)
-            cx, cy = mid_x(b), mid_y(b)
+            cx, cy = mid_point(b)
             if not (x0 <= cx <= x1 and y0 - 1 <= cy <= y1 + 1):
                 continue
             # (tick marks start on the plot's edge: no part of a violin)
@@ -395,7 +395,7 @@ def _plain_violins(f: Frame, paths: list[Path], least: float = _PLAIN_BODY_LEAST
     for p, sp, box in violin_parts(paths):
         b = f.box(box)
         w, h = width(b), height(b)
-        cx, cy = mid_x(b), mid_y(b)
+        cx, cy = mid_point(b)
         if not (x0 <= cx <= x1 and y0 <= cy <= y1):
             continue
         if p.fill and len(sp.segs) >= PLAIN_BODY_SEGS and min(w, h) > least and \

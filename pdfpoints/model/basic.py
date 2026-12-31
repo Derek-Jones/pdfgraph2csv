@@ -36,7 +36,9 @@ Ratio = Annotated[float, "a plain number"]
 
 Along = Literal["row", "column"]           # neighbouring panels: side by side, or one over the other
 Orient = Literal["x", "y"]
+LineWay = Literal["h", "v"]            # a straight line: level or upright
 AxisKey = Literal["x", "y", "x2", "y2"]
+AnyAxisKey = Literal["x", "y", "x2", "y2", "y3"]     # (with a third y scale)
 # a side of a line: before it (left, below), after it, 0 for neither known
 Side = Literal[-1, 0, 1]
 # how far a graph is turned on the page, degrees

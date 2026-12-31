@@ -109,6 +109,10 @@ def axis_title(axis: Axis, texts: list[Text], side: int) -> list[Text]:
     # and "(c)")
     turned = [t for t in picked if t.rotated]
     if not turned:
+        # (one line, a subscript among its words: Complex_networks_Principles
+        # methods_apps-181's "N" and "k")
+        if picked and max(t.bbox[1] for t in picked) < min(t.bbox[3] for t in picked):
+            return sorted(picked, key=lambda t: t.bbox[0])
         return sorted(picked, key=lambda t: (t.bbox[1], t.bbox[0]))
     lines: list[list[Text]] = []
     for t in sorted(turned, key=lambda t: t.bbox[0]):
@@ -218,8 +222,33 @@ def _beside_labels(axis: Axis, texts: list[Text]) -> list[Text]:
     return [t for t in texts if t.rotated or t.bbox[3] >= foot]
 
 
+_Scale = tuple[str, int, int, float, float]
+
+
+def _scale_of(axis: Axis, which: str) -> _Scale:
+    """Which of its plot's two scales an axis is ("first", "second"), its
+    ends and the line of its scale, to know the same one beside another
+    plot by."""
+    m = axis["map"]
+    a, b = (m["a"], m["b"]) if m["kind"] == "linear" else (0.0, 0.0)
+    return which, round(axis["lo"]), round(axis["hi"]), round(a, 4), round(b, 2)
+
+
+def _labelled_scales(graphs: list[GraphOut]) -> dict[_Scale, Axis]:
+    """The scales of a page's plots of two scales that have labels: a panel
+    between those at the ends of its row has the two scales of the row, their
+    names and colours beside those panels only (libprobe-ease-25-009)."""
+    out: dict[_Scale, Axis] = {}
+    for g in graphs:
+        for which, axis in (("first", g["y"]), ("second", g.get("y2"))):
+            if axis is not None and axis["labels"]:
+                out.setdefault(_scale_of(axis, which), axis)
+    return out
+
+
 def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[str]],
-                     reach: dict[str, tuple[float, float]] | None = None) -> tuple[dict[str, str], list[str]]:
+                     reach: dict[str, tuple[float, float]] | None = None,
+                     shared: dict[_Scale, Axis] | None = None) -> tuple[dict[str, str], list[str]]:
     """({series name: "first" | "second"}, names it could not place) for a
     graph with a second scale (g["y2"] or g["x2"]); series_info is {name:
     set of colour hex codes}; reach is {name: its extent along the data
@@ -234,6 +263,8 @@ def assign_twin_axes(g: GraphOut, texts: list[Text], series_info: dict[str, set[
     first, second = g[key], g[key2]
     rect = g["rect"]
     mid = mid_x(rect) if key == "y" else mid_y(rect)
+    if shared and key == "y":
+        first, second = (a if a["labels"] else shared.get(_scale_of(a, which), a) for which, a in (("first", first), ("second", second)))
     t1 = _title_under(first, texts) or axis_title(first, _beside_labels(first, texts), -1 if first["pos"] < mid else 1)
     t2 = _title_under(second, texts) or axis_title(second, _beside_labels(second, texts), -1 if second["pos"] < mid else 1)
     n1 = _norm(" ".join(t.text for t in t1))
@@ -383,8 +414,9 @@ def twin_axes(graphs: list[GraphOut], symbols: list[Symbol], namer: SeriesNamer,
             along = s.cy if "y2" in g else s.cx
             lo, hi = reach.setdefault(g["no"], {}).get(key, (along, along))
             reach[g["no"]][key] = (min(lo, along), max(hi, along))
+    shared = _labelled_scales(twins)
     for g in twins:
-        g["twin_map"], unsure = assign_twin_axes(g, texts, info.get(g["no"], {}), reach.get(g["no"]))
+        g["twin_map"], unsure = assign_twin_axes(g, texts, info.get(g["no"], {}), reach.get(g["no"]), shared)
         if debug:
             print("[debug] graph {} has two scales; titles {}; series {}".format(
                 g["no"], g["twin"]["titles"], g["twin_map"]), file=sys.stderr)

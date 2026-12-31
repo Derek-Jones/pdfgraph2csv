@@ -110,6 +110,18 @@ def set_memory_limit(mb: float | None = None, share: float = 1.0) -> int | None:
     return limit
 
 
+_YOUNG_OBJECTS = 200000   # objects made between two searches for unused cycles (Python's own: 2000; 16016-064: 23.6 s to 20.3)
+
+
+def collect_seldom() -> None:
+    """Look for objects that only refer to each other a hundred times less
+    often than Python does, and never among those made while the program
+    was loaded: a page makes millions of objects and few such cycles."""
+    gc.enable()
+    gc.set_threshold(_YOUNG_OBJECTS, 10, 10)
+    gc.freeze()
+
+
 def ran_out(e: BaseException) -> bool:
     """Whether an exception is running out of memory: a MemoryError, or
     the SystemError ("error return without exception set") that CPython

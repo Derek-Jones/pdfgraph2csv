@@ -22,20 +22,19 @@ the later stages' own-label checks count them as used).
 
 from __future__ import annotations
 
-import bisect
 import math
 import re
 import sys
 from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
-from ..geometry import median, union_box
+from ..geometry import median, mid_point, union_box
 from ..model import (
     Axis,
     BareAxis,
     Box,
     Label,
-    Line,
+    LabelPairs,
     MapKind,
     NumberLabel,
     Orient,
@@ -51,10 +50,10 @@ from ..model import (
     text_copy,
     text_of,
 )
-from ..parse import parse_number
+from ..parse import RANGES_RE, parse_number
 from ..scales import fit_axis
 from ..text.shared_labels import snapped_angle
-from .group_tools import labels_in_use
+from .group_tools import by_place, labels_in_use
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -148,7 +147,7 @@ def _words(t: Text) -> Iterator[tuple[int, Text]]:
                     bb = (bx0, min(p0[1], p1[1]), bx1, max(p0[1], p1[1]))
             else:
                 bb = (min(p0[0], p1[0]), by0, max(p0[0], p1[0]), by1)
-            u: Text = t.replace(text=w, value=v, p0=p0, p1=p1, bbox=bb, center=((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), pieces=[t])
+            u: Text = t.replace(text=w, value=v, p0=p0, p1=p1, bbox=bb, center=mid_point(bb), pieces=[t])
             if glyphs:
                 u.glyphs = glyphs[i:j]
             else:
@@ -184,7 +183,7 @@ def _joins(pool: list[Text]) -> Iterator[Text]:
                 if v is None:
                     continue
                 bb: Box = union_box(r.bbox for r in run)
-                j: Text = a.replace(text=txt, value=v, p1=run[-1].p1, bbox=bb, center=((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), pieces=list(run))
+                j: Text = a.replace(text=txt, value=v, p1=run[-1].p1, bbox=bb, center=mid_point(bb), pieces=list(run))
                 if all(r.glyphs for r in run):
                     j.glyphs = [g for r in run for g in r.glyphs or []]
                 else:
@@ -251,10 +250,12 @@ class _Taken:
 
 def _free_texts(axes: list[Axis], texts: list[Text], *, page: Page) -> list[Text]:
     """The page's texts that no axis took, with a box (not the
-    subscripts joined to words)."""
+    subscripts joined to words; nor ranges in words, names of categories
+    whose numbers are no labels: pdf-stress seed 26's c833a3997c43)."""
     taken = labels_in_use(axes)
     return [t for t in texts if has_box(t) and id(t) not in taken
-            and id(t) not in page.text_facts.subscripts and t.text.strip()]
+            and id(t) not in page.text_facts.subscripts and t.text.strip()
+            and not RANGES_RE.fullmatch(t.text.strip())]
 
 
 def _missing_places(a: ScaleAxis, labelled: list[tuple[float, float]], sp: float) -> list[tuple[float, bool]]:
@@ -366,10 +367,8 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
         if not new:
             continue
         all_labs = sorted(list(a["labels"]) + new, key=lambda lab: lab[0][0])
-        old = a["ticks"]
-        nt = ScaleTicks([(t, float(v)) for (t, v), _tx in all_labs],
-                        [tx.angle for _, tx in all_labs], [tx for _, tx in all_labs])
-        nt.between = old.between
+        nt = LabelPairs.of(all_labs)
+        nt.between = a["ticks"].between
         a["labels"] = all_labs
         a["ticks"] = nt
         if hidden:
@@ -382,22 +381,11 @@ def read_missing_labels(axes: list[Axis], texts: list[Text], debug: bool = False
 def _plot_side(b: BareAxis, *, page: Page) -> int:
     """The side (+1, -1) of a bare row's line on which its plot lies, from
     the page lines across it that meet its ends (within 1 pt) and run on
-    from it (by over 5 pt); 0 when unknown.  (The lines by position, the
-    ends looked up: ESEUR page 308's 9000 bare rows against every line
-    took 58 s.)"""
-    key = "x" if b["orient"] == "y" else "y"
-    lines = page.axis_facts.all_lines[0 if key == "x" else 1]
-
-    def build() -> tuple[list[Line], list[float]]:
-        ordered = sorted(lines, key=lambda ln: ln[2])
-        return ordered, [ln[2] for ln in ordered]
-    perp_all, keys = page.index.get("lines by position " + key, lines, build)
+    from it (by over 5 pt); 0 when unknown."""
+    lines = by_place("x", page.axis_facts.all_lines[0], page) if b["orient"] == "y" else by_place("y", page.axis_facts.all_lines[1], page)
     side = 0
     for end in (b["lo"], b["hi"]):
-        for lo, hi, pos in perp_all[bisect.bisect_left(keys, end - _FRAME_MEET_PT):
-                                    bisect.bisect_right(keys, end + _FRAME_MEET_PT)]:
-            if abs(pos - end) > _FRAME_MEET_PT:
-                continue
+        for lo, hi, _pos in lines.between(end - _FRAME_MEET_PT, end + _FRAME_MEET_PT):
             if abs(lo - b["pos"]) <= _FRAME_MEET_PT and hi - b["pos"] > _FRAME_INTO_PT:
                 side += 1
             elif abs(hi - b["pos"]) <= _FRAME_MEET_PT and b["pos"] - lo > _FRAME_INTO_PT:

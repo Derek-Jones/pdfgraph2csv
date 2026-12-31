@@ -1,71 +1,141 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-circle,,0,10.999901,0.32662513,black,#000000
-1,1,filled-circle,,0,12.000148,0.32907244,black,#000000
-1,1,filled-circle,,0,13.000395,0.29973891,black,#000000
-1,1,filled-circle,,0,14.000049,0.30544447,black,#000000
-1,1,filled-circle,,0,15,0.29604797,black,#000000
-1,1,filled-circle,,0,15.999655,0.27938515,black,#000000
-1,1,filled-circle,,0,17.000197,0.27455628,black,#000000
-1,1,filled-circle,,0,18.000444,0.27444728,black,#000000
-1,1,filled-circle,,0,18.999803,0.270894,black,#000000
-1,1,filled-circle,,0,20.000049,0.26725332,black,#000000
-1,1,filled-circle,,0,20.999408,0.25619176,black,#000000
-1,1,filled-circle,,0,21.999951,0.25936684,black,#000000
-1,1,filled-circle,,0,23.000493,0.25883265,black,#000000
-1,1,filled-circle,,0,23.999556,0.24878919,black,#000000
-1,1,filled-circle,,0,25.000099,0.25274042,black,#000000
-1,1,filled-circle,,0,25.999457,0.24767477,black,#000000
-1,1,filled-circle,,0,26.999704,0.25212401,black,#000000
-1,1,filled-circle,,0,28.000247,0.25364014,black,#000000
-1,1,filled-circle,,0,29.000789,0.25080568,black,#000000
-1,1,filled-circle,,0,30.000148,0.25029357,black,#000000
-1,1,filled-circle,,0,30.999507,0.24831138,black,#000000
-1,1,filled-circle,,0,31.999753,0.24570479,black,#000000
-1,1,filled-circle,,0,33,0.25307071,black,#000000
-1,1,filled-circle,,0,34.000543,0.25776896,black,#000000
-1,1,filled-circle,,0,35.000197,0.25411701,black,#000000
-1,1,filled-circle,,0,35.999556,0.24972321,black,#000000
-1,1,filled-circle,,0,36.999803,0.25182802,black,#000000
-1,1,filled-circle,,0,38.000049,0.24814459,black,#000000
-1,1,filled-circle,,0,39.000592,0.25038143,black,#000000
-1,1,filled-circle,,0,39.999951,0.25137699,black,#000000
-1,1,filled-circle,,0,40.999309,0.25889419,black,#000000
-1,1,filled-circle,,0,41.999852,0.25552649,black,#000000
-1,1,filled-circle,,0,42.999803,0.26489762,black,#000000
-1,1,filled-circle,,0,44.000345,0.26245735,black,#000000
-1,1,filled-circle,,0,44.999704,0.25484853,black,#000000
-1,1,filled-circle,,0,46.000247,0.26081108,black,#000000
-1,1,filled-circle,,0,46.999605,0.25473342,black,#000000
-1,1,filled-circle,,0,48.000148,0.26670457,black,#000000
-1,1,filled-circle,,0,49.000395,0.26227928,black,#000000
-1,1,filled-circle,,0,50.000049,0.26681826,black,#000000
-1,1,filled-circle,,0,51.000296,0.25930388,black,#000000
-1,1,filled-circle,,0,51.999655,0.27137275,black,#000000
-1,1,filled-circle,,0,53.000197,0.27632658,black,#000000
-1,1,filled-circle,,0,54.000148,0.26677974,black,#000000
-1,1,filled-circle,,0,55.000099,0.26754649,black,#000000
-1,1,filled-circle,,0,56.000345,0.26384662,black,#000000
-1,1,filled-circle,,0,57,0.27981081,black,#000000
-1,1,filled-circle,,0,57.999951,0.26594157,black,#000000
-1,1,filled-circle,,0,59.000493,0.26768415,black,#000000
-1,1,filled-circle,,0,60.00074,0.26926793,black,#000000
-1,1,filled-circle,,0,61.000099,0.27867054,black,#000000
-1,1,filled-circle,,0,61.999753,0.28920731,black,#000000
-1,1,filled-circle,,0,62.999704,0.25660145,black,#000000
-1,1,filled-circle,,0,64.000543,0.28806094,black,#000000
-1,1,filled-circle,,0,65.000493,0.29719434,black,#000000
-1,1,filled-circle,,0,66.000444,0.28193865,black,#000000
-1,1,filled-circle,,0,66.999507,0.30625633,black,#000000
-1,1,filled-circle,,0,68.000345,0.27377215,black,#000000
-1,1,filled-circle,,0,69.000296,0.26162012,black,#000000
-1,1,filled-circle,,0,70.000543,0.26354687,black,#000000
-1,1,filled-circle,,0,71.000197,0.27827354,black,#000000
-1,1,filled-circle,,0,71.999556,0.28673603,black,#000000
-1,1,filled-circle,,0,73.000099,0.37114247,black,#000000
-1,1,filled-circle,,0,74.000345,0.36123714,black,#000000
-1,1,filled-circle,,0,75.000888,0.29461124,black,#000000
-1,1,filled-circle,,0,75.999951,0.27480482,black,#000000
-1,1,filled-circle,,0,77.000789,0.31691572,black,#000000
-1,1,filled-circle,,0,77.999852,0.31790658,black,#000000
-1,1,filled-circle,,0,80.000641,0.34440096,black,#000000
-1,1,filled-circle,,0,81.000296,0.3003915,black,#000000
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,filled-circle,,0,10.999901,Weber Fraction (w),0.32662513,black,#000000
+1,1,filled-circle,,0,12.000148,Weber Fraction (w),0.32907244,black,#000000
+1,1,filled-circle,,0,13.000395,Weber Fraction (w),0.29973891,black,#000000
+1,1,filled-circle,,0,14.000049,Weber Fraction (w),0.30544447,black,#000000
+1,1,filled-circle,,0,15,Weber Fraction (w),0.29604797,black,#000000
+1,1,filled-circle,,0,15.999655,Weber Fraction (w),0.27938515,black,#000000
+1,1,filled-circle,,0,17.000197,Weber Fraction (w),0.27455628,black,#000000
+1,1,filled-circle,,0,18.000444,Weber Fraction (w),0.27444728,black,#000000
+1,1,filled-circle,,0,18.999803,Weber Fraction (w),0.270894,black,#000000
+1,1,filled-circle,,0,20.000049,Weber Fraction (w),0.26725332,black,#000000
+1,1,filled-circle,,0,20.999408,Weber Fraction (w),0.25619176,black,#000000
+1,1,filled-circle,,0,21.999951,Weber Fraction (w),0.25936684,black,#000000
+1,1,filled-circle,,0,23.000493,Weber Fraction (w),0.25883265,black,#000000
+1,1,filled-circle,,0,23.999556,Weber Fraction (w),0.24878919,black,#000000
+1,1,filled-circle,,0,25.000099,Weber Fraction (w),0.25274042,black,#000000
+1,1,filled-circle,,0,25.999457,Weber Fraction (w),0.24767477,black,#000000
+1,1,filled-circle,,0,26.999704,Weber Fraction (w),0.25212401,black,#000000
+1,1,filled-circle,,0,28.000247,Weber Fraction (w),0.25364014,black,#000000
+1,1,filled-circle,,0,29.000789,Weber Fraction (w),0.25080568,black,#000000
+1,1,filled-circle,,0,30.000148,Weber Fraction (w),0.25029357,black,#000000
+1,1,filled-circle,,0,30.999507,Weber Fraction (w),0.24831138,black,#000000
+1,1,filled-circle,,0,31.999753,Weber Fraction (w),0.24570479,black,#000000
+1,1,filled-circle,,0,33,Weber Fraction (w),0.25307071,black,#000000
+1,1,filled-circle,,0,34.000543,Weber Fraction (w),0.25776896,black,#000000
+1,1,filled-circle,,0,35.000197,Weber Fraction (w),0.25411701,black,#000000
+1,1,filled-circle,,0,35.999556,Weber Fraction (w),0.24972321,black,#000000
+1,1,filled-circle,,0,36.999803,Weber Fraction (w),0.25182802,black,#000000
+1,1,filled-circle,,0,38.000049,Weber Fraction (w),0.24814459,black,#000000
+1,1,filled-circle,,0,39.000592,Weber Fraction (w),0.25038143,black,#000000
+1,1,filled-circle,,0,39.999951,Weber Fraction (w),0.25137699,black,#000000
+1,1,filled-circle,,0,40.999309,Weber Fraction (w),0.25889419,black,#000000
+1,1,filled-circle,,0,41.999852,Weber Fraction (w),0.25552649,black,#000000
+1,1,filled-circle,,0,42.999803,Weber Fraction (w),0.26489762,black,#000000
+1,1,filled-circle,,0,44.000345,Weber Fraction (w),0.26245735,black,#000000
+1,1,filled-circle,,0,44.999704,Weber Fraction (w),0.25484853,black,#000000
+1,1,filled-circle,,0,46.000247,Weber Fraction (w),0.26081108,black,#000000
+1,1,filled-circle,,0,46.999605,Weber Fraction (w),0.25473342,black,#000000
+1,1,filled-circle,,0,48.000148,Weber Fraction (w),0.26670457,black,#000000
+1,1,filled-circle,,0,49.000395,Weber Fraction (w),0.26227928,black,#000000
+1,1,filled-circle,,0,50.000049,Weber Fraction (w),0.26681826,black,#000000
+1,1,filled-circle,,0,51.000296,Weber Fraction (w),0.25930388,black,#000000
+1,1,filled-circle,,0,51.999655,Weber Fraction (w),0.27137275,black,#000000
+1,1,filled-circle,,0,53.000197,Weber Fraction (w),0.27632658,black,#000000
+1,1,filled-circle,,0,54.000148,Weber Fraction (w),0.26677974,black,#000000
+1,1,filled-circle,,0,55.000099,Weber Fraction (w),0.26754649,black,#000000
+1,1,filled-circle,,0,56.000345,Weber Fraction (w),0.26384662,black,#000000
+1,1,filled-circle,,0,57,Weber Fraction (w),0.27981081,black,#000000
+1,1,filled-circle,,0,57.999951,Weber Fraction (w),0.26594157,black,#000000
+1,1,filled-circle,,0,59.000493,Weber Fraction (w),0.26768415,black,#000000
+1,1,filled-circle,,0,60.00074,Weber Fraction (w),0.26926793,black,#000000
+1,1,filled-circle,,0,61.000099,Weber Fraction (w),0.27867054,black,#000000
+1,1,filled-circle,,0,61.999753,Weber Fraction (w),0.28920731,black,#000000
+1,1,filled-circle,,0,62.999704,Weber Fraction (w),0.25660145,black,#000000
+1,1,filled-circle,,0,64.000543,Weber Fraction (w),0.28806094,black,#000000
+1,1,filled-circle,,0,65.000493,Weber Fraction (w),0.29719434,black,#000000
+1,1,filled-circle,,0,66.000444,Weber Fraction (w),0.28193865,black,#000000
+1,1,filled-circle,,0,66.999507,Weber Fraction (w),0.30625633,black,#000000
+1,1,filled-circle,,0,68.000345,Weber Fraction (w),0.27377215,black,#000000
+1,1,filled-circle,,0,69.000296,Weber Fraction (w),0.26162012,black,#000000
+1,1,filled-circle,,0,70.000543,Weber Fraction (w),0.26354687,black,#000000
+1,1,filled-circle,,0,71.000197,Weber Fraction (w),0.27827354,black,#000000
+1,1,filled-circle,,0,71.999556,Weber Fraction (w),0.28673603,black,#000000
+1,1,filled-circle,,0,73.000099,Weber Fraction (w),0.37114247,black,#000000
+1,1,filled-circle,,0,74.000345,Weber Fraction (w),0.36123714,black,#000000
+1,1,filled-circle,,0,75.000888,Weber Fraction (w),0.29461124,black,#000000
+1,1,filled-circle,,0,75.999951,Weber Fraction (w),0.27480482,black,#000000
+1,1,filled-circle,,0,77.000789,Weber Fraction (w),0.31691572,black,#000000
+1,1,filled-circle,,0,77.999852,Weber Fraction (w),0.31790658,black,#000000
+1,1,filled-circle,,0,80.000641,Weber Fraction (w),0.34440096,black,#000000
+1,1,filled-circle,,0,81.000296,Weber Fraction (w),0.3003915,black,#000000
+1,1,filled-circle,,0,10.999901,Response Time (ms.),956.5955,black,#000000
+1,1,filled-circle,,0,12.000148,Response Time (ms.),807.5584,black,#000000
+1,1,filled-circle,,0,13.000395,Response Time (ms.),777.6423,black,#000000
+1,1,filled-circle,,0,14.000049,Response Time (ms.),724.6378,black,#000000
+1,1,filled-circle,,0,15,Response Time (ms.),722.0111,black,#000000
+1,1,filled-circle,,0,15.999655,Response Time (ms.),700.0846,black,#000000
+1,1,filled-circle,,0,17.000197,Response Time (ms.),709.1052,black,#000000
+1,1,filled-circle,,0,18.000444,Response Time (ms.),718.5231,black,#000000
+1,1,filled-circle,,0,18.999803,Response Time (ms.),715.5141,black,#000000
+1,1,filled-circle,,0,20.000049,Response Time (ms.),709.8591,black,#000000
+1,1,filled-circle,,0,20.999408,Response Time (ms.),736.459,black,#000000
+1,1,filled-circle,,0,21.999951,Response Time (ms.),729.8783,black,#000000
+1,1,filled-circle,,0,23.000493,Response Time (ms.),735.5999,black,#000000
+1,1,filled-circle,,0,23.999556,Response Time (ms.),752.0603,black,#000000
+1,1,filled-circle,,0,25.000099,Response Time (ms.),746.4246,black,#000000
+1,1,filled-circle,,0,25.999457,Response Time (ms.),756.4074,black,#000000
+1,1,filled-circle,,0,26.999704,Response Time (ms.),775.5482,black,#000000
+1,1,filled-circle,,0,28.000247,Response Time (ms.),769.2424,black,#000000
+1,1,filled-circle,,0,29.000789,Response Time (ms.),763.0203,black,#000000
+1,1,filled-circle,,0,30.000148,Response Time (ms.),777.1096,black,#000000
+1,1,filled-circle,,0,30.999507,Response Time (ms.),786.4245,black,#000000
+1,1,filled-circle,,0,31.999753,Response Time (ms.),801.3213,black,#000000
+1,1,filled-circle,,0,33,Response Time (ms.),802.8505,black,#000000
+1,1,filled-circle,,0,34.000543,Response Time (ms.),806.0485,black,#000000
+1,1,filled-circle,,0,35.000197,Response Time (ms.),826.4243,black,#000000
+1,1,filled-circle,,0,35.999556,Response Time (ms.),834.9487,black,#000000
+1,1,filled-circle,,0,36.999803,Response Time (ms.),829.5493,black,#000000
+1,1,filled-circle,,0,38.000049,Response Time (ms.),837.496,black,#000000
+1,1,filled-circle,,0,39.000592,Response Time (ms.),846.5617,black,#000000
+1,1,filled-circle,,0,39.999951,Response Time (ms.),853.2798,black,#000000
+1,1,filled-circle,,0,40.999309,Response Time (ms.),863.3679,black,#000000
+1,1,filled-circle,,0,41.999852,Response Time (ms.),863.4452,black,#000000
+1,1,filled-circle,,0,42.999803,Response Time (ms.),904.1559,black,#000000
+1,1,filled-circle,,0,44.000345,Response Time (ms.),886.2178,black,#000000
+1,1,filled-circle,,0,44.999704,Response Time (ms.),908.7092,black,#000000
+1,1,filled-circle,,0,46.000247,Response Time (ms.),909.8947,black,#000000
+1,1,filled-circle,,0,46.999605,Response Time (ms.),891.6302,black,#000000
+1,1,filled-circle,,0,48.000148,Response Time (ms.),913.7263,black,#000000
+1,1,filled-circle,,0,49.000395,Response Time (ms.),923.795,black,#000000
+1,1,filled-circle,,0,50.000049,Response Time (ms.),942.6115,black,#000000
+1,1,filled-circle,,0,51.000296,Response Time (ms.),989.2651,black,#000000
+1,1,filled-circle,,0,51.999655,Response Time (ms.),945.7644,black,#000000
+1,1,filled-circle,,0,53.000197,Response Time (ms.),987.5576,black,#000000
+1,1,filled-circle,,0,54.000148,Response Time (ms.),955.0771,black,#000000
+1,1,filled-circle,,0,55.000099,Response Time (ms.),987.6435,black,#000000
+1,1,filled-circle,,0,56.000345,Response Time (ms.),959.8258,black,#000000
+1,1,filled-circle,,0,57,Response Time (ms.),1043.09,black,#000000
+1,1,filled-circle,,0,57.999951,Response Time (ms.),995.5301,black,#000000
+1,1,filled-circle,,0,59.000493,Response Time (ms.),1016.1679,black,#000000
+1,1,filled-circle,,0,60.00074,Response Time (ms.),1030.066,black,#000000
+1,1,filled-circle,,0,61.000099,Response Time (ms.),1036.4298,black,#000000
+1,1,filled-circle,,0,61.999753,Response Time (ms.),1033.8697,black,#000000
+1,1,filled-circle,,0,62.999704,Response Time (ms.),1033.2791,black,#000000
+1,1,filled-circle,,0,64.000543,Response Time (ms.),1035.0703,black,#000000
+1,1,filled-circle,,0,65.000493,Response Time (ms.),1010.9188,black,#000000
+1,1,filled-circle,,0,66.000444,Response Time (ms.),1041.3031,black,#000000
+1,1,filled-circle,,0,66.999507,Response Time (ms.),1022.4866,black,#000000
+1,1,filled-circle,,0,68.000345,Response Time (ms.),1002.7294,black,#000000
+1,1,filled-circle,,0,69.000296,Response Time (ms.),1045.2034,black,#000000
+1,1,filled-circle,,0,70.000543,Response Time (ms.),1065.2033,black,#000000
+1,1,filled-circle,,0,71.000197,Response Time (ms.),1085.9915,black,#000000
+1,1,filled-circle,,0,71.999556,Response Time (ms.),1204.5863,black,#000000
+1,1,filled-circle,,0,73.000099,Response Time (ms.),1309.8586,black,#000000
+1,1,filled-circle,,0,74.000345,Response Time (ms.),993.5606,black,#000000
+1,1,filled-circle,,0,75.000888,Response Time (ms.),1065.3644,black,#000000
+1,1,filled-circle,,0,75.999951,Response Time (ms.),1027.2482,black,#000000
+1,1,filled-circle,,0,77.000789,Response Time (ms.),1178.708,black,#000000
+1,1,filled-circle,,0,77.999852,Response Time (ms.),1388.9713,black,#000000
+1,1,filled-circle,,0,80.000641,Response Time (ms.),986.3098,black,#000000
+1,1,filled-circle,,0,81.000296,Response Time (ms.),1419.0399,black,#000000

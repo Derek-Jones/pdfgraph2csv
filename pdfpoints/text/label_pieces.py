@@ -5,6 +5,7 @@ labels cut at the ticks.
 
 from __future__ import annotations
 
+from ..geometry import mid_point, steps_between, union_box
 from ..model import (
     Orient,
     Point,
@@ -30,7 +31,7 @@ def join_digits_at_ticks(ticks: list[float], orient: Orient, numeric: list[Text]
     that tick and the join at most half as far from it as each part."""
     if len(ticks) < 2 or orient != "x":
         return numeric
-    spacing = min(b - a for a, b in zip(ticks, ticks[1:]))
+    spacing = min(steps_between(ticks))
     if spacing <= 0:
         return numeric
 
@@ -77,7 +78,7 @@ def join_digits_at_ticks(ticks: list[float], orient: Orient, numeric: list[Text]
             continue
         b0 = run[0].bbox
         bb = (b0[0], min(t.bbox[1] for t in run), run[-1].bbox[2], max(t.bbox[3] for t in run))
-        j: Text = run[0].replace(text=txt, value=v, p1=run[-1].p1, bbox=bb, center=((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2), glyphs=[g for t in run for g in t.glyphs or ()])
+        j: Text = run[0].replace(text=txt, value=v, p1=run[-1].p1, bbox=bb, center=mid_point(bb), glyphs=[g for t in run for g in t.glyphs or ()])
         j.apart = None
         used.update(id(t) for t in run)
         joined[id(run[0])] = j
@@ -123,9 +124,8 @@ def join_label_pieces(numeric: list[Text]) -> list[Text]:
             if abs(a.bbox[1] - b.bbox[1]) > _PIECE_LEVEL_EMS * sz or not 0 <= b.bbox[0] - a.bbox[2] <= _PIECE_GAP_EMS * sz:
                 continue
             txt, v = "1\u2212" + b.text.strip()[1:], 1 + float(b.value or 0.0)
-            bb = (min(a.bbox[0], b.bbox[0]), min(a.bbox[1], b.bbox[1]),
-                  max(a.bbox[2], b.bbox[2]), max(a.bbox[3], b.bbox[3]))
-            j: Text = a.replace(text=txt, value=v, bbox=bb, center=((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2))
+            bb = union_box((a.bbox, b.bbox))
+            j: Text = a.replace(text=txt, value=v, bbox=bb, center=mid_point(bb))
             j.apart = None
             used.update((id(a), id(b)))
             made[id(a)] = j
@@ -164,7 +164,7 @@ def split_labels_at_ticks(ticks: list[float], orient: Orient, numeric: list[Text
     351eb6c9767e: "1990", "1990,5" ... 24 pt long at ticks 9 pt apart)."""
     if len(ticks) < 2:
         return numeric
-    spacing = min(b - a for a, b in zip(ticks, ticks[1:]))
+    spacing = min(steps_between(ticks))
     k = 0 if orient == "x" else 1
     out = []
     whole: dict[float, bool] = {}       # (rows of labels, by their height)

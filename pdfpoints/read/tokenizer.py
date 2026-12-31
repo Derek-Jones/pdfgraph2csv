@@ -69,6 +69,17 @@ _STRING_ESC = {ord("n"): b"\n", ord("r"): b"\r", ord("t"): b"\t", ord("b"): b"\b
 _LITERALS: dict[bytes, Any] = {}  # name -> PSLiteral (cached: names repeat)
 
 
+class _Names(dict[bytes, str]):
+    """The operators' names, each decoded once."""
+
+    def __missing__(self, op: bytes) -> str:
+        name = self[op] = op.decode("latin-1")
+        return name
+
+
+_NAMES = _Names()
+
+
 class Floats(list[float]):
     """Operands that are all floats (the coordinates of a path operator)."""
     __slots__ = ()
@@ -130,7 +141,7 @@ def coordinate_decimals(data: bytes, sample: int = _DECIMALS_SAMPLE) -> int:
 
 
 def has_inline_image(data: bytes) -> bool:
-    return _INLINE_IMAGE.search(data) is not None
+    return b"BI" in data and _INLINE_IMAGE.search(data) is not None
 
 
 class InlineImageError(ValueError):
@@ -322,11 +333,11 @@ def operators(data: bytes, images: bool = True) -> Iterator[tuple[str, Any]]:  #
                         d, raw, pos = _inline_image(data, pos)
                         yield "BI", (d, raw)
                         continue
-                    yield op.decode("latin-1"), []
+                    yield _NAMES[op], []
                 elif op in _PATH_OPS:     # coordinates: floats, as pdfminer makes them
-                    yield op.decode("latin-1"), Floats(map(float, nums.split()))
+                    yield _NAMES[op], Floats(map(float, nums.split()))
                 else:
-                    yield op.decode("latin-1"), [float(x) if b"." in x else int(x)
+                    yield _NAMES[op], [float(x) if b"." in x else int(x)
                                                  for x in nums.split()]
                 continue
             m = fast_name(data, pos)
@@ -334,7 +345,7 @@ def operators(data: bytes, images: bool = True) -> Iterator[tuple[str, Any]]:  #
                 name, nums, op = m.group(1, 2, 3)
                 if op != b"BI":
                     pos = m.end()
-                    yield op.decode("latin-1"), [_name_token(name)] + [float(x) if b"." in x else int(x)
+                    yield _NAMES[op], [_name_token(name)] + [float(x) if b"." in x else int(x)
                                                                  for x in nums.split()]
                     continue
             m = fast_string(data, pos)
@@ -342,7 +353,7 @@ def operators(data: bytes, images: bool = True) -> Iterator[tuple[str, Any]]:  #
                 text, op = m.group(1, 2)
                 if op != b"BI":
                     pos = m.end()
-                    yield op.decode("latin-1"), [text]
+                    yield _NAMES[op], [text]
                     continue
         m = match(data, pos)
         if m is None:                # cannot happen (every byte matches); be safe

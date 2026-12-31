@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, NamedTuple
 
-from ..geometry import line_strokes, nearest_on_segment
+from ..geometry import inside_rect, line_strokes, median, polyline_distance
 from ..model import RGB, GraphGeometry, Path, Point, Symbol
 from ..model.basic import resolve_named_tuple
 from ..parts import upright_rect
@@ -128,7 +128,7 @@ def _line_vertices(paths: list[Path], graphs: list[GraphGeometry]) -> dict[RGB |
             if len(sp.segs) + 1 < _LINE_MIN_VERTICES or sp.segs.has_curves():
                 continue
             q = [sp.start] + [seg[-1] for seg in sp.segs]
-            if any(r[0] <= q[0][0] <= r[2] and r[1] <= q[0][1] <= r[3] for r in rects):
+            if any(inside_rect(r, q[0][0], q[0][1]) for r in rects):
                 lines.setdefault(p.stroke_rgb, []).append(q)
     return lines
 
@@ -209,7 +209,7 @@ def _along(s: Stroke, q: list[Point], k: int) -> bool:
     """Does stroke s lie along line q at its vertex k (both ends on the
     segments that meet there)?"""
     segs = [(q[i], q[i + 1]) for i in (k - 1, k) if 0 <= i < len(q) - 1]
-    return all(any(math.dist(nearest_on_segment(e, a, b), e) <= _ALONG_PT for a, b in segs) for e in s.ends)
+    return all(any(polyline_distance(e, sg) <= _ALONG_PT for sg in segs) for e in s.ends)
 
 
 def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[GraphGeometry], *, page: Page) -> list[Symbol]:
@@ -253,7 +253,7 @@ def add_stroke_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Gr
             groups.setdefault((s.rgb, s.upright), []).append(s)
     out = list(symbols)
     for (rgb, _up), ss in groups.items():
-        ref = sorted(s.length for s in ss)[len(ss) // 2]
+        ref = median(s.length for s in ss)
         ss = [s for s in ss if abs(s.length - ref) <= _STROKE_SAME_FRAC * ref]
         grid: PointGrid[Stroke] = PointGrid(_ON_VERTEX_PT)
         for s in ss:

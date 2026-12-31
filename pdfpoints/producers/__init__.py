@@ -46,7 +46,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Callable
 
-from ..geometry import path_bbox, subpath_bbox
+from ..geometry import longer_side, path_bbox, subpath_bbox
 from .profiles import (
     COINCIDENT_DRAWN_ONCE,
     CORNER_POINTS_DROPPED,
@@ -182,11 +182,11 @@ def _hollow(p: Path) -> bool:
         return False
     boxes = sorted((subpath_bbox(sp) for sp in p.subpaths), key=lambda b: b[2] - b[0])
     a, b = boxes[0], boxes[-1]
-    size = max(b[2] - b[0], b[3] - b[1])
+    size = longer_side(b)
     if size <= 0:
         return False
     off = max(abs(a[0] + a[2] - b[0] - b[2]), abs(a[1] + a[3] - b[1] - b[3])) / 2
-    return _HOLE_MIN * size <= max(a[2] - a[0], a[3] - a[1]) <= _HOLE_MAX * size and off <= _COPY_CENTRE * size
+    return _HOLE_MIN * size <= longer_side(a) <= _HOLE_MAX * size and off <= _COPY_CENTRE * size
 
 
 def graph_source(rect: Box, paths: list[Path]) -> tuple[str, str] | None:

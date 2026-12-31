@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from typing import TypedDict
 
 from ..geometry import bbox_of, flatten_subpath, height, path_bbox, vertices, width
-from ..model import RGB, Box, GraphOut, LineSeries, Path, Point, Subpath, Text
+from ..model import RGB, Box, GraphOut, LineSeries, LineWay, Path, Point, Subpath, Text
 from ..text.items import is_number
 
 _REF_SPAN = 0.9           # across 90% of the plot or more
@@ -20,7 +20,7 @@ _REF_LEVEL_OVER_PT = 0.5   # a drawn level line within 0.5 pt of level (Reliabil
 _OWN_LABEL_EMS = 1.0      # words along a line: within a font size over or under it
 
 
-def _straight(p: Path) -> tuple[str, Box] | None:
+def _straight(p: Path) -> tuple[LineWay, Box] | None:
     """The ends of a stroked path that is one straight level or upright
     line, and which ("h" or "v"); else None."""
     if not p.stroke or p.fill or len(p.subpaths) != 1:
@@ -28,7 +28,7 @@ def _straight(p: Path) -> tuple[str, Box] | None:
     return straight_piece(p.subpaths[0])
 
 
-def straight_piece(sp: Subpath) -> tuple[str, Box] | None:
+def straight_piece(sp: Subpath) -> tuple[LineWay, Box] | None:
     """The same of one subpath."""
     if not sp.segs or sp.segs.has_curves():
         return None
@@ -52,7 +52,7 @@ def drawn_alike(p: Path, q: Path) -> bool:
     return (dp or None) is (dq or None) is None or bool(dp and dq and len(dp) == len(dq) and all(abs(a - b) <= _REF_DASH_PT for a, b in zip(dp, dq)))
 
 
-def _own_label(kind: str, b: Box, texts: list[Text], rect: Box, covers: Sequence[Box] = ()) -> str | None:
+def _own_label(kind: LineWay, b: Box, texts: list[Text], rect: Box, covers: Sequence[Box] = ()) -> str | None:
     """The words written along a level reference line inside the plot: a
     text that is no number, within the line's span, on it or just over or
     under it (within a font size) - "Noise ceiling" over a dashed line,

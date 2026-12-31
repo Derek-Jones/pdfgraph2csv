@@ -54,11 +54,15 @@ from pdfminer.utils import apply_matrix_pt, mult_matrix
 
 from ..context import SETTINGS
 from ..geometry import (
+    along_across,
+    baseline,
     bbox_of,
     control_points,
     exact_sum,
+    longer_side,
     median,
     rect_of,
+    shorter_side,
     transform_box,
 )
 from ..model import (
@@ -459,7 +463,7 @@ class ContentInterpreter(PDFPageInterpreter):
         strip = colour_strip(read_image(picture), self.ctm) if max(w, h) >= _STRIP_ASPECT * min(w, h) else None
         if not strip:
             box = transform_box(self.ctm)
-            if min(w, h) >= _CELLS_MIN_PX and max(box[2] - box[0], box[3] - box[1]) >= _PICTURE_MIN_PT:
+            if min(w, h) >= _CELLS_MIN_PX and longer_side(box) >= _PICTURE_MIN_PT:
                 self.page.pictures.append({"box": box, "xobj": picture, "ctm": self.ctm})
             return False
         self.page.add_strip(strip)
@@ -852,14 +856,11 @@ class ContentInterpreter(PDFPageInterpreter):
         size = text.size
         if abs(prev.size - size) > 0.05 * size:
             return False
-        dx, dy = prev.p1[0] - prev.p0[0], prev.p1[1] - prev.p0[1]
-        ex, ey = text.p1[0] - text.p0[0], text.p1[1] - text.p0[1]
-        n0, n1 = math.hypot(dx, dy), math.hypot(ex, ey)
-        if n0 <= 0 or n1 <= 0 or (dx * ex + dy * ey) / (n0 * n1) < _TURNED_SAME_COS:
+        (ux, uy), _long = baseline(prev)
+        (tx, ty), _long = baseline(text)
+        if ux * tx + uy * ty < _TURNED_SAME_COS:
             return False
-        ux, uy = dx / n0, dy / n0
-        gx, gy = text.p0[0] - prev.p1[0], text.p0[1] - prev.p1[1]
-        along, across = gx * ux + gy * uy, -gx * uy + gy * ux
+        along, across = along_across(prev.p1, text.p0, (ux, uy))
         if abs(across) > _TURNED_ON_EMS * size or not -_TURNED_ON_EMS * size <= along <= _TURNED_GAP_EMS * size:
             return False
         prev.text = prev.text + (" " if along > _SPACE_EMS * size else "") + text.text
@@ -1318,15 +1319,18 @@ class ContentInterpreter(PDFPageInterpreter):
                 self.page.images.append((box, self.page.order))
             ww, hh = resolve1(xobj.get("Width")), resolve1(xobj.get("Height"))
             if isinstance(ww, int) and isinstance(hh, int) and max(ww, hh) >= 2 and \
-                    max(ww, hh) >= _STRIP_ASPECT * min(ww, hh) and max(box[2] - box[0], box[3] - box[1]) >= _STRIP_MIN_PT:
+                    max(ww, hh) >= _STRIP_ASPECT * min(ww, hh) and longer_side(box) >= _STRIP_MIN_PT:
                 # (a few rows looked at first: a big picture is no strip)
                 strip = None if rows_uneven(xobj) else colour_strip(read_image(xobj), self.ctm)
                 if strip:
+                    # (cairo's picture is wider than the bar it is clipped to:
+                    # pdf-stress seed 26, 5f3fe33f46f8)
+                    strip["ctm"] = _crop_strip(strip, self.ctm, self.extra.clip)
                     self.page.add_strip(strip)
             # (or a long narrow picture, its pixels varying across: a colour
             # key whose stretches are labelled - charts.colour_key,
             # variability-ibm-2006-002's 14 x 106 pixel bar)
-            long_side, short_side = max(box[2] - box[0], box[3] - box[1]), min(box[2] - box[0], box[3] - box[1])
+            long_side, short_side = longer_side(box), shorter_side(box)
             # (or a smaller one of big pixels, a cell each: pdf-stress seed
             # 13's b42ad769da72, 7 x 6 pixels over 54.7 x 25.1 pt)
             cells = isinstance(ww, int) and isinstance(hh, int) and min(ww, hh) >= _CELLS_MIN_PX and \
@@ -1337,7 +1341,7 @@ class ContentInterpreter(PDFPageInterpreter):
                 # (a heat map drawn as a picture: read only if a graph's
                 # plot is filled by it - heat_tiles.image_tiles)
                 self.page.pictures.append({"box": box, "xobj": xobj, "ctm": self.ctm})
-            if 1.0 <= max(box[2] - box[0], box[3] - box[1]) <= _IMAGE_MARK_MAX_PT:
+            if 1.0 <= longer_side(box) <= _IMAGE_MARK_MAX_PT:
                 # small enough to be a marker drawn as a picture (Excel for
                 # Mac draws gradient-filled markers this way): image_marks.py
                 self.page.image_marks.append({"box": box, "xobj": xobj, "ctm": self.ctm, "clip": self.extra.clip,
@@ -1457,59 +1461,55 @@ def build_subpaths(curpath: list[tuple[Any, ...]], ctm: Matrix) -> list[Subpath]
     Subpaths without segments (a bare move-to, as Inkscape writes after
     every shape) draw nothing and are left out: kept, their zero-size box
     on a marker's edge looked like a hole and made the marker a letter."""
-    # each subpath built as [start, closed, kind bytes, coordinates], its
-    # segments written straight into the compact form (model.Segs)
-    built: list[list[Any]] = []
-    sub: list[Any] | None = None
-    cur: Point | None = None
+    out: list[Subpath] = []
     ma, mb, mc, md, me, mf = ctm
 
-    def P(x: float, y: float) -> Point:
+    def on_page(x: float, y: float) -> Point:
         # (the segments' coordinates are floats: pdfminer and
         # ContentInterpreter.execute only record parsed numbers)
         return (ma * x + mc * y + me, mb * x + md * y + mf)
 
-    def new_sub(pt: Point) -> list[Any]:
-        s: list[Any] = [pt, False, bytearray(), array("d")]
-        built.append(s)
-        return s
+    # the subpath being built: where it starts, and its segments written
+    # straight into the compact form (model.Segs)
+    building = False
+    start = cur = on_page(0.0, 0.0)
+    kinds, coords = bytearray(), array("d")
+
+    def ended(closed: bool) -> None:
+        if building and kinds:
+            out.append(Subpath(start, Segs.raw(kinds, coords), closed))
 
     for seg in curpath:
         op = seg[0]
-        if op == "c":                         # the common case first
-            if sub is None:
-                sub = new_sub(cur or P(0.0, 0.0))
-            _, x1, y1, x2, y2, x3, y3 = seg
-            cur = (ma * x3 + mc * y3 + me, mb * x3 + md * y3 + mf)
-            sub[2].append(_C_SEG)
-            sub[3].extend((ma * x1 + mc * y1 + me, mb * x1 + md * y1 + mf,
-                           ma * x2 + mc * y2 + me, mb * x2 + md * y2 + mf, cur[0], cur[1]))
+        if op == "h":
+            if building:
+                ended(True)
+                cur, building = start, False
             continue
-        a = seg[1:]
-        if op == "m":
-            cur = P(a[0], a[1])
-            sub = new_sub(cur)
-        elif op == "l":
-            if sub is None:
-                sub = new_sub(cur or P(0.0, 0.0))
-            cur = P(a[0], a[1])
-            sub[2].append(_L_SEG)
-            sub[3].extend(cur)
-        elif op in ("v", "y"):
-            if sub is None:
-                sub = new_sub(cur or P(0.0, 0.0))
-            if op == "v":                     # first control point = current point
-                p1, p2, p3 = cur or P(0.0, 0.0), P(a[0], a[1]), P(a[2], a[3])
-            else:                             # y: second control point = end point
-                p1, p2, p3 = P(a[0], a[1]), P(a[2], a[3]), P(a[2], a[3])
-            sub[2].append(_C_SEG)
-            sub[3].extend((*p1, *p2, *p3))
-            cur = p3
-        elif op == "h" and sub is not None:
-            sub[1] = True
-            cur = sub[0]
-            sub = None
-    return [Subpath(b[0], Segs.raw(b[2], b[3]), b[1]) for b in built if b[2]]
+        if op == "m" or not building:
+            ended(False)
+            if op == "m":
+                cur = on_page(seg[1], seg[2])
+            start, building = cur, True
+            kinds, coords = bytearray(), array("d")
+            if op == "m":
+                continue
+        if op == "l":
+            cur = on_page(seg[1], seg[2])
+            kinds.append(_L_SEG)
+            coords.extend(cur)
+            continue
+        if op == "c":
+            p1, p2, p3 = on_page(seg[1], seg[2]), on_page(seg[3], seg[4]), on_page(seg[5], seg[6])
+        elif op == "v":                       # first control point = current point
+            p1, p2, p3 = cur, on_page(seg[1], seg[2]), on_page(seg[3], seg[4])
+        else:                                 # y: second control point = end point
+            p1, p2, p3 = on_page(seg[1], seg[2]), on_page(seg[3], seg[4]), on_page(seg[3], seg[4])
+        kinds.append(_C_SEG)
+        coords.extend((*p1, *p2, *p3))
+        cur = p3
+    ended(False)
+    return out
 
 
 _L_SEG, _C_SEG = ord("l"), ord("c")

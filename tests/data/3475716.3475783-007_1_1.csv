@@ -1,337 +1,337 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,line,"mozilla,CVEs",0,2000.00000002,1,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2000.00000002,4.000002,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2000.00000002,7.999998,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2000.00000002,2.999998,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2001.00000003,1,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2001.00000003,22.999999,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2001.00000003,11.999999,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2001.00000003,4.000002,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2001.99999997,13.999998,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2001.99999997,16.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2001.99999997,20.000002,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2001.99999997,16.000001,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2002.99999999,6,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2002.99999999,21.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2002.99999999,20.000002,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2002.99999999,10.000001,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2004,42.000002,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2004,64.000002,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2004,20.000002,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2004,8.999997,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2005.00000001,82,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2005.00000001,115.999999,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2005.00000001,8.999997,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2005.00000001,13.999998,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2006.00000002,114.000001,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2006.00000002,102.000002,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2006.00000002,5.000001,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2006.00000002,38.000001,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2007.00000003,82.999999,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2007.00000003,69.000002,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2007.00000003,22.999999,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2007.00000003,113.000001,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2007.99999998,98.999999,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2007.99999998,75.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2007.99999998,6.999999,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2007.99999998,22.999999,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2008.99999999,132.999998,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2008.99999999,109.999999,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2008.99999999,13.999998,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2008.99999999,18.999998,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2010,107.000002,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2010,151.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2010,7.999998,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2010,42.000002,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2011.00000001,109,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2011.00000001,145.000002,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2011.00000001,11,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2011.00000001,33.999999,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2012.00000002,179.000001,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2012.00000002,80.000002,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2012.00000002,8.999997,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2012.00000002,22,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2012.99999997,154.999998,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2012.99999997,163.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2012.99999997,6,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2012.99999997,15.000002,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2013.99999998,120,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2013.99999998,142.999999,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2013.99999998,8.999997,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2013.99999998,37.000001,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2014.99999999,183.000002,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2014.99999999,114.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2014.99999999,4.000002,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2014.99999999,64.000002,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2016,180.999999,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2016,282.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2016,8.999997,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2016,82.999999,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2017.00000001,192.999998,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2017.00000001,359,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2017.00000001,11,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2017.00000001,28,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2018.00000003,165.999998,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2018.00000003,152.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2018.00000003,10.000001,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2018.00000003,20.000002,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2018.99999997,129.000002,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2018.99999997,266.000001,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2018.99999997,12.999999,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2018.99999997,29.999998,crimson,#d62728
-1,1,line,"mozilla,CVEs",0,2019.99999998,98,steelblue,#1f77b4
-1,1,line,"linux,CVEs",0,2019.99999998,71,darkorange,#ff7f0e
-1,1,line,"apache,CVEs",0,2019.99999998,6.999999,forestgreen,#2ca02c
-1,1,line,"php,CVEs",0,2019.99999998,10.000001,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2000.00000002,1,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2000.00000002,5,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2000.00000002,5,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2000.00000002,4,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2001.00000003,1,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2001.00000003,6.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2001.00000003,13,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2001.00000003,1.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2001.99999997,10,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2001.99999997,10.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2001.99999997,17.000001,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2001.99999997,14,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2002.99999999,2.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2002.99999999,5.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2002.99999999,13,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2002.99999999,5.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2004,19,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2004,32.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2004,10,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2004,2.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2005.00000001,41,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2005.00000001,60,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2005.00000001,6.999999,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2005.00000001,14.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2006.00000002,73.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2006.00000002,64,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2006.00000002,5,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2006.00000002,10.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2007.00000003,65.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2007.00000003,47.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2007.00000003,18,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2007.00000003,28,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2007.99999998,92.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2007.99999998,60,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2007.99999998,9,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2007.99999998,10.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2008.99999999,116.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2008.99999999,87.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2008.99999999,17.000001,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2008.99999999,10.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2010,83.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2010,69.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2010,8,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2010,15.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2011.00000001,78.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2011.00000001,55,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2011.00000001,9,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2011.00000001,23,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2012.00000002,97.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2012.00000002,46,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2012.00000002,5,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2012.00000002,14,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2012.99999997,92,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2012.99999997,54,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2012.99999997,5.999999,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2012.99999997,13,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2013.99999998,102.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2013.99999998,66.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2013.99999998,13,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2013.99999998,23.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2014.99999999,123.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2014.99999999,81,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2014.99999999,5,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2014.99999999,46,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2016,132,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2016,115.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2016,13,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2016,50,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2017.00000001,137.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2017.00000001,146.999999,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2017.00000001,11.999999,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2017.00000001,19.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2018.00000003,137,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2018.00000003,77,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2018.00000003,8,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2018.00000003,20.999999,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2018.99999997,128,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2018.99999997,68,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2018.99999997,14.999999,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2018.99999997,17.000001,crimson,#d62728
-1,1,line,"mozilla,Reporters",0,2019.99999998,101.999999,steelblue,#1f77b4
-1,1,line,"linux,Reporters",0,2019.99999998,28,darkorange,#ff7f0e
-1,1,line,"apache,Reporters",0,2019.99999998,5,forestgreen,#2ca02c
-1,1,line,"php,Reporters",0,2019.99999998,9,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2000.00000002,1,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2000.00000002,0.80000003,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2000.00000002,1.60000001,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2000.00000002,0.75,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2001.00000003,1,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2001.00000003,3.2857143,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2001.00000003,0.92307693,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2001.00000003,2,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2001.99999997,1.40000004,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2001.99999997,1.45454546,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2001.99999997,1.17647062,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2001.99999997,1.14285717,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2002.99999999,2,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2002.99999999,3.5,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2002.99999999,1.53846156,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2002.99999999,1.6666667,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2004,2.21052635,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2004,1.93939394,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2004,2,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2004,3,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2005.00000001,2,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2005.00000001,1.93333336,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2005.00000001,1.2857143,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2005.00000001,0.93333336,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2006.00000002,1.54054057,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2006.00000002,1.59375001,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2006.00000002,1,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2006.00000002,3.45454546,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2007.00000003,1.25757578,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2007.00000003,1.43750001,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2007.00000003,1.27777778,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2007.00000003,4.0357143,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2007.99999998,1.06451616,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2007.99999998,1.25,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2007.99999998,0.77777778,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2007.99999998,2.09090913,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2008.99999999,1.13675214,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2008.99999999,1.25,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2008.99999999,0.82352943,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2008.99999999,1.72727275,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2010,1.27380952,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2010,2.15714285,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2010,1,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2010,2.62500002,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2011.00000001,1.37974686,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2011.00000001,2.63636367,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2011.00000001,1.22222222,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2011.00000001,1.47826087,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2012.00000002,1.82653062,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2012.00000002,1.73913043,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2012.00000002,1.80000003,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2012.00000002,1.57142857,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2012.99999997,1.68478261,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2012.99999997,3.01851854,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2012.99999997,1,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2012.99999997,1.15384615,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2013.99999998,1.16504855,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2013.99999998,2.13432839,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2013.99999998,0.69230771,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2013.99999998,1.54166667,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2014.99999999,1.47580647,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2014.99999999,1.40740741,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2014.99999999,0.80000003,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2014.99999999,1.39130435,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2016,1.37121215,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2016,2.4310345,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2016,0.69230771,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2016,1.66000001,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2017.00000001,1.39855074,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2017.00000001,2.44217689,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2017.00000001,0.9166667,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2017.00000001,1.40000004,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2018.00000003,1.21167886,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2018.00000003,1.97402598,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2018.00000003,1.25,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2018.00000003,0.95238096,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2018.99999997,1.00781252,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2018.99999997,3.91176471,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2018.99999997,0.86666667,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2018.99999997,1.7647059,crimson,#d62728
-1,1,line,"mozilla,Avg. reports/reporter",0,2019.99999998,0.96078432,steelblue,#1f77b4
-1,1,line,"linux,Avg. reports/reporter",0,2019.99999998,2.5357143,darkorange,#ff7f0e
-1,1,line,"apache,Avg. reports/reporter",0,2019.99999998,1.40000004,forestgreen,#2ca02c
-1,1,line,"php,Avg. reports/reporter",0,2019.99999998,1.11111113,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2000.00000002,1,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2000.00000002,5,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2000.00000002,5,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2000.00000002,4,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2001.00000003,1,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2001.00000003,6,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2001.00000003,13,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2001.00000003,2,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2001.99999997,10,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2001.99999997,10,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2001.99999997,14,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2001.99999997,14,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2002.99999999,3,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2002.99999999,5,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2002.99999999,11,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2002.99999999,6,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2004,18,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2004,30,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2004,8,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2004,2,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2005.00000001,35,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2005.00000001,51,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2005.00000001,4,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2005.00000001,14,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2006.00000002,57,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2006.00000002,53,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2006.00000002,5,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2006.00000002,9,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2007.00000003,35,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2007.00000003,38,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2007.00000003,17,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2007.00000003,25,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2007.99999998,65,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2007.99999998,46,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2007.99999998,4,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2007.99999998,8,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2008.99999999,91,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2008.99999999,71,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2008.99999999,13,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2008.99999999,8,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2010,44,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2010,43,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2010,8,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2010,13,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2011.00000001,44,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2011.00000001,39,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2011.00000001,7,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2011.00000001,21,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2012.00000002,57,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2012.00000002,29,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2012.00000002,3,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2012.00000002,11,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2012.99999997,51,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2012.99999997,38,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2012.99999997,6,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2012.99999997,10,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2013.99999998,57,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2013.99999998,39,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2013.99999998,11,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2013.99999998,20,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2014.99999999,70,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2014.99999999,53,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2014.99999999,4,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2014.99999999,40,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2016,70,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2016,84,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2016,11,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2016,41,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2017.00000001,70,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2017.00000001,91,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2017.00000001,12,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2017.00000001,19,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2018.00000003,69,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2018.00000003,53,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2018.00000003,7,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2018.00000003,10,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2018.99999997,56,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2018.99999997,44,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2018.99999997,13,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2018.99999997,10,crimson,#d62728
-1,1,line,"mozilla,New reporters",0,2019.99999998,55,steelblue,#1f77b4
-1,1,line,"linux,New reporters",0,2019.99999998,16,darkorange,#ff7f0e
-1,1,line,"apache,New reporters",0,2019.99999998,4,forestgreen,#2ca02c
-1,1,line,"php,New reporters",0,2019.99999998,5,crimson,#d62728
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,1,line,mozilla,0,2000.00000002,CVEs,1,steelblue,#1f77b4
+1,1,line,linux,0,2000.00000002,CVEs,4.000002,darkorange,#ff7f0e
+1,1,line,apache,0,2000.00000002,CVEs,7.999998,forestgreen,#2ca02c
+1,1,line,php,0,2000.00000002,CVEs,2.999998,crimson,#d62728
+1,1,line,mozilla,0,2001.00000003,CVEs,1,steelblue,#1f77b4
+1,1,line,linux,0,2001.00000003,CVEs,22.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2001.00000003,CVEs,11.999999,forestgreen,#2ca02c
+1,1,line,php,0,2001.00000003,CVEs,4.000002,crimson,#d62728
+1,1,line,mozilla,0,2001.99999997,CVEs,13.999998,steelblue,#1f77b4
+1,1,line,linux,0,2001.99999997,CVEs,16.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2001.99999997,CVEs,20.000002,forestgreen,#2ca02c
+1,1,line,php,0,2001.99999997,CVEs,16.000001,crimson,#d62728
+1,1,line,mozilla,0,2002.99999999,CVEs,6,steelblue,#1f77b4
+1,1,line,linux,0,2002.99999999,CVEs,21.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2002.99999999,CVEs,20.000002,forestgreen,#2ca02c
+1,1,line,php,0,2002.99999999,CVEs,10.000001,crimson,#d62728
+1,1,line,mozilla,0,2004,CVEs,42.000002,steelblue,#1f77b4
+1,1,line,linux,0,2004,CVEs,64.000002,darkorange,#ff7f0e
+1,1,line,apache,0,2004,CVEs,20.000002,forestgreen,#2ca02c
+1,1,line,php,0,2004,CVEs,8.999997,crimson,#d62728
+1,1,line,mozilla,0,2005.00000001,CVEs,82,steelblue,#1f77b4
+1,1,line,linux,0,2005.00000001,CVEs,115.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2005.00000001,CVEs,8.999997,forestgreen,#2ca02c
+1,1,line,php,0,2005.00000001,CVEs,13.999998,crimson,#d62728
+1,1,line,mozilla,0,2006.00000002,CVEs,114.000001,steelblue,#1f77b4
+1,1,line,linux,0,2006.00000002,CVEs,102.000002,darkorange,#ff7f0e
+1,1,line,apache,0,2006.00000002,CVEs,5.000001,forestgreen,#2ca02c
+1,1,line,php,0,2006.00000002,CVEs,38.000001,crimson,#d62728
+1,1,line,mozilla,0,2007.00000003,CVEs,82.999999,steelblue,#1f77b4
+1,1,line,linux,0,2007.00000003,CVEs,69.000002,darkorange,#ff7f0e
+1,1,line,apache,0,2007.00000003,CVEs,22.999999,forestgreen,#2ca02c
+1,1,line,php,0,2007.00000003,CVEs,113.000001,crimson,#d62728
+1,1,line,mozilla,0,2007.99999998,CVEs,98.999999,steelblue,#1f77b4
+1,1,line,linux,0,2007.99999998,CVEs,75.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2007.99999998,CVEs,6.999999,forestgreen,#2ca02c
+1,1,line,php,0,2007.99999998,CVEs,22.999999,crimson,#d62728
+1,1,line,mozilla,0,2008.99999999,CVEs,132.999998,steelblue,#1f77b4
+1,1,line,linux,0,2008.99999999,CVEs,109.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2008.99999999,CVEs,13.999998,forestgreen,#2ca02c
+1,1,line,php,0,2008.99999999,CVEs,18.999998,crimson,#d62728
+1,1,line,mozilla,0,2010,CVEs,107.000002,steelblue,#1f77b4
+1,1,line,linux,0,2010,CVEs,151.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2010,CVEs,7.999998,forestgreen,#2ca02c
+1,1,line,php,0,2010,CVEs,42.000002,crimson,#d62728
+1,1,line,mozilla,0,2011.00000001,CVEs,109,steelblue,#1f77b4
+1,1,line,linux,0,2011.00000001,CVEs,145.000002,darkorange,#ff7f0e
+1,1,line,apache,0,2011.00000001,CVEs,11,forestgreen,#2ca02c
+1,1,line,php,0,2011.00000001,CVEs,33.999999,crimson,#d62728
+1,1,line,mozilla,0,2012.00000002,CVEs,179.000001,steelblue,#1f77b4
+1,1,line,linux,0,2012.00000002,CVEs,80.000002,darkorange,#ff7f0e
+1,1,line,apache,0,2012.00000002,CVEs,8.999997,forestgreen,#2ca02c
+1,1,line,php,0,2012.00000002,CVEs,22,crimson,#d62728
+1,1,line,mozilla,0,2012.99999997,CVEs,154.999998,steelblue,#1f77b4
+1,1,line,linux,0,2012.99999997,CVEs,163.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2012.99999997,CVEs,6,forestgreen,#2ca02c
+1,1,line,php,0,2012.99999997,CVEs,15.000002,crimson,#d62728
+1,1,line,mozilla,0,2013.99999998,CVEs,120,steelblue,#1f77b4
+1,1,line,linux,0,2013.99999998,CVEs,142.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2013.99999998,CVEs,8.999997,forestgreen,#2ca02c
+1,1,line,php,0,2013.99999998,CVEs,37.000001,crimson,#d62728
+1,1,line,mozilla,0,2014.99999999,CVEs,183.000002,steelblue,#1f77b4
+1,1,line,linux,0,2014.99999999,CVEs,114.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2014.99999999,CVEs,4.000002,forestgreen,#2ca02c
+1,1,line,php,0,2014.99999999,CVEs,64.000002,crimson,#d62728
+1,1,line,mozilla,0,2016,CVEs,180.999999,steelblue,#1f77b4
+1,1,line,linux,0,2016,CVEs,282.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2016,CVEs,8.999997,forestgreen,#2ca02c
+1,1,line,php,0,2016,CVEs,82.999999,crimson,#d62728
+1,1,line,mozilla,0,2017.00000001,CVEs,192.999998,steelblue,#1f77b4
+1,1,line,linux,0,2017.00000001,CVEs,359,darkorange,#ff7f0e
+1,1,line,apache,0,2017.00000001,CVEs,11,forestgreen,#2ca02c
+1,1,line,php,0,2017.00000001,CVEs,28,crimson,#d62728
+1,1,line,mozilla,0,2018.00000003,CVEs,165.999998,steelblue,#1f77b4
+1,1,line,linux,0,2018.00000003,CVEs,152.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2018.00000003,CVEs,10.000001,forestgreen,#2ca02c
+1,1,line,php,0,2018.00000003,CVEs,20.000002,crimson,#d62728
+1,1,line,mozilla,0,2018.99999997,CVEs,129.000002,steelblue,#1f77b4
+1,1,line,linux,0,2018.99999997,CVEs,266.000001,darkorange,#ff7f0e
+1,1,line,apache,0,2018.99999997,CVEs,12.999999,forestgreen,#2ca02c
+1,1,line,php,0,2018.99999997,CVEs,29.999998,crimson,#d62728
+1,1,line,mozilla,0,2019.99999998,CVEs,98,steelblue,#1f77b4
+1,1,line,linux,0,2019.99999998,CVEs,71,darkorange,#ff7f0e
+1,1,line,apache,0,2019.99999998,CVEs,6.999999,forestgreen,#2ca02c
+1,1,line,php,0,2019.99999998,CVEs,10.000001,crimson,#d62728
+1,1,line,mozilla,0,2000.00000002,Reporters,1,steelblue,#1f77b4
+1,1,line,linux,0,2000.00000002,Reporters,5,darkorange,#ff7f0e
+1,1,line,apache,0,2000.00000002,Reporters,5,forestgreen,#2ca02c
+1,1,line,php,0,2000.00000002,Reporters,4,crimson,#d62728
+1,1,line,mozilla,0,2001.00000003,Reporters,1,steelblue,#1f77b4
+1,1,line,linux,0,2001.00000003,Reporters,6.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2001.00000003,Reporters,13,forestgreen,#2ca02c
+1,1,line,php,0,2001.00000003,Reporters,1.999999,crimson,#d62728
+1,1,line,mozilla,0,2001.99999997,Reporters,10,steelblue,#1f77b4
+1,1,line,linux,0,2001.99999997,Reporters,10.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2001.99999997,Reporters,17.000001,forestgreen,#2ca02c
+1,1,line,php,0,2001.99999997,Reporters,14,crimson,#d62728
+1,1,line,mozilla,0,2002.99999999,Reporters,2.999999,steelblue,#1f77b4
+1,1,line,linux,0,2002.99999999,Reporters,5.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2002.99999999,Reporters,13,forestgreen,#2ca02c
+1,1,line,php,0,2002.99999999,Reporters,5.999999,crimson,#d62728
+1,1,line,mozilla,0,2004,Reporters,19,steelblue,#1f77b4
+1,1,line,linux,0,2004,Reporters,32.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2004,Reporters,10,forestgreen,#2ca02c
+1,1,line,php,0,2004,Reporters,2.999999,crimson,#d62728
+1,1,line,mozilla,0,2005.00000001,Reporters,41,steelblue,#1f77b4
+1,1,line,linux,0,2005.00000001,Reporters,60,darkorange,#ff7f0e
+1,1,line,apache,0,2005.00000001,Reporters,6.999999,forestgreen,#2ca02c
+1,1,line,php,0,2005.00000001,Reporters,14.999999,crimson,#d62728
+1,1,line,mozilla,0,2006.00000002,Reporters,73.999999,steelblue,#1f77b4
+1,1,line,linux,0,2006.00000002,Reporters,64,darkorange,#ff7f0e
+1,1,line,apache,0,2006.00000002,Reporters,5,forestgreen,#2ca02c
+1,1,line,php,0,2006.00000002,Reporters,10.999999,crimson,#d62728
+1,1,line,mozilla,0,2007.00000003,Reporters,65.999999,steelblue,#1f77b4
+1,1,line,linux,0,2007.00000003,Reporters,47.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2007.00000003,Reporters,18,forestgreen,#2ca02c
+1,1,line,php,0,2007.00000003,Reporters,28,crimson,#d62728
+1,1,line,mozilla,0,2007.99999998,Reporters,92.999999,steelblue,#1f77b4
+1,1,line,linux,0,2007.99999998,Reporters,60,darkorange,#ff7f0e
+1,1,line,apache,0,2007.99999998,Reporters,9,forestgreen,#2ca02c
+1,1,line,php,0,2007.99999998,Reporters,10.999999,crimson,#d62728
+1,1,line,mozilla,0,2008.99999999,Reporters,116.999999,steelblue,#1f77b4
+1,1,line,linux,0,2008.99999999,Reporters,87.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2008.99999999,Reporters,17.000001,forestgreen,#2ca02c
+1,1,line,php,0,2008.99999999,Reporters,10.999999,crimson,#d62728
+1,1,line,mozilla,0,2010,Reporters,83.999999,steelblue,#1f77b4
+1,1,line,linux,0,2010,Reporters,69.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2010,Reporters,8,forestgreen,#2ca02c
+1,1,line,php,0,2010,Reporters,15.999999,crimson,#d62728
+1,1,line,mozilla,0,2011.00000001,Reporters,78.999999,steelblue,#1f77b4
+1,1,line,linux,0,2011.00000001,Reporters,55,darkorange,#ff7f0e
+1,1,line,apache,0,2011.00000001,Reporters,9,forestgreen,#2ca02c
+1,1,line,php,0,2011.00000001,Reporters,23,crimson,#d62728
+1,1,line,mozilla,0,2012.00000002,Reporters,97.999999,steelblue,#1f77b4
+1,1,line,linux,0,2012.00000002,Reporters,46,darkorange,#ff7f0e
+1,1,line,apache,0,2012.00000002,Reporters,5,forestgreen,#2ca02c
+1,1,line,php,0,2012.00000002,Reporters,14,crimson,#d62728
+1,1,line,mozilla,0,2012.99999997,Reporters,92,steelblue,#1f77b4
+1,1,line,linux,0,2012.99999997,Reporters,54,darkorange,#ff7f0e
+1,1,line,apache,0,2012.99999997,Reporters,5.999999,forestgreen,#2ca02c
+1,1,line,php,0,2012.99999997,Reporters,13,crimson,#d62728
+1,1,line,mozilla,0,2013.99999998,Reporters,102.999999,steelblue,#1f77b4
+1,1,line,linux,0,2013.99999998,Reporters,66.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2013.99999998,Reporters,13,forestgreen,#2ca02c
+1,1,line,php,0,2013.99999998,Reporters,23.999999,crimson,#d62728
+1,1,line,mozilla,0,2014.99999999,Reporters,123.999999,steelblue,#1f77b4
+1,1,line,linux,0,2014.99999999,Reporters,81,darkorange,#ff7f0e
+1,1,line,apache,0,2014.99999999,Reporters,5,forestgreen,#2ca02c
+1,1,line,php,0,2014.99999999,Reporters,46,crimson,#d62728
+1,1,line,mozilla,0,2016,Reporters,132,steelblue,#1f77b4
+1,1,line,linux,0,2016,Reporters,115.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2016,Reporters,13,forestgreen,#2ca02c
+1,1,line,php,0,2016,Reporters,50,crimson,#d62728
+1,1,line,mozilla,0,2017.00000001,Reporters,137.999999,steelblue,#1f77b4
+1,1,line,linux,0,2017.00000001,Reporters,146.999999,darkorange,#ff7f0e
+1,1,line,apache,0,2017.00000001,Reporters,11.999999,forestgreen,#2ca02c
+1,1,line,php,0,2017.00000001,Reporters,19.999999,crimson,#d62728
+1,1,line,mozilla,0,2018.00000003,Reporters,137,steelblue,#1f77b4
+1,1,line,linux,0,2018.00000003,Reporters,77,darkorange,#ff7f0e
+1,1,line,apache,0,2018.00000003,Reporters,8,forestgreen,#2ca02c
+1,1,line,php,0,2018.00000003,Reporters,20.999999,crimson,#d62728
+1,1,line,mozilla,0,2018.99999997,Reporters,128,steelblue,#1f77b4
+1,1,line,linux,0,2018.99999997,Reporters,68,darkorange,#ff7f0e
+1,1,line,apache,0,2018.99999997,Reporters,14.999999,forestgreen,#2ca02c
+1,1,line,php,0,2018.99999997,Reporters,17.000001,crimson,#d62728
+1,1,line,mozilla,0,2019.99999998,Reporters,101.999999,steelblue,#1f77b4
+1,1,line,linux,0,2019.99999998,Reporters,28,darkorange,#ff7f0e
+1,1,line,apache,0,2019.99999998,Reporters,5,forestgreen,#2ca02c
+1,1,line,php,0,2019.99999998,Reporters,9,crimson,#d62728
+1,1,line,mozilla,0,2000.00000002,Avg. reports/reporter,1,steelblue,#1f77b4
+1,1,line,linux,0,2000.00000002,Avg. reports/reporter,0.80000003,darkorange,#ff7f0e
+1,1,line,apache,0,2000.00000002,Avg. reports/reporter,1.60000001,forestgreen,#2ca02c
+1,1,line,php,0,2000.00000002,Avg. reports/reporter,0.75,crimson,#d62728
+1,1,line,mozilla,0,2001.00000003,Avg. reports/reporter,1,steelblue,#1f77b4
+1,1,line,linux,0,2001.00000003,Avg. reports/reporter,3.2857143,darkorange,#ff7f0e
+1,1,line,apache,0,2001.00000003,Avg. reports/reporter,0.92307693,forestgreen,#2ca02c
+1,1,line,php,0,2001.00000003,Avg. reports/reporter,2,crimson,#d62728
+1,1,line,mozilla,0,2001.99999997,Avg. reports/reporter,1.40000004,steelblue,#1f77b4
+1,1,line,linux,0,2001.99999997,Avg. reports/reporter,1.45454546,darkorange,#ff7f0e
+1,1,line,apache,0,2001.99999997,Avg. reports/reporter,1.17647062,forestgreen,#2ca02c
+1,1,line,php,0,2001.99999997,Avg. reports/reporter,1.14285717,crimson,#d62728
+1,1,line,mozilla,0,2002.99999999,Avg. reports/reporter,2,steelblue,#1f77b4
+1,1,line,linux,0,2002.99999999,Avg. reports/reporter,3.5,darkorange,#ff7f0e
+1,1,line,apache,0,2002.99999999,Avg. reports/reporter,1.53846156,forestgreen,#2ca02c
+1,1,line,php,0,2002.99999999,Avg. reports/reporter,1.6666667,crimson,#d62728
+1,1,line,mozilla,0,2004,Avg. reports/reporter,2.21052635,steelblue,#1f77b4
+1,1,line,linux,0,2004,Avg. reports/reporter,1.93939394,darkorange,#ff7f0e
+1,1,line,apache,0,2004,Avg. reports/reporter,2,forestgreen,#2ca02c
+1,1,line,php,0,2004,Avg. reports/reporter,3,crimson,#d62728
+1,1,line,mozilla,0,2005.00000001,Avg. reports/reporter,2,steelblue,#1f77b4
+1,1,line,linux,0,2005.00000001,Avg. reports/reporter,1.93333336,darkorange,#ff7f0e
+1,1,line,apache,0,2005.00000001,Avg. reports/reporter,1.2857143,forestgreen,#2ca02c
+1,1,line,php,0,2005.00000001,Avg. reports/reporter,0.93333336,crimson,#d62728
+1,1,line,mozilla,0,2006.00000002,Avg. reports/reporter,1.54054057,steelblue,#1f77b4
+1,1,line,linux,0,2006.00000002,Avg. reports/reporter,1.59375001,darkorange,#ff7f0e
+1,1,line,apache,0,2006.00000002,Avg. reports/reporter,1,forestgreen,#2ca02c
+1,1,line,php,0,2006.00000002,Avg. reports/reporter,3.45454546,crimson,#d62728
+1,1,line,mozilla,0,2007.00000003,Avg. reports/reporter,1.25757578,steelblue,#1f77b4
+1,1,line,linux,0,2007.00000003,Avg. reports/reporter,1.43750001,darkorange,#ff7f0e
+1,1,line,apache,0,2007.00000003,Avg. reports/reporter,1.27777778,forestgreen,#2ca02c
+1,1,line,php,0,2007.00000003,Avg. reports/reporter,4.0357143,crimson,#d62728
+1,1,line,mozilla,0,2007.99999998,Avg. reports/reporter,1.06451616,steelblue,#1f77b4
+1,1,line,linux,0,2007.99999998,Avg. reports/reporter,1.25,darkorange,#ff7f0e
+1,1,line,apache,0,2007.99999998,Avg. reports/reporter,0.77777778,forestgreen,#2ca02c
+1,1,line,php,0,2007.99999998,Avg. reports/reporter,2.09090913,crimson,#d62728
+1,1,line,mozilla,0,2008.99999999,Avg. reports/reporter,1.13675214,steelblue,#1f77b4
+1,1,line,linux,0,2008.99999999,Avg. reports/reporter,1.25,darkorange,#ff7f0e
+1,1,line,apache,0,2008.99999999,Avg. reports/reporter,0.82352943,forestgreen,#2ca02c
+1,1,line,php,0,2008.99999999,Avg. reports/reporter,1.72727275,crimson,#d62728
+1,1,line,mozilla,0,2010,Avg. reports/reporter,1.27380952,steelblue,#1f77b4
+1,1,line,linux,0,2010,Avg. reports/reporter,2.15714285,darkorange,#ff7f0e
+1,1,line,apache,0,2010,Avg. reports/reporter,1,forestgreen,#2ca02c
+1,1,line,php,0,2010,Avg. reports/reporter,2.62500002,crimson,#d62728
+1,1,line,mozilla,0,2011.00000001,Avg. reports/reporter,1.37974686,steelblue,#1f77b4
+1,1,line,linux,0,2011.00000001,Avg. reports/reporter,2.63636367,darkorange,#ff7f0e
+1,1,line,apache,0,2011.00000001,Avg. reports/reporter,1.22222222,forestgreen,#2ca02c
+1,1,line,php,0,2011.00000001,Avg. reports/reporter,1.47826087,crimson,#d62728
+1,1,line,mozilla,0,2012.00000002,Avg. reports/reporter,1.82653062,steelblue,#1f77b4
+1,1,line,linux,0,2012.00000002,Avg. reports/reporter,1.73913043,darkorange,#ff7f0e
+1,1,line,apache,0,2012.00000002,Avg. reports/reporter,1.80000003,forestgreen,#2ca02c
+1,1,line,php,0,2012.00000002,Avg. reports/reporter,1.57142857,crimson,#d62728
+1,1,line,mozilla,0,2012.99999997,Avg. reports/reporter,1.68478261,steelblue,#1f77b4
+1,1,line,linux,0,2012.99999997,Avg. reports/reporter,3.01851854,darkorange,#ff7f0e
+1,1,line,apache,0,2012.99999997,Avg. reports/reporter,1,forestgreen,#2ca02c
+1,1,line,php,0,2012.99999997,Avg. reports/reporter,1.15384615,crimson,#d62728
+1,1,line,mozilla,0,2013.99999998,Avg. reports/reporter,1.16504855,steelblue,#1f77b4
+1,1,line,linux,0,2013.99999998,Avg. reports/reporter,2.13432839,darkorange,#ff7f0e
+1,1,line,apache,0,2013.99999998,Avg. reports/reporter,0.69230771,forestgreen,#2ca02c
+1,1,line,php,0,2013.99999998,Avg. reports/reporter,1.54166667,crimson,#d62728
+1,1,line,mozilla,0,2014.99999999,Avg. reports/reporter,1.47580647,steelblue,#1f77b4
+1,1,line,linux,0,2014.99999999,Avg. reports/reporter,1.40740741,darkorange,#ff7f0e
+1,1,line,apache,0,2014.99999999,Avg. reports/reporter,0.80000003,forestgreen,#2ca02c
+1,1,line,php,0,2014.99999999,Avg. reports/reporter,1.39130435,crimson,#d62728
+1,1,line,mozilla,0,2016,Avg. reports/reporter,1.37121215,steelblue,#1f77b4
+1,1,line,linux,0,2016,Avg. reports/reporter,2.4310345,darkorange,#ff7f0e
+1,1,line,apache,0,2016,Avg. reports/reporter,0.69230771,forestgreen,#2ca02c
+1,1,line,php,0,2016,Avg. reports/reporter,1.66000001,crimson,#d62728
+1,1,line,mozilla,0,2017.00000001,Avg. reports/reporter,1.39855074,steelblue,#1f77b4
+1,1,line,linux,0,2017.00000001,Avg. reports/reporter,2.44217689,darkorange,#ff7f0e
+1,1,line,apache,0,2017.00000001,Avg. reports/reporter,0.9166667,forestgreen,#2ca02c
+1,1,line,php,0,2017.00000001,Avg. reports/reporter,1.40000004,crimson,#d62728
+1,1,line,mozilla,0,2018.00000003,Avg. reports/reporter,1.21167886,steelblue,#1f77b4
+1,1,line,linux,0,2018.00000003,Avg. reports/reporter,1.97402598,darkorange,#ff7f0e
+1,1,line,apache,0,2018.00000003,Avg. reports/reporter,1.25,forestgreen,#2ca02c
+1,1,line,php,0,2018.00000003,Avg. reports/reporter,0.95238096,crimson,#d62728
+1,1,line,mozilla,0,2018.99999997,Avg. reports/reporter,1.00781252,steelblue,#1f77b4
+1,1,line,linux,0,2018.99999997,Avg. reports/reporter,3.91176471,darkorange,#ff7f0e
+1,1,line,apache,0,2018.99999997,Avg. reports/reporter,0.86666667,forestgreen,#2ca02c
+1,1,line,php,0,2018.99999997,Avg. reports/reporter,1.7647059,crimson,#d62728
+1,1,line,mozilla,0,2019.99999998,Avg. reports/reporter,0.96078432,steelblue,#1f77b4
+1,1,line,linux,0,2019.99999998,Avg. reports/reporter,2.5357143,darkorange,#ff7f0e
+1,1,line,apache,0,2019.99999998,Avg. reports/reporter,1.40000004,forestgreen,#2ca02c
+1,1,line,php,0,2019.99999998,Avg. reports/reporter,1.11111113,crimson,#d62728
+1,1,line,mozilla,0,2000.00000002,New reporters,1,steelblue,#1f77b4
+1,1,line,linux,0,2000.00000002,New reporters,5,darkorange,#ff7f0e
+1,1,line,apache,0,2000.00000002,New reporters,5,forestgreen,#2ca02c
+1,1,line,php,0,2000.00000002,New reporters,4,crimson,#d62728
+1,1,line,mozilla,0,2001.00000003,New reporters,1,steelblue,#1f77b4
+1,1,line,linux,0,2001.00000003,New reporters,6,darkorange,#ff7f0e
+1,1,line,apache,0,2001.00000003,New reporters,13,forestgreen,#2ca02c
+1,1,line,php,0,2001.00000003,New reporters,2,crimson,#d62728
+1,1,line,mozilla,0,2001.99999997,New reporters,10,steelblue,#1f77b4
+1,1,line,linux,0,2001.99999997,New reporters,10,darkorange,#ff7f0e
+1,1,line,apache,0,2001.99999997,New reporters,14,forestgreen,#2ca02c
+1,1,line,php,0,2001.99999997,New reporters,14,crimson,#d62728
+1,1,line,mozilla,0,2002.99999999,New reporters,3,steelblue,#1f77b4
+1,1,line,linux,0,2002.99999999,New reporters,5,darkorange,#ff7f0e
+1,1,line,apache,0,2002.99999999,New reporters,11,forestgreen,#2ca02c
+1,1,line,php,0,2002.99999999,New reporters,6,crimson,#d62728
+1,1,line,mozilla,0,2004,New reporters,18,steelblue,#1f77b4
+1,1,line,linux,0,2004,New reporters,30,darkorange,#ff7f0e
+1,1,line,apache,0,2004,New reporters,8,forestgreen,#2ca02c
+1,1,line,php,0,2004,New reporters,2,crimson,#d62728
+1,1,line,mozilla,0,2005.00000001,New reporters,35,steelblue,#1f77b4
+1,1,line,linux,0,2005.00000001,New reporters,51,darkorange,#ff7f0e
+1,1,line,apache,0,2005.00000001,New reporters,4,forestgreen,#2ca02c
+1,1,line,php,0,2005.00000001,New reporters,14,crimson,#d62728
+1,1,line,mozilla,0,2006.00000002,New reporters,57,steelblue,#1f77b4
+1,1,line,linux,0,2006.00000002,New reporters,53,darkorange,#ff7f0e
+1,1,line,apache,0,2006.00000002,New reporters,5,forestgreen,#2ca02c
+1,1,line,php,0,2006.00000002,New reporters,9,crimson,#d62728
+1,1,line,mozilla,0,2007.00000003,New reporters,35,steelblue,#1f77b4
+1,1,line,linux,0,2007.00000003,New reporters,38,darkorange,#ff7f0e
+1,1,line,apache,0,2007.00000003,New reporters,17,forestgreen,#2ca02c
+1,1,line,php,0,2007.00000003,New reporters,25,crimson,#d62728
+1,1,line,mozilla,0,2007.99999998,New reporters,65,steelblue,#1f77b4
+1,1,line,linux,0,2007.99999998,New reporters,46,darkorange,#ff7f0e
+1,1,line,apache,0,2007.99999998,New reporters,4,forestgreen,#2ca02c
+1,1,line,php,0,2007.99999998,New reporters,8,crimson,#d62728
+1,1,line,mozilla,0,2008.99999999,New reporters,91,steelblue,#1f77b4
+1,1,line,linux,0,2008.99999999,New reporters,71,darkorange,#ff7f0e
+1,1,line,apache,0,2008.99999999,New reporters,13,forestgreen,#2ca02c
+1,1,line,php,0,2008.99999999,New reporters,8,crimson,#d62728
+1,1,line,mozilla,0,2010,New reporters,44,steelblue,#1f77b4
+1,1,line,linux,0,2010,New reporters,43,darkorange,#ff7f0e
+1,1,line,apache,0,2010,New reporters,8,forestgreen,#2ca02c
+1,1,line,php,0,2010,New reporters,13,crimson,#d62728
+1,1,line,mozilla,0,2011.00000001,New reporters,44,steelblue,#1f77b4
+1,1,line,linux,0,2011.00000001,New reporters,39,darkorange,#ff7f0e
+1,1,line,apache,0,2011.00000001,New reporters,7,forestgreen,#2ca02c
+1,1,line,php,0,2011.00000001,New reporters,21,crimson,#d62728
+1,1,line,mozilla,0,2012.00000002,New reporters,57,steelblue,#1f77b4
+1,1,line,linux,0,2012.00000002,New reporters,29,darkorange,#ff7f0e
+1,1,line,apache,0,2012.00000002,New reporters,3,forestgreen,#2ca02c
+1,1,line,php,0,2012.00000002,New reporters,11,crimson,#d62728
+1,1,line,mozilla,0,2012.99999997,New reporters,51,steelblue,#1f77b4
+1,1,line,linux,0,2012.99999997,New reporters,38,darkorange,#ff7f0e
+1,1,line,apache,0,2012.99999997,New reporters,6,forestgreen,#2ca02c
+1,1,line,php,0,2012.99999997,New reporters,10,crimson,#d62728
+1,1,line,mozilla,0,2013.99999998,New reporters,57,steelblue,#1f77b4
+1,1,line,linux,0,2013.99999998,New reporters,39,darkorange,#ff7f0e
+1,1,line,apache,0,2013.99999998,New reporters,11,forestgreen,#2ca02c
+1,1,line,php,0,2013.99999998,New reporters,20,crimson,#d62728
+1,1,line,mozilla,0,2014.99999999,New reporters,70,steelblue,#1f77b4
+1,1,line,linux,0,2014.99999999,New reporters,53,darkorange,#ff7f0e
+1,1,line,apache,0,2014.99999999,New reporters,4,forestgreen,#2ca02c
+1,1,line,php,0,2014.99999999,New reporters,40,crimson,#d62728
+1,1,line,mozilla,0,2016,New reporters,70,steelblue,#1f77b4
+1,1,line,linux,0,2016,New reporters,84,darkorange,#ff7f0e
+1,1,line,apache,0,2016,New reporters,11,forestgreen,#2ca02c
+1,1,line,php,0,2016,New reporters,41,crimson,#d62728
+1,1,line,mozilla,0,2017.00000001,New reporters,70,steelblue,#1f77b4
+1,1,line,linux,0,2017.00000001,New reporters,91,darkorange,#ff7f0e
+1,1,line,apache,0,2017.00000001,New reporters,12,forestgreen,#2ca02c
+1,1,line,php,0,2017.00000001,New reporters,19,crimson,#d62728
+1,1,line,mozilla,0,2018.00000003,New reporters,69,steelblue,#1f77b4
+1,1,line,linux,0,2018.00000003,New reporters,53,darkorange,#ff7f0e
+1,1,line,apache,0,2018.00000003,New reporters,7,forestgreen,#2ca02c
+1,1,line,php,0,2018.00000003,New reporters,10,crimson,#d62728
+1,1,line,mozilla,0,2018.99999997,New reporters,56,steelblue,#1f77b4
+1,1,line,linux,0,2018.99999997,New reporters,44,darkorange,#ff7f0e
+1,1,line,apache,0,2018.99999997,New reporters,13,forestgreen,#2ca02c
+1,1,line,php,0,2018.99999997,New reporters,10,crimson,#d62728
+1,1,line,mozilla,0,2019.99999998,New reporters,55,steelblue,#1f77b4
+1,1,line,linux,0,2019.99999998,New reporters,16,darkorange,#ff7f0e
+1,1,line,apache,0,2019.99999998,New reporters,4,forestgreen,#2ca02c
+1,1,line,php,0,2019.99999998,New reporters,5,crimson,#d62728

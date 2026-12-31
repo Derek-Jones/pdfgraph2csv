@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from ...geometry import nearest_on_segment
+from ...geometry import polyline_distance
 from ...model import AnyLine, GraphOut, Point, Pt, StrokePiece
 from .shared import rightward, y_along
 
@@ -105,10 +105,13 @@ def regrid(series: list[StrokePiece], tol: Pt = 0.35, near: Pt = 0.4) -> list[St
             return None
         samp = [(a + k * d, y_along(pts, a + k * d)) for k in range(k0, k1 + 1)]
         samp[0], samp[-1] = pts[0], pts[-1]
-        if len(samp) < len(pts) and all(
-                min(math.dist(q, nearest_on_segment(q, u, v)) for u, v in zip(samp, samp[1:])) <= near for q in pts):
-            return samp
-        return None
+        # (only the pieces a vertex may be `near` along x; the end ones moved by up to tol)
+        slack = near + tol
+
+        def kept(q: Point) -> bool:
+            k = max(0, math.floor((q[0] - slack - a) / d) - k0)
+            return polyline_distance(q, samp[k:max(0, math.floor((q[0] + slack - a) / d) - k0) + 2]) <= near
+        return samp if len(samp) < len(pts) and all(map(kept, pts)) else None
 
     # only lines printed piece by piece (a path for each segment or dash,
     # nearly: a polyline drawn as one path has no printer's vertices, and

@@ -19,7 +19,11 @@ from ..rules import Step, note_made_by, run_steps
 from ..text.boxed_legends import boxed_number_legends, row_number_legends
 from ..text.items import outline_specks
 from .bar_feet import detect_bar_feet_axes, detect_hung_name_axes
-from .bare_bars import detect_bare_bar_axes, detect_bare_column_axes
+from .bare_bars import (
+    detect_bare_bar_axes,
+    detect_bare_box_axes,
+    detect_bare_column_axes,
+)
 from .bare_labels import detect_bare_label_axes, detect_ground_label_axes
 from .brackets import detect_bracket_axes
 from .checks import (
@@ -39,7 +43,7 @@ from .dot_ticks import detect_dot_tick_axes
 from .end_dates import detect_end_dates
 from .frame_panels import detect_frame_panel_axes, keep_frame_panel_axes
 from .framed_grid import detect_framed_grid_axes
-from .free_space import detect_free_space_axes
+from .free_space import detect_free_space_axes, detect_low_strip_rows
 from .inside_names import detect_inside_name_axes
 from .interval_names import detect_interval_name_axes
 from .label_rest import rest_of_labels
@@ -145,9 +149,11 @@ DETECTORS: list[Step[Callable[[AxisSearch], None]]] = [
     Step("line_ends", detect_line_end_axes, detect_line_end_axes.__doc__),
     Step("lone_names", detect_lone_name_axes, detect_lone_name_axes.__doc__),
     Step("free_space", detect_free_space_axes, detect_free_space_axes.__doc__),
+    Step("low_strip_rows", detect_low_strip_rows, detect_low_strip_rows.__doc__),
     Step("paired_rows", detect_paired_row_axes, detect_paired_row_axes.__doc__),
     Step("bare_labels", detect_bare_label_axes, detect_bare_label_axes.__doc__),
     Step("ground_labels", detect_ground_label_axes, detect_ground_label_axes.__doc__),
+    Step("bare_boxes", detect_bare_box_axes, detect_bare_box_axes.__doc__),
     Step("second_scales", detect_second_scales, detect_second_scales.__doc__),
     Step("logs", detect_log_axes, detect_log_axes.__doc__),
     Step("joined", join_split_axes, join_split_axes.__doc__),

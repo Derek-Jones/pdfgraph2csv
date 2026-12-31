@@ -19,17 +19,12 @@ keeps; this module keeps the files:
     run side by side);
   * the directory is kept under a size limit, the files read or written
     longest ago going first (a hit marks its file as used).
-
-(Moved here from the two caches, which each had a copy of the reading,
-writing and pruning, 2026-12-20; the stage cache did not remove stale
-*.tmp files.)
 """
 
 from __future__ import annotations
 
 import math
 import os
-import pickle
 import tempfile
 import time
 import zlib
@@ -53,6 +48,7 @@ def read_entry(path: str, magic: bytes) -> object | None:
             data = f.read()
         if not data.startswith(magic):
             return None
+        import pickle  # (loaded when a cache is in use only: 6 ms)
         kept: object = pickle.loads(zlib.decompress(data[len(magic):]))
     except Exception as fault:  # noqa: BLE001 - a bad entry is a miss
         tolerate(fault, "diskcache.read_entry")
@@ -75,6 +71,7 @@ def write_entry(path: str, magic: bytes, obj: object, code: str, size_env: str, 
         if d not in _pruned:
             _pruned.add(d)
             _prune(d, code + "-")
+        import pickle
         data = zlib.compress(pickle.dumps(obj, protocol=pickle.HIGHEST_PROTOCOL), 1)
         fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
         try:

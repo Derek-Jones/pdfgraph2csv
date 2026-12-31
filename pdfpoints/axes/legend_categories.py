@@ -6,9 +6,10 @@ of that colour.
 from __future__ import annotations
 
 import sys
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..geometry import median, mid_y, union_box
+from ..geometry import median, mid_point, mid_y, union_box
 from ..model import RGB, Axis, Label, Line, RectPart, Text, above_0, text_copy, text_of
 from ..parts import filled_rects
 from .build import axes_from_group
@@ -32,6 +33,17 @@ _LEGBOX_WHISKER_PT = 0.75  # a box's whisker: a vertical stroke at its middle, f
 _LEGBOX_ROW_PT = 1.0     # charts of a row: y axes of one extent within 1 pt
 
 
+def _has_x_axis(axes: Sequence[Axis], ya: Axis, y0: float) -> bool:
+    """Does an x axis meet y axis `ya` at y0?"""
+    return any(a["orient"] == "x" and abs(a["pos"] - y0) <= _LEGCAT_BASE_PT and a["lo"] - 1 <= ya["pos"] <= a["hi"] + 1 for a in axes)
+
+
+def _line_from(s: AxisSearch, ya: Axis, y0: float) -> tuple[float, float] | None:
+    """The longest line at y0 that starts at y axis `ya`: its ends."""
+    return max(((lo, hi) for lo, hi, p in s.hs_lines if abs(p - y0) <= _LEGCAT_BASE_PT and
+                abs(lo - ya["pos"]) <= 2 * _LEGCAT_BASE_PT), key=lambda ln: ln[1] - ln[0], default=None)
+
+
 def detect_legend_category_axes(s: AxisSearch) -> None:
     """Category x axes named by a legend (2408.10327v1-008: four survey bar
     charts drawn with no axis lines, only grid lines and the numbers up the
@@ -48,17 +60,15 @@ def detect_legend_category_axes(s: AxisSearch) -> None:
     for ya, y0 in zero_lines(axes):
         if not ya["lo"] - _LEGCAT_BASE_PT <= y0 <= ya["hi"] + _LEGCAT_BASE_PT:
             continue
-        if any(a["orient"] == "x" and abs(a["pos"] - y0) <= _LEGCAT_BASE_PT and
-               a["lo"] - 1 <= ya["pos"] <= a["hi"] + 1 for a in axes):
+        if _has_x_axis(axes, ya, y0):
             continue
         if _legend_boxes(s, ya, rects):
             continue
         # the zero line: the grid line there, starting at the axis
-        lines = [(lo, hi) for lo, hi, p in s.hs_lines if abs(p - y0) <= _LEGCAT_BASE_PT and
-                 abs(lo - ya["pos"]) <= 2 * _LEGCAT_BASE_PT]
-        if not lines:
+        base = _line_from(s, ya, y0)
+        if base is None:
             continue
-        lo, hi = max(lines, key=lambda ln: ln[1] - ln[0])
+        lo, hi = base
         bars = [r for r in rects if abs(r.box[1] - y0) <= _LEGCAT_BASE_PT and r.h > _LEGCAT_MIN_PT
                 and lo - 1 <= r.box[0] and r.box[2] <= hi + 1 and r.w < 0.5 * (hi - lo)]
         bars.sort(key=lambda r: r.cx)
@@ -144,14 +154,9 @@ def _legend_boxes(s: AxisSearch, ya: Axis, rects: list[RectPart]) -> bool:
     width."""
     axes, debug, page = s.axes, s.debug, s.page
     y0 = ya["lo"]
-    if any(a["orient"] == "x" and abs(a["pos"] - y0) <= _LEGCAT_BASE_PT and
-           a["lo"] - 1 <= ya["pos"] <= a["hi"] + 1 for a in axes):
+    if _has_x_axis(axes, ya, y0) or (base := _line_from(s, ya, y0)) is None:
         return False
-    lines = [(lo, hi) for lo, hi, p in s.hs_lines if abs(p - y0) <= _LEGCAT_BASE_PT and
-             abs(lo - ya["pos"]) <= 2 * _LEGCAT_BASE_PT]
-    if not lines:
-        return False
-    lo, hi = max(lines, key=lambda ln: ln[1] - ln[0])
+    lo, hi = base
 
     def whisker(r: RectPart) -> bool:
         t = _LEGBOX_WHISKER_PT
@@ -231,7 +236,7 @@ def _side_entry(s: AxisSearch, rects: list[RectPart], bar: RectPart, ya: Axis) -
             box = union_box(t.bbox for t in lines)
             name = " ".join(t.text.strip() for t in lines)
             found.append((abs(r.cy - bar.cy),
-                          text_copy(lines[0], text=name, bbox=box, value=None, size=size, center=((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), parts=lines)))
+                          text_copy(lines[0], text=name, bbox=box, value=None, size=size, center=mid_point(box), parts=lines)))
             break
     return min(found, key=lambda f: f[0])[1] if found else None
 
@@ -272,5 +277,5 @@ def _legend_entry(s: AxisSearch, rects: list[RectPart], rgb: RGB, y0: float, lo:
         # chart's legend as far to the right)
         over = min(b[2], hi) - max(r.box[0], lo)
         found.append(((-over, y0 - r.box[3]),
-                      text_copy(line[0], text=name, bbox=b, value=None, size=above_0(median(w.size for w in line)), center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), parts=line)))
+                      text_copy(line[0], text=name, bbox=b, value=None, size=above_0(median(w.size for w in line)), center=mid_point(b), parts=line)))
     return min(found, key=lambda f: f[0])[1] if found else None

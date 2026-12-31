@@ -21,7 +21,7 @@ from ..model import (
     new_axis,
     text_copy,
 )
-from ..panel_grid import borrowed, column_of, same_stretch, stretches
+from ..panel_grid import column_of, lend_scales, same_stretch, stretches
 from ..parse import parse_number
 from ..parts import filled_rects
 from .build import axes_from_group
@@ -74,11 +74,15 @@ def _columns(frames: list[Box]) -> list[list[Box]]:
     return out
 
 
+def _row_of(frame: Box, frames: list[Box]) -> list[Box]:
+    """The frames level with `frame`, it among them."""
+    return [f for f in frames if abs(f[1] - frame[1]) <= _FRAME_SAME_PT and abs(f[3] - frame[3]) <= _FRAME_SAME_PT]
+
+
 def _numbers_left(frame: Box, frames: list[Box], numeric: list[Text]) -> bool:
     """Are there numbers left of the first frame of `frame`'s row (within 3
     of their sizes, their middles within its height): a y scale?"""
-    row = [f for f in frames if abs(f[1] - frame[1]) <= _FRAME_SAME_PT and abs(f[3] - frame[3]) <= _FRAME_SAME_PT]
-    x0 = min(f[0] for f in row)
+    x0 = min(f[0] for f in _row_of(frame, frames))
     return any(0 <= x0 - t.bbox[2] <= _UNDER_EMS * t.size and frame[1] <= mid_y(t.bbox) <= frame[3]
                for t in numeric)
 
@@ -88,8 +92,7 @@ def _numbers_right(frame: Box, frames: list[Box], numeric: list[Text]) -> bool:
     `frame`'s row (within 3 of their sizes) in one column: a y scale at the
     right (pdf-stress seed 13's 9955e8d45ed6, octave's white panels, all
     but the sides of their grids under the legends)?"""
-    row = [f for f in frames if abs(f[1] - frame[1]) <= _FRAME_SAME_PT and abs(f[3] - frame[3]) <= _FRAME_SAME_PT]
-    x1 = max(f[2] for f in row)
+    x1 = max(f[2] for f in _row_of(frame, frames))
     starts = [t.bbox[0] for t in numeric if not t.rotated and 0 <= t.bbox[0] - x1 <= _UNDER_EMS * t.size and
               frame[1] <= mid_y(t.bbox) <= frame[3]]
     return len(starts) >= _LABELS_MIN and max(starts) - min(starts) <= _FRAME_SAME_PT
@@ -99,8 +102,7 @@ def _names_left(frame: Box, frames: list[Box], texts: list[Text], hs: list[Line]
     """Do two names or more, no numbers, end just left of the first frame
     of `frame`'s row (within 3 of their sizes), each on one of the frame's
     level grid lines?"""
-    row = [f for f in frames if abs(f[1] - frame[1]) <= _FRAME_SAME_PT and abs(f[3] - frame[3]) <= _FRAME_SAME_PT]
-    x0 = min(f[0] for f in row)
+    x0 = min(f[0] for f in _row_of(frame, frames))
     grid = _grid_ys(frame, hs)
     on = {g for t in texts if not t.rotated and parse_number(t.text.strip()) is None and t.text.strip() and
           0 <= x0 - t.bbox[2] <= _UNDER_EMS * t.size
@@ -113,7 +115,7 @@ def _row_name(frame: Box, frames: list[Box], texts: list[Text]) -> Text | None:
     frame (within 40 pt), their middle within the frame's height; the
     nearest such."""
     _x0, y0, _x1, y1 = frame
-    row = [f for f in frames if abs(f[1] - y0) <= _FRAME_SAME_PT and abs(f[3] - y1) <= _FRAME_SAME_PT]
+    row = _row_of(frame, frames)
     end = max(f[2] for f in row)
     names = [t for t in texts if t.rotated and t.text.strip() and parse_number(t.text.strip()) is None and
              end <= t.bbox[0] <= end + _NAME_REACH_PT and y0 < mid_y(t.bbox) < y1]
@@ -182,8 +184,7 @@ def detect_frame_panel_axes(s: AxisSearch) -> None:
             continue
         base = axis_copy(made[0], lo=x0, hi=x1, pos=y0, made_by="frame_panels")
         axes[n0:] = [base]
-        for f in col[:-1]:
-            axes.append(borrowed(base, f))
+        axes += [ln.axis for ln in lend_scales([base], col, _GRID_SPAN_PT)]
         for f in col:
             t = _row_name(f, frames, s.texts)
             if t is None:

@@ -29,7 +29,7 @@ from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 
 CHARS = [chr(c) for c in range(33, 127)] + list("\u2212\u2013\u2014\u2018\u2019\u201c\u201d\u00b0\u00b5\u00b1\u00d7\u00b7\u2022"
-                                                 "\u03b1\u03b2\u03b3\u03b4\u03b5\u03b8\u03bb\u03bc\u03c0\u03c1\u03c3\u03c4\u03c6\u03c9"
+                                                 "\u03b1\u03b2\u03b3\u03b4\u03b5\u03b8\u03ba\u03bb\u03bc\u03c0\u03c1\u03c3\u03c4\u03c6\u03c9"
                                                  "\u0394\u03a3\u03a9\u00e4\u00f6\u00fc\u00e9\u00e8\u00df\ufb01\ufb02\ufb00\u2264\u2265"
                                                  "\u00ef\u00eb\u00e2\u00ea\u00ee\u00f4\u00fb\u00e1\u00ed\u00f3\u00fa\u00e0\u00ec\u00f2\u00f9"
                                                  "\u00e7\u00f1\u00e5\u00f8\u00e6\u0153\u00e3\u00f5\u00fd\u00ff\u00c4\u00d6\u00dc\u00c9\u00c8\u00c0"
@@ -48,7 +48,11 @@ FILES = [
 ]
 # (another file's Latin letters, by the name of the font they are:
 # 1-s2.0-S2001037021003627-main page 4's 27 names, in Droid Serif, the older Noto Serif)
-BORROWED = {"NotoSerif-Regular": "truetype/noto-scripts/NotoSerifTibetan-Regular.ttf"}
+# (and gnuplot's Greek letters: pellegrin2021-042's delta and kappa)
+# (and from TeX's fonts, a path from the root: pellegrin2021-042's "(a)" to "(h)", in Computer Modern Roman 5)
+BORROWED = {"NotoSerif-Regular": "truetype/noto-scripts/NotoSerifTibetan-Regular.ttf",
+            "Symbol": "/usr/share/texlive/texmf-dist/fonts/type1/urw/symbol/usyr.pfb",
+            "CMR5": "/usr/share/texmf/fonts/opentype/public/lm/lmroman5-regular.otf"}
 # (their names in PDFs, as few subsets as hold their letters)
 NAMED = ["ArialMT", "Arial-BoldMT", "Helvetica", "Helvetica-Bold", "HelveticaNeue", "HelveticaNeue-Light", "Calibri", "Calibri-Bold",
          "TimesNewRomanPSMT", "TimesNewRomanPS-BoldMT", "TimesNewRomanPS-ItalicMT", "Times-Roman", "Times-Bold", "Times-Italic",
@@ -131,6 +135,12 @@ def font_rows(glyphs: Any, names: Iterable[tuple[str, str]], upm: float) -> dict
 
 
 def from_file(path: str) -> dict[str, list[list[int]]]:
+    if path.endswith(".pfb"):
+        from fontTools.t1Lib import T1Font
+        t = T1Font(path)
+        t.parse()
+        glyphs = t.getGlyphSet()
+        return font_rows(glyphs, [(c, n) for c in CHARS if (n := agl.UV2AGL.get(ord(c), "")) in glyphs and "\u0370" < c < "\u0400"], 1000.0)
     f = TTFont(path)
     cmap = f.getBestCmap()
     return font_rows(f.getGlyphSet(), [(c, cmap[ord(c)]) for c in CHARS if ord(c) in cmap], f["head"].unitsPerEm)
@@ -228,7 +238,7 @@ def added() -> list[tuple[str, dict[str, list[list[int]]]]]:
         kept.setdefault(font, {}).setdefault(char, []).append([ord(char), *numbers])
     fonts = list(kept.items())
     files = {os.path.splitext(os.path.basename(p))[0]: D + p for p in FILES}
-    fonts += [(n, from_file(D + p)) for n, p in BORROWED.items() if n not in kept and os.path.exists(D + p)]
+    fonts += [(n, from_file(os.path.join(D, p))) for n, p in BORROWED.items() if n not in kept and os.path.exists(os.path.join(D, p))]
     for n, chars in fonts:
         if n in files and os.path.exists(files[n]):
             for c, rs in from_file(files[n]).items():
@@ -241,7 +251,7 @@ def main() -> None:
         write(added())
         return
     fonts = [(os.path.splitext(os.path.basename(p))[0], from_file(D + p)) for p in FILES if os.path.exists(D + p)]
-    fonts += [(n, from_file(D + p)) for n, p in BORROWED.items() if os.path.exists(D + p)]
+    fonts += [(n, from_file(os.path.join(D, p))) for n, p in BORROWED.items() if os.path.exists(os.path.join(D, p))]
     named = from_pdfs(sys.argv[1:])
     # (a font whose map says "o" for a glyph with no hole is misnamed: a
     # letter's parts and holes must be the ones DejaVu Sans or Serif, or

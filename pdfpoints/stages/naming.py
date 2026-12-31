@@ -18,7 +18,7 @@ from ..charts.legend_blocks import Block, page_blocks
 from ..charts.samples import legend_samples
 from ..charts.valuecol import value_column
 from ..context import PRODUCER
-from ..geometry import mid_y, path_bbox, vertices
+from ..geometry import inside_rect, mid_y, path_bbox, vertices
 from ..graphs import graph_for_symbol, graph_locator
 from ..graphs.lookup import clip_graph
 from ..graphs.twin_axes import twin_axes
@@ -47,6 +47,7 @@ from ..naming.legend import (
     caption_lines,
     find_page_legend,
     heading_patches,
+    lone_patches,
     name_from_blocks,
     patch_swatches,
     settle,
@@ -129,6 +130,10 @@ def _swatches(n: NamingRun) -> None:
     n.symbols += [s for s in heading_patches(n.it.paths, n.texts, n.graphs,
                                              [s for s in n.symbols if s.shape in _PATCH_NAMED], parts_of(n.page))
                   if s.idx not in have and not known(s)]
+    # (or the patch of a legend of one entry)
+    if not any(s.patch for s in n.symbols):
+        n.symbols += [s for s in lone_patches(n.it.paths, n.texts, n.graphs, [s for s in n.symbols if s.shape in ("bar", "area") or s.shape in BOX_SHAPES],
+                                              parts_of(n.page)) if not known(s)]
 
 
 def _past_caption(n: NamingRun) -> None:
@@ -204,9 +209,12 @@ def _page_legend(n: NamingRun) -> None:
     # of its vertices, with no sample of its own, keeps that key: ESEUR-intro)
     # (nor is the end of a slope chart's line named by the word beside it:
     # charts.assemble._name_slope_lines)
-    legend = {i: v for i, v in legend.items()
-                if not (n.symbols[i].shape == "line" and id(n.symbols[i]) in n.line_names
-                        and (n.line_names[id(n.symbols[i])] != v or n.symbols[i].series_name))}
+    # (nor of its own, where a legend has a sample for it: a line that starts
+    # beside its name in the legend, pdf-stress seed 26's 738b6ddd5a2a)
+    corners = [i for i in legend if n.symbols[i].shape == "line" and id(n.symbols[i]) in n.line_names]
+    sampled = {e.name for r in _blocks(n) for e in r if e.key.line} if corners else set()
+    gone = {i for i in corners if (own := n.line_names[id(n.symbols[i])]) != legend[i] or n.symbols[i].series_name or own in sampled}
+    legend = {i: v for i, v in legend.items() if i not in gone}
     if legend:
         legend = _drop_note_keys(legend, n.symbols, n.texts, n.it.paths)
     if legend:
@@ -339,7 +347,7 @@ def _size_legend_keys(symbols: list[Symbol], texts: list[Text], graphs: list[Gra
     within 0.6 of a size) and growing with the numbers - three or more
     are legend keys, named by their numbers."""
     def outside(s: Symbol) -> bool:
-        return all(not (g["rect"][0] <= s.cx <= g["rect"][2] and g["rect"][1] <= s.cy <= g["rect"][3])
+        return all(not (inside_rect(g['rect'], s.cx, s.cy))
                    for g in graphs)
     nums = [t for t in texts if t.value is not None and not t.rotated and has_box(t)]
     found: list[tuple[int, float, str]] = []

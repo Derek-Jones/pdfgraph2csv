@@ -11,11 +11,14 @@ from ...geometry import (
     encloses,
     exact_sum,
     inside_rect,
+    longer_side,
     median,
     path_bbox,
     polyline_distance,
     principal_axis,
     rect_area,
+    rectilinear,
+    steps_between,
     subpath_bbox,
 )
 from ...model import (
@@ -319,7 +322,7 @@ def _pattern_dash_paths(paths: list[Path]) -> set[int]:
         if any(abs(-(p[0] - mx) * uy + (p[1] - my) * ux) > _DOTS_LINE_PT for p in pts):
             return False
         along = sorted((p[0] - mx) * ux + (p[1] - my) * uy for p in pts)
-        gaps = [b - a for a, b in zip(along, along[1:])]
+        gaps = steps_between(along)
         g = median(gaps)
         size = max(run[0].shape[1], 0.1)
         if g <= 0 or g > _DOTS_GAP_SIDES * size:
@@ -469,7 +472,7 @@ def add_dash_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
         q = ([sp.start] + [g[-1] for g in sp.segs])[:4]
         if len(q) < 4:
             continue
-        if not all(abs(a[0] - b[0]) < 1e-3 or abs(a[1] - b[1]) < 1e-3 for a, b in zip(q, q[1:] + q[:1])):
+        if not rectilinear(q):
             continue
         xs = [v[0] for v in q]
         ys = [v[1] for v in q]
@@ -500,7 +503,7 @@ def add_dash_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
                 continue
             for _, _, rgb, b, p in loose:
                 out.append(Symbol(shape="rectangle", cx=(b[0] + b[2]) / 2, cy=(b[1] + b[3]) / 2,
-                            size=max(b[2] - b[0], b[3] - b[1]), filled=True, rgb=rgb,
+                            size=longer_side(b), filled=True, rgb=rgb,
                             idx=p.idx, clip=p.clip, res=p.draw.res,
                             tool=p.draw.tool, marker=True))
     return out

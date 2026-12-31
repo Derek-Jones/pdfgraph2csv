@@ -12,8 +12,9 @@ import math
 import sys
 from typing import TYPE_CHECKING, Callable
 
-from ..colours import is_grey
+from ..colours import is_coloured, is_grey
 from ..geometry import (
+    inside_rect,
     line_strokes,
     overlap_area,
     path_bbox,
@@ -256,7 +257,7 @@ def _price_days(a: Assembly, c: Chart) -> bool:
         return False
 
     def on_body(s: Symbol) -> bool:
-        return any(r[0] - IN_BOX_PT <= s.cx <= r[2] + IN_BOX_PT and r[1] - IN_BOX_PT <= s.cy <= r[3] + IN_BOX_PT
+        return any(inside_rect(r, s.cx, s.cy, IN_BOX_PT)
                    for r in bodies)
     a.drop({id(s) for s in c.marks if s.shape in ("square", "rectangle") and on_body(s)})
     a.symbols += [s for s in days if graph_for_symbol(a.graphs, s, page=a.page)[1] is c.g]
@@ -618,7 +619,8 @@ def _name_slope_lines(g: GraphOut, series: list[LineSeries], texts: list[Text], 
     both have one: its name, for both its points (and no legend key).
     `short`: only a name of 30 characters at most, under half the plot
     wide (any other line's: not a line of body text beside the plot,
-    ESEUR-213's)."""
+    ESEUR-213's), or of the line's own colour, no grey (pdf-stress seed
+    26's 84f49896cb39)."""
     pw = g["rect"][2] - g["rect"][0]
     # (not the x axis's description at its end: 2001.10488v4-210's "n",
     # just past the axis, by a line running along its foot)
@@ -635,7 +637,8 @@ def _name_slope_lines(g: GraphOut, series: list[LineSeries], texts: list[Text], 
                 continue
             s = t.size
             b = t.bbox
-            if short and (len(words) > _END_NAME_CHARS or b[2] - b[0] > _END_NAME_WIDTH * pw):
+            own = t.rgb is not None and is_coloured(t.rgb) and t.rgb == ln["rgb"]
+            if short and not own and (len(words) > _END_NAME_CHARS or b[2] - b[0] > _END_NAME_WIDTH * pw):
                 continue
             if (0 <= lx - b[2] <= _SLOPE_NAME_EMS * s and abs(t.center[1] - ly) <= _SLOPE_LEVEL_EMS * s) or \
                     (0 <= b[0] - rx <= _SLOPE_NAME_EMS * s and abs(t.center[1] - ry) <= _SLOPE_LEVEL_EMS * s):

@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..geometry import mid_y
+from ..geometry import mid_y, steps_between
 from ..model import Line, NameLabel, Text, text_of
 from ..spatial import SortedIndex
 
@@ -29,7 +29,7 @@ def alternating_names(pos: Sequence[float], line: Line, page: Page) -> list[Name
     ticks = sorted(pos)
     if len(ticks) < _TICKS_MIN:
         return None
-    tol = _CENTRED_FRAC * min(b - a for a, b in zip(ticks, ticks[1:]))
+    tol = _CENTRED_FRAC * min(steps_between(ticks))
     words = page.index.get("words by middle", page.text_facts.nominal_labels, lambda: SortedIndex(
         [t for t in page.text_facts.nominal_labels if isinstance(t, Text) and not t.rotated and t.text.strip()], key=lambda t: t.center[0]))
     rows: list[dict[int, Text]] = []

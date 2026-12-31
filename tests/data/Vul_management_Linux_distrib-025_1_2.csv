@@ -1,0 +1,67 @@
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,filled-square,non−embargoed,1,<0,b) Awareness,9896.19022048,darkslategray,#4f4d4b
+1,2,bar,non−embargoed,0,<0,b) Awareness,570.76795791,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,<0,b) Awareness,55.92029153,silver,#bebebe
+1,2,bar,non−embargoed,0,0−1,b) Awareness,8173.93019433,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,0−1,b) Awareness,107.98353869,silver,#bebebe
+1,2,bar,non−embargoed,0,1−7,b) Awareness,275.10013452,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,1−7,b) Awareness,552.12802992,silver,#bebebe
+1,2,filled-square,embargoed,1,7−30,b) Awareness,9896.19022048,silver,#bebebe
+1,2,bar,non−embargoed,0,7−30,b) Awareness,315.97942489,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,7−30,b) Awareness,798.94638684,silver,#bebebe
+1,2,bar,embargoed,0,30−90,b) Awareness,286.79829623,silver,#bebebe
+1,2,bar,non−embargoed,0,30−90,b) Awareness,134.07943789,darkslategray,#4f4d4b
+1,2,bar,non−embargoed,0,90+,b) Awareness,119.03894426,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,90+,b) Awareness,137.80742348,silver,#bebebe
+1,2,filled-square,non−embargoed,1,0−1,c) Integration,2228.946769361,darkslategray,#4f4d4b
+1,2,bar,non−embargoed,0,0−1,c) Integration,1062.032244167,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,0−1,c) Integration,339.006722806,silver,#bebebe
+1,2,bar,non−embargoed,0,1−7,c) Integration,1841.014166813,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,1−7,c) Integration,738.984252942,silver,#bebebe
+1,2,bar,embargoed,0,7−30,c) Integration,220.04667266,silver,#bebebe
+1,2,bar,non−embargoed,0,7−30,c) Integration,1358.969100098,darkslategray,#4f4d4b
+1,2,filled-square,embargoed,1,30−90,c) Integration,2228.946769361,silver,#bebebe
+1,2,bar,non−embargoed,0,30−90,c) Integration,640.042731556,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,30−90,c) Integration,88.00298869,silver,#bebebe
+1,2,bar,non−embargoed,0,90+,c) Integration,939.983784189,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,90+,c) Integration,70.988641612,silver,#bebebe
+1,2,filled-square,non−embargoed,1,0−1,d) Test,3359.770084219,darkslategray,#4f4d4b
+1,2,bar,non−embargoed,0,0−1,d) Test,103.940042617,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,0−1,d) Test,41.939957975,silver,#bebebe
+1,2,bar,non−embargoed,0,1−7,d) Test,933.006000804,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,1−7,d) Test,489.991081595,silver,#bebebe
+1,2,bar,embargoed,0,7−30,d) Test,705.996803631,silver,#bebebe
+1,2,bar,non−embargoed,0,7−30,d) Test,2775.022151255,darkslategray,#4f4d4b
+1,2,filled-square,embargoed,1,30−90,d) Test,3359.770084219,silver,#bebebe
+1,2,bar,non−embargoed,0,30−90,d) Test,1002.073670617,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,30−90,d) Test,131.025403826,silver,#bebebe
+1,2,bar,non−embargoed,0,90+,d) Test,1028.016389479,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,90+,d) Test,87.98507203,silver,#bebebe
+1,2,filled-square,non−embargoed,1,<0,e) User unawareness,2638.07813283,darkslategray,#4f4d4b
+1,2,bar,non−embargoed,0,<0,e) User unawareness,221.946887107,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,<0,e) User unawareness,10.990386696,silver,#bebebe
+1,2,bar,non−embargoed,0,0−1,e) User unawareness,170.95544693,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,0−1,e) User unawareness,10.990386696,silver,#bebebe
+1,2,bar,non−embargoed,0,1−7,e) User unawareness,1370.967591913,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,1−7,e) User unawareness,213.996605698,silver,#bebebe
+1,2,filled-square,embargoed,1,7−30,e) User unawareness,2638.07813283,silver,#bebebe
+1,2,bar,non−embargoed,0,7−30,e) User unawareness,2178.948776685,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,7−30,e) User unawareness,830.006039689,silver,#bebebe
+1,2,bar,embargoed,0,30−90,e) User unawareness,345.004840163,silver,#bebebe
+1,2,bar,non−embargoed,0,30−90,e) User unawareness,1025.952936298,darkslategray,#4f4d4b
+1,2,bar,non−embargoed,0,90+,e) User unawareness,1039.934486979,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,90+,e) User unawareness,179.968046367,silver,#bebebe
+1,2,filled-square,non−embargoed,1,<0,f) User waiting,3915.392458876,darkslategray,#4f4d4b
+1,2,bar,non−embargoed,0,<0,f) User waiting,441.038630768,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,<0,f) User waiting,42.981815021,silver,#bebebe
+1,2,bar,non−embargoed,0,0−1,f) User waiting,3233.946458616,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,0−1,f) User waiting,730.000932906,silver,#bebebe
+1,2,bar,embargoed,0,1−7,f) User waiting,258.063678894,silver,#bebebe
+1,2,bar,non−embargoed,0,1−7,f) User waiting,472.997597018,darkslategray,#4f4d4b
+1,2,filled-square,embargoed,1,7−30,f) User waiting,3915.392458876,silver,#bebebe
+1,2,bar,non−embargoed,0,7−30,f) User waiting,1065.964651375,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,7−30,f) User waiting,339.98319582,silver,#bebebe
+1,2,bar,non−embargoed,0,30−90,f) User waiting,79.08361023,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,30−90,f) User waiting,33.068617157,silver,#bebebe
+1,2,bar,non−embargoed,0,90+,f) User waiting,67.000359101,darkslategray,#4f4d4b
+1,2,bar,embargoed,0,90+,f) User waiting,23.007461115,silver,#bebebe

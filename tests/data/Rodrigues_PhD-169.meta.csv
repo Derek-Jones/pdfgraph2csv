@@ -1,2 +1,2 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
-1,1,,6.6,"Price/Execution Time for LWP and CMP configurations: Si cost and execution time are normalized to a 1 core, no LWP system; The graph is cut short for clarity, so only the eight core CMP system’s execution time is shown (Si cost 3.32)",,,96,1,1.7,0,1.6
+1,1,Exec. Time: BT benchmark,6.6,"Price/Execution Time for LWP and CMP configurations: Si cost and execution time are normalized to a 1 core, no LWP system; The graph is cut short for clarity, so only the eight core CMP system’s execution time is shown (Si cost 3.32)",,,96,1,1.7,0,1.6

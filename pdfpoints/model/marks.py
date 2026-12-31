@@ -5,7 +5,8 @@ each with the fields only it has.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar, TypedDict
+import operator
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, TypedDict
 
 from ..typing_compat import Required, Self, Unpack
 from .basic import RGB, Box, Clip, DrawStep, Extent, Point, Shape, Share
@@ -61,6 +62,19 @@ class MarkChanges(_MarkOptions, total=False):
     x_group: str
     key_of: int | None
     slot: tuple[str, int] | None
+
+
+_READERS: dict[type[Symbol], tuple[tuple[str, ...], Callable[[Symbol], tuple[Any, ...]]]] = {}
+
+
+def _reader(kind: type[Symbol]) -> tuple[tuple[str, ...], Callable[[Symbol], tuple[Any, ...]]]:
+    """The fields of a kind of mark, and what reads them all at once (half
+    a million marks copied on the slowest pages)."""
+    got = _READERS.get(kind)
+    if got is None:
+        names = kind.fields()
+        got = _READERS[kind] = names, operator.attrgetter(*names)
+    return got
 
 
 class Symbol:
@@ -184,79 +198,26 @@ class Symbol:
             raise ValueError(f"no base on record: {self!r}")
         return got
 
-    # --- the fields of the variants, empty here
+    # --- the fields of the variants, empty here (no slots: only a variant's can be set)
 
-    @property
-    def base(self) -> float | None:
-        return None
-
-    @property
-    def horizontal(self) -> bool:
-        return False
-
-    @property
-    def outline(self) -> bool:
-        return False
-
-    @property
-    def base_x(self) -> float | None:
-        return None
-
-    @property
-    def floor_y(self) -> float | None:
-        return None
-
-    @property
-    def span_x(self) -> Point | None:
-        return None
-
-    @property
-    def span_y(self) -> Point | None:
-        return None
-
-    @property
-    def x_printed(self) -> tuple[str, str] | None:
-        return None
-
-    @property
-    def picture(self) -> bool:
-        return False
-
-    @property
-    def cell(self) -> bool:
-        return False
-
-    @property
-    def key_value(self) -> str | None:
-        return None
-
-    @property
-    def base_y(self) -> float | None:
-        return None
-
-    @property
-    def ridge(self) -> tuple[str, float] | None:
-        return None
-
-    @property
-    def ridge_x(self) -> bool:
-        return False
-
-    @property
-    def vbar(self) -> Point | None:
-        return None
-
-    @property
-    def x_value(self) -> float | None:
-        return None
-
-    @property
-    def x_text(self) -> str:
-        return ""
-
-    @property
-    def value_column(self) -> bool:
-        return False
+    base: float | None = None
+    horizontal: bool = False
+    outline: bool = False
+    base_x: float | None = None
+    floor_y: float | None = None
+    span_x: Point | None = None
+    span_y: Point | None = None
+    x_printed: tuple[str, str] | None = None
+    picture: bool = False
+    cell: bool = False
+    key_value: str | None = None
+    base_y: float | None = None
+    ridge: tuple[str, float] | None = None
+    ridge_x: bool = False
+    vbar: Point | None = None
+    x_value: float | None = None
+    x_text: str = ""
+    value_column: bool = False
 
     # --- as a record
 
@@ -268,8 +229,9 @@ class Symbol:
     def copy(self) -> Self:
         """Another mark of the same kind and fields."""
         out = type(self).__new__(type(self))
-        for k in self.fields():
-            setattr(out, k, getattr(self, k))
+        names, read = _reader(type(self))
+        for k, v in zip(names, read(self)):
+            setattr(out, k, v)
         return out
 
     def replace(self, **changes: Unpack[MarkChanges]) -> Self:
@@ -288,7 +250,8 @@ class Symbol:
             return True
         if type(other) is not type(self):
             return NotImplemented
-        return all(getattr(self, k) == getattr(other, k) for k in self.fields())
+        _names, read = _reader(type(self))
+        return bool(read(self) == read(other))
 
     __hash__ = None  # type: ignore[assignment]
 

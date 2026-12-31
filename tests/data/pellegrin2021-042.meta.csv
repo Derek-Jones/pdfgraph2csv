@@ -1,0 +1,2 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max,axis2,axis2_tick_min,axis2_tick_max
+1,1,(a) Duration δ (sec),4,"Histogram and cumulative histogram of duration δ for (a) the developer and (b) the leader. Similar pairs of figures for (c, d) number of key strokes κ, (e, f) number of left clicks cL, (g, h) number of right clicks cR.",,,299,0,30,0,1000,y right,0,1600

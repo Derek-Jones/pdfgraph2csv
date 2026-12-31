@@ -12,11 +12,12 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ..colours import is_coloured, is_grey
-from ..geometry import median, tolerance
+from ..geometry import median, steps_between, tolerance
 from ..model import (
     Axis,
     Box,
     Line,
+    LineWay,
     Orient,
     Pt,
     Text,
@@ -40,6 +41,7 @@ from .group_tools import (
     RUN_MIN_TICKS,
     TICK_SAME_PT,
     axes_on,
+    by_place,
     crossed_samples,
     far_from_all,
     small_filled_boxes,
@@ -108,7 +110,7 @@ def tick_groups(segs: list[Line]) -> list[TickGroup]:
             # stand in for ticks on plots that have none (used only as fallback)
             # (against the grid of lines, or against their spacing: a row of grid
             # lines may grid through several side-by-side panels)
-            gap = median(b - a for a, b in zip(grid, grid[1:]))
+            gap = median(steps_between(grid))
             res.append({"lo": g.lo, "hi": g.hi, "pos": grid, "len": L, "span": span,
                         "grid": _GRID_SPAN_TICKS * span < L or _GRID_GAP_TICKS * gap < L})
     res.sort(key=lambda g: g["grid"])          # real ticks first
@@ -182,7 +184,7 @@ def _gap_runs(pos: list[float]) -> list[list[float]]:
     """Sorted grid line ends cut at each gap twice the usual step or more:
     one run per chart (_panel_gap); [] unless every run has three ticks
     or more (a chart's own)."""
-    steps = [b - a for a, b in zip(pos, pos[1:])]
+    steps = steps_between(pos)
     cut = _PANEL_GAP_STEPS * median(steps)
     runs, cur = [], [pos[0]]
     for a, b in zip(pos, pos[1:]):
@@ -201,7 +203,7 @@ def _panel_gap(pos: list[float]) -> bool:
     016's four charts in a column)?"""
     if len(pos) < _SPLIT_MIN_TICKS:
         return False
-    steps = [b - a for a, b in zip(pos, pos[1:])]
+    steps = steps_between(pos)
     return max(steps) >= _PANEL_GAP_STEPS * median(steps)
 
 
@@ -231,14 +233,7 @@ def _split_even_runs(g: TickGroup, orient: Orient, line: Line | None, numeric: l
         # (only the pieces at the line's position can hold its runs: looked
         # up by position, not every line of the page read for each run -
         # ESEUR page 308's 525 runs, 7 s)
-        all_segs = segs
-
-        def build() -> tuple[list[Line], list[float]]:
-            ordered = sorted(all_segs, key=lambda ln: ln[2])
-            return ordered, [ln[2] for ln in ordered]
-        ordered, keys = page.index.get("segments by position " + orient, all_segs, build)
-        segs = ordered[bisect.bisect_left(keys, line[2] - _CLIP_TOL_PT):
-                       bisect.bisect_right(keys, line[2] + _CLIP_TOL_PT)]
+        segs = by_place("segments " + orient, segs, page).between(line.pos - _CLIP_TOL_PT, line.pos + _CLIP_TOL_PT)
     whole: list[Axis] = []
     nb = len(page.axis_facts.bare_axes)
     axes_from_group({**g}, orient, line, numeric, whole, debug=False, page=page)
@@ -454,7 +449,7 @@ _SAMPLES_MIN = 3      # a legend's line samples: 3 or more
 _SAMPLES_COLOURED = 0.75  # three quarters of their colours or more clearly coloured (Francis_Carver_Thesis-181: 11 of 13)
 
 
-def _legend_samples(g0: TickGroup, k: str, page: Page) -> bool:
+def _legend_samples(g0: TickGroup, k: LineWay, page: Page) -> bool:
     """Whether a group of 'ticks' is the line samples of a legend (the
     densities of 2204.07073-010's inset, one line per year): each in a
     colour, three or more colours, few of them grey or black (tick marks

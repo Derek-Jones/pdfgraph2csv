@@ -9,13 +9,21 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
 from ..colours import is_coloured
-from ..geometry import least_squares, median, rect_of, tolerance
+from ..geometry import (
+    inside_rect,
+    least_squares,
+    median,
+    rect_of,
+    steps_between,
+    tolerance,
+)
 from ..model import (
     Axis,
+    BareAxis,
     Box,
     Labelled,
+    LabelPairs,
     ScaleAxis,
-    ScaleTicks,
     Text,
     is_nominal,
     label_centre,
@@ -89,6 +97,11 @@ def _category_line_in_plot(a: Axis, axes: list[Axis]) -> bool:
     return False
 
 
+def _bare(a: Axis) -> BareAxis:
+    """Axis `a` without its labels: ticks that may lend, or take, a scale."""
+    return {"orient": a["orient"], "pos": a["pos"], "lo": a["lo"], "hi": a["hi"], "tick_pos": list(a["tick_pos"]), "tick_len": a["tick_len"]}
+
+
 def finish_axes(s: AxisSearch) -> list[Axis]:
     """The axes found, checked: each axis's inside side, axes whose labels
     stand inside the plot (values printed in bars: kept as bare axes),
@@ -122,7 +135,7 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
                min(c["hi"], a["hi"]) - max(c["lo"], a["lo"]) > 0.5 * (a["hi"] - a["lo"]) and
                not is_nominal(a) and a["map"].get("n", 3) <= 2 for c in numcats):
             continue
-        if _shadowed(a, axes):
+        if _shadowed(a, axes) or _names_on_scale(a, axes):
             continue
         if _values_on_bars(a, page) and _across_panels(a, axes):
             continue
@@ -146,16 +159,12 @@ def finish_axes(s: AxisSearch) -> list[Axis]:
             continue
         if _labels_in_other_plot(a, axes):
             if a["has_line"]:             # (its ticks may share another graph's scale)
-                page.axis_facts.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
-                                       "hi": a["hi"], "tick_pos": list(a["tick_pos"]),
-                                       "tick_len": a["tick_len"]})
+                page.axis_facts.bare_axes.append(_bare(a))
             continue
         if not _labels_inside(a):
             out.append(a)
         elif a["has_line"]:
-            page.axis_facts.bare_axes.append({"orient": a["orient"], "pos": a["pos"], "lo": a["lo"],
-                                   "hi": a["hi"], "tick_pos": list(a["tick_pos"]),
-                                   "tick_len": a["tick_len"]})
+            page.axis_facts.bare_axes.append(_bare(a))
     out = _drop_mirror_misfits(out)
     _share_out_line(out)
     out = drop_part_category_axes(out)
@@ -472,6 +481,23 @@ _SHADOW_SPANS = 3.0     # pdf-stress seed 20, f4c863b09253: no "axis" across a r
 _SHADOW_OVERLAP_FRAC = 0.8  # over 80% of its length
 
 
+def _names_on_scale(a: Axis, axes: list[Axis]) -> bool:
+    """Is a category axis of unread names a second reading of a scale of
+    three numbers or more, its line within 3 pt of the scale's and no longer:
+    the marks along the plot's side taken for names (s41467-018-04494-0-02-3's
+    "Sensor", a log scale of 4, 6 and 8: its two lines 1.7 pt apart)?"""
+    return _stray_names(a) and any(
+        b["orient"] == a["orient"] and b["map"]["kind"] != "nominal" and len(b["labels"]) >= _SCALE_LABELS and abs(b["pos"] - a["pos"]) <= _ON_SCALE_PT and
+        min(a["hi"], b["hi"]) - max(a["lo"], b["lo"]) >= _SHADOW_OVERLAP_FRAC * max(a["hi"] - a["lo"], b["hi"] - b["lo"]) for b in axes)
+
+
+_SCALE_LABELS = 3        # a scale of three numbers or more
+_ON_SCALE_PT = 3.0       # s41467-018-04494-0-02-3: lines within 3 pt of each other (1.7)
+
+
+_SAME_ROW_EMS = 0.3      # ArianeWuerbach-Phd-241: its labels level with that axis's within 0.3 of their size
+
+
 def _shadowed(a: Axis, axes: list[Axis]) -> bool:
     """An axis fitted to two labels whose line runs within 2 pt of an axis
     fitted to three or more, along most (80%) of the same stretch, its
@@ -495,6 +521,12 @@ def _shadowed(a: Axis, axes: list[Axis]) -> bool:
         k = 1 if a["orient"] == "x" else 0
         side_b = [tx.center[k] - b["pos"] for _, tx in b["labels"]]
         side_a = [tx.center[k] - b["pos"] for _, tx in a["labels"]]
+        # (or in the row of that axis's own labels: the zero line 1.4 pt
+        # over the foot of ArianeWuerbach-Phd-241's plots, their stems' feet
+        # taken for its ticks, "8" and "0" of the numbers under them)
+        if side_a and side_b and all(
+                min(abs(sa - sb) for sb in side_b) <= _SAME_ROW_EMS * tx.size for sa, (_c, tx) in zip(side_a, a["labels"])):
+            return True
         if side_a and side_b and all(sa * median(side_b) < 0 for sa in side_a):
             return True
     return False
@@ -565,7 +597,7 @@ def _values_on_bars(a: Axis, page: Page) -> bool:
         r if p.clip is None else (max(r[0], p.clip[0]), max(r[1], p.clip[1]), min(r[2], p.clip[2]), min(r[3], p.clip[3]))
         for p in page.drawn.paths if p.fill and p.fill_rgb is not None and is_coloured(p.fill_rgb)
         for sp in p.subpaths if (r := rect_of(sp)) is not None])
-    return all((c := label_centre(t)) is not None and any(b[0] <= c[0] <= b[2] and b[1] <= c[1] <= b[3] for b in boxes) for t in labels)
+    return all((c := label_centre(t)) is not None and any(inside_rect(b, c[0], c[1]) for b in boxes) for t in labels)
 
 
 _STRAY_GAPS = 2.0         # unread names at gaps differing by over twice (3.2)
@@ -579,7 +611,7 @@ def _stray_unread(a: Axis) -> bool:
     if m["kind"] != "nominal":
         return False
     at = sorted(c for c, _ in m["ticks"])
-    gaps = [q - p for p, q in zip(at, at[1:])]
+    gaps = steps_between(at)
     return len(gaps) >= 2 and all(n.startswith("#") for _, n in m["ticks"]) and max(gaps) > _STRAY_GAPS * max(min(gaps), 0.1)
 
 
@@ -639,7 +671,7 @@ def scattered_ticks(a: Axis) -> bool:
     pos = sorted(a["tick_pos"])
     if m["kind"] != "linear" or len(pos) < _SCATTER_MIN:
         return False
-    gaps = [b - c for c, b in zip(pos, pos[1:])]
+    gaps = steps_between(pos)
     best = max(sum(abs(h - g) <= tolerance(_SCATTER_TOL_PT, _SCATTER_TOL_FRAC, g) for h in gaps) for g in gaps)
     return best < _SCATTER_FRAC * len(gaps)
 
@@ -705,7 +737,7 @@ def merge_corner_labels(axes: list[Axis]) -> list[Axis]:
                 continue
             labs = [((at[0][0], at[0][1]), at[0][2]), *b["labels"], ((at[1][0], at[1][1]), at[1][2])]
             b["labels"] = labs
-            b["ticks"] = ScaleTicks([(t, float(v)) for (t, v), _tx in labs], [tx.angle for _, tx in labs], [tx for _, tx in labs])
+            b["ticks"] = LabelPairs.of(labs)
             b["tick_pos"] = [at[0][0], *b["tick_pos"], at[1][0]]
             gone.add(id(a))
             break
@@ -748,8 +780,7 @@ def merge_tickless_labels(axes: list[Axis]) -> list[Axis]:
                 continue
             labs = sorted(list(blabs) + list(alabs), key=lambda lab: lab[0][0])
             b["labels"] = labs
-            b["ticks"] = ScaleTicks([(t, float(v)) for (t, v), _tx in labs],
-                                    [tx.angle for _, tx in labs], [tx for _, tx in labs])
+            b["ticks"] = LabelPairs.of(labs)
             b["tick_pos"] = sorted(set(list(b["tick_pos"]) + [t for (t, _v), _tx in alabs]))
             out = [x for x in out if x is not a]
             break

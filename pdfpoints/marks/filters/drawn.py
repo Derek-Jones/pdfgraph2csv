@@ -17,14 +17,18 @@ from ...geometry import (
     bbox_of,
     box_of,
     flatten_subpath,
+    inside_rect,
+    longer_side,
     median,
     path_bbox,
+    polyline_distance,
+    shorter_side,
     subpath_bbox,
     union_box,
     vertices,
 )
-from ...model import RGB, Box, Path, Point, Subpath, Symbol, Text, has_box
-from ...spatial import BoxGrid
+from ...model import RGB, Box, Path, Point, Shape, Subpath, Symbol, Text, has_box
+from ...spatial import BoxGrid, PointGrid
 
 _HIDDEN_CELL_PT = 5.0          # line segments filed in cells of 5 pt
 _HIDDEN_MIN_LINE_PT = 0.5      # only lines 0.5 pt wide or more hide dots
@@ -113,7 +117,7 @@ def drop_canvas_ends(symbols: list[Symbol], paths: list[Path], media: Box | None
         return _CANVAS_PAST_MIN_PT <= d <= _CANVAS_PAST_MAX_PT
     ends = [s for s in symbols if past(s, media)]
     for ground in {b for p in paths if p.fill_rgb is not None and min(p.fill_rgb) >= _HALO_WHITE and len(p.subpaths) == 1
-                   for b in (path_bbox(p),) if min(b[2] - b[0], b[3] - b[1]) >= _CANVAS_LEAST_PT}:
+                   for b in (path_bbox(p),) if shorter_side(b) >= _CANVAS_LEAST_PT}:
         by = [s for s in symbols if past(s, ground)]
         level = collections.Counter(v for s in by for v in (round(s.cx, 2), round(s.cy, 2)))
         ends += [s for s in by if max(level[round(s.cx, 2)], level[round(s.cy, 2)]) >= 2]
@@ -123,7 +127,7 @@ def drop_canvas_ends(symbols: list[Symbol], paths: list[Path], media: Box | None
 
     def hidden(s: Symbol) -> bool:
         c = clip.get(s.idx)
-        return c is not None and not (c[0] <= s.cx <= c[2] and c[1] <= s.cy <= c[3])
+        return c is not None and not (inside_rect(c, s.cx, s.cy))
     gone = {id(s) for s in ends if hidden(s)}
     return [s for s in symbols if id(s) not in gone] if gone else symbols
 
@@ -232,10 +236,7 @@ def drop_hidden_dots(symbols: list[Symbol], paths: list[Path]) -> list[Symbol]:
         for a, b, lw in segs[s.rgb].near((s.cx, s.cy, s.cx, s.cy)):
             if s.size > _HIDDEN_DOT_WIDTHS * lw + _HIDDEN_DOT_PT:
                 continue
-            dx, dy = b[0] - a[0], b[1] - a[1]
-            L2 = dx * dx + dy * dy
-            t = 0.0 if L2 == 0 else max(0.0, min(1.0, ((s.cx - a[0]) * dx + (s.cy - a[1]) * dy) / L2))
-            if math.hypot(a[0] + t * dx - s.cx, a[1] + t * dy - s.cy) <= _HIDDEN_ON_LINE_WIDTHS * lw:
+            if polyline_distance((s.cx, s.cy), (a, b)) <= _HIDDEN_ON_LINE_WIDTHS * lw:
                 return True
         return False
     gone = [s for s in symbols if hidden(s)]
@@ -303,12 +304,47 @@ _SPECK_INK_FRAC = 0.01    # or 1%, in a colour no marker has (LogicProbPragSyllo
 _SPECKS_MAX_FRAC = 0.02   # more than 2% such shapes are a series, not specks
 
 
+_MIDDLE_FRAC = 0.2     # a dot at the middle of a marker, a fifth of its size or less (tbc-146: 0.13)
+_MIDDLE_PT = 0.02      # its centre the marker's within 0.02 pt (0.00001)
+_MIDDLE_RARE = 0.25    # under a quarter of the markers of that look have one (0.07: a marker with a dot in it has it everywhere)
+
+
+def _without_middles(symbols: list[Symbol]) -> list[Symbol]:
+    """The symbols less the few small dots at the middle of open markers of
+    their colour."""
+    opened = [s for s in symbols if not s.filled and s.shape in _WITH_MIDDLE]
+    dots = [s for s in symbols if s.filled and s.shape == "circle"]
+    if not opened or not dots:
+        return symbols
+    least = _MIDDLE_FRAC * max(s.size for s in opened)
+    grid: PointGrid[Symbol] = PointGrid(1.0)
+    for s in opened:
+        grid.add(s, s.cx, s.cy)
+    looks = collections.Counter((s.shape, s.rgb) for s in opened)
+    within: dict[tuple[Shape, RGB | None], list[Symbol]] = {}
+    for d in dots:
+        if d.size <= least:
+            for s in grid.near(d.cx, d.cy):
+                if s.rgb == d.rgb and d.size <= _MIDDLE_FRAC * s.size and math.dist((s.cx, s.cy), (d.cx, d.cy)) <= _MIDDLE_PT:
+                    within.setdefault((s.shape, s.rgb), []).append(d)
+                    break
+    gone = {id(d) for look, ds in within.items() if len(ds) < _MIDDLE_RARE * looks[look] for d in ds}
+    return [s for s in symbols if id(s) not in gone] if gone else symbols
+
+
+_WITH_MIDDLE = frozenset(("circle", "square", "diamond", "triangle"))
+
+
 def drop_specks(symbols: list[Symbol]) -> list[Symbol]:
     """On a page of many markers, a few tiny one-off shapes - each far
     smaller than the markers and of a shape and colour seen only a few
     times on the page (at most twice, or 0.5% of the markers, 1% in a colour of their own: specks of a
     figure traced from a bitmap) - are no data points.  A
-    series of small dots repeats its look and is kept."""
+    series of small dots repeats its look and is kept.  Nor, on any page, are
+    the few dots at the middle of open markers most of which have none (the
+    user's tbc-146: error bars of no length, a stroke's round end each, in 3
+    of 45 circles)."""
+    symbols = _without_middles(symbols)
     if len(symbols) < _SPECK_PAGE_MIN:
         return symbols
     typical = median(s.size for s in symbols)
@@ -361,7 +397,7 @@ def drop_dotted_outlines(symbols: list[Symbol], paths: list[Path]) -> list[Symbo
         if any(b is None for b in dots):
             continue
         boxes = [b for b in dots if b is not None]
-        sides = [max(b[2] - b[0], b[3] - b[1]) for b in boxes]
+        sides = [longer_side(b) for b in boxes]
         if max(sides) > _DOT_MAX_PT or max(sides) - min(sides) > _DOT_SAME_PT or \
                 any(abs((b[2] - b[0]) - (b[3] - b[1])) > _DOT_SQUARE * sd for b, sd in zip(boxes, sides)):
             continue

@@ -12,9 +12,10 @@ import math
 import re
 from typing import NamedTuple
 
-from ..geometry import mid_x, mid_y, union_box
+from ..geometry import along_across, baseline, mid_point, mid_y, union_box
 from ..model import RGB, Point, Text, resolve_named_tuple, text_of, up_of
 from ..parse import (
+    RANGES_RE,
     month_index,
     parse_date,
     parse_number,
@@ -120,15 +121,12 @@ def _goes_before(t: Text, o: Text) -> str | None:
             not o.text.strip() or up_of(t) != up_of(o) and \
             math.hypot(up_of(t)[0] - up_of(o)[0], up_of(t)[1] - up_of(o)[1]) > _UP_SAME_EMS * s:
         return None
-    dx, dy = o.p1[0] - o.p0[0], o.p1[1] - o.p0[1]
-    tx, ty = t.p1[0] - t.p0[0], t.p1[1] - t.p0[1]
-    n, m = math.hypot(dx, dy), math.hypot(tx, ty)
-    if n < 1e-6 or m < 1e-6 or (dx * tx + dy * ty) / (n * m) < _SAME_DIRECTION:
+    (ux, uy), n = baseline(o)
+    (tx, ty), m = baseline(t)
+    if n < 1e-6 or m < 1e-6 or ux * tx + uy * ty < _SAME_DIRECTION:
         return None
-    gx, gy = o.p0[0] - t.p1[0], o.p0[1] - t.p1[1]
-    along = (gx * dx + gy * dy) / n
-    across = abs(gx * dy - gy * dx) / n
-    if across > _ACROSS_EMS * s:
+    along, across = along_across(t.p1, o.p0, (ux, uy))
+    if abs(across) > _ACROSS_EMS * s:
         return None
     if abs(along) < _WORD_GAP_EMS * s:
         return ""
@@ -211,8 +209,8 @@ def join_subscripts(words: list[Text]) -> tuple[list[Text], set[int]]:
                 j.glyphs = o.glyphs + t.glyphs
             b = o.bbox
             tb = t.bbox
-            j.bbox = (min(b[0], tb[0]), min(b[1], tb[1]), max(b[2], tb[2]), max(b[3], tb[3]))
-            j.center = (mid_x(j.bbox), mid_y(j.bbox))
+            j.bbox = union_box((b, tb))
+            j.center = mid_point(j.bbox)
             out[-1] = j
             subs.add(id(t))
             continue
@@ -269,23 +267,18 @@ def _next_slanted_word(o: Text, t: Text) -> bool:
     Letters on both sides of the gap: 2610.03095v1-019's cell values,
     turned in a column of small cells, are numbers of their own."""
     s = max(o.size, 1e-6)
-    bx, by = o.p1[0] - o.p0[0], o.p1[1] - o.p0[1]
-    bl = math.hypot(bx, by)
-    if bl <= 1e-9 or abs(t.size - o.size) >= _SAME_SIZE_FRAC * s or \
+    (ux, uy), long = baseline(o)
+    if not long or abs(t.size - o.size) >= _SAME_SIZE_FRAC * s or \
             not o.text.strip()[-1:].isalpha() or not text_of(t).strip()[:1].isalpha():
         return False                       # (words: numbers turned in a column of cells are not)
-    ux, uy = bx / bl, by / bl
     ang = math.degrees(math.atan2(uy, ux))
     if abs(ang) < _UPRIGHT_DEG or abs(abs(ang) - 180) < _UPRIGHT_DEG:
         return False
-    tx, ty = t.p1[0] - t.p0[0], t.p1[1] - t.p0[1]
-    tl = math.hypot(tx, ty)
-    if tl <= 1e-9 or abs(tx / tl * uy - ty / tl * ux) > _SLANT_SAME_SIN:
+    (tx, ty), long = baseline(t)
+    if not long or abs(tx * uy - ty * ux) > _SLANT_SAME_SIN:
         return False                       # (not running the same way)
-    dx, dy = t.p0[0] - o.p1[0], t.p0[1] - o.p1[1]
-    along = dx * ux + dy * uy
-    off = abs(dx * uy - dy * ux)
-    return _WORD_GAP_EMS * s <= along <= _SLANT_WORD_EMS * s and off <= _SLANT_OFF_EMS * s
+    along, off = along_across(o.p1, t.p0, (ux, uy))
+    return _WORD_GAP_EMS * s <= along <= _SLANT_WORD_EMS * s and abs(off) <= _SLANT_OFF_EMS * s
 
 
 def _slanted_range(o: Text, t: Text) -> bool:
@@ -301,19 +294,16 @@ def _slanted_range(o: Text, t: Text) -> bool:
     va, vb = parse_number(a), parse_number(b)
     if va is None or vb is None or vb <= va:
         return False
-    bx, by = o.p1[0] - o.p0[0], o.p1[1] - o.p0[1]
-    bl = math.hypot(bx, by)
-    if bl <= 1e-9:
+    (ux, uy), long = baseline(o)
+    if not long:
         return False
-    ux, uy = bx / bl, by / bl
     ang = math.degrees(math.atan2(uy, ux)) % 90
     # (slanted, not turned a quarter: R's turned y labels lie one after
     # another along one line - BehavioralNetworkScience-121's 0.2 0.3 ...)
     if ang < _UPRIGHT_DEG or ang > 90 - _UPRIGHT_DEG:
         return False
-    dx, dy = t.p0[0] - o.p1[0], t.p0[1] - o.p1[1]
-    along = dx * ux + dy * uy
-    return _RANGE_GAP_EMS[0] * s <= along <= _RANGE_GAP_EMS[1] * s and abs(dx * uy - dy * ux) <= _SLANT_OFF_EMS * s
+    along, off = along_across(o.p1, t.p0, (ux, uy))
+    return _RANGE_GAP_EMS[0] * s <= along <= _RANGE_GAP_EMS[1] * s and abs(off) <= _SLANT_OFF_EMS * s
 
 
 _RANGE_GAP_EMS = (0.3, 1.5)  # a missing dash's gap: 0.3 to 1.5 sizes (2505.12925v1-009: 1.0)
@@ -339,14 +329,9 @@ def _next_exponent_digit(raised: Text, t: Text) -> bool:
 
 def _along_end(o: Text, t: Text) -> Point:
     """The end of o's baseline once t, an exponent, is joined to it."""
-    bx, by = o.p1[0] - o.p0[0], o.p1[1] - o.p0[1]
-    bl = math.hypot(bx, by)
-    if bl > 1e-9:
-        ux, uy = bx / bl, by / bl
-        d = (t.p1[0] - o.p0[0]) * ux + (t.p1[1] - o.p0[1]) * uy
-        if d > bl:
-            return (o.p0[0] + ux * d, o.p0[1] + uy * d)
-    return o.p1
+    (ux, uy), long = baseline(o)
+    d, _across = along_across(o.p0, t.p1, (ux, uy))
+    return (o.p0[0] + ux * d, o.p0[1] + uy * d) if d > long > 0 else o.p1
 
 
 def _joined(o: Text, t: Text, text: str) -> Text:
@@ -414,7 +399,8 @@ def merge_texts(texts: list[Text]) -> list[Text]:
             apart_numbers = bool(_PLAIN_NUMBER.match(o.text.strip()) and _PLAIN_NUMBER.match(text_of(t).strip())) and \
                 parse_number(o.text.strip() + text_of(t).strip()) is None and \
                 abs(t.size - o.size) < _SAME_SIZE_FRAC * max(t.size, 1e-6) and \
-                abs(up_of(o)[0]) < 1e-6 and abs(t.p0[1] - o.p0[1]) < SUPER_RAISE_LO * max(o.size, 1e-6)
+                abs(up_of(o)[0]) < 1e-6 and abs(t.p0[1] - o.p0[1]) < SUPER_RAISE_LO * max(o.size, 1e-6) or \
+                bool(RANGES_RE.fullmatch(o.text.strip()) and RANGES_RE.fullmatch(t.text.strip()))
             if not apart_numbers and (abs(t.size - o.size) < _SAME_SIZE_FRAC * max(t.size, 1e-6) and
                     d < gap * max(t.size, 1e-6) and t.text.strip() and
                     o.text.strip() and not _apart_forms(o, t) and not t.apart):
@@ -483,22 +469,25 @@ def merge_texts(texts: list[Text]) -> list[Text]:
 
 
 def split_numbers(t: Text) -> list[Text]:
-    """A level text of two or more numbers set as one string with spaces
-    ("12.8 25.6": Memory_systems_cacheDRAMdisk-051's last two category
-    labels, close together) as one item per number, placed by its glyphs;
-    any other text as itself.  Returns a list."""
+    """A level text of two or more numbers, or of ranges, set as one string
+    with spaces ("12.8 25.6": Memory_systems_cacheDRAMdisk-051's last two
+    category labels, close together; "0 to 0.5 0.5 to 1": base R through
+    cairo, pdf-stress seed 26's 3adb8b86ebea) as one item per number or
+    range, placed by its glyphs; any other text as itself.  Returns a list."""
     words = t.text.split()
     gl = t.glyphs
+    ranges = len(words) > _RANGE_WORDS and RANGES_RE.fullmatch(" ".join(words)) is not None
     if len(words) < 2 or t.rotated or not gl or \
-            any(parse_number(w) is None for w in words) or \
+            not ranges and any(parse_number(w) is None for w in words) or \
             len([g for g in gl if not g[0].isspace()]) != sum(len(w) for w in words):
         return [t]
     gl = [g for g in gl if not g[0].isspace()]
     out: list[Text] = []
     k = 0
-    for w in words:
-        out.append(run_text(t, _glyph_run(t, gl[k:k + len(w)], w)))
-        k += len(w)
+    for w in ([" ".join(words[i:i + _RANGE_WORDS]) for i in range(0, len(words), _RANGE_WORDS)] if ranges else words):
+        n = len(w.replace(" ", ""))
+        out.append(run_text(t, _glyph_run(t, gl[k:k + n], w)))
+        k += n
     return out
 
 
@@ -576,14 +565,14 @@ def join_slanted_lines(texts: list[Text]) -> list[Text]:
         if len(pairs) * 2 != len(ts):
             continue
         for a, b in pairs:
-            box = (min(a.bbox[0], b.bbox[0]), min(a.bbox[1], b.bbox[1]), max(a.bbox[2], b.bbox[2]), max(a.bbox[3], b.bbox[3]))
+            box = union_box((a.bbox, b.bbox))
             long = a if math.dist(a.p0, a.p1) >= math.dist(b.p0, b.p1) else b
             dx, dy = (0.5 * (a.p0[0] + a.p1[0] - b.p0[0] - b.p1[0]) / 2, 0.5 * (a.p0[1] + a.p1[1] - b.p0[1] - b.p1[1]) / 2)
             if long is a:
                 dx, dy = -dx, -dy
             joined[id(a)] = a.replace(text=f"{a.text.strip()} {b.text.strip()}", value=None, glyphs=None, bbox=box,
                                       p0=(long.p0[0] + dx, long.p0[1] + dy), p1=(long.p1[0] + dx, long.p1[1] + dy),
-                                      center=(0.5 * (box[0] + box[2]), 0.5 * (box[1] + box[3])))
+                                      center=mid_point(box))
             gone.add(id(b))
     return [joined.get(id(t), t) for t in texts if id(t) not in gone] if joined else texts
 
@@ -640,6 +629,28 @@ def capital_runs(t: Text) -> list[GlyphRun]:
     return out
 
 
+_EVEN_NAMES_MIN = 4      # pdf-stress seed 26, b164ca33d979: four names or more run together (7)
+_EVEN_NAMES_PT = 0.5     # their middles evenly spaced within 0.5 pt (0.1)
+
+
+def split_even_names(t: Text) -> list[Text]:
+    """Capitalised names run together under places evenly spaced, "AntBeeCat
+    DogEel FoxGnu", one each (pdf-stress seed 26's b164ca33d979, seaborn's
+    box plots with no tick marks); any other text as itself: the parts of
+    one name, "ConcurrentHashMap", are not evenly spaced."""
+    runs: list[GlyphRun] = capital_runs(t)
+    for w in word_runs(t) if t.text.strip()[:1].isupper() and not t.rotated and t.up is not None else []:
+        one = run_text(t, w)
+        runs += capital_runs(one) or [w]
+    mids = [(r.glyphs[0][1][0] + r.glyphs[-1][2][0]) / 2 for r in runs]
+    if len(runs) < _EVEN_NAMES_MIN or len(t.text.split()) > len(runs) / 2:     # whole numbers
+        return [t]
+    step = (mids[-1] - mids[0]) / (len(mids) - 1)
+    if any(abs(m - mids[0] - k * step) > _EVEN_NAMES_PT for k, m in enumerate(mids)):
+        return [t]
+    return [run_text(t, r) for r in runs]
+
+
 def run_text(t: Text, run: GlyphRun) -> Text:
     """A level text's run of glyphs as a text item of its own, boxed by
     the run's baseline and the text's up vector."""
@@ -649,7 +660,7 @@ def run_text(t: Text, run: GlyphRun) -> Text:
     ys = [p0[1], p1[1], p0[1] + up[1], p1[1] + up[1]]
     u: Text = t.replace(text=run.word, p0=p0, p1=p1, glyphs=run.glyphs, value=parse_number(run.word),
                         bbox=(min(xs), min(ys), max(xs), max(ys)))
-    u.center = (mid_x(u.bbox), mid_y(u.bbox))
+    u.center = mid_point(u.bbox)
     return u
 
 
@@ -680,7 +691,7 @@ def join_font_minus(words: list[Text]) -> list[Text]:
         b, m = t.bbox, sign.bbox
         box = (min(b[0], m[0]), b[1], b[2], b[3])
         out.append(t.replace(text="-" + t.text.strip(), value=parse_number("-" + t.text.strip()), p0=(box[0], t.p0[1]),
-                             bbox=box, center=((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)))
+                             bbox=box, center=mid_point(box)))
     return [t for t in out if id(t) not in gone]
 
 
@@ -794,8 +805,8 @@ def join_overlaid_names(texts: list[Text]) -> list[Text]:
             j.text = o.text.strip() + " " + t.text.strip()
             j.p1 = t.p1
             j.glyphs = [*(o.glyphs or []), *(t.glyphs or [])] if o.glyphs is not None and t.glyphs is not None else None
-            j.bbox = (min(o.bbox[0], t.bbox[0]), min(o.bbox[1], t.bbox[1]), max(o.bbox[2], t.bbox[2]), max(o.bbox[3], t.bbox[3]))
-            j.center = ((j.bbox[0] + j.bbox[2]) / 2, (j.bbox[1] + j.bbox[3]) / 2)
+            j.bbox = union_box((o.bbox, t.bbox))
+            j.center = mid_point(j.bbox)
             out[-1] = j
             continue
         out.append(t)
@@ -851,7 +862,7 @@ def join_name_rows(texts: list[Text]) -> list[Text]:
             o.glyphs = [g for t in r for g in t.glyphs or []] if all(t.glyphs is not None for t in r) else None
             b = [t.bbox for t in r]
             o.bbox = union_box(b)
-            o.center = ((o.bbox[0] + o.bbox[2]) / 2, (o.bbox[1] + o.bbox[3]) / 2)
+            o.center = mid_point(o.bbox)
             o.value, o.date = None, False
             joined[id(r[0])] = o
             gone.update(id(t) for t in r[1:])

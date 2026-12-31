@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Callable, Literal
 
-from ..geometry import height, mid_x, mid_y, subpath_bbox, width
+from ..geometry import height, mid_x, mid_y, shorter_side, subpath_bbox, width
 from ..model import Along, Axis, GraphText, Orient, Path, Text, text_of
 from ..panel_grid import Arrangement, arrange
 from .twin_axes import axis_title
@@ -22,6 +22,7 @@ OWN_AXIS_FRAC = 0.2     # an axis set off from its plot by under a fifth of the 
 
 
 OUTER_PT = 1.0          # an axis read from another panel: more than 1 pt beyond the panel's side (2401.16228v1-004; madsk-mysql-on-itanium-020's own 3 pt inside)
+_DESCRIBED_LONG = 2.0    # and up to twice as long (460-016, plots 38 pt high: 1.6)
 _DESCRIBED_CENTRE = 0.25  # a description centred on its panel within a quarter of its width (dpqv-049)
 
 
@@ -29,7 +30,7 @@ def _values(a: Axis, lo: float, hi: float) -> tuple[float, float] | None:
     """The values at a numeric axis's positions lo and hi (None for a
     category axis or a scale with no linear map)."""
     m = a["map"]
-    if m["kind"] not in ("linear", "log") or not m.get("a"):
+    if m["kind"] not in ("linear", "log", "func") or not m.get("a"):   # (func: matplotlib's symlog, along its ruler)
         return None
     return m["a"] * lo + m["b"], m["a"] * hi + m["b"]
 
@@ -92,7 +93,7 @@ def panel_description(g: GraphText, texts: list[Text], k: Orient) -> str:
     lo = min(t.bbox[j] for t in words)
     hi = max(t.bbox[j + 2] for t in words)
     span = (r[2] - r[0]) if k == "x" else (r[3] - r[1])
-    if abs(0.5 * (lo + hi) - 0.5 * (r[j] + r[j + 2])) > _DESCRIBED_CENTRE * span or hi - lo > 1.5 * span:
+    if abs(0.5 * (lo + hi) - 0.5 * (r[j] + r[j + 2])) > _DESCRIBED_CENTRE * span or hi - lo > _DESCRIBED_LONG * span:
         return ""
     said = " ".join(text_of(t).strip() for t in words)
     # (a turned description's number, a text of its own: "Weight" and "1" up
@@ -133,11 +134,6 @@ def marginal_text(a: GraphText, far: float, paths_between: Callable[[float, floa
     foot = min(b[k] for b in boxes)
     bars = [b for b in boxes if b[k] - foot <= _MARGINAL_FOOT_PT]
     return (foot, max(b[k + 2] for b in bars)) if len(bars) >= _MARGINAL_BARS else None
-
-
-def both_numbered(g: GraphText) -> bool:
-    """Are both of a panel's axes number scales (not categories)?"""
-    return g["x"]["map"]["kind"] != "nominal" and g["y"]["map"]["kind"] != "nominal"
 
 
 def strip_pair(g: GraphText) -> tuple[str, str] | None:
@@ -206,22 +202,11 @@ def all_agree(pairs: list[Pair], k: Orient | None = None) -> bool:
     return all(grade(d, a, b, kk) in _COHERENT for d, a, b in pairs for kk in axes)
 
 
-def is_facet(pairs: list[Pair]) -> bool:
-    """Do the panels share their scales as a facet grid's do: along each
-    row the y scale, along each column the x scale?  (The other axis of a
-    panel may differ: free x scales by column, FSE21-010; category axes of
-    their own names, phd-thesis-055.)"""
-    return all(grade(d, a, b, shared_direction(d)) in _COHERENT for d, a, b in pairs)
-
-
-BY_COLOUR = "group headings, panels by colour"
-
-
 def panel_places(block: list[GraphText]) -> Arrangement:
     """The panels' columns and rows (panels a little out of line are of one:
     within 4% of the smallest's shorter side - 2607.13438v1-007, 2 of 85 pt)."""
     rects = [g["rect"] for g in block]
-    return arrange(rects, max(LEVEL_PT, _LEVEL_FRAC * min(min(r[2] - r[0], r[3] - r[1]) for r in rects)))
+    return arrange(rects, max(LEVEL_PT, _LEVEL_FRAC * min(shorter_side(r) for r in rects)))
 
 
 _CUT_NAME_FRAC = 0.6   # pdf-stress seed 13, 5b2ca938d15d: a slanted name cut off at the figure's edge, 0.6 of it left or more (0.86)

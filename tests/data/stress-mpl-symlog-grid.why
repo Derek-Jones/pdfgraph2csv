@@ -1,0 +1,4 @@
+page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, func, 5 labels
+page 1 graph 1: shared_panels; x: ticks, linear, 0 labels, shared; y: ticks, func, 0 labels, shared
+page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, func, 5 labels
+page 1 graph 1: corner_pairs; x: ticks, linear, 7 labels; y: ticks, func, 5 labels

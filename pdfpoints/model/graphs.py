@@ -30,6 +30,7 @@ else:
 from .axes import Axis, LinearMap, LogMap
 from .basic import (
     RGB,
+    AnyAxisKey,
     Box,
     Clip,
     Count,
@@ -368,6 +369,18 @@ if TYPE_CHECKING:
     GraphOut = _GraphOut
 else:
     GraphGeometry = GraphText = GraphOut = AnyGraph
+
+
+def axes_of(g: GraphGeometry) -> list[tuple[AnyAxisKey, Axis]]:
+    """All the axes a graph has, each with its key."""
+    out: list[tuple[AnyAxisKey, Axis]] = [("x", g["x"]), ("y", g["y"])]
+    if "x2" in g:
+        out.append(("x2", g["x2"]))
+    if "y2" in g:
+        out.append(("y2", g["y2"]))
+    if "y3" in g:
+        out.append(("y3", g["y3"]))
+    return out
 
 
 class Legend:

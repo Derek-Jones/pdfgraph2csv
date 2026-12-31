@@ -855,9 +855,9 @@ _CLEAN_ENV = ("PDFPOINTS_MARGINS", "PDFPOINTS_PAGE_CACHE", "PDFPOINTS_SET", "PDF
               "PDFPOINTS_SCALED_LOG", "PDFPOINTS_ROLES")
 
 
-def _run(pdf: str, setting: str, tmp: str, scaled: str | None = None) -> bytes | None:
-    """The output (CSV and meta file) of a run with PDFPOINTS_SET=setting
-    (and PDFPOINTS_SCALED=scaled); None when the run fails."""
+def _ran(args: list[str], setting: str, scaled: str | None) -> bool:
+    """Run the program with PDFPOINTS_SET=setting and
+    PDFPOINTS_SCALED=scaled: did it end well?"""
     env = dict(os.environ)
     for v in _CLEAN_ENV:
         env.pop(v, None)
@@ -865,16 +865,21 @@ def _run(pdf: str, setting: str, tmp: str, scaled: str | None = None) -> bytes |
         env["PDFPOINTS_SET"] = setting
     if scaled:
         env["PDFPOINTS_SCALED"] = scaled
+    try:
+        return subprocess.run([sys.executable, "-I", _program(), *args], env=env, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, timeout=_VERIFY_TIMEOUT, check=False).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def _run(pdf: str, setting: str, tmp: str, scaled: str | None = None) -> bytes | None:
+    """The output (CSV and meta file) of a run with PDFPOINTS_SET=setting
+    (and PDFPOINTS_SCALED=scaled); None when the run fails."""
     out, meta = os.path.join(tmp, "v.csv"), os.path.join(tmp, "v.meta")
     for p in (out, meta):
         if os.path.exists(p):
             os.remove(p)
-    try:
-        r = subprocess.run([sys.executable, "-I", _program(), pdf, "-o", out, "-meta", meta], env=env,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=_VERIFY_TIMEOUT, check=False)
-    except subprocess.TimeoutExpired:
-        return None
-    if r.returncode != 0:
+    if not _ran([pdf, "-o", out, "-meta", meta], setting, scaled):
         return None
     data = b""
     for p in (out, meta):
@@ -1013,23 +1018,10 @@ def _page_rows(path: str) -> dict[int, list[tuple[tuple[str, str], ...]]]:
 def _run_rows(pdf: str, setting: str, scaled: str | None, pages: str | None, tmp: str
               ) -> dict[int, list[tuple[tuple[str, str], ...]]] | None:
     """The rows of a run, by page (_page_rows); None when it fails."""
-    env = dict(os.environ)
-    for v in _CLEAN_ENV:
-        env.pop(v, None)
-    if setting:
-        env["PDFPOINTS_SET"] = setting
-    if scaled:
-        env["PDFPOINTS_SCALED"] = scaled
     out = os.path.join(tmp, "f.csv")
     if os.path.exists(out):
         os.remove(out)
-    cmd = [sys.executable, "-I", _program(), pdf, "-o", out] + (["--pages", pages] if pages else [])
-    try:
-        r = subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           timeout=_VERIFY_TIMEOUT, check=False)
-    except subprocess.TimeoutExpired:
-        return None
-    if r.returncode != 0:
+    if not _ran([pdf, "-o", out] + (["--pages", pages] if pages else []), setting, scaled):
         return None
     return _page_rows(out) if os.path.exists(out) else {}
 

@@ -15,13 +15,13 @@ from typing import TYPE_CHECKING
 from ...colours import is_grey
 from ...geometry import (
     exact_sum,
-    height,
+    longer_side,
     mid_x,
     mid_y,
     rects_gap,
+    shorter_side,
     subpath_bbox,
     union_box,
-    width,
 )
 from ...model import QUARTERS, RGB, TURN_BACK, Blob, Box, PartKey, Path, Text, Turn
 from ...shapes import as_closed, subpath_shape
@@ -247,7 +247,7 @@ def _little_bars(word: list[Glyph], boxy: set[PartKey]) -> bool:
     filled; longer runs stay as they were, cumulative-evol-hollywood-film-
     crews-007's and 2204.07073-010's."""
     def bar(b: Box) -> bool:
-        long, across = max(width(b), height(b)), min(width(b), height(b))
+        long, across = longer_side(b), shorter_side(b)
         return _KEY_BAR_MIN_PT <= long <= _KEY_BAR_MAX_PT and across <= _KEY_BAR_ASPECT * long
     return _KEY_BARS_MIN <= len(word) <= _KEY_BARS_MAX and \
         all(m in boxy for gl in word for m in gl["members"]) and all(bar(gl["box"]) for gl in word)
@@ -428,7 +428,7 @@ def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Se
             return [t for _word, t in lettered], named
     markerlike_keys = {(g[0], g[1]) for g in markerlike}
     all_glyphs = merge_repeated(group_glyphs(parts + markerlike))
-    big_covers = [(b, i) for b, i in covers if min(b[2] - b[0], b[3] - b[1]) >= _BIG_COVER_PT]
+    big_covers = [(b, i) for b, i in covers if shorter_side(b) >= _BIG_COVER_PT]
     # (what shows of a name's first letter beside a plot drawn over the rest,
     # next to a number, is no digit of it: "1000" and a "T"; a marker is no
     # letter: 0f5f81684666's dots half under a legend's box)

@@ -62,19 +62,14 @@ def is_coloured(rgb: Sequence[float]) -> bool:
     return max(rgb) - min(rgb) > COLOURED_MIN
 
 
+@functools.lru_cache(maxsize=4096)      # (pages with 100 000 markers use only a few colours)
 def color_name(rgb: RGB | None) -> tuple[str, str]:
     """(nearest CSS colour name, '#rrggbb') of an RGB triple in 0..1."""
-    return _color_name(None if rgb is None else tuple(rgb))
-
-
-@functools.lru_cache(maxsize=4096)
-def _color_name(rgb: RGB | None) -> tuple[str, str]:
-    # cached: pages with 100 000 markers use only a few colours
     if rgb is None:
         return "unknown", ""
     c = tuple(max(0, min(255, round(v * 255))) for v in rgb)
     hexs = "#{:02x}{:02x}{:02x}".format(*c)
     # (whole numbers; of two names as near, the first)
     r, g, b = c
-    _off, k = min(((r - x) ** 2 + (g - y) ** 2 + (b - z) ** 2, k) for k, (_name, (x, y, z)) in enumerate(_CSS_COLORS))
-    return _CSS_COLORS[k][0], hexs
+    off = [(r - x) ** 2 + (g - y) ** 2 + (b - z) ** 2 for _name, (x, y, z) in _CSS_COLORS]
+    return _CSS_COLORS[off.index(min(off))][0], hexs

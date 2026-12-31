@@ -17,5 +17,6 @@ from .page import caption_between as caption_between
 from .page import caption_lines as caption_lines
 from .page import find_page_legend as find_page_legend
 from .swatches import heading_patches as heading_patches
+from .swatches import lone_patches as lone_patches
 from .swatches import patch_swatches as patch_swatches
 from .two_parts import two_part_legend as two_part_legend

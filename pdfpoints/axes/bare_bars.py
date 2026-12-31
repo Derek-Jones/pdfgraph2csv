@@ -9,13 +9,24 @@ import sys
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, NamedTuple
 
-from ..geometry import median, mid_x, mid_y, swap_xy, width
-from ..model import Axis, Box, Label, Line, Orient, Text, is_nominal
+from ..geometry import median, mid_x, mid_y, steps_between, swap_xy, width
+from ..model import (
+    Axis,
+    Box,
+    Label,
+    Line,
+    NameTicks,
+    Orient,
+    Text,
+    is_nominal,
+    new_axis,
+)
 from ..model.basic import resolve_named_tuple
 from ..parts import filled_rects, flat_fills
 from ..spatial import SortedIndex
 from .build import axes_from_group
 from .group_tools import label_tick_group, labels_in_use
+from .lone_names import one_shapes
 
 if TYPE_CHECKING:
     from . import AxisSearch
@@ -230,7 +241,7 @@ _EDGE_FRAC = 0.1    # pdf-stress seed 25, 7497c5001aea: a number at the side of 
 def _edge_numbers(s: AxisSearch, places: list[float], foot: float, lying: bool) -> list[tuple[float, Text]]:
     """The numbers of a histogram's scale, set under the sides its bins
     share and at none's middle: (side, number), three or more; else nothing."""
-    step = min((b - a for a, b in zip(places, places[1:])), default=0.0)
+    step = min(steps_between(places), default=0.0)
     if step <= 0 or not all(abs(b - a - step) <= _BARE_THICK_FRAC * step for a, b in zip(places, places[1:])):
         return []
     sides = [places[0] - step / 2 + i * step for i in range(len(places) + 1)]
@@ -254,7 +265,7 @@ def _two_names(s: AxisSearch, places: list[float], foot: float, lying: bool) -> 
     and "Gamma" beside four bars): words under the bars' feet within 3
     label sizes, their tops level with each other, each at a bar of its
     own.  Else nothing."""
-    step = min((b - a for a, b in zip(places, places[1:])), default=0.0)
+    step = min(steps_between(places), default=0.0)
     near = [(t, b) for t in s.texts if any(ch.isalpha() for ch in t.text)
             for b in (swap_xy(t.bbox, lying),) if 0 <= foot - b[3] <= _BARE_BESIDE_EMS * t.size and
             places[0] - step / 2 <= mid_x(b) <= places[-1] + step / 2]
@@ -290,3 +301,48 @@ def _grouped(cols: list[Box], wide: float) -> tuple[list[Box], list[float]]:
             len(cols) < _BARE_COLS_MIN:
         return [], []
     return cols, [(g[0][0] + g[-1][2]) / 2 for g in groups]
+
+
+_BOXES_NEXT_PT = 12.0    # a panel, or words, within 12 pt of the scale's end (1.5; 8)
+_BOXES_MIN = 2            # ESEUR-slowpages: two box plots side by side or more (2)
+_BOXES_WIDE_FRAC = 0.05   # as wide as each other within 5% (0.0)
+_BOXES_ON_PT = 0.5        # a line on a box's side, within 0.5 pt (0.0)
+
+
+def detect_bare_box_axes(s: AxisSearch) -> None:
+    """Box plots beside a scale with nothing under them, no line and no
+    names: two or more boxes between whiskers, as wide as each other, right
+    of the scale's line and level with it, no axis along their feet:
+    categories #1, #2 ... from the left (ESEUR-slowpages' Figure 8.20, base
+    R's boxplot(axes = FALSE) with its parts named beside the first box -
+    names that made an axis on the box's side, which goes)."""
+    scales = [a for a in s.axes if a["orient"] == "y" and a["has_line"] and not is_nominal(a) and a["map"].get("n", 0) >= _BARE_LABELS_MIN]
+    if not scales:
+        return
+    found = one_shapes(s)[2]
+    for a in scales:
+        boxes = sorted(b for b in found if a["pos"] < b[0] <= a["pos"] + 2 * (a["hi"] - a["lo"]) and a["lo"] <= b[1] and b[3] <= a["hi"])
+        if len(boxes) < _BOXES_MIN or any(abs(width(b) - width(boxes[0])) > _BOXES_WIDE_FRAC * width(boxes[0]) for b in boxes) or \
+                any(q[0] <= p[2] for p, q in zip(boxes, boxes[1:])):
+            continue
+        on_box = [b for b in s.axes if b["orient"] == "y" and is_nominal(b) and any(abs(b["pos"] - x) <= _BOXES_ON_PT for q in boxes for x in (q[0], q[2]))]
+        # (another scale before the last box: another plot)
+        if any(b is not a and b["orient"] == "y" and not any(b is o for o in on_box) and a["pos"] < b["pos"] < boxes[-1][2] and
+               b["lo"] < a["hi"] and a["lo"] < b["hi"] for b in s.axes) or \
+                any(b["orient"] == "x" and b["lo"] < boxes[-1][2] and boxes[0][0] < b["hi"] and
+                    a["lo"] - 1 - (a["hi"] - a["lo"]) / 2 <= b["pos"] <= a["hi"] for b in s.axes):
+            continue
+        # (a panel over or under it on the same line: their x axis is the
+        # lowest one's, ICSE24_Extrapolation-009; or words under the boxes,
+        # names not read: Statistical_Test_Coverage_for_Linux's page 9)
+        if any(b is not a and b["orient"] == "y" and abs(b["pos"] - a["pos"]) <= _BOXES_ON_PT and
+               min(abs(a["lo"] - b["hi"]), abs(b["lo"] - a["hi"])) <= _BOXES_NEXT_PT for b in s.axes) or \
+                sum(1 for t in s.texts if 0 <= a["lo"] - t.bbox[3] <= _BOXES_NEXT_PT and boxes[0][0] <= mid_x(t.bbox) <= boxes[-1][2]) >= _BOXES_MIN:
+            continue
+        s.axes[:] = [b for b in s.axes if not any(b is o for o in on_box)]
+        at = [mid_x(b) for b in boxes]
+        ends = (a["pos"], at[-1] + (at[1] - at[0]) / 2)
+        named = [(x, f"#{k}") for k, x in enumerate(at, 1)]
+        s.axes.append(new_axis({"orient": "x", "pos": a["lo"], "lo": ends[0], "hi": ends[1], "ticks": NameTicks(named, [0.0] * len(named)),
+                                "tick_pos": at, "tick_len": 0.0, "labels": [], "has_line": False,
+                                "map": {"kind": "nominal", "ticks": named, "a": 0.0, "b": 0.0, "n": len(named), "resid": 0.0, "range": 1.0}}))

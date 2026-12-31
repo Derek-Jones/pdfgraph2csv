@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from ..geometry import inside_rect, vertices
+from ..geometry import inside_rect, mid_point, vertices
 from ..model import GraphGeometry, MarkerShape, Path, Point, Symbol, Text, has_box
 
 # character -> (shape, filled, height of its middle over the baseline in font sizes)
@@ -56,6 +56,11 @@ def _big_stops(graphs: list[GraphGeometry], texts: Sequence[Text]) -> list[Symbo
     return out
 
 
+def _middle(t: Text, ch: str) -> Point:
+    """The middle of a text that is mark character `ch`."""
+    return (t.p0[0] + t.p1[0]) / 2, t.p0[1] + _up(t, ch) * t.size
+
+
 def _up(t: Text, ch: str) -> float:
     """Height of a marker character's middle over its baseline, in font
     sizes: TeX's symbol font (CMSY) has its own (CMSY_UP)."""
@@ -90,12 +95,8 @@ def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
             ch, times = ch[0], len(ch)
         if len(ch) != 1 or ch not in MARK_CHARS or t.rotated:
             continue
-        size = t.size
-        mx = (t.p0[0] + t.p1[0]) / 2
-        my = t.p0[1] + _up(t, ch) * size
         for k, g in enumerate(graphs):
-            x0, y0, x1, y1 = g["rect"]
-            if inside_rect((x0, y0, x1, y1), mx, my, _EDGE_PT):
+            if inside_rect(g["rect"], *_middle(t, ch), _EDGE_PT):
                 cands.setdefault((k, ch), []).extend([t] * times)
                 break
     # (fewer, down to one, of a character that is nothing but a mark - a
@@ -114,8 +115,7 @@ def add_text_markers(symbols: list[Symbol], paths: list[Path], graphs: list[Grap
         shape, filled, _ = MARK_CHARS[ch]
         for t in ts:
             size = t.size
-            mx = (t.p0[0] + t.p1[0]) / 2
-            my = t.p0[1] + _up(t, ch) * size
+            mx, my = _middle(t, ch)
             # (a marker, not the plot's frame taken for a square of 259 pt:
             # MetaPost's graph.mp sets its marks as \circ in a frame - pdf-
             # stress, metapost/mps)
@@ -157,7 +157,7 @@ def _grid_letters(graphs: list[GraphGeometry], texts: Sequence[Text]) -> list[tu
             continue
         size = t.size
         b = t.bbox
-        mx, my = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        mx, my = mid_point(b)
         for g in graphs:
             if not inside_rect(g["rect"], mx, my, _GRID_ON_EMS * size):
                 continue

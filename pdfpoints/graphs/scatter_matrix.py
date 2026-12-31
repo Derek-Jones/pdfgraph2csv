@@ -12,7 +12,6 @@ import sys
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ..axes.group_tools import unlabelled_copy
 from ..colours import is_grey
 from ..geometry import (
     distinct_places,
@@ -20,6 +19,7 @@ from ..geometry import (
     mid_x,
     mid_y,
     path_bbox,
+    shorter_side,
     subpath_bbox,
 )
 from ..model import (
@@ -34,6 +34,7 @@ from ..model import (
     is_nominal,
     new_axis,
 )
+from ..panel_grid import at_side
 from ..scales import nominal_map
 
 if TYPE_CHECKING:
@@ -62,7 +63,7 @@ def _frames(paths: Sequence[Path]) -> list[Box]:
         if not 2 <= len(sp.segs) <= 4 or sp.segs.has_curves() or any(a[0] != b[0] and a[1] != b[1] for a, b in zip(ends, ends[1:])):
             continue
         b = subpath_bbox(sp)
-        if min(b[2] - b[0], b[3] - b[1]) >= _PANEL_MIN_PT:
+        if shorter_side(b) >= _PANEL_MIN_PT:
             out[tuple(round(v, 1) for v in b)] = b
     return list(out.values())
 
@@ -151,7 +152,7 @@ def matrix_graphs(s: GraphSearch) -> None:
                     continue
                 pair = []
                 for a, pos in ((xa, panel[1]), (ya, panel[0])):
-                    pair.append(unlabelled_copy(a, pos) if id(a) in given else a)
+                    pair.append(at_side(a, pos) if id(a) in given else a)
                     given.add(id(a))
                 g: GraphGeometry = {"x": pair[0], "y": pair[1], "rect": panel, "made_by": "matrix_graphs"}
                 g["facet"] = {"grid": f"{s.page.number}.m{number}", "names": [names[j], names[i]], "title": "", "x_names": [names[j]],

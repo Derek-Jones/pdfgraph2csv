@@ -13,8 +13,11 @@ from ..colours import is_grey
 from ..geometry import (
     exact_sum,
     height,
+    longer_side,
     median,
+    mid_point,
     mid_x,
+    path_bbox,
     same_box,
     single_line,
     subpath_bbox,
@@ -77,7 +80,7 @@ def _notched_box(sp: Subpath) -> tuple[Box, float] | None:
         pts = pts[:-1]
     if len(pts) == 11 and math.dist(pts[0], pts[10]) <= _NOTCH_SAME_PT:
         pts = pts[:10]
-    if len(pts) != 10 or any(seg[0] != "l" for seg in sp.segs):
+    if len(pts) != 10 or sp.segs.has_curves():
         return None
     # (from any corner, either way round: ggplot2's geom_boxplot(notch =
     # TRUE) starts at the upper left corner and goes down - pdf-stress case
@@ -144,7 +147,7 @@ def _box_rect(sp: Subpath) -> Box | None:
     # shorter along x - 2305.15675v1-015's are 0.42 pt long, 9 pt thick;
     # the thickness across is tested with the boxes)
     b = traced_box(sp) if len(sp.segs) <= _BOX_RECT_SEGS else None
-    return b if b is not None and max(b[2] - b[0], b[3] - b[1]) >= _BOX_MIN_PT else None
+    return b if b is not None and longer_side(b) >= _BOX_MIN_PT else None
 
 
 # a box (or a violin's box) and its five points: box-min, box-q1, box-median, box-q3, box-max
@@ -474,6 +477,48 @@ def constant_boxes(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
     return f.back(out) if len(out) >= max(_CONST_BOXES_MIN, _CONST_BOXES_FRAC * len(f.ticks())) else []
 
 
+_ORDER_PT = 0.02          # Story_Points_Changes_in_Agile-050: a box's parts meet within 0.02 pt (0.005)
+
+
+def boxes_in_order(graph: GraphOut, paths: list[Path]) -> list[BoxPoints]:
+    """Box plots known by the order ggplot2 draws them in, however flat:
+    the upper whisker, the lower one, the box filled, then outlined (or
+    both at once), the median from side to side; each part meeting the next
+    (Story_Points_Changes_in_Agile-050's boxes 0.06 pt high in panels of
+    15 pt: too flat for find_boxes to tell a median from a side).  A box of
+    no height, all its values one: filled, outlined and its median, one line
+    three times over at a category, its whiskers left out; in the colour of
+    its outline, as constant_boxes's."""
+    if is_nominal(graph["y"]) == is_nominal(graph["x"]):
+        return []
+    f = frame_of(graph, is_nominal(graph["y"]))
+    x0, y0, x1, y1 = f.rect
+    drawn = [(p, f.box(path_bbox(p))) for p in paths if (p.fill or p.stroke) and len(p.subpaths) == 1 and not p.subpaths[0].segs.has_curves()]
+    out: list[BoxPoints] = []
+    for (p, r), (q, u), (mid, m) in zip(drawn, drawn[1:], drawn[2:]):
+        if p.fill and q.stroke and not q.fill and mid.stroke and not mid.fill and height(r) <= _BOX_FLAT_PT < width(r) and len(mid.subpaths[0].segs) == 1 and \
+                all(math.dist(b[:2], r[:2]) + math.dist(b[2:], r[2:]) <= _ORDER_PT for b in (u, m)) and any(abs(c - mid_x(r)) <= _BOX_TOL_PT for c in f.ticks()):
+            out.append((r, [Symbol(shape=name, cx=mid_x(r), cy=r[1], size=width(r), filled=True, rgb=q.stroke_rgb, idx=p.idx, clip=p.clip) for name in BOX_SHAPES[:5]]))
+    for k in range(len(drawn) - 3):
+        (up, u), (low, w) = drawn[k], drawn[k + 1]
+        if up.fill or low.fill or len(up.subpaths[0].segs) != 1 or len(low.subpaths[0].segs) != 1 or width(u) > _ORDER_PT or width(w) > _ORDER_PT or \
+                abs(u[0] - w[0]) > _ORDER_PT:
+            continue
+        body = [d for d in drawn[k + 2:k + 4] if len(d[0].subpaths[0].segs) in (3, 4)]
+        after = drawn[k + 2 + len(body)] if body and k + 2 + len(body) < len(drawn) else None
+        if after is None or not body[0][0].fill or not body[-1][0].stroke or any(math.dist(d[1][:2], body[0][1][:2]) > _ORDER_PT or
+                                                                                math.dist(d[1][2:], body[0][1][2:]) > _ORDER_PT for d in body):
+            continue
+        (p, r), (mid, m) = body[0], after
+        if mid.fill or len(mid.subpaths[0].segs) != 1 or height(m) > _ORDER_PT or abs(m[0] - r[0]) > _ORDER_PT or abs(m[2] - r[2]) > _ORDER_PT or \
+                not r[1] - _ORDER_PT <= m[1] <= r[3] + _ORDER_PT or abs(mid_x(r) - u[0]) > _ORDER_PT or \
+                abs(u[1] - r[3]) > _ORDER_PT or abs(w[3] - r[1]) > _ORDER_PT or not (x0 <= r[0] and r[2] <= x1 and y0 <= r[1] and r[3] <= y1):
+            continue
+        out.append((r, [Symbol(shape=name, cx=u[0], cy=y, size=width(r), filled=True, rgb=p.fill_rgb if height(r) > _BOX_FLAT_PT else mid.stroke_rgb, idx=p.idx, clip=p.clip)
+                        for name, y in zip(BOX_SHAPES, (w[1], r[1], m[1], r[3], u[3]))]))
+    return f.back(out)
+
+
 _BARE_CAP_MIN = 0.3       # mpltest-box-nobox: its caps 0.3 to 0.7 of its median's width (matplotlib: 0.5)
 class _BoxStrokes(NamedTuple):
     """What a plot's boxes may be made of."""
@@ -594,7 +639,7 @@ def _add_dot_medians(graph: GraphOut, paths: list[Path], allr: list[tuple[Box, P
         if not p.fill or len(p.subpaths) != 1 or subpath_shape(p.subpaths[0]) != "circle":
             continue
         d = subpath_bbox(p.subpaths[0])
-        cx, cy = (d[0] + d[2]) / 2, (d[1] + d[3]) / 2
+        cx, cy = mid_point(d)
         for r, _q in allr:
             w, h = r[2] - r[0], r[3] - r[1]
             if upright and r[0] < d[0] and d[2] < r[2] and r[1] + tol < cy < r[3] - tol and \

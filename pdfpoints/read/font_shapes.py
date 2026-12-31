@@ -22,6 +22,15 @@ FontSpec = dict[str, Any]
 CURVE_STEPS = 8   # a curve of a glyph outline flattened into 8 lines (stress-mpl-wkhtml-no-tounicode's digits read by shape)
 
 
+def glyphs_of_cids(font: dict[str, Any]) -> dict[int, int] | None:
+    """{character: glyph} of a CID font's CIDToGIDMap, or None."""
+    m = resolve1(font.get("CIDToGIDMap"))
+    if not isinstance(m, PDFStream):
+        return None
+    raw = m.get_data()
+    return {k // 2: (raw[k] << 8) | raw[k + 1] for k in range(0, len(raw) - 1, 2)}
+
+
 def cid_outlines(spec: FontSpec) -> tuple[dict[int, list[list[tuple[float, float]]]], dict[int, int] | None] | None:
     """({glyph id: contours in 1/1000 em}, CID -> glyph id or None for
     the identity) of a Type 0 font's embedded TrueType (FontFile2) or CFF
@@ -35,11 +44,7 @@ def cid_outlines(spec: FontSpec) -> tuple[dict[int, list[list[tuple[float, float
         if not isinstance(d, dict):
             return None
         fd = resolve1(d.get("FontDescriptor")) or {}
-        cid_to_gid = None
-        m = resolve1(d.get("CIDToGIDMap"))
-        if isinstance(m, PDFStream):
-            raw = m.get_data()
-            cid_to_gid = {k // 2: (raw[k] << 8) | raw[k + 1] for k in range(0, len(raw) - 1, 2)}
+        cid_to_gid = glyphs_of_cids(d)
 
         class Flat(BasePen):  # type: ignore[misc,no-any-unimported]
             def __init__(self, glyphset: Any, k: float) -> None:
@@ -243,6 +248,18 @@ def shape_char(spec: FontSpec, cid: int) -> str:
 T3_NUM = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
 
 
+def type3_operators(spec: Any, name: Any) -> list[tuple[bytes, bytes]]:
+    """The numbers and operators, one of each pair empty, that draw a
+    character of a Type 3 font, after its width; none when it has no
+    procedure."""
+    st = resolve1((resolve1(spec.get("CharProcs")) or {}).get(name))
+    if not isinstance(st, PDFStream):
+        return []
+    data = st.get_data()
+    d = re.search(rb"(?<![A-Za-z])d[01](?![A-Za-z])", data)
+    return re.findall(rb"(" + T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
+
+
 def type3_shape_char(spec: FontSpec, name: Any) -> str:
     """The character Type 3 glyph `name` draws, known by its procedure's
     outline alone (_shape_of): one path of m, l and h, filled.  For a
@@ -250,13 +267,7 @@ def type3_shape_char(spec: FontSpec, name: Any) -> str:
     "+" of matplotlib's offset "+1e6" in the user's
     matplotlib-svgtext-chrome-sigdigits, glyph g601)."""
     try:
-        procs = resolve1(spec.get("CharProcs")) or {}
-        st = resolve1(procs.get(name))
-        if not isinstance(st, PDFStream):
-            return ""
-        data = st.get_data()
-        d = re.search(rb"(?<![A-Za-z])d[01](?![A-Za-z])", data)
-        toks = re.findall(rb"(" + T3_NUM + rb")|([A-Za-z*]+)", data[d.end() if d else 0:])
+        toks = type3_operators(spec, name)
     except Exception as fault:  # noqa: BLE001 - malformed PDF data can raise anything
         tolerate(fault, "read.font_shapes.type3_shape_char")
         return ""

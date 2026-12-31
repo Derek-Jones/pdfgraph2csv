@@ -168,17 +168,24 @@ def main():
     if total != len(rows):
         problems.append(f"{int(total)} JSON points, {len(rows)} CSV rows")
     else:
-        k = 0
+        left = {}
+        for n, r in enumerate(rows):
+            left.setdefault((r["page"], r["graph"]), []).append(n)
         for g in doc["graphs"]:
             if "data" not in g:
                 continue
             data = expand(g["data"], g["points"]["total"])
+            mine = left.get((str(g["page"]), str(g["graph"])), [])
             for i in range(g["points"]["total"]):
+                # (the graph's rows in order; the panels of a lattice each
+                # hold a part of them)
+                k = next((n for n in mine if "lattice" not in g or all(cell_matches(rows[n][c + "_coord"], data, i, c) for c in ("x", "y"))), None)
+                if k is None:
+                    problems.append(f'graph {g["page"]}/{g["graph"]}, record {g["graph_on_page"]}: point {i} is no row of the CSV')
+                    break
+                mine.remove(k)
                 r = rows[k]
                 k += 1
-                if str(g["page"]) != r["page"] or str(g["graph"]) != r["graph"]:
-                    problems.append(f'row {k}: graph {g["page"]}/{g["graph"]}, CSV {r["page"]}/{r["graph"]}')
-                    break
                 for axis in ("x", "y"):
                     if not cell_matches(r[axis + "_coord"], data, i, axis):
                         problems.append(f'row {k}: {axis}_coord {r[axis + "_coord"]!r} differs')

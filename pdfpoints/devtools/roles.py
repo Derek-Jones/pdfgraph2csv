@@ -57,8 +57,15 @@ import os
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-from ..geometry import exact_sum, subpath_bbox, union_box, vertices
-from ..model import Box, GraphOut, Path, Symbol, Text, label_box
+from ..geometry import (
+    exact_sum,
+    inside_rect,
+    mid_point,
+    subpath_bbox,
+    union_box,
+    vertices,
+)
+from ..model import Box, GraphOut, LineWay, Path, Symbol, Text, label_box
 from ..observe import STARTERS, Observer
 from ..spatial import BoxGrid
 
@@ -243,13 +250,18 @@ class Roles:
             return self._under(s, key)
         return key
 
+    def _boxes_of(self, idx: int) -> list[Box]:
+        """The boxes of a path's subpaths, worked out once."""
+        got = self._boxes.get(idx)
+        if got is None:
+            got = self._boxes[idx] = [subpath_bbox(sp) for sp in self.path_of[idx].subpaths]
+        return got
+
     def _off(self, key: tuple[int, int], x: float, y: float) -> bool:
         idx, part = key
-        boxes = self._boxes.get(idx)
-        if boxes is None:
-            boxes = self._boxes[idx] = [subpath_bbox(sp) for sp in self.path_of[idx].subpaths]
+        boxes = self._boxes_of(idx)
         bs = boxes if part < 0 else boxes[part:part + 1]
-        return not any(b[0] - _UNDER_PT <= x <= b[2] + _UNDER_PT and b[1] - _UNDER_PT <= y <= b[3] + _UNDER_PT
+        return not any(inside_rect(b, x, y, _UNDER_PT)
                        for b in bs)
 
     def _under(self, s: Symbol, key: tuple[int, int]) -> tuple[int, int]:
@@ -267,7 +279,7 @@ class Roles:
         for idx, k in self._grid.near((x, y, x, y), _UNDER_PT):
             p = self.path_of[idx]
             b = subpath_bbox(p.subpaths[k])
-            if not (b[0] - _UNDER_PT <= x <= b[2] + _UNDER_PT and b[1] - _UNDER_PT <= y <= b[3] + _UNDER_PT):
+            if not (inside_rect(b, x, y, _UNDER_PT)):
                 continue
             colour = 0 if rgb is not None and rgb in (p.stroke_rgb, p.fill_rgb) else 1
             rank = (colour, (b[2] - b[0]) * (b[3] - b[1]))
@@ -282,9 +294,7 @@ class Roles:
             cands = self._pieces[(first, last)] = [i for i in range(lo, hi + 1) if i in self.path_of]
         best, best_d = (first, -1), 1.0
         for i in cands:
-            boxes = self._boxes.get(i)
-            if boxes is None:
-                boxes = self._boxes[i] = [subpath_bbox(sp) for sp in self.path_of[i].subpaths]
+            boxes = self._boxes_of(i)
             for k, (x0, y0, x1, y1) in enumerate(boxes):
                 d = max(x0 - x, x - x1, y0 - y, y - y1, 0.0)
                 if d < best_d:
@@ -441,7 +451,7 @@ class RoleObserver(Observer):
 
 # -- matching strokes to the axes found ------------------------------------
 
-def _stroke(p: Path, sp: Any) -> tuple[str, float, float, float] | None:
+def _stroke(p: Path, sp: Any) -> tuple[LineWay, float, float, float] | None:
     """A level ("h") or upright ("v") straight stroke: (direction, position
     across, lo, hi along); a thin filled rectangle counts as its middle line."""
     if sp.segs.has_curves():
@@ -502,7 +512,7 @@ def _at_tick(ticks: list[float], v: float) -> bool:
     return k < len(ticks) and ticks[k] <= v + _TOL_PT
 
 
-def _furniture(seg: tuple[str, float, float, float], g: GraphOut,
+def _furniture(seg: tuple[LineWay, float, float, float], g: GraphOut,
                axes: list[tuple[Any, list[float], float, int]]) -> tuple[str, int] | None:
     """The role of a straight stroke in graph g, from its axes: an axis line,
     a tick, a grid line or a side of the frame (None: none of them)."""
@@ -662,7 +672,7 @@ def claim_line_series(r: Roles, series: Sequence[Any], names: dict[int, str] | N
             for t in texts:
                 word = t.text.strip()
                 b = _tbox(t)
-                cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+                cx, cy = mid_point(b)
                 inside = x0 <= cx <= x1 and y0 <= cy <= y1
                 if word and word in name and x0 - w <= cx <= x1 + w and y0 - h <= cy <= y1 + h and \
                         (not inside or word == name.strip()):
@@ -784,8 +794,8 @@ def finish(r: Roles) -> None:
     def where(box: Box | None) -> str:
         if box is None:
             return ""
-        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-        return "in a graph" if any(g[0] <= cx <= g[2] and g[1] <= cy <= g[3] for g in r.graph_rects) \
+        cx, cy = mid_point(box)
+        return "in a graph" if any(inside_rect(g, cx, cy) for g in r.graph_rects) \
             else "outside the graphs"
 
     def flush() -> None:
@@ -824,7 +834,7 @@ def finish(r: Roles) -> None:
             run[1] = idx
             if box:
                 ob = run[6]
-                run[6] = (min(ob[0], box[0]), min(ob[1], box[1]), max(ob[2], box[2]), max(ob[3], box[3])) if ob else box
+                run[6] = union_box((ob, box)) if ob else box
             continue
         flush()
         run.extend([idx, idx, *key, box])

@@ -1,3 +1,2 @@
 page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
-1,1,Crysis 3 FHD,3.5,GPU Frame Rates (Apps 1-5): Throughput and Energy Efficiency,matplotlib 2.1.0,matplotlib,254,2011,2017,2,8
-1,2,,3.5,GPU Frame Rates (Apps 1-5): Throughput and Energy Efficiency,matplotlib 2.1.0,matplotlib,255,2011,2017,2,8
+1,1,,3.5,GPU Frame Rates (Apps 1-5): Throughput and Energy Efficiency,matplotlib 2.1.0,matplotlib,509,2011,2017,2,8

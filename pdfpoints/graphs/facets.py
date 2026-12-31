@@ -14,7 +14,17 @@ import bisect
 import re
 from typing import TYPE_CHECKING, TypedDict
 
-from ..geometry import as_box, height, mid_x, mid_y, union_box, width
+from ..geometry import (
+    as_box,
+    height,
+    inside_rect,
+    mid_point,
+    mid_x,
+    mid_y,
+    shorter_side,
+    union_box,
+    width,
+)
 from ..model import (
     Axis,
     Box,
@@ -60,7 +70,7 @@ def facet_graphs(s: GraphSearch) -> None:
 def _inside(t: Text, b: Box) -> bool:
     x0, y0, x1, y1 = t.bbox
     cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
-    return b[0] <= cx <= b[2] and b[1] <= cy <= b[3]
+    return inside_rect(b, cx, cy)
 
 
 # (the words of the last text list, by the x of their centres: ESEUR page
@@ -210,7 +220,7 @@ def find_facet_grids(texts: list[Text], *, page: Page) -> list[FacetGrid]:
     # in one column row strips, whatever their shape)
     # (only for grids with row strips: the one-row search below keeps to
     # thin strips)
-    named = [b for b in blocks if min(width(b), height(b)) <= _PLACED_THIN_PT and _strip_name(b, texts)]
+    named = [b for b in blocks if shorter_side(b) <= _PLACED_THIN_PT and _strip_name(b, texts)]
     flat_by_place = flat + [b for b in named if b not in flat and sum(
         1 for q in named if abs(q[1] - b[1]) <= _STRIP_SAME_PT and abs(q[3] - b[3]) <= _STRIP_SAME_PT) >= _PLACED_STRIPS]
     # (row strips of any size, so placed: phd-thesis-053's three row strips
@@ -535,8 +545,8 @@ def add_facet_graphs(graphs: list[GraphGeometry], axes: list[Axis], texts: list[
         def holder(cell: Box, tol: Pt = tol) -> GraphGeometry | None:
             for g in out:
                 r = g["rect"]
-                cx, cy = mid_x(r), mid_y(r)
-                if cell[0] - tol <= cx <= cell[2] + tol and cell[1] - tol <= cy <= cell[3] + tol:
+                cx, cy = mid_point(r)
+                if inside_rect(cell, cx, cy, tol):
                     return g
             return None
 

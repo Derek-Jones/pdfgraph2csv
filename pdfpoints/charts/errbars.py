@@ -32,12 +32,24 @@ import array
 import bisect
 import math
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Callable, Optional, cast
+from typing import TYPE_CHECKING, Callable, Optional
 
 from ..colours import is_grey
-from ..geometry import line_strokes, median, tolerance
+from ..geometry import inside_rect, line_strokes, median, tolerance
 from ..marks.dashes import written_dashes
-from ..model import Box, ErrorBar, GraphOut, Path, Point, Pt, Shape, Symbol, is_nominal
+from ..model import (
+    RGB,
+    Box,
+    ErrorBar,
+    GraphOut,
+    LineWay,
+    Path,
+    Point,
+    Pt,
+    Shape,
+    Symbol,
+    is_nominal,
+)
 from ..outlined_strokes import as_strokes
 from ..spatial import BoxGrid
 from .frame import box_inside_axes
@@ -47,17 +59,26 @@ if TYPE_CHECKING:
 
 _BUCKET = 0.5                     # pt: bucket size of the segment index
 
-# a marker's error bars: {"v": (low, high) | None, "h": (low, high) | None}
-# in page coordinates, an end None where the bar does not pass the marker
+# an error bar's (low, high) in page coordinates, an end None where the bar
+# does not pass the marker
 BarEnds = tuple[Optional[float], Optional[float]]   # (Optional: runs on Python 3.9)
-ErrorBars = dict[str, Optional[BarEnds]]
+
+
+class ErrorBars:
+    """A marker's error bars: the upright one and the level one."""
+    __slots__ = ("h", "v")
+    h: BarEnds | None
+    v: BarEnds | None
+
+    def __init__(self, v: BarEnds | None = None) -> None:
+        self.v, self.h = v, None
 
 
 _ALIGNED_PT = 0.3    # a nearly axis-aligned stroke: off by 0.3 pt
 _ALIGNED_FRAC = 0.1  # or a tenth of its length
 
 
-def _nearly_aligned(a: Point, b: Point) -> tuple[str, float, float, float] | None:
+def _nearly_aligned(a: Point, b: Point) -> tuple[LineWay, float, float, float] | None:
     """('h' | 'v', lo, hi, pos) for a segment within 0.3 pt (or a tenth of its
     length) of horizontal or vertical, else None.  Excel rounds coordinates
     to a grid, so its bars lean slightly: (433.14, 303.6) - (433.38, 306.96)."""
@@ -69,7 +90,7 @@ def _nearly_aligned(a: Point, b: Point) -> tuple[str, float, float, float] | Non
     return None
 
 
-def _segments(p: Path) -> Iterator[tuple[str, float, float, float]]:
+def _segments(p: Path) -> Iterator[tuple[LineWay, float, float, float]]:
     """A stroked path's axis-aligned straight segments that may be error
     bars, one by one: ("h" | "v", lo, hi, pos) (pos = the y of a
     horizontal segment, the x of a vertical one)."""
@@ -88,24 +109,25 @@ def _segments(p: Path) -> Iterator[tuple[str, float, float, float]]:
             a = b
 
 
-_SegKey = tuple[str, float, float, float]
+_SegKey = tuple[LineWay, float, float, float]
 
 
-def _key(k: str, lo: float, hi: float, pos: float) -> _SegKey:
+def _key(k: LineWay, lo: float, hi: float, pos: float) -> _SegKey:
     return (k, round(lo, 2), round(hi, 2), round(pos, 2))
 
 
-def _colours(paths: list[Path]) -> dict[_SegKey, set[tuple[float, ...]]]:
+def _colours(paths: list[Path]) -> dict[_SegKey, set[RGB]]:
     """The colours each possible error-bar segment is drawn in, by its
     rounded (direction, lo, hi, pos): _segments' segments, with colour."""
-    out: dict[_SegKey, set[tuple[float, ...]]] = {}
+    out: dict[_SegKey, set[RGB]] = {}
     for p in as_strokes(paths):
-        for seg in _segments(p) if p.stroke_rgb is not None else ():
-            out.setdefault(_key(*seg), set()).add(tuple(p.stroke_rgb or ()))
+        if (rgb := p.stroke_rgb) is not None:
+            for seg in _segments(p):
+                out.setdefault(_key(*seg), set()).add(rgb)
     return out
 
 
-def _bar_colours(paths: list[Path], page: Page) -> dict[_SegKey, set[tuple[float, ...]]]:
+def _bar_colours(paths: list[Path], page: Page) -> dict[_SegKey, set[RGB]]:
     """_colours made once a page (page.index)."""
     return page.index.get("errbar colours", paths, lambda: _colours(paths))
 
@@ -145,12 +167,12 @@ class SegmentIndex:
         self.v: dict[int, array.array[float]] = {}
         self.h_mid: dict[int, tuple[array.array[float], array.array[float]]] | None = None
 
-    def by(self, k: str) -> dict[int, array.array[float]]:
+    def by(self, k: LineWay) -> dict[int, array.array[float]]:
         """The buckets of one direction ("h" or "v")."""
         return self.h if k == "h" else self.v
 
 
-def _index(segs: Iterator[tuple[str, float, float, float]]) -> SegmentIndex:
+def _index(segs: Iterator[tuple[LineWay, float, float, float]]) -> SegmentIndex:
     """Segments filed by their position across (buckets of _BUCKET pt): a
     page may hold tens of thousands of strokes and markers.  Each bucket
     is a packed array of lo, hi, pos, three numbers a segment (read with
@@ -230,14 +252,13 @@ def _bar_long(length: float, span: float) -> bool:
 _OWN_COLOUR = 0.02   # a bar of its marker's colour: channels within 0.02
 
 
-def _same_rgb(c: tuple[float, ...], rgb: tuple[float, ...]) -> bool:
-    """Two colours alike (a colour without channels, as some markers', is
-    like none)."""
-    return len(c) == len(rgb) > 0 and max(abs(a - b) for a, b in zip(c, rgb)) <= _OWN_COLOUR
+def _same_rgb(c: RGB, rgb: RGB) -> bool:
+    """Two colours alike?"""
+    return max(abs(a - b) for a, b in zip(c, rgb)) <= _OWN_COLOUR
 
 
-def _own_colour(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple[float, ...]]],
-                marker_rgbs: list[tuple[float, ...]], coloured: bool) -> list[int] | None:
+def _own_colour(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[RGB]],
+                marker_rgbs: list[RGB], coloured: bool) -> list[int] | None:
     """The pieces (by number) to keep when every piece is drawn in some
     marker's colour (bars in their series' colours): those in this
     marker's colour when some are and some are another's; none when all
@@ -245,10 +266,9 @@ def _own_colour(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple
     (`coloured`); None to keep all - a piece in no marker's colour (black
     bars on coloured markers, Statistica's and MATLAB's), or all in this
     marker's colour (black bars on black and white bars: boxer-1)."""
-    own = s.rgb
-    if not own:
+    rgb = s.rgb
+    if rgb is None:
         return None
-    rgb: tuple[float, ...] = tuple(own)
     mine: list[int] = []
     for i, k in enumerate(keys):
         cs = colours.get(k, set())
@@ -263,11 +283,11 @@ def _own_colour(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple
 
 
 
-def _all_in(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[tuple[float, ...]]]) -> bool:
+def _all_in(s: Symbol, keys: list[_SegKey], colours: dict[_SegKey, set[RGB]]) -> bool:
     """Is every piece drawn in the marker's own colour, no black or grey
     (stress-gnuplot-ps-marker-halos: its bars blue, the ticks beside a
     marker on the plot's side black)?"""
-    rgb = tuple(s.rgb or (0.0, 0.0, 0.0))
+    rgb = s.rgb or (0.0, 0.0, 0.0)
     return not is_grey(rgb) and all(any(_same_rgb(c, rgb) for c in colours.get(k, set())) for k in keys)
 
 
@@ -356,7 +376,7 @@ def lone_capped_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callabl
         # bars at one x running over each other: ggplot2's wide caps, seed
         # 20's ef0089da5799 and 76fe75e5f5c9)
         stroke = p.stroke_rgb
-        mine = [s for s in on if s.rgb is not None and stroke is not None and _same_rgb(cast("tuple[float, ...]", s.rgb), stroke)]
+        mine = [s for s in on if s.rgb is not None and stroke is not None and _same_rgb(s.rgb, stroke)]
         # (or two or more of its colour on one spot, a bar each: seed 24's
         # 1934f96d2483, points drawn twice)
         if mine and lo < mine[0].cy < hi and all(
@@ -387,24 +407,25 @@ _ARM_USUAL = 0.25        # a plus read up to a quarter larger or smaller than th
 _ARM_PT = 0.02           # a stroke as long as the plus, on its middle, within 0.02 pt (0)
 _EDGE_TICK_PT = 0.1      # a stroke ending on the axis line within 0.1 pt, the marker beyond it: a tick
 
-def _plus_arms(symbols: list[Symbol]) -> dict[tuple[str, int], set[tuple[float, float, float]]]:
+def _plus_arms(symbols: list[Symbol]) -> dict[tuple[LineWay, int], set[tuple[float, float, float]]]:
     """The strokes of the plus markers, by direction and place across."""
-    arms: dict[tuple[str, int], set[tuple[float, float, float]]] = {}     # the strokes of the pluses
+    arms: dict[tuple[LineWay, int], set[tuple[float, float, float]]] = {}     # the strokes of the pluses
     pluses = [s for s in symbols if s.shape in ("plus", "asterisk")]
     usual = median(s.size for s in pluses) if pluses else 0.0
     for s in pluses:
         # (of the usual size: an error bar a little longer than the arm
         # it covers was taken for it - pdf-stress seed 20's b40ceda174b6)
         half = (usual if abs(s.size - usual) <= _ARM_USUAL * usual else s.size) / 2
-        for way, across, mid in (("v", s.cx, s.cy), ("h", s.cy, s.cx)):
+        ways: tuple[tuple[LineWay, float, float], ...] = ("v", s.cx, s.cy), ("h", s.cy, s.cx)
+        for way, across, mid in ways:
             for cell in {round(across - _ARM_PT), round(across + _ARM_PT)}:
                 arms.setdefault((way, cell), set()).add((across, mid - half, mid + half))
     return arms
 
 
-def _pieces_through(box: Box, centre: float, tol: Pt, index: SegmentIndex, k: str, along: float,
-                    cut: dict[tuple[str, float, float, float], Box], s: Symbol,
-                    arms: dict[tuple[str, int], set[tuple[float, float, float]]]) -> tuple[list[Point], list[float], list[tuple[str, float, float, float]]]:
+def _pieces_through(box: Box, centre: float, tol: Pt, index: SegmentIndex, k: LineWay, along: float,
+                    cut: dict[tuple[LineWay, float, float, float], Box], s: Symbol,
+                    arms: dict[tuple[LineWay, int], set[tuple[float, float, float]]]) -> tuple[list[Point], list[float], list[tuple[LineWay, float, float, float]]]:
     """The strokes in direction `k` through a marker that may be its error
     bar: (low, high), each one's place across, and its key."""
     x0, y0, x1, y1 = box
@@ -426,7 +447,7 @@ def _pieces_through(box: Box, centre: float, tol: Pt, index: SegmentIndex, k: st
             if k == "h" and (hi < x0 - _IN_GRAPH_PT or lo > x1 + _IN_GRAPH_PT):
                 continue
             if cut and (cb := cut.get(_key(k, lo, hi, pos))) is not None and not (
-                    cb[0] <= s.cx <= cb[2] and cb[1] <= s.cy <= cb[3]):
+                    inside_rect(cb, s.cx, s.cy)):
                 continue
             # (a plus's upright or level stroke is no bar, its own or
             # another's at the same x: pdf-stress seed 21's 5fb242144ef4)
@@ -441,8 +462,8 @@ def _pieces_through(box: Box, centre: float, tol: Pt, index: SegmentIndex, k: st
 
 # a chain of strokes: its direction, its place across and its ends; and a
 # marker's claim to it: (score, symbol index, the bar's ends)
-_Claim = tuple[str, int, float, float]
-_Bid = tuple[float, int, tuple[Optional[float], Optional[float]]]
+_Claim = tuple[LineWay, int, float, float]
+_Bid = tuple[float, int, BarEnds]
 
 
 def _settled(claims: dict[_Claim, list[_Bid]], out: dict[int, ErrorBars],
@@ -453,19 +474,19 @@ def _settled(claims: dict[_Claim, list[_Bid]], out: dict[int, ErrorBars],
     taken: set[tuple[float, float | None, float | None]] = set()   # (x, low, high) of the markers' vertical bars
     for (k, *_), cands in claims.items():
         _score, si, ends = min(cands)
-        bars = out.setdefault(si, {"v": None, "h": None})
-        if bars[k] is None:
-            bars[k] = ends
-            if k == "v":
-                taken.add((symbols[si].cx, *ends))
+        bars = out.setdefault(si, ErrorBars())
+        if k == "h":
+            bars.h = bars.h or ends
+        elif bars.v is None:
+            bars.v = ends
+            taken.add((symbols[si].cx, *ends))
     for si, ends in _vertex_bars(symbols, graph_of, index, taken).items():
-        out.setdefault(si, {"v": None, "h": None})["v"] = ends
+        out.setdefault(si, ErrorBars()).v = ends
     return out
 
 
 def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable[[Symbol], GraphOut | None], *, page: Page) -> dict[int, ErrorBars]:
-    """{symbol index: {"v": (low, high) | None, "h": (low, high) | None}} in
-    page coordinates, for the markers that have error bars.  `graph_of(s)`
+    """{symbol index: its error bars}, for the markers that have some.  `graph_of(s)`
     gives a symbol's graph.  A side without a bar ends at the marker's
     centre."""
     index = _bar_index(paths, page)
@@ -477,15 +498,15 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
     # the markers' colours: a piece in another marker's colour is that
     # marker's bar or cap (pdf-stress seed 9, fede8b28941f: green's top cap
     # through the blue marker beside it read as blue's x error bar)
-    marker_rgbs = [tuple(c) for s in symbols
-                   if (c := s.rgb) and s.shape not in ("errorbar", "line", "stem", "bar")]
+    # (each once: Liyanage_PhD-051's 9000 markers of two colours took 5 minutes)
+    marker_rgbs = list({c for s in symbols if (c := s.rgb) and s.shape not in ("errorbar", "line", "stem", "bar")})
     stacks: dict[tuple[str, float, float, float], list[int]] = {}   # markers drawn alike at one place
     for si, s in enumerate(symbols):
         stacks.setdefault((s.shape, round(s.cx, 2), round(s.cy, 2), round(s.size, 2)), []).append(si)
     arms = _plus_arms(symbols)
     for si, s in enumerate(symbols):
         if s.shape == "errorbar":
-            out[si] = {"v": s.vbar, "h": None}     # a lone capped bar: its own ends
+            out[si] = ErrorBars(s.vbar)     # a lone capped bar: its own ends
             continue
         if s.shape in ("line", "stem") or s.shape.startswith("box-"):
             continue
@@ -499,7 +520,7 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
         is_bar = s.shape == "bar"
         size = 1.0 if is_bar else max(s.size, _MARK_MIN_PT)
         tol = max(_BAR_TOL_SIZES * size, _BAR_TOL_PT)
-        dirs: tuple[tuple[str, float, float, float], ...] = (("v", s.cx, s.cy, y1 - y0), ("h", s.cy, s.cx, x1 - x0))
+        dirs: tuple[tuple[LineWay, float, float, float], ...] = (("v", s.cx, s.cy, y1 - y0), ("h", s.cy, s.cx, x1 - x0))
         if is_bar:
             dirs = dirs[1:] if s.horizontal else dirs[:1]
         # k: the bar's direction; centre: the marker's position across the
@@ -557,7 +578,11 @@ def find_error_bars(symbols: list[Symbol], paths: list[Path], graph_of: Callable
                            hi > along + _BAR_BOTH_SIZES * size and hi - lo < span - 2 * _TOL]
                 if len(through) == len(stack) and len(set(through)) == len(through):
                     lo, hi = through[stack.index(si)]
-                    out.setdefault(si, {"v": None, "h": None})["v" if k == "v" else "h"] = (lo, hi)
+                    bars = out.setdefault(si, ErrorBars())
+                    if k == "v":
+                        bars.v = lo, hi
+                    else:
+                        bars.h = lo, hi
                     continue
             for lo, hi, knots in _chains(pieces, join=max(_BAR_TOL_PT, _JOIN_SIZES * size)):
                 if hi - lo >= _BAR_MAX_FRAC * span and (lo, hi) not in longs:

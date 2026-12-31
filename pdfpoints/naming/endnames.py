@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
-from ..geometry import mid_x, mid_y, polyline_distance, vertices
+from ..geometry import inside_rect, mid_x, mid_y, polyline_distance, vertices
 from ..graphs.nongraphs import axis_label_ids
 from ..marks.symbols import symbol_signature
 from ..model import (
@@ -214,7 +214,7 @@ def series_arrow_names(graphs: list[GraphOut], symbols: list[Symbol], texts: lis
         return by_sig, by_line, used
     by_idx = {p.idx: p for p in paths}
     keyed = {g["no"] for s in legend.symbols() for g in graphs
-             if g["rect"][0] <= s.cx <= g["rect"][2] and g["rect"][1] <= s.cy <= g["rect"][3]}
+             if inside_rect(g['rect'], s.cx, s.cy)}
     words = [t for t in texts if id(t) not in taken and not t.rotated and t.text.strip() and not is_number(t)]
     blocks = [b for b in _text_blocks(_join_level_words(words)) if sum(ch.isalpha() for ch in b[0]) >= _LETTERS_MIN]
     for g in graphs:

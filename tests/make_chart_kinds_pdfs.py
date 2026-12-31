@@ -523,3 +523,17 @@ save(fig, "mpl-ridgeline-polygons")
 truth("mpl-ridgeline-polygons", [(1, 1, x, f"{name},{ridge_text(ridge2_h(k, x))}")
                                  for x in RX2 for k, name in enumerate(RIDGE2)],
       ("page", "graph", "x_coord", "y_coord"))
+
+# two panels, the legend in the first of its filled squares; the second's open
+# triangles are in the same colours, and another thing (naming.legend.homes.by_colour)
+KEYED = {"alpha": "tab:blue", "beta": "tab:orange", "gamma": "tab:green"}
+fig, (left, right) = plt.subplots(1, 2, figsize=(7, 3))
+for k, (name, colour) in enumerate(KEYED.items()):
+    xs = [float(x) for x in range(1, 9)]
+    left.plot(xs, [2.0 * k + 0.5 * x + (x * (k + 3)) % 0.7 for x in xs], "s", color=colour, label=name)
+    right.plot(xs, [3.0 * k + 0.7 * x + (x * (k + 2)) % 0.6 for x in xs], "^", color=colour, mfc="none")
+left.legend(loc="upper left")
+left.set(xlabel="Size (kB)", ylabel="Time (s)")
+right.set(xlabel="Depth (m)", ylabel="Rate (1/s)")
+fig.tight_layout()
+save(fig, "mpl-legend-of-next-panel")

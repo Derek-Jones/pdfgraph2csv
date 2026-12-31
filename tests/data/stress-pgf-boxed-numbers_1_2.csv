@@ -1,11 +1,121 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,open-triangle,3,0,2.80016,4.39218,forestgreen,#2ca02c
-1,2,open-triangle,5,0,4.10016,55.3013,steelblue,#1f77b4
-1,2,open-triangle,5,1,4.62507,77.0772,steelblue,#1f77b4
-1,2,open-triangle,4,1,4.62507,61.5486,darkorange,#ff7f0e
-1,2,open-triangle,3,1,4.62507,46.0095,forestgreen,#2ca02c
-1,2,open-triangle,2,1,4.62507,30.481,crimson,#d62728
-1,2,open-triangle,1,1,4.62507,14.9471,mediumpurple,#9467bd
-1,2,open-triangle,1,0,6.59996,62.204,mediumpurple,#9467bd
-1,2,open-triangle,4,0,7.8999,21.1998,darkorange,#ff7f0e
-1,2,open-triangle,2,0,7.99995,64.2019,crimson,#d62728
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
+1,2,open-triangle,4,0,2.70007,Panel A 5,2.79492,darkorange,#ff7f0e
+1,2,open-triangle,5,1,4.84083,Panel A 5,75.9594,steelblue,#1f77b4
+1,2,open-triangle,4,1,4.84083,Panel A 5,60.3284,darkorange,#ff7f0e
+1,2,open-triangle,3,1,4.84083,Panel A 5,44.6921,forestgreen,#2ca02c
+1,2,open-triangle,2,1,4.84083,Panel A 5,29.0558,crimson,#d62728
+1,2,open-triangle,1,1,4.84083,Panel A 5,13.4248,mediumpurple,#9467bd
+1,2,open-triangle,5,0,4.9,Panel A 5,41.899,steelblue,#1f77b4
+1,2,open-triangle,1,0,6.89994,Panel A 5,25.2997,mediumpurple,#9467bd
+1,2,open-triangle,3,0,7.99999,Panel A 5,24.7996,forestgreen,#2ca02c
+1,2,open-triangle,2,0,8.79996,Panel A 5,62.9992,crimson,#d62728
+1,2,open-triangle,3,0,2.80016,Panel B 5,4.39218,forestgreen,#2ca02c
+1,2,open-triangle,5,0,4.10016,Panel B 5,55.3013,steelblue,#1f77b4
+1,2,open-triangle,5,1,4.62507,Panel B 5,77.0772,steelblue,#1f77b4
+1,2,open-triangle,4,1,4.62507,Panel B 5,61.5486,darkorange,#ff7f0e
+1,2,open-triangle,3,1,4.62507,Panel B 5,46.0148,forestgreen,#2ca02c
+1,2,open-triangle,2,1,4.62507,Panel B 5,30.481,crimson,#d62728
+1,2,open-triangle,1,1,4.62507,Panel B 5,14.9524,mediumpurple,#9467bd
+1,2,open-triangle,1,0,6.59996,Panel B 5,62.204,mediumpurple,#9467bd
+1,2,open-triangle,4,0,7.8999,Panel B 5,21.1998,darkorange,#ff7f0e
+1,2,open-triangle,2,0,7.99995,Panel B 5,64.2019,crimson,#d62728
+1,2,open-triangle,2,0,0.800029,Panel C 5,72.3024,crimson,#d62728
+1,2,open-triangle,4,0,2.20003,Panel C 5,83.59647,darkorange,#ff7f0e
+1,2,open-triangle,1,0,2.80003,Panel C 5,34.89442,mediumpurple,#9467bd
+1,2,open-triangle,5,1,3.29175,Panel C 5,101.49651,steelblue,#1f77b4
+1,2,open-triangle,4,1,3.29175,Panel C 5,87.26753,darkorange,#ff7f0e
+1,2,open-triangle,3,1,3.29175,Panel C 5,73.03371,forestgreen,#2ca02c
+1,2,open-triangle,2,1,3.29175,Panel C 5,58.79988,crimson,#d62728
+1,2,open-triangle,1,1,3.29175,Panel C 5,44.5709,mediumpurple,#9467bd
+1,2,open-triangle,3,0,7.69994,Panel C 5,89.69876,forestgreen,#2ca02c
+1,2,open-triangle,5,0,7.89985,Panel C 5,57.20167,steelblue,#1f77b4
+1,2,open-triangle,5,0,0.79996,Panel D 5,52.69671,steelblue,#1f77b4
+1,2,open-triangle,1,0,0.899851,Panel D 5,34.79498,mediumpurple,#9467bd
+1,2,open-triangle,3,0,2.59997,Panel D 5,10.89398,forestgreen,#2ca02c
+1,2,open-triangle,5,1,2.97593,Panel D 5,61.6956,steelblue,#1f77b4
+1,2,open-triangle,4,1,2.97593,Panel D 5,50.84226,darkorange,#ff7f0e
+1,2,open-triangle,3,1,2.97593,Panel D 5,39.98522,forestgreen,#2ca02c
+1,2,open-triangle,2,1,2.97593,Panel D 5,29.12819,crimson,#d62728
+1,2,open-triangle,1,1,2.97593,Panel D 5,18.27484,mediumpurple,#9467bd
+1,2,open-triangle,4,0,4.30001,Panel D 5,20.79424,darkorange,#ff7f0e
+1,2,open-triangle,2,0,7.00009,Panel D 5,27.49538,crimson,#d62728
+1,2,open-triangle,4,0,1.69979,Panel E 5,7.39592,darkorange,#ff7f0e
+1,2,open-triangle,5,1,4.5779,Panel E 5,103.6607,steelblue,#1f77b4
+1,2,open-triangle,4,1,4.5779,Panel E 5,82.4752,darkorange,#ff7f0e
+1,2,open-triangle,3,1,4.5779,Panel E 5,61.2826,forestgreen,#2ca02c
+1,2,open-triangle,2,1,4.5779,Panel E 5,40.0899,crimson,#d62728
+1,2,open-triangle,1,1,4.5779,Panel E 5,18.9044,mediumpurple,#9467bd
+1,2,open-triangle,2,0,5.39995,Panel E 5,86.0951,crimson,#d62728
+1,2,open-triangle,3,0,7.59989,Panel E 5,4.49716,forestgreen,#2ca02c
+1,2,open-triangle,1,0,9.09991,Panel E 5,68.0968,mediumpurple,#9467bd
+1,2,open-triangle,5,0,9.90001,Panel E 5,72.5964,steelblue,#1f77b4
+1,2,open-triangle,4,0,0.299964,Panel F 5,62.9021,darkorange,#ff7f0e
+1,2,open-triangle,2,0,0.60001,Panel F 5,93.6034,crimson,#d62728
+1,2,open-triangle,1,0,0.69997,Panel F 5,21.1949,mediumpurple,#9467bd
+1,2,open-triangle,5,1,2.65138,Panel F 5,109.1908,steelblue,#1f77b4
+1,2,open-triangle,4,1,2.65138,Panel F 5,90.3912,darkorange,#ff7f0e
+1,2,open-triangle,3,1,2.65138,Panel F 5,71.5852,forestgreen,#2ca02c
+1,2,open-triangle,2,1,2.65138,Panel F 5,52.7792,crimson,#d62728
+1,2,open-triangle,1,1,2.65138,Panel F 5,33.9796,mediumpurple,#9467bd
+1,2,open-triangle,3,0,6.6999,Panel F 5,60.5025,forestgreen,#2ca02c
+1,2,open-triangle,5,0,6.99995,Panel F 5,69.9023,steelblue,#1f77b4
+1,2,open-triangle,3,0,2.3,Panel G 5,44.0998,forestgreen,#2ca02c
+1,2,open-triangle,1,0,2.79995,Panel G 5,5.09966,mediumpurple,#9467bd
+1,2,open-triangle,5,1,4.96724,Panel G 5,108.6645,steelblue,#1f77b4
+1,2,open-triangle,4,1,4.96724,Panel G 5,86.5117,darkorange,#ff7f0e
+1,2,open-triangle,3,1,4.96724,Panel G 5,64.3597,forestgreen,#2ca02c
+1,2,open-triangle,2,1,4.96724,Panel G 5,42.2062,crimson,#d62728
+1,2,open-triangle,1,1,4.96724,Panel G 5,20.0541,mediumpurple,#9467bd
+1,2,open-triangle,4,0,5.79999,Panel G 5,90.2997,darkorange,#ff7f0e
+1,2,open-triangle,5,0,9.4001,Panel G 5,43.7002,steelblue,#1f77b4
+1,2,open-triangle,2,0,9.90005,Panel G 5,5.00015,crimson,#d62728
+1,2,open-triangle,5,0,2.00014,Panel H 5,41.20008,steelblue,#1f77b4
+1,2,open-triangle,3,0,4.10009,Panel H 5,48.49968,forestgreen,#2ca02c
+1,2,open-triangle,5,1,4.77262,Panel H 5,83.07951,steelblue,#1f77b4
+1,2,open-triangle,4,1,4.77262,Panel H 5,69.83467,darkorange,#ff7f0e
+1,2,open-triangle,3,1,4.77262,Panel H 5,56.59027,forestgreen,#2ca02c
+1,2,open-triangle,2,1,4.77262,Panel H 5,43.34498,crimson,#d62728
+1,2,open-triangle,1,1,4.77262,Panel H 5,30.10058,mediumpurple,#9467bd
+1,2,open-triangle,4,0,6.40007,Panel H 5,21.10002,darkorange,#ff7f0e
+1,2,open-triangle,2,0,9.29992,Panel H 5,53.90002,crimson,#d62728
+1,2,open-triangle,1,0,9.89989,Panel H 5,72.09946,mediumpurple,#9467bd
+1,2,open-triangle,3,0,2.49997,Panel I 5,95.5003,forestgreen,#2ca02c
+1,2,open-triangle,2,0,3.0999,Panel I 5,63.3998,crimson,#d62728
+1,2,open-triangle,5,1,4.99178,Panel I 5,110.6358,steelblue,#1f77b4
+1,2,open-triangle,4,1,4.99178,Panel I 5,92.3784,darkorange,#ff7f0e
+1,2,open-triangle,3,1,4.99178,Panel I 5,74.1217,forestgreen,#2ca02c
+1,2,open-triangle,2,1,4.99178,Panel I 5,55.8638,crimson,#d62728
+1,2,open-triangle,1,1,4.99178,Panel I 5,37.6071,mediumpurple,#9467bd
+1,2,open-triangle,1,0,7.60024,Panel I 5,25.2003,mediumpurple,#9467bd
+1,2,open-triangle,5,0,8.90002,Panel I 5,83.4004,steelblue,#1f77b4
+1,2,open-triangle,4,0,9.60004,Panel I 5,44.3007,darkorange,#ff7f0e
+1,2,open-triangle,4,0,2.20009,Panel J 5,96.7997,darkorange,#ff7f0e
+1,2,open-triangle,3,0,2.40001,Panel J 5,22.5003,forestgreen,#2ca02c
+1,2,open-triangle,5,0,2.70006,Panel J 5,88.0003,steelblue,#1f77b4
+1,2,open-triangle,5,1,4.23558,Panel J 5,112.7961,steelblue,#1f77b4
+1,2,open-triangle,4,1,4.23558,Panel J 5,93.5002,darkorange,#ff7f0e
+1,2,open-triangle,3,1,4.23558,Panel J 5,74.2048,forestgreen,#2ca02c
+1,2,open-triangle,2,1,4.23558,Panel J 5,54.9082,crimson,#d62728
+1,2,open-triangle,1,1,4.23558,Panel J 5,35.6129,mediumpurple,#9467bd
+1,2,open-triangle,2,0,6.49999,Panel J 5,35.8998,crimson,#d62728
+1,2,open-triangle,1,0,7.99997,Panel J 5,43.6998,mediumpurple,#9467bd
+1,2,open-triangle,1,0,0.399737,Panel K 5,7.30026,mediumpurple,#9467bd
+1,2,open-triangle,5,1,3.6991,Panel K 5,98.446,steelblue,#1f77b4
+1,2,open-triangle,4,1,3.6991,Panel K 5,78.9684,darkorange,#ff7f0e
+1,2,open-triangle,3,1,3.6991,Panel K 5,59.4915,forestgreen,#2ca02c
+1,2,open-triangle,2,1,3.6991,Panel K 5,40.0132,crimson,#d62728
+1,2,open-triangle,1,1,3.6991,Panel K 5,20.5363,mediumpurple,#9467bd
+1,2,open-triangle,3,0,6.3001,Panel K 5,39.0999,forestgreen,#2ca02c
+1,2,open-triangle,4,0,8.2002,Panel K 5,82.2989,darkorange,#ff7f0e
+1,2,open-triangle,5,0,8.40001,Panel K 5,32.5998,steelblue,#1f77b4
+1,2,open-triangle,2,0,9.80019,Panel K 5,12.1002,crimson,#d62728
+1,2,open-triangle,1,0,1.29998,Panel L 5,14.40037,mediumpurple,#9467bd
+1,2,open-triangle,5,0,3.29999,Panel L 5,2.30046,steelblue,#1f77b4
+1,2,open-triangle,3,0,3.40002,Panel L 5,40.69974,forestgreen,#2ca02c
+1,2,open-triangle,5,1,3.51103,Panel L 5,48.96702,steelblue,#1f77b4
+1,2,open-triangle,4,1,3.51103,Panel L 5,38.9945,darkorange,#ff7f0e
+1,2,open-triangle,3,1,3.51103,Panel L 5,29.02233,forestgreen,#2ca02c
+1,2,open-triangle,2,1,3.51103,Panel L 5,19.04948,crimson,#d62728
+1,2,open-triangle,1,1,3.51103,Panel L 5,9.0773,mediumpurple,#9467bd
+1,2,open-triangle,4,0,7.49992,Panel L 5,26.30005,darkorange,#ff7f0e
+1,2,open-triangle,2,0,7.60003,Panel L 5,3.40064,crimson,#d62728

@@ -25,6 +25,7 @@ from .model import (
     Box,
     Label,
     Line,
+    LineWay,
     Orient,
     PartKey,
     Path,
@@ -118,7 +119,7 @@ class AxisFacts:
         # the colours of the open strokes at each rounded position, by
         # orientation ("h", "v"), from the last segment scan
         # (axes.segments); read by axes.ticks (legend line samples)
-        self.tick_colours: dict[str, dict[float, set[tuple[float, ...] | None]]] = {"h": {}, "v": {}}
+        self.tick_colours: dict[LineWay, dict[float, set[tuple[float, ...] | None]]] = {"h": {}, "v": {}}
 
 
 class GraphFacts:

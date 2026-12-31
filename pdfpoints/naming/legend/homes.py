@@ -4,8 +4,10 @@ Decided once for a page (LegendHomes), for the legend as a whole."""
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Sequence
 
 from ...charts.legend_blocks import Block
+from ...colours import is_coloured
 from ...geometry import (
     height,
     in_a_plot,
@@ -144,6 +146,20 @@ def like_panels(g: GraphOut, h: GraphOut) -> bool:
     not (log-inset's insets; 2610.30307v1-011's bar chart beside its scatter)."""
     a, b = g["rect"], h["rect"]
     return g is h or abs(width(a) - width(b)) <= _PANEL_SAME * width(b) and abs(height(a) - height(b)) <= _PANEL_SAME * height(b) and overlap_area(a, b) <= 0
+
+
+_SWATCHES = ("square", "rectangle")
+
+
+def by_colour(key: Symbol, keys: Sequence[Symbol]) -> bool:
+    """Does a legend key stand for its colour, whatever the shape of the
+    marks: a patch, one of squares only, or a marker of a shape other keys have as well
+    (2020.01.30.927558.full-029's squares for circles, 2411.16433v1-066's
+    discs for five shapes)?  A shape of its own is part of what it says, and
+    of one in black, which says nothing (ITRS_2011ExecSum-031: a black
+    arrowhead is no black cross)."""
+    alike = sum((k.shape, k.filled) == (key.shape, key.filled) for k in keys)
+    return key.patch or all(k.shape in _SWATCHES for k in keys) or alike == len(keys) or alike > 1 and key.rgb is not None and is_coloured(key.rgb)
 
 
 def _same_side(graphs: list[GraphOut], s: Symbol, caps: list[Box]) -> list[GraphOut]:

@@ -1,5 +1,5 @@
 page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,1,filled-triangle,2005 ITRS (18%),0,1998.18928,1.0754,black,#000000
+1,1,filled-triangle,,0,1998.18928,1.0754,black,#000000
 1,1,filled-diamond,Intel Actual,0,1999.02198,0.888895,lightsteelblue,#a5c6c9
 1,1,filled-square,AMD Actual,0,1999.02198,0.691386,darkslateblue,#2c2c87
 1,1,filled-triangle,IBM Actual,0,1999.02198,0.197776,gainsboro,#e2e2e2

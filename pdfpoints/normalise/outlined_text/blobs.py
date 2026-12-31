@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from ...geometry import bbox_of, exact_sum, median, union_box
+from ...geometry import bbox_of, exact_sum, median, mid_point, union_box
 from ...model import Blob, Text, above_0
 from ...parse import parse_number
 from .common import CAP_HEIGHT
@@ -95,13 +95,13 @@ def blob_items(word: list[Glyph], dashes: Sequence[Dash] = (), least: float = _B
                 for db in dboxes:
                     if db not in boxes and abs((db[0] + db[2]) / 2 - mx) <= wmax and db[2] - db[0] <= 1.5 * wmax and \
                             (box[3] < db[1] <= box[3] + wmax or box[1] - wmax <= db[3] < box[1]):
-                        box = (min(box[0], db[0]), min(box[1], db[1]), max(box[2], db[2]), max(box[3], db[3]))
+                        box = union_box((box, db))
                         boxes.append(db)
                         grown = True
         return [Blob(value=None, rotated=True, angle=0.0,
                  p0=(b[0], b[1]), p1=(b[2], b[1]),
-                 center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2),
-                 bbox=b, centres=[((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)],
+                 center=mid_point(b),
+                 bbox=b, centres=[mid_point(b)],
                  size=above_0(hmed / CAP_HEIGHT), idx=idx, glyph=True)
                 for b in boxes]
     ub = union_box(gb)
@@ -110,5 +110,5 @@ def blob_items(word: list[Glyph], dashes: Sequence[Dash] = (), least: float = _B
              center=(exact_sum((b[0] + b[2]) / 2 for b in gb) / len(gb),
                         exact_sum((b[1] + b[3]) / 2 for b in gb) / len(gb)),
              bbox=union_box(gb),
-             centres=[((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in gb],
+             centres=[mid_point(b) for b in gb],
              size=above_0(hmed / CAP_HEIGHT), idx=idx)]

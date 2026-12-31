@@ -1,0 +1,643 @@
+{
+ "extractor": {
+  "name": "pdfgraph2csv",
+  "options": {
+   "decimal_comma": false,
+   "digits": null,
+   "errbars": false,
+   "exclude_legend": false,
+   "glyph_centre": "marker",
+   "inside_only": false,
+   "integer": [],
+   "internal": false,
+   "log": [],
+   "max_symbol_frac": 0.1,
+   "max_words": 20,
+   "namecol": false,
+   "pages": null,
+   "rotation": false,
+   "sizesymbol": false,
+   "value_name": null
+  }
+ },
+ "format": "pdfgraph2csv-json",
+ "graphs": [
+  {
+   "axes": {
+    "x": {
+     "categories": [
+      "Level 0",
+      "Level 1",
+      "Level 2",
+      "Level 3"
+     ],
+     "fit": {
+      "labels_used": 4,
+      "method": "labels"
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "nominal",
+      "texts": [
+       "Level 0",
+       "Level 1",
+       "Level 2",
+       "Level 3"
+      ],
+      "unit_text": "Level",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "position": "bottom",
+     "scale": "category",
+     "tick_max": "Level 3",
+     "tick_min": "Level 0",
+     "ticks": {
+      "count": 4,
+      "implicit": false,
+      "labelled": 4
+     },
+     "unit": "Level",
+     "unit_source": "labels"
+    },
+    "y": {
+     "fit": {
+      "labels_used": 13,
+      "method": "labels",
+      "residual": 0.019
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "5",
+       "10",
+       "15",
+       "20",
+       "25",
+       "30",
+       "35",
+       "40",
+       "45",
+       "50",
+       "55",
+       "60",
+       "65"
+      ],
+      "values": [
+       5.0,
+       10.0,
+       15.0,
+       20.0,
+       25.0,
+       30.0,
+       35.0,
+       40.0,
+       45.0,
+       50.0,
+       55.0,
+       60.0,
+       65.0
+      ]
+     },
+     "position": "left",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 65.0,
+     "tick_min": 5.0,
+     "ticks": {
+      "count": 13,
+      "implicit": false,
+      "labelled": 13
+     },
+     "value_max": 65.0054,
+     "value_min": 5.01512
+    }
+   },
+   "caption": "ANOVA repeated measures for defect density (compile phase, test phase, and overall).",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 0.019
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_cat",
+    "y_coord",
+    "x_top",
+    "color",
+    "color_hex",
+    "y_unc",
+    "picture"
+   ],
+   "data": {
+    "color": "blue",
+    "color_hex": "#0000ff",
+    "filled": true,
+    "legend_key": 0,
+    "picture": 1,
+    "series": "",
+    "symbol": "circle",
+    "x_cat": [
+     "Level 0",
+     "Level 1",
+     "Level 2",
+     "Level 3"
+    ],
+    "x_top": "Repeated Measures ANOVA Defect Density, Compile Current effect: F(3, 4893)=1494.6, p<0.01 Vertical bars denote 0,95 confidence intervals",
+    "y_coord": [
+     57.3637,
+     39.2263,
+     16.8296,
+     11.9377
+    ],
+    "y_unc": 0.019
+   },
+   "digits": {
+    "y_coord": 6
+   },
+   "drawn_as": [
+    "paths",
+    "pictures"
+   ],
+   "err_kind": "ci95",
+   "figure": "6",
+   "graph": 1,
+   "graph_on_page": 1,
+   "kind": "scatter",
+   "lattice": "1_1",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#0000ff",
+      "count": 4
+     }
+    ],
+    "inside_plot": 4,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 4,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "circle": 4
+    },
+    "symbols": [
+     {
+      "color": "#0000ff",
+      "color_name": "blue",
+      "count": 4,
+      "filled": true,
+      "symbol": "circle"
+     }
+    ],
+    "total": 4
+   },
+   "rotation": 0,
+   "status": "read",
+   "title": "Repeated Measures ANOVA Defect Density, Compile Current effect: F(3, 4893)=1494.6, p<0.01 Vertical bars denote 0,95 confidence intervals",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 13 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 10 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 9 labels"
+   ]
+  },
+  {
+   "axes": {
+    "x": {
+     "categories": [
+      "Level 0",
+      "Level 1",
+      "Level 2",
+      "Level 3"
+     ],
+     "fit": {
+      "labels_used": 4,
+      "method": "labels"
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "nominal",
+      "texts": [
+       "Level 0",
+       "Level 1",
+       "Level 2",
+       "Level 3"
+      ],
+      "unit_text": "Level",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "position": "bottom",
+     "scale": "category",
+     "tick_max": "Level 3",
+     "tick_min": "Level 0",
+     "ticks": {
+      "count": 4,
+      "implicit": false,
+      "labelled": 4
+     },
+     "unit": "Level",
+     "unit_source": "labels"
+    },
+    "y": {
+     "fit": {
+      "labels_used": 10,
+      "method": "labels",
+      "residual": 0.0097
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "5",
+       "10",
+       "15",
+       "20",
+       "25",
+       "30",
+       "35",
+       "40",
+       "45",
+       "50"
+      ],
+      "values": [
+       5.0,
+       10.0,
+       15.0,
+       20.0,
+       25.0,
+       30.0,
+       35.0,
+       40.0,
+       45.0,
+       50.0
+      ]
+     },
+     "position": "left",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 50.0,
+     "tick_min": 5.0,
+     "ticks": {
+      "count": 10,
+      "implicit": false,
+      "labelled": 10
+     },
+     "value_max": 50.0103,
+     "value_min": 5.00683
+    }
+   },
+   "caption": "ANOVA repeated measures for defect density (compile phase, test phase, and overall).",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 0.0097
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_cat",
+    "y_coord",
+    "x_top",
+    "color",
+    "color_hex",
+    "y_unc",
+    "picture"
+   ],
+   "data": {
+    "color": "blue",
+    "color_hex": "#0000ff",
+    "filled": true,
+    "legend_key": 0,
+    "picture": 1,
+    "series": "",
+    "symbol": "circle",
+    "x_cat": [
+     "Level 0",
+     "Level 1",
+     "Level 2",
+     "Level 3"
+    ],
+    "x_top": "Repeated Measures ANOVA Defect Density, Test Current effect: F(3, 4893)=1110.2, p<0.01 Vertical bars denote 0,95 confidence intervals",
+    "y_coord": [
+     42.4015,
+     26.5896,
+     15.787,
+     10.7164
+    ],
+    "y_unc": 0.0097
+   },
+   "digits": {
+    "y_coord": 6
+   },
+   "drawn_as": [
+    "paths",
+    "pictures"
+   ],
+   "err_kind": "ci95",
+   "figure": "6",
+   "graph": 1,
+   "graph_on_page": 2,
+   "kind": "scatter",
+   "lattice": "1_1",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#0000ff",
+      "count": 4
+     }
+    ],
+    "inside_plot": 4,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 4,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "circle": 4
+    },
+    "symbols": [
+     {
+      "color": "#0000ff",
+      "color_name": "blue",
+      "count": 4,
+      "filled": true,
+      "symbol": "circle"
+     }
+    ],
+    "total": 4
+   },
+   "rotation": 0,
+   "status": "read",
+   "title": "Repeated Measures ANOVA Defect Density, Test Current effect: F(3, 4893)=1110.2, p<0.01 Vertical bars denote 0,95 confidence intervals",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 13 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 10 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 9 labels"
+   ]
+  },
+  {
+   "axes": {
+    "x": {
+     "categories": [
+      "Level 0",
+      "Level 1",
+      "Level 2",
+      "Level 3"
+     ],
+     "fit": {
+      "labels_used": 4,
+      "method": "labels"
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "nominal",
+      "texts": [
+       "Level 0",
+       "Level 1",
+       "Level 2",
+       "Level 3"
+      ],
+      "unit_text": "Level",
+      "values": [
+       null,
+       null,
+       null,
+       null
+      ]
+     },
+     "position": "bottom",
+     "scale": "category",
+     "tick_max": "Level 3",
+     "tick_min": "Level 0",
+     "ticks": {
+      "count": 4,
+      "implicit": false,
+      "labelled": 4
+     },
+     "unit": "Level",
+     "unit_source": "labels"
+    },
+    "y": {
+     "fit": {
+      "labels_used": 9,
+      "method": "labels",
+      "residual": 0.021
+     },
+     "labels": {
+      "angle": 0,
+      "decimal_comma": false,
+      "exponent_form": false,
+      "kind": "numeric",
+      "texts": [
+       "40",
+       "50",
+       "60",
+       "70",
+       "80",
+       "90",
+       "100",
+       "110",
+       "120"
+      ],
+      "values": [
+       40.0,
+       50.0,
+       60.0,
+       70.0,
+       80.0,
+       90.0,
+       100.0,
+       110.0,
+       120.0
+      ]
+     },
+     "position": "left",
+     "reversed": false,
+     "scale": "linear",
+     "tick_max": 120.0,
+     "tick_min": 40.0,
+     "ticks": {
+      "count": 9,
+      "implicit": false,
+      "labelled": 9
+     },
+     "value_max": 120.005,
+     "value_min": 40.0133
+    }
+   },
+   "caption": "ANOVA repeated measures for defect density (compile phase, test phase, and overall).",
+   "checks": {
+    "points_outside": 0,
+    "scale_residual_max": 0.021
+   },
+   "columns": [
+    "symbol",
+    "filled",
+    "series",
+    "legend_key",
+    "x_cat",
+    "y_coord",
+    "x_top",
+    "color",
+    "color_hex",
+    "y_unc",
+    "picture"
+   ],
+   "data": {
+    "color": "blue",
+    "color_hex": "#0000ff",
+    "filled": true,
+    "legend_key": 0,
+    "picture": 1,
+    "series": "",
+    "symbol": "circle",
+    "x_cat": [
+     "Level 0",
+     "Level 1",
+     "Level 2",
+     "Level 3"
+    ],
+    "x_top": "Repeated Measures ANOVA Defect Density, Overall Current effect: F(3, 4893)=703.75, p<0.01 Vertical bars denote 0,95 confidence intervals",
+    "y_coord": [
+     103.88,
+     69.2515,
+     70.6433,
+     49.5373
+    ],
+    "y_unc": 0.021
+   },
+   "digits": {
+    "y_coord": 6
+   },
+   "drawn_as": [
+    "paths",
+    "pictures"
+   ],
+   "err_kind": "ci95",
+   "figure": "6",
+   "graph": 1,
+   "graph_on_page": 3,
+   "kind": "scatter",
+   "lattice": "1_1",
+   "legend": {
+    "found": false
+   },
+   "order": [
+    "x_coord"
+   ],
+   "page": 1,
+   "points": {
+    "coincident": 0,
+    "colors": [
+     {
+      "color": "#0000ff",
+      "count": 4
+     }
+    ],
+    "inside_plot": 4,
+    "legend_keys": 0,
+    "on_edge": 0,
+    "outside_plot": 0,
+    "series": [
+     {
+      "count": 4,
+      "name": ""
+     }
+    ],
+    "symbol_counts": {
+     "circle": 4
+    },
+    "symbols": [
+     {
+      "color": "#0000ff",
+      "color_name": "blue",
+      "count": 4,
+      "filled": true,
+      "symbol": "circle"
+     }
+    ],
+    "total": 4
+   },
+   "rotation": 0,
+   "status": "read",
+   "title": "Repeated Measures ANOVA Defect Density, Overall Current effect: F(3, 4893)=703.75, p<0.01 Vertical bars denote 0,95 confidence intervals",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 13 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 10 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 9 labels"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "graphs": 3,
+   "page": 1,
+   "status": "read",
+   "why": [
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 13 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 10 labels",
+    "page 1 graph 1: corner_pairs; x: ticks, nominal, 4 labels; y: ticks, linear, 9 labels"
+   ]
+  }
+ ],
+ "schema_version": 4,
+ "source": {
+  "creator": "Elsevier",
+  "doi": "10.1016/j.jss.2007.06.004",
+  "encrypted": false,
+  "pages": 1,
+  "pages_read": [
+   1
+  ],
+  "producer": "Acrobat Distiller 8.1.0 (Windows)",
+  "title": "doi:10.1016/j.jss.2007.06.004"
+ },
+ "warnings": []
+}

@@ -1,0 +1,9 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,line,,0,Design Review,15.601897,navy,#000080
+1,1,line,,0,Design Inspection,10.446275,navy,#000080
+1,1,line,,0,Code Review,23.151136,navy,#000080
+1,1,line,,0,Code Inspection,12.564455,navy,#000080
+1,1,line,,0,Compile,9.638521,navy,#000080
+1,1,line,,0,Unit Test,3.831871,navy,#000080
+1,1,line,,0,Integration,0.507787,navy,#000080
+1,1,line,,0,System Test,0.118568,navy,#000080

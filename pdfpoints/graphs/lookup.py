@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Generic, TypeVar
 
 from ..geometry import (
     bbox_of,
@@ -15,6 +15,7 @@ from ..geometry import (
     frame_symbols,
     frame_texts,
     height,
+    longer_side,
     median,
     mid_x,
     mid_y,
@@ -184,13 +185,13 @@ def set_graph_backgrounds(graphs: list[GraphGeometry], paths: list[Path], *, pag
 class _GraphAnswers:
     """Answers worked out for one list of graphs: which graph each clipping
     box belongs to (`clip`), and the grid of graph boxes (`at`: its cell
-    size and cell -> indexes of the graphs there)."""
+    size and cell -> places and boxes of the graphs there)."""
 
     __slots__ = ("at", "clip")
 
     def __init__(self) -> None:
-        self.clip: dict[Box, GraphGeometry | None] = {}
-        self.at: tuple[float, dict[tuple[int, int], list[int]]] | None = None
+        self.clip: dict[Box, int | None] = {}      # (the graph's place in the list)
+        self.at: tuple[float, dict[tuple[int, int], list[tuple[int, Box]]]] | None = None
 
 
 def _cache_for(graphs: Sequence[GraphGeometry], page: Page) -> _GraphAnswers:
@@ -217,24 +218,25 @@ def _clip_in(graphs: list[G], cache: _GraphAnswers, s: Symbol) -> G | None:
     key = (c[0], c[1], c[2], c[3])
     if key not in memo:
         memo[key] = _clip_graph(graphs, c)
-    return cast("G | None", memo[key])
+    k = memo[key]
+    return None if k is None else graphs[k]
 
 
 _CLIP_COVER = 0.9  # a clip holding a graph covers 90% of it
 _CLIP_MAX = 1.5    # and is at most 1.5 times its area
 
 
-def _clip_graph(graphs: list[G], c: Box) -> G | None:
-    """The graph whose box lies (at least 90%) inside clipping box c, c
+def _clip_graph(graphs: Sequence[GraphGeometry], c: Box) -> int | None:
+    """The place of the graph whose box lies (at least 90%) inside clipping box c, c
     being at most 1.5 times its area (the smallest such c's graph), or
     None: plots clip their markers to the plot box or a little beyond it."""
     best = None
     carea = max(0.0, width(c)) * max(0.0, height(c))
-    for g in graphs:
+    for k, g in enumerate(graphs):
         area = max(rect_area(g["rect"]), 1e-9)
         ov = overlap_area(g["rect"], c)
         if ov >= _CLIP_COVER * area and carea <= _CLIP_MAX * area and (best is None or carea < best[0]):
-            best = (carea, g)
+            best = (carea, k)
     return best[1] if best else None
 
 
@@ -250,21 +252,21 @@ _EDGE_PT = 0.02     # a point on a plot's edge, to the drawing's rounding (pdf-s
 
 def _at_in(graphs: list[G], cache: _GraphAnswers, x: float, y: float) -> list[G]:
     if cache.at is None:
-        cell = max(median((max(width(g["rect"]), height(g["rect"]))
+        cell = max(median((longer_side(g['rect'])
                            for g in graphs), 1.0), 1.0)
-        grid: dict[tuple[int, int], list[int]] = {}
+        grid: dict[tuple[int, int], list[tuple[int, Box]]] = {}
         for k, g in enumerate(graphs):
-            x0, y0, x1, y1 = g["rect"]
-            for gx in range(math.floor((x0 - _EDGE_PT) / cell), math.floor((x1 + _EDGE_PT) / cell) + 1):
-                for gy in range(math.floor((y0 - _EDGE_PT) / cell), math.floor((y1 + _EDGE_PT) / cell) + 1):
-                    grid.setdefault((gx, gy), []).append(k)
+            r = g["rect"]
+            box = r[0] - _EDGE_PT, r[1] - _EDGE_PT, r[2] + _EDGE_PT, r[3] + _EDGE_PT
+            for gx in range(math.floor(box[0] / cell), math.floor(box[2] / cell) + 1):
+                for gy in range(math.floor(box[1] / cell), math.floor(box[3] / cell) + 1):
+                    grid.setdefault((gx, gy), []).append((k, box))
         cache.at = (cell, grid)
     cell, grid = cache.at
-    ks = grid.get((math.floor(x / cell), math.floor(y / cell)), ())
+    near = grid.get((math.floor(x / cell), math.floor(y / cell)), ())
     # (inside, edges included: rect_distance 0, tested directly - millions
     # of points on pages of box plots, S1383762124002030)
-    return [g for k in ks if (r := (g := graphs[k])["rect"])[0] - _EDGE_PT <= x <= r[2] + _EDGE_PT and
-            r[1] - _EDGE_PT <= y <= r[3] + _EDGE_PT]
+    return [graphs[k] for k, (x0, y0, x1, y1) in near if x0 <= x <= x1 and y0 <= y <= y1]
 
 
 def nearest_to_frame(graphs: list[G], frame: Box) -> G:

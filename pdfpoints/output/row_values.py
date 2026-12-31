@@ -9,7 +9,8 @@ from __future__ import annotations
 import bisect
 import math
 import re
-from typing import TYPE_CHECKING, Any, Union
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, NamedTuple
 
 from ..charts import BOX_SHAPES
 from ..charts.finance import PRICE_SHAPES
@@ -20,7 +21,7 @@ from ..model import (
     AxisMap,
     GraphOut,
     NominalMap,
-    Orient,
+    Point,
     Symbol,
     is_nominal,
     text_of,
@@ -33,9 +34,10 @@ from ..scales import (
 )
 from ..scope import once_a_page
 from ..typing_compat import assert_never
+from .row_record import PointExtras, RowExtras
 
 if TYPE_CHECKING:
-    from ..charts.errbars import ErrorBars
+    from ..charts.errbars import BarEnds, ErrorBars
     from ..page import Page
 
 _EXP_TEXT = re.compile(r"(?:^[+-]?|[x\u00d7*])10\^|\d[eE][+-]?\d")
@@ -133,7 +135,7 @@ def value_uncertainty(a: Axis, c: float, res: float | None) -> float | None:
 
 
 def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None, d: float,
-                 key: bool, step: float | None = None) -> dict[str, Any]:
+                 key: bool, step: float | None = None) -> PointExtras:
     """--json: a point's fields that only the JSON output writes (see
     docs/json-output.txt): filled or open, its uncertainties, a bar's or
     tile's size in data units, its two colours, hatched, a picture, a
@@ -142,7 +144,7 @@ def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None
     the page step the position is good to by its producer's measured
     accuracy (producers.resolution), when known: the uncertainties are
     then of that step where it is coarser than the coordinates'."""
-    out: dict[str, Any] = {"d": d, "res": res, "idx": s.idx}
+    out: PointExtras = {"d": d, "res": res, "idx": s.idx}
     if s.made_by:
         out["made_by"] = s.made_by   # (PDFPOINTS_PROVENANCE: devtools/provenance.py)
     if s.shape not in ("bar", "line", "stem", "tick", "tile", "errorbar", "area", "band-upper", "band-lower") \
@@ -155,10 +157,11 @@ def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None
     w, h = s.w, s.h
     if w and h and s.shape in ("bar", "tile"):
         ww, hh = (h, w) if g["rot"] else (w, h)
-        for name, a, c, size in (("width", g["x"], xc, ww), ("height", g["y"], yc, hh)):
-            m = a["map"]
-            if m["kind"] not in ("nominal", "piecewise"):
-                out[name] = abs(map_number(m, c + size / 2) - map_number(m, c - size / 2))
+        mx, my = g["x"]["map"], g["y"]["map"]
+        if mx["kind"] not in ("nominal", "piecewise"):
+            out["width"] = abs(map_number(mx, xc + ww / 2) - map_number(mx, xc - ww / 2))
+        if my["kind"] not in ("nominal", "piecewise"):
+            out["height"] = abs(map_number(my, yc + hh / 2) - map_number(my, yc - hh / 2))
     if s.paint_rgb is not None:
         out["fill_hex"] = color_name(s.paint_rgb)[1]
     if s.outline_rgb is not None:
@@ -179,25 +182,21 @@ def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None
     return out
 
 
-def label_tick_ranges(g: GraphOut, xc: float, yc: float) -> dict[str, Any]:
+def label_tick_ranges(g: GraphOut, xc: float, yc: float) -> RowExtras:
     """x_coord_low ... y_coord_high: where a value read against an axis
     whose ticks are its label centres (no tick marks) may really lie - the
     page position give or take the axis's uncertainty, mapped through it;
-    "" for an axis with tick marks."""
-    out: dict[str, Any] = {}
-    axis: Orient
-    for axis, c in (("x", xc), ("y", yc)):
-        a = g[axis]
+    none for an axis with tick marks."""
+    def reach(a: Axis, c: float) -> Point | None:
         unc = a.get("tick_unc")
-        lo: float | None = None
-        hi: float | None = None
-        if unc is not None:
-            ends = [v for v in (value_at(a["map"], c - unc), value_at(a["map"], c + unc)) if v is not None]
-            if len(ends) == 2:
-                lo, hi = min(ends), max(ends)
-        # ("" for an axis with tick marks: an empty cell)
-        out[axis + "_coord_low"] = "" if lo is None else lo
-        out[axis + "_coord_high"] = "" if hi is None else hi
+        if unc is None or (v := value_at(a["map"], c - unc)) is None or (w := value_at(a["map"], c + unc)) is None:
+            return None
+        return min(v, w), max(v, w)
+    out: RowExtras = {}
+    if (xs := reach(g["x"], xc)) is not None:
+        out["x_coord_low"], out["x_coord_high"] = xs
+    if (ys := reach(g["y"], yc)) is not None:
+        out["y_coord_low"], out["y_coord_high"] = ys
     return out
 
 
@@ -267,11 +266,18 @@ def numeric_category_value(m: AxisMap, c: float) -> tuple[float, float, float] |
     pts = _numbers_as_names(m)
     if not pts:
         return None
-    k = bisect.bisect_left([p for p, _ in pts], c)
-    k = min(max(k, 1), len(pts) - 1)
+    v, slope, p0, p1 = _between(pts, c)
+    return v, slope, min(abs(c - p0), abs(c - p1)) / (p1 - p0)
+
+
+def _between(pts: Sequence[Point], c: float) -> tuple[float, float, float, float]:
+    """What the two of `pts` (position, number) nearest c on either side
+    make of it (the outer two beyond them): the number there, how fast it
+    changes, and their positions."""
+    k = min(max(bisect.bisect_left([p for p, _ in pts], c), 1), len(pts) - 1)
     (p0, v0), (p1, v1) = pts[k - 1], pts[k]
-    slope = (v1 - v0) / (p1 - p0)
-    return v0 + slope * (c - p0), slope, min(abs(c - p0), abs(c - p1)) / (p1 - p0)
+    slope = (v1 - v0) / (p1 - p0) if p1 != p0 else 0.0
+    return v0 + slope * (c - p0), slope, p0, p1
 
 
 def category_pair(a: Axis, c: float) -> float | None:
@@ -279,10 +285,10 @@ def category_pair(a: Axis, c: float) -> float | None:
     position c (the nearest label), on a category axis whose labels all
     have one (text.labels: "(17.1)" over "="); else None."""
     labels = a["labels"]
-    if len(labels) < 2 or not is_nominal(a) or not all(isinstance(tx.pair, (int, float)) for _, tx in labels):
+    if len(labels) < 2 or not is_nominal(a) or any(tx.pair is None for _, tx in labels):
         return None
     _pv, tx = min(labels, key=lambda pl: abs(pl[0][0] - c))
-    return float(tx.pair) if isinstance(tx.pair, (int, float)) else None
+    return tx.pair
 
 
 def pair_value(a: Axis, c: float) -> tuple[float, float] | None:
@@ -297,21 +303,18 @@ def pair_value(a: Axis, c: float) -> tuple[float, float] | None:
     labels = a["labels"]
     # (a Text's pair: a Blob has none; the test stops at the first label
     # without one, as it runs for every row)
-    if len(labels) < 2 or not all(isinstance(tx.pair, (int, float)) for _, tx in labels):
+    if len(labels) < 2 or any(tx.pair is None for _, tx in labels):
         return None
-    pts = sorted((p, float(v)) for (p, _), tx in labels if isinstance(v := tx.pair, (int, float)))
-    k = bisect.bisect_left([p for p, _ in pts], c)
-    k = min(max(k, 1), len(pts) - 1)
-    (p0, v0), (p1, v1) = pts[k - 1], pts[k]
-    if p1 == p0:
-        return v0, 0.0
-    slope = (v1 - v0) / (p1 - p0)
-    return v0 + slope * (c - p0), slope
+    pts = sorted((p, v) for (p, _), tx in labels if (v := tx.pair) is not None)
+    return _between(pts, c)[:2]
 
 
-# a row's sort key along x: (0, a number or a category's name), (1, a
-# category's rank along its axis) or (2, 0.0) for no number
-XOrder = tuple[int, Union[float, str]]
+class XOrder(NamedTuple):
+    """A row's sort key along x: a number (group 0; or a category by its
+    name), a category's rank along its axis (1), or no number (2)."""
+    group: int
+    number: float = 0.0
+    name: str = ""
 
 
 _RANK_ORDERS: dict[int, XOrder] = {}
@@ -327,35 +330,30 @@ def x_order(m: AxisMap, c: float, x_num: float | None, x_cat: str | None) -> XOr
         rank = nominal_rank(m, c)
         key = _RANK_ORDERS.get(rank)
         if key is None:
-            key = _RANK_ORDERS[rank] = (1, rank)
+            key = _RANK_ORDERS[rank] = XOrder(1, rank)
         return key
     if x_cat is not None:
-        return (0, x_cat)
+        return XOrder(0, name=x_cat)
     if x_num is None or math.isnan(x_num):
-        return (2, 0.0)
-    return (0, x_num)
+        return XOrder(2)
+    return XOrder(0, x_num)
 
 
-def error_bar_values(g: GraphOut, x: float | None, y: float | None, bar: ErrorBars | None) -> dict[str, Any]:
+def error_bar_values(g: GraphOut, x: float | None, y: float | None, bar: ErrorBars) -> RowExtras:
     """x_low, x_high, y_low, y_high of a point from its error bars (page
-    coordinates) mapped through its graph's axes; "" where it has no bar
-    in that direction.  A side without a bar is the point's own value
+    coordinates) mapped through its graph's axes, in the directions it has
+    a bar.  A side without a bar is the point's own value
     (`x`, `y`: None for a category - no range then).  In a turned graph a
     vertical bar on the page gives the data x range."""
-    out: dict[str, Any] = {"x_low": "", "x_high": "", "y_low": "", "y_high": ""}
-    if not bar:
-        return out
-    # page direction of each data axis: "v" (along page y) or "h"
-    dirs: tuple[tuple[Orient, str], ...] = \
-        (("x", "v"), ("y", "h")) if g["rot"] else (("x", "h"), ("y", "v"))
-    for axis, k in dirs:
-        ends = bar.get(k)
-        m = g[axis]["map"]
-        if ends is None or m["kind"] == "nominal":
-            continue
-        own = x if axis == "x" else y
-        vals = [map_number(m, e) if e is not None else own for e in ends]
-        nums = [v for v in vals if v is not None]
-        if len(nums) == len(vals):
-            out[axis + "_low"], out[axis + "_high"] = min(nums), max(nums)
+    def ends_of(m: AxisMap, own: float | None, bar: BarEnds | None) -> Point | None:
+        if bar is None or m["kind"] == "nominal":
+            return None
+        low, high = (own if e is None else map_number(m, e) for e in bar)
+        return None if low is None or high is None else (min(low, high), max(low, high))
+    along_x, along_y = (bar.v, bar.h) if g["rot"] else (bar.h, bar.v)
+    out: RowExtras = {}
+    if (xs := ends_of(g["x"]["map"], x, along_x)) is not None:
+        out["x_low"], out["x_high"] = xs
+    if (ys := ends_of(g["y"]["map"], y, along_y)) is not None:
+        out["y_low"], out["y_high"] = ys
     return out

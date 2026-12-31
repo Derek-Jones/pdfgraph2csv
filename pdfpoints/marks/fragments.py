@@ -19,6 +19,7 @@ from ..geometry import (
     bezier_point,
     circumcircle,
     flatten_subpath,
+    longer_side,
     point_in_polys,
     subpath_bbox,
 )
@@ -197,7 +198,7 @@ def _circle_arcs(paths: list[Path],
             # (round joins of a thick line drawn as an outline are arcs too;
             # their subpath runs far beyond the circle)
             sb = subpath_bbox(sp)
-            extent = max(sb[2] - sb[0], sb[3] - sb[1])
+            extent = longer_side(sb)
             if extent > _FRAGMENT_MAX_PT:
                 continue                     # (no arc of radius under 8 qualifies)
             for seg in sp.segs:
@@ -365,7 +366,7 @@ def rebuild_fragmented_circles(paths: list[Path], symbols: list[Symbol], text_pa
     #    without (enough of) them there is nothing to rebuild
     marker_paths = {s.idx for s in symbols}
     pieces = sum(1 for p in paths if p.fill and p.idx not in marker_paths and
-                 any(seg[0] == "c" for sp in p.subpaths for seg in sp.segs))
+                 any(sp.segs.has_curves() for sp in p.subpaths))
     if pieces < _FRAGMENTS_MIN:
         return symbols
     # 1. every Bezier segment that is a good circular arc gives a centre

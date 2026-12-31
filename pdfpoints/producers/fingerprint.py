@@ -80,7 +80,7 @@ def page_features(paths: list[Path], glyph_markers: int, fonts: list[tuple[str, 
     feat["widths.marker_stroke"] = ",".join(f"{w:g}" for w in widths[:3]) or "-"
     feat["caps_joins"] = ",".join(sorted({f"{p.style.cap}/{p.style.join}" for p, _ in cands
                                           if p.stroke and p.style})) or "-"
-    curves = Counter(n for p, _ in cands if (n := sum(1 for sp in p.subpaths for s in sp.segs if s[0] == "c")))
+    curves = Counter(n for p, _ in cands if (n := sum(sp.segs.curves() for sp in p.subpaths)))   # whole numbers
     feat["marker.circle_curves"] = curves.most_common(1)[0][0] if curves else 0
     kinds = {"form" if p.style and p.style.form else "path" for p, _ in cands}
     if glyph_markers:

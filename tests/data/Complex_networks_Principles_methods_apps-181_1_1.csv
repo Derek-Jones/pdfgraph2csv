@@ -1,817 +1,817 @@
-page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,color,color_hex
-1,1,open-circle,,0,1.00496,(a),2.18535e+04,black,#241f1f
-1,1,open-circle,,0,1.99316,(a),1.74924e+04,black,#241f1f
-1,1,open-circle,,0,3.00198,(a),1.21615e+04,black,#241f1f
-1,1,open-circle,,0,3.99064,(a),1.68549e+04,black,#241f1f
-1,1,open-circle,,0,4.99854,(a),9.14007e+03,black,#241f1f
-1,1,open-circle,,0,5.98674,(a),1.27168e+04,black,#241f1f
-1,1,open-circle,,0,6.99602,(a),9.20908e+03,black,#241f1f
-1,1,open-circle,,0,8.0053,(a),4.08656e+03,black,#241f1f
-1,1,open-circle,,0,8.9935,(a),3.31982e+03,black,#241f1f
-1,1,open-circle,,0,10.00278,(a),2.71752e+03,black,#241f1f
-1,1,open-circle,,0,10.99097,(a),2.24892e+03,black,#241f1f
-1,1,open-circle,,0,11.9998,(a),1.94626e+03,black,#241f1f
-1,1,open-circle,,0,12.98845,(a),2.30845e+03,black,#241f1f
-1,1,open-circle,,0,13.99636,(a),1.39897e+03,black,#241f1f
-1,1,open-circle,,0,15.0061,(a),1.17948e+03,black,#241f1f
-1,1,open-circle,,0,15.99338,(a),7.50153e+02,black,#241f1f
-1,1,open-circle,,0,17.00266,(a),8.83157e+02,black,#241f1f
-1,1,open-circle,,0,17.99085,(a),9.83383e+02,black,#241f1f
-1,1,open-circle,,0,19.00059,(a),7.33592e+02,black,#241f1f
-1,1,open-circle,,0,19.98833,(a),4.11259e+02,black,#241f1f
-1,1,open-circle,,0,20.99761,(a),7.95974e+02,black,#241f1f
-1,1,open-circle,,0,22.00598,(a),3.44219e+02,black,#241f1f
-1,1,open-circle,,0,22.99417,(a),3.10238e+02,black,#241f1f
-1,1,open-circle,,0,24.00346,(a),2.38407e+02,black,#241f1f
-1,1,open-circle,,0,24.99165,(a),3.68002e+02,black,#241f1f
-1,1,open-circle,,0,26.00093,(a),6.34814e+02,black,#241f1f
-1,1,open-circle,,0,26.98821,(a),6.09406e+02,black,#241f1f
-1,1,open-circle,,0,27.99795,(a),1.93692e+02,black,#241f1f
-1,1,open-circle,,0,29.00677,(a),8.19956e+02,black,#241f1f
-1,1,open-circle,,0,29.99451,(a),4.11259e+02,black,#241f1f
-1,1,open-circle,,0,31.00334,(a),2.16477e+02,black,#241f1f
-1,1,open-circle,,0,31.99062,(a),4.66492e+02,black,#241f1f
-1,1,open-circle,,0,32.9999,(a),8.16779e+02,black,#241f1f
-1,1,open-circle,,0,33.98809,(a),3.72072e+02,black,#241f1f
-1,1,open-circle,,0,34.99737,(a),1.30713e+02,black,#241f1f
-1,1,open-circle,,0,36.0062,(a),6.41835e+02,black,#241f1f
-1,1,open-circle,,0,36.99439,(a),1.05811e+02,black,#241f1f
-1,1,open-circle,,0,38.00276,(a),7.98262e+01,black,#241f1f
-1,1,open-circle,,0,38.99141,(a),4.02245e+02,black,#241f1f
-1,1,open-circle,,0,40.00115,(a),7.49395e+01,black,#241f1f
-1,1,open-circle,,0,40.98889,(a),6.99123e+02,black,#241f1f
-1,1,open-circle,,0,41.99909,(a),4.39266e+01,black,#241f1f
-1,1,open-circle,,0,43.00745,(a),5.88837e+01,black,#241f1f
-1,1,open-circle,,0,43.99565,(a),7.08832e+01,black,#241f1f
-1,1,open-circle,,0,45.00493,(a),4.23719e+02,black,#241f1f
-1,1,open-circle,,0,45.99313,(a),5.00239e+01,black,#241f1f
-1,1,open-circle,,0,47.00241,(a),4.41385e+02,black,#241f1f
-1,1,open-circle,,0,47.98969,(a),6.70572e+01,black,#241f1f
-1,1,open-circle,,0,48.99897,(a),2.69258e+01,black,#241f1f
-1,1,open-circle,,0,50.00825,(a),7.19634e+01,black,#241f1f
-1,1,open-circle,,0,50.99599,(a),2.40023e+01,black,#241f1f
-1,1,open-circle,,0,52.00481,(a),2.90036e+01,black,#241f1f
-1,1,open-circle,,0,52.99301,(a),4.75444e+02,black,#241f1f
-1,1,open-circle,,0,54.00229,(a),2.9984e+01,black,#241f1f
-1,1,open-circle,,0,54.99094,(a),4.71919e+02,black,#241f1f
-1,1,open-circle,,0,55.99931,(a),2.10035e+01,black,#241f1f
-1,1,open-circle,,0,57.00813,(a),4.89769e+02,black,#241f1f
-1,1,open-circle,,0,57.99633,(a),3.19392e+01,black,#241f1f
-1,1,open-circle,,0,59.00515,(a),2.19607e+01,black,#241f1f
-1,1,open-circle,,0,59.99381,(a),2.19607e+01,black,#241f1f
-1,1,open-circle,,0,61.00309,(a),2.5007e+01,black,#241f1f
-1,1,open-circle,,0,61.99128,(a),1.00023e+01,black,#241f1f
-1,1,open-circle,,0,62.99965,(a),3.19392e+01,black,#241f1f
-1,1,open-circle,,0,63.98784,(a),1.69994e+01,black,#241f1f
-1,1,open-circle,,0,64.99667,(a),1.79722e+01,black,#241f1f
-1,1,open-circle,,0,66.00641,(a),1.90006e+01,black,#241f1f
-1,1,open-circle,,0,66.99369,(a),2.79465e+01,black,#241f1f
-1,1,open-circle,,0,68.00251,(a),1.79722e+01,black,#241f1f
-1,1,open-circle,,0,68.99025,(a),2.69302e+01,black,#241f1f
-1,1,open-circle,,0,69.99953,(a),1.59626e+01,black,#241f1f
-1,1,open-circle,,0,70.98818,(a),6.25689e+02,black,#241f1f
-1,1,open-circle,,0,71.99655,(a),1.19959e+01,black,#241f1f
-1,1,open-circle,,0,73.00537,(a),8.98141e+00,black,#241f1f
-1,1,open-circle,,0,73.99357,(a),7.97714e+00,black,#241f1f
-1,1,open-circle,,0,75.00285,(a),7.97714e+00,black,#241f1f
-1,1,open-circle,,0,75.99059,(a),1.00023e+01,black,#241f1f
-1,1,open-circle,,0,76.99941,(a),1.09729e+01,black,#241f1f
-1,1,open-circle,,0,77.98715,(a),4.99774e+00,black,#241f1f
-1,1,open-circle,,0,78.99597,(a),1.29676e+01,black,#241f1f
-1,1,open-circle,,0,80.00525,(a),7.97714e+00,black,#241f1f
-1,1,open-circle,,0,80.99345,(a),6.97937e+00,black,#241f1f
-1,1,open-circle,,0,82.00227,(a),2.29598e+01,black,#241f1f
-1,1,open-circle,,0,82.99001,(a),5.99482e+00,black,#241f1f
-1,1,open-circle,,0,83.99883,(a),8.98286e+00,black,#241f1f
-1,1,open-circle,,0,84.98703,(a),4.00168e+00,black,#241f1f
-1,1,open-circle,,0,85.99585,(a),1.00039e+01,black,#241f1f
-1,1,open-circle,,0,87.00513,(a),2.7951e+01,black,#241f1f
-1,1,open-circle,,0,87.99241,(a),4.99936e+00,black,#241f1f
-1,1,open-circle,,0,89.00215,(a),1.19978e+01,black,#241f1f
-1,1,open-circle,,0,89.98989,(a),1.09764e+01,black,#241f1f
-1,1,open-circle,,0,90.99917,(a),7.97972e+00,black,#241f1f
-1,1,open-circle,,0,91.98645,(a),4.00233e+00,black,#241f1f
-1,1,open-circle,,0,92.99573,(a),7.97972e+00,black,#241f1f
-1,1,open-circle,,0,94.00455,(a),6.98163e+00,black,#241f1f
-1,1,open-circle,,0,94.99229,(a),5.99676e+00,black,#241f1f
-1,1,open-circle,,0,96.00111,(a),4.00233e+00,black,#241f1f
-1,1,open-circle,,0,96.98931,(a),2.00012e+00,black,#241f1f
-1,1,open-circle,,0,97.99768,(a),5.99676e+00,black,#241f1f
-1,1,open-circle,,0,98.98633,(a),2.99682e+00,black,#241f1f
-1,1,open-circle,,0,99.99515,(a),4.00233e+00,black,#241f1f
-1,1,open-square,,0,0.993009,(b),2.0049e+05,black,#241f1f
-1,1,open-square,,0,2.00287,(b),4.34899e+04,black,#241f1f
-1,1,open-square,,0,2.99072,(b),2.60633e+04,black,#241f1f
-1,1,open-square,,0,3.99875,(b),1.71395e+04,black,#241f1f
-1,1,open-square,,0,4.98752,(b),6.60666e+03,black,#241f1f
-1,1,open-square,,0,5.99601,(b),5.17232e+03,black,#241f1f
-1,1,open-square,,0,7.00541,(b),3.16972e+03,black,#241f1f
-1,1,open-square,,0,7.99372,(b),2.4449e+03,black,#241f1f
-1,1,open-square,,0,9.00267,(b),1.54932e+03,black,#241f1f
-1,1,open-square,,0,9.99144,(b),1.36577e+03,black,#241f1f
-1,1,open-square,,0,10.99992,(b),1.10952e+03,black,#241f1f
-1,1,open-square,,0,11.98824,(b),8.37044e+02,black,#241f1f
-1,1,open-square,,0,12.99764,(b),8.06603e+02,black,#241f1f
-1,1,open-square,,0,14.00612,(b),8.5283e+02,black,#241f1f
-1,1,open-square,,0,14.9949,(b),7.94687e+02,black,#241f1f
-1,1,open-square,,0,16.00246,(b),4.07682e+02,black,#241f1f
-1,1,open-square,,0,16.99124,(b),6.80214e+02,black,#241f1f
-1,1,open-square,,0,18.00018,(b),3.33638e+02,black,#241f1f
-1,1,open-square,,0,18.98804,(b),2.34543e+02,black,#241f1f
-1,1,open-square,,0,19.9979,(b),2.37157e+02,black,#241f1f
-1,1,open-square,,0,21.00638,(b),2.16162e+02,black,#241f1f
-1,1,open-square,,0,21.9947,(b),4.47206e+02,black,#241f1f
-1,1,open-square,,0,23.00318,(b),5.34305e+02,black,#241f1f
-1,1,open-square,,0,23.99241,(b),1.60046e+02,black,#241f1f
-1,1,open-square,,0,25.00044,(b),7.46099e+02,black,#241f1f
-1,1,open-square,,0,25.98875,(b),3.92729e+02,black,#241f1f
-1,1,open-square,,0,26.99769,(b),3.9127e+02,black,#241f1f
-1,1,open-square,,0,28.0071,(b),5.05465e+02,black,#241f1f
-1,1,open-square,,0,28.99495,(b),6.87682e+02,black,#241f1f
-1,1,open-square,,0,30.00435,(b),3.56632e+02,black,#241f1f
-1,1,open-square,,0,30.99267,(b),6.89548e+01,black,#241f1f
-1,1,open-square,,0,32.00161,(b),5.97207e+02,black,#241f1f
-1,1,open-square,,0,32.99038,(b),7.99814e+01,black,#241f1f
-1,1,open-square,,0,33.99795,(b),6.99887e+01,black,#241f1f
-1,1,open-square,,0,35.00735,(b),3.52702e+02,black,#241f1f
-1,1,open-square,,0,35.99521,(b),6.10072e+01,black,#241f1f
-1,1,open-square,,0,37.00461,(b),6.82584e+02,black,#241f1f
-1,1,open-square,,0,37.99292,(b),9.00651e+01,black,#241f1f
-1,1,open-square,,0,39.00141,(b),7.48244e+01,black,#241f1f
-1,1,open-square,,0,39.98972,(b),5.79201e+01,black,#241f1f
-1,1,open-square,,0,40.99867,(b),4.2136e+02,black,#241f1f
-1,1,open-square,,0,42.00807,(b),6.49696e+01,black,#241f1f
-1,1,open-square,,0,42.99684,(b),4.15169e+02,black,#241f1f
-1,1,open-square,,0,44.00487,(b),5.98827e+01,black,#241f1f
-1,1,open-square,,0,44.9941,(b),3.69658e+01,black,#241f1f
-1,1,open-square,,0,46.00212,(b),4.79325e+01,black,#241f1f
-1,1,open-square,,0,46.98998,(b),3.09399e+01,black,#241f1f
-1,1,open-square,,0,47.99938,(b),1.99681e+01,black,#241f1f
-1,1,open-square,,0,49.00832,(b),4.42135e+02,black,#241f1f
-1,1,open-square,,0,49.99664,(b),2.9921e+01,black,#241f1f
-1,1,open-square,,0,51.00604,(b),4.62211e+02,black,#241f1f
-1,1,open-square,,0,51.99344,(b),1.42611e+02,black,#241f1f
-1,1,open-square,,0,53.00376,(b),4.76175e+02,black,#241f1f
-1,1,open-square,,0,53.99069,(b),2.79872e+01,black,#241f1f
-1,1,open-square,,0,55.0001,(b),1.79998e+01,black,#241f1f
-1,1,open-square,,0,56.00858,(b),1.99681e+01,black,#241f1f
-1,1,open-square,,0,56.99689,(b),2.79872e+01,black,#241f1f
-1,1,open-square,,0,58.0063,(b),3.60154e+01,black,#241f1f
-1,1,open-square,,0,58.99415,(b),2.89333e+01,black,#241f1f
-1,1,open-square,,0,60.0031,(b),1.0988e+01,black,#241f1f
-1,1,open-square,,0,60.99187,(b),1.49503e+01,black,#241f1f
-1,1,open-square,,0,62.00035,(b),3.39339e+01,black,#241f1f
-1,1,open-square,,0,63.00975,(b),2.19821e+01,black,#241f1f
-1,1,open-square,,0,63.99807,(b),1.99616e+01,black,#241f1f
-1,1,open-square,,0,65.00655,(b),2.5976e+01,black,#241f1f
-1,1,open-square,,0,65.99441,(b),1.29802e+01,black,#241f1f
-1,1,open-square,,0,67.00335,(b),5.96821e+02,black,#241f1f
-1,1,open-square,,0,67.99121,(b),1.7994e+01,black,#241f1f
-1,1,open-square,,0,69.00107,(b),1.89515e+01,black,#241f1f
-1,1,open-square,,0,70.00955,(b),2.39422e+01,black,#241f1f
-1,1,open-square,,0,70.99878,(b),1.29823e+01,black,#241f1f
-1,1,open-square,,0,72.00681,(b),9.97724e+00,black,#241f1f
-1,1,open-square,,0,72.99512,(b),2.98859e+00,black,#241f1f
-1,1,open-square,,0,74.00452,(b),3.99166e+00,black,#241f1f
-1,1,open-square,,0,74.99284,(b),1.99479e+00,black,#241f1f
-1,1,open-square,,0,76.00178,(b),9.96958e-01,black,#241f1f
-1,1,open-square,,0,77.00981,(b),1.99479e+00,black,#241f1f
-1,1,open-square,,0,77.99858,(b),7.98682e+00,black,#241f1f
-1,1,open-square,,0,79.00752,(b),1.29844e+01,black,#241f1f
-1,1,open-square,,0,79.99584,(b),5.98029e+00,black,#241f1f
-1,1,open-square,,0,81.00478,(b),8.99304e+00,black,#241f1f
-1,1,open-square,,0,81.9931,(b),1.0988e+01,black,#241f1f
-1,1,open-square,,0,83.00204,(b),7.98682e+00,black,#241f1f
-1,1,open-square,,0,84.01144,(b),1.39841e+01,black,#241f1f
-1,1,open-square,,0,84.9993,(b),5.98029e+00,black,#241f1f
-1,1,open-square,,0,86.00916,(b),1.99479e+00,black,#241f1f
-1,1,open-square,,0,86.99655,(b),8.9945e+00,black,#241f1f
-1,1,open-square,,0,88.00504,(b),4.98764e+00,black,#241f1f
-1,1,open-square,,0,88.99335,(b),1.69609e+01,black,#241f1f
-1,1,open-square,,0,90.0023,(b),8.9945e+00,black,#241f1f
-1,1,open-square,,0,91.0117,(b),3.9923e+00,black,#241f1f
-1,1,open-square,,0,92.00001,(b),2.49464e+01,black,#241f1f
-1,1,open-square,,0,93.00895,(b),1.69609e+01,black,#241f1f
-1,1,open-square,,0,93.99681,(b),1.99511e+00,black,#241f1f
-1,1,open-square,,0,95.00575,(b),4.98845e+00,black,#241f1f
-1,1,open-square,,0,95.99407,(b),3.29548e+01,black,#241f1f
-1,1,open-square,,0,97.00255,(b),7.98941e+00,black,#241f1f
-1,1,open-square,,0,98.01149,(b),5.98222e+00,black,#241f1f
-1,1,open-square,,0,98.99981,(b),5.98222e+00,black,#241f1f
-1,1,open-square,,0,100.00921,(b),5.98222e+00,black,#241f1f
-1,1,open-circle,,0,1.00012e+00,(c),6.88461e-02,black,#241f1f
-1,1,open-circle,,0,1.99825e+00,(c),5.5253e-02,black,#241f1f
-1,1,open-circle,,0,3.00086e+00,(c),3.83938e-02,black,#241f1f
-1,1,open-circle,,0,4.00201e+00,(c),5.33029e-02,black,#241f1f
-1,1,open-circle,,0,4.99993e+00,(c),2.87869e-02,black,#241f1f
-1,1,open-circle,,0,5.99479e+00,(c),4.01225e-02,black,#241f1f
-1,1,open-circle,,0,6.99897e+00,(c),2.91354e-02,black,#241f1f
-1,1,open-circle,,0,7.99605e+00,(c),1.28852e-02,black,#241f1f
-1,1,open-circle,,0,9.00263e+00,(c),1.04654e-02,black,#241f1f
-1,1,open-circle,,0,9.98989e+00,(c),8.56928e-03,black,#241f1f
-1,1,open-circle,,0,1.10044e+01,(c),7.10041e-03,black,#241f1f
-1,1,open-circle,,0,1.20074e+01,(c),6.14769e-03,black,#241f1f
-1,1,open-circle,,0,1.30046e+01,(c),7.30263e-03,black,#241f1f
-1,1,open-circle,,0,1.39847e+01,(c),4.42931e-03,black,#241f1f
-1,1,open-circle,,0,1.50022e+01,(c),3.72912e-03,black,#241f1f
-1,1,open-circle,,0,1.60141e+01,(c),2.37319e-03,black,#241f1f
-1,1,open-circle,,0,1.70133e+01,(c),2.78482e-03,black,#241f1f
-1,1,open-circle,,0,1.79864e+01,(c),3.10233e-03,black,#241f1f
-1,1,open-circle,,0,1.9016e+01,(c),2.32627e-03,black,#241f1f
-1,1,open-circle,,0,2.00084e+01,(c),1.3024e-03,black,#241f1f
-1,1,open-circle,,0,2.09992e+01,(c),2.51995e-03,black,#241f1f
-1,1,open-circle,,0,2.19869e+01,(c),1.08804e-03,black,#241f1f
-1,1,open-circle,,0,2.30198e+01,(c),9.8044e-04,black,#241f1f
-1,1,open-circle,,0,2.39895e+01,(c),7.5605e-04,black,#241f1f
-1,1,open-circle,,0,2.49949e+01,(c),1.16443e-03,black,#241f1f
-1,1,open-circle,,0,2.5982e+01,(c),2.00624e-03,black,#241f1f
-1,1,open-circle,,0,2.7008e+01,(c),1.92752e-03,black,#241f1f
-1,1,open-circle,,0,2.80065e+01,(c),6.11609e-04,black,#241f1f
-1,1,open-circle,,0,2.89716e+01,(c),2.59149e-03,black,#241f1f
-1,1,open-circle,,0,2.99714e+01,(c),1.2973e-03,black,#241f1f
-1,1,open-circle,,0,3.10058e+01,(c),6.86829e-04,black,#241f1f
-1,1,open-circle,,0,3.19947e+01,(c),1.47437e-03,black,#241f1f
-1,1,open-circle,,0,3.30169e+01,(c),2.58089e-03,black,#241f1f
-1,1,open-circle,,0,3.39909e+01,(c),1.17381e-03,black,#241f1f
-1,1,open-circle,,0,3.49956e+01,(c),4.13258e-04,black,#241f1f
-1,1,open-circle,,0,3.60223e+01,(c),2.03036e-03,black,#241f1f
-1,1,open-circle,,0,3.69951e+01,(c),3.34335e-04,black,#241f1f
-1,1,open-circle,,0,3.79962e+01,(c),2.52741e-04,black,#241f1f
-1,1,open-circle,,0,3.90223e+01,(c),1.27165e-03,black,#241f1f
-1,1,open-circle,,0,3.99769e+01,(c),2.37028e-04,black,#241f1f
-1,1,open-circle,,0,4.09548e+01,(c),2.20844e-03,black,#241f1f
-1,1,open-circle,,0,4.19566e+01,(c),1.39249e-04,black,#241f1f
-1,1,open-circle,,0,4.29875e+01,(c),1.86467e-04,black,#241f1f
-1,1,open-circle,,0,4.40414e+01,(c),2.24121e-04,black,#241f1f
-1,1,open-circle,,0,4.50117e+01,(c),1.3395e-03,black,#241f1f
-1,1,open-circle,,0,4.60034e+01,(c),1.57621e-04,black,#241f1f
-1,1,open-circle,,0,4.7017e+01,(c),1.39433e-03,black,#241f1f
-1,1,open-circle,,0,4.80554e+01,(c),2.11917e-04,black,#241f1f
-1,1,open-circle,,0,4.89925e+01,(c),8.514e-05,black,#241f1f
-1,1,open-circle,,0,4.99531e+01,(c),2.27746e-04,black,#241f1f
-1,1,open-circle,,0,5.10537e+01,(c),7.58156e-05,black,#241f1f
-1,1,open-circle,,0,5.20548e+01,(c),9.14917e-05,black,#241f1f
-1,1,open-circle,,0,5.2944e+01,(c),1.49835e-03,black,#241f1f
-1,1,open-circle,,0,5.39821e+01,(c),9.48472e-05,black,#241f1f
-1,1,open-circle,,0,5.50348e+01,(c),1.49222e-03,black,#241f1f
-1,1,open-circle,,0,5.59779e+01,(c),6.64377e-05,black,#241f1f
-1,1,open-circle,,0,5.70725e+01,(c),1.54708e-03,black,#241f1f
-1,1,open-circle,,0,5.80475e+01,(c),1.01117e-04,black,#241f1f
-1,1,open-circle,,0,5.90391e+01,(c),6.94291e-05,black,#241f1f
-1,1,open-circle,,0,6.0054e+01,(c),6.94291e-05,black,#241f1f
-1,1,open-circle,,0,6.10766e+01,(c),7.89053e-05,black,#241f1f
-1,1,open-circle,,0,6.19694e+01,(c),3.15796e-05,black,#241f1f
-1,1,open-circle,,0,6.30346e+01,(c),1.01117e-04,black,#241f1f
-1,1,open-circle,,0,6.39526e+01,(c),5.37496e-05,black,#241f1f
-1,1,open-circle,,0,6.50519e+01,(c),5.6845e-05,black,#241f1f
-1,1,open-circle,,0,6.59993e+01,(c),6.01185e-05,black,#241f1f
-1,1,open-circle,,0,6.69676e+01,(c),8.86097e-05,black,#241f1f
-1,1,open-circle,,0,6.795e+01,(c),5.6845e-05,black,#241f1f
-1,1,open-circle,,0,6.89396e+01,(c),8.514e-05,black,#241f1f
-1,1,open-circle,,0,6.99546e+01,(c),5.06194e-05,black,#241f1f
-1,1,open-circle,,0,7.09734e+01,(c),1.97431e-03,black,#241f1f
-1,1,open-circle,,0,7.20146e+01,(c),3.79533e-05,black,#241f1f
-1,1,open-circle,,0,7.30711e+01,(c),2.84591e-05,black,#241f1f
-1,1,open-circle,,0,7.39594e+01,(c),2.52408e-05,black,#241f1f
-1,1,open-circle,,0,7.50405e+01,(c),2.52408e-05,black,#241f1f
-1,1,open-circle,,0,7.59608e+01,(c),3.15796e-05,black,#241f1f
-1,1,open-circle,,0,7.70711e+01,(c),3.47593e-05,black,#241f1f
-1,1,open-circle,,0,7.8008e+01,(c),1.5806e-05,black,#241f1f
-1,1,open-circle,,0,7.89605e+01,(c),4.11169e-05,black,#241f1f
-1,1,open-circle,,0,8.01147e+01,(c),2.52408e-05,black,#241f1f
-1,1,open-circle,,0,8.10929e+01,(c),2.21206e-05,black,#241f1f
-1,1,open-circle,,0,8.20831e+01,(c),7.25553e-05,black,#241f1f
-1,1,open-circle,,0,8.30766e+01,(c),1.89234e-05,black,#241f1f
-1,1,open-circle,,0,8.4091e+01,(c),2.84591e-05,black,#241f1f
-1,1,open-circle,,0,8.51178e+01,(c),1.26345e-05,black,#241f1f
-1,1,open-circle,,0,8.59392e+01,(c),3.15796e-05,black,#241f1f
-1,1,open-circle,,0,8.69885e+01,(c),8.86097e-05,black,#241f1f
-1,1,open-circle,,0,8.80414e+01,(c),1.5806e-05,black,#241f1f
-1,1,open-circle,,0,8.91164e+01,(c),3.79533e-05,black,#241f1f
-1,1,open-circle,,0,8.991e+01,(c),3.47472e-05,black,#241f1f
-1,1,open-circle,,0,9.1003e+01,(c),2.5232e-05,black,#241f1f
-1,1,open-circle,,0,9.18909e+01,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,9.3008e+01,(c),2.5232e-05,black,#241f1f
-1,1,open-circle,,0,9.39055e+01,(c),2.21129e-05,black,#241f1f
-1,1,open-circle,,0,9.50521e+01,(c),1.89168e-05,black,#241f1f
-1,1,open-circle,,0,9.59795e+01,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,9.69057e+01,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,9.78512e+01,(c),1.89168e-05,black,#241f1f
-1,1,open-circle,,0,9.90512e+01,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.00018e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,1.00988e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.01963e+02,(c),2.5232e-05,black,#241f1f
-1,1,open-circle,,0,1.02957e+02,(c),1.89168e-05,black,#241f1f
-1,1,open-circle,,0,1.03962e+02,(c),5.06017e-05,black,#241f1f
-1,1,open-circle,,0,1.04976e+02,(c),2.84492e-05,black,#241f1f
-1,1,open-circle,,0,1.05995e+02,(c),3.47472e-05,black,#241f1f
-1,1,open-circle,,0,1.07029e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.08067e+02,(c),2.5232e-05,black,#241f1f
-1,1,open-circle,,0,1.08857e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.09919e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.1098e+02,(c),1.89168e-05,black,#241f1f
-1,1,open-circle,,0,1.12063e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.12876e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.13971e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.15077e+02,(c),2.21129e-05,black,#241f1f
-1,1,open-circle,,0,1.15912e+02,(c),3.79401e-05,black,#241f1f
-1,1,open-circle,,0,1.17886e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.19036e+02,(c),2.84492e-05,black,#241f1f
-1,1,open-circle,,0,1.199e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.21063e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.21948e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.22839e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.24038e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.24944e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.25857e+02,(c),1.89168e-05,black,#241f1f
-1,1,open-circle,,0,1.27078e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.28e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.28936e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.29858e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.30814e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.32083e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.33041e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.34014e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.35e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,1.3598e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.36973e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.3796e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.38968e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.39969e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,1.40992e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.42023e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,1.43038e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.43741e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.44777e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.45835e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.47966e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.4904e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.49773e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,1.5086e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.51946e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.53057e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.54918e+02,(c),4.27037e-03,black,#241f1f
-1,1,open-circle,,0,1.56042e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.56801e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.57939e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.58699e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,1.59842e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.61001e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.61785e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.63752e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.64949e+02,(c),3.47472e-05,black,#241f1f
-1,1,open-circle,,0,1.65743e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.68975e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,1.69797e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.70632e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.7187e+02,(c),2.21129e-05,black,#241f1f
-1,1,open-circle,,0,1.72698e+02,(c),1.89168e-05,black,#241f1f
-1,1,open-circle,,0,1.7395e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.74788e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.75638e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.76931e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.77783e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.78648e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.79954e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.8081e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.8169e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.83028e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.85703e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.86587e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.87941e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.88846e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.89755e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.90668e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.91596e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.92528e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.9676e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.97717e+02,(c),1.89168e-05,black,#241f1f
-1,1,open-circle,,0,1.98679e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,1.99646e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.00597e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.02554e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.0453e+02,(c),1.58005e-05,black,#241f1f
-1,1,open-circle,,0,2.05503e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.07508e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.08507e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.09522e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.1053e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.11555e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.12596e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.16764e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.18868e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.20467e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.22618e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.23702e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.24766e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.2586e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.28618e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.3196e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.32511e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.36508e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.39965e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.40548e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.42895e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.45848e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.48837e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.50655e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,2.52487e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.53716e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.55557e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.56814e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.58691e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.61822e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.62458e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,2.64391e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.65677e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.6697e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,2.67605e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.68879e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.69532e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.71502e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,2.72823e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.76811e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.80857e+02,(c),1.26301e-05,black,#241f1f
-1,1,open-circle,,0,2.8983e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.91918e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.92612e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,2.93323e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.94735e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.01212e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.09331e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.10836e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.12316e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.13835e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.19213e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,3.34227e+02,(c),2.84492e-05,black,#241f1f
-1,1,open-circle,,0,3.3913e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.45762e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,3.55099e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.56808e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.59378e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.6467e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.65537e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.68189e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.73551e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.74478e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.76301e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,3.77215e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.79051e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.85567e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.93106e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,3.94062e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.00772e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.05644e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.08609e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.09624e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,4.15589e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.27827e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.33051e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.34058e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.44699e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.51199e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.66721e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.74694e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.83976e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,4.95842e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.00679e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,5.12927e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.17904e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.21689e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.22929e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,5.3708e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.40948e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.43552e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.51526e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,5.55556e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,5.56877e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.59499e+02,(c),3.79401e-05,black,#241f1f
-1,1,open-circle,,0,5.78808e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,5.88695e+02,(c),9.46976e-06,black,#241f1f
-1,1,open-circle,,0,5.89379e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.11137e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.12622e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.26086e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.33698e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.39847e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.41436e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.49234e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.79805e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,6.89778e+02,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,7.50702e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,7.82285e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,8.17093e+02,(c),2.84492e-05,black,#241f1f
-1,1,open-circle,,0,8.80763e+02,(c),2.21129e-05,black,#241f1f
-1,1,open-circle,,0,9.02308e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,9.04548e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,9.33399e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,9.49444e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,9.63321e+02,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.02586e+03,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.05612e+03,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.14656e+03,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.19776e+03,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.47487e+03,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,1.73423e+03,(c),6.32317e-06,black,#241f1f
-1,1,open-circle,,0,1.8922e+03,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.6423e+03,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,2.65516e+03,(c),3.15243e-06,black,#241f1f
-1,1,open-circle,,0,3.44005e+03,(c),3.15243e-06,black,#241f1f
-1,1,open-square,,0,1.00114e+00,(d),6.32289e-01,black,#241f1f
-1,1,open-square,,0,2.00022e+00,(d),1.37215e-01,black,#241f1f
-1,1,open-square,,0,3.00336e+00,(d),8.22233e-02,black,#241f1f
-1,1,open-square,,0,3.99651e+00,(d),5.4033e-02,black,#241f1f
-1,1,open-square,,0,5.00495e+00,(d),2.08565e-02,black,#241f1f
-1,1,open-square,,0,6.00147e+00,(d),1.63405e-02,black,#241f1f
-1,1,open-square,,0,7.00643e+00,(d),9.9918e-03,black,#241f1f
-1,1,open-square,,0,8.00333e+00,(d),7.73531e-03,black,#241f1f
-1,1,open-square,,0,9.01179e+00,(d),4.903e-03,black,#241f1f
-1,1,open-square,,0,1.00001e+01,(d),4.31342e-03,black,#241f1f
-1,1,open-square,,0,1.09895e+01,(d),3.50399e-03,black,#241f1f
-1,1,open-square,,0,1.19899e+01,(d),2.64815e-03,black,#241f1f
-1,1,open-square,,0,1.29864e+01,(d),2.55447e-03,black,#241f1f
-1,1,open-square,,0,1.39984e+01,(d),2.69076e-03,black,#241f1f
-1,1,open-square,,0,1.50153e+01,(d),2.50396e-03,black,#241f1f
-1,1,open-square,,0,1.59901e+01,(d),1.28907e-03,black,#241f1f
-1,1,open-square,,0,1.69887e+01,(d),2.15084e-03,black,#241f1f
-1,1,open-square,,0,1.80031e+01,(d),1.05551e-03,black,#241f1f
-1,1,open-square,,0,1.89896e+01,(d),7.42329e-04,black,#241f1f
-1,1,open-square,,0,1.99785e+01,(d),7.48179e-04,black,#241f1f
-1,1,open-square,,0,2.1021e+01,(d),6.8253e-04,black,#241f1f
-1,1,open-square,,0,2.20086e+01,(d),1.41318e-03,black,#241f1f
-1,1,open-square,,0,2.29891e+01,(d),1.6919e-03,black,#241f1f
-1,1,open-square,,0,2.4012e+01,(d),5.05625e-04,black,#241f1f
-1,1,open-square,,0,2.50196e+01,(d),2.35793e-03,black,#241f1f
-1,1,open-square,,0,2.60091e+01,(d),1.24357e-03,black,#241f1f
-1,1,open-square,,0,2.69692e+01,(d),1.23363e-03,black,#241f1f
-1,1,open-square,,0,2.79678e+01,(d),1.59336e-03,black,#241f1f
-1,1,open-square,,0,2.90018e+01,(d),2.17689e-03,black,#241f1f
-1,1,open-square,,0,3.00028e+01,(d),1.12529e-03,black,#241f1f
-1,1,open-square,,0,3.10333e+01,(d),2.18295e-04,black,#241f1f
-1,1,open-square,,0,3.20282e+01,(d),1.88496e-03,black,#241f1f
-1,1,open-square,,0,3.29696e+01,(d),2.53116e-04,black,#241f1f
-1,1,open-square,,0,3.40212e+01,(d),2.20938e-04,black,#241f1f
-1,1,open-square,,0,3.50268e+01,(d),1.1162e-03,black,#241f1f
-1,1,open-square,,0,3.59727e+01,(d),1.92834e-04,black,#241f1f
-1,1,open-square,,0,3.70301e+01,(d),2.15084e-03,black,#241f1f
-1,1,open-square,,0,3.80301e+01,(d),2.84221e-04,black,#241f1f
-1,1,open-square,,0,3.89625e+01,(d),2.36491e-04,black,#241f1f
-1,1,open-square,,0,4.00147e+01,(d),1.83067e-04,black,#241f1f
-1,1,open-square,,0,4.09914e+01,(d),1.33088e-03,black,#241f1f
-1,1,open-square,,0,4.19964e+01,(d),2.05582e-04,black,#241f1f
-1,1,open-square,,0,4.3026e+01,(d),1.30981e-03,black,#241f1f
-1,1,open-square,,0,4.39763e+01,(d),1.89781e-04,black,#241f1f
-1,1,open-square,,0,4.50544e+01,(d),1.16961e-04,black,#241f1f
-1,1,open-square,,0,4.60398e+01,(d),1.517e-04,black,#241f1f
-1,1,open-square,,0,4.69401e+01,(d),9.77017e-05,black,#241f1f
-1,1,open-square,,0,4.79769e+01,(d),6.31826e-05,black,#241f1f
-1,1,open-square,,0,4.90313e+01,(d),1.39627e-03,black,#241f1f
-1,1,open-square,,0,4.99901e+01,(d),9.46324e-05,black,#241f1f
-1,1,open-square,,0,5.09677e+01,(d),1.45927e-03,black,#241f1f
-1,1,open-square,,0,5.19643e+01,(d),4.52059e-04,black,#241f1f
-1,1,open-square,,0,5.29833e+01,(d),1.5066e-03,black,#241f1f
-1,1,open-square,,0,5.40165e+01,(d),8.84013e-05,black,#241f1f
-1,1,open-square,,0,5.49422e+01,(d),5.69343e-05,black,#241f1f
-1,1,open-square,,0,5.60136e+01,(d),6.31826e-05,black,#241f1f
-1,1,open-square,,0,5.69705e+01,(d),8.84013e-05,black,#241f1f
-1,1,open-square,,0,5.79407e+01,(d),1.13732e-04,black,#241f1f
-1,1,open-square,,0,5.89305e+01,(d),9.16514e-05,black,#241f1f
-1,1,open-square,,0,5.99403e+01,(d),3.46745e-05,black,#241f1f
-1,1,open-square,,0,6.09675e+01,(d),4.7373e-05,black,#241f1f
-1,1,open-square,,0,6.20058e+01,(d),1.07539e-04,black,#241f1f
-1,1,open-square,,0,6.30617e+01,(d),6.95443e-05,black,#241f1f
-1,1,open-square,,0,6.39868e+01,(d),6.31826e-05,black,#241f1f
-1,1,open-square,,0,6.49221e+01,(d),8.19348e-05,black,#241f1f
-1,1,open-square,,0,6.60347e+01,(d),4.10166e-05,black,#241f1f
-1,1,open-square,,0,6.69999e+01,(d),1.88496e-03,black,#241f1f
-1,1,open-square,,0,6.79793e+01,(d),5.69343e-05,black,#241f1f
-1,1,open-square,,0,6.89657e+01,(d),5.99771e-05,black,#241f1f
-1,1,open-square,,0,6.99774e+01,(d),7.56439e-05,black,#241f1f
-1,1,open-square,,0,7.10041e+01,(d),4.10166e-05,black,#241f1f
-1,1,open-square,,0,7.20457e+01,(d),3.16265e-05,black,#241f1f
-1,1,open-square,,0,7.29216e+01,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,7.39875e+01,(d),1.26059e-05,black,#241f1f
-1,1,open-square,,0,7.5069e+01,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,7.59776e+01,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,7.69094e+01,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,7.80295e+01,(d),2.52827e-05,black,#241f1f
-1,1,open-square,,0,7.89823e+01,(d),4.10166e-05,black,#241f1f
-1,1,open-square,,0,7.99425e+01,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,8.09144e+01,(d),2.83922e-05,black,#241f1f
-1,1,open-square,,0,8.19025e+01,(d),3.46745e-05,black,#241f1f
-1,1,open-square,,0,8.29025e+01,(d),2.52827e-05,black,#241f1f
-1,1,open-square,,0,8.39104e+01,(d),4.42576e-05,black,#241f1f
-1,1,open-square,,0,8.4935e+01,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,8.59585e+01,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,8.70081e+01,(d),2.83922e-05,black,#241f1f
-1,1,open-square,,0,8.80659e+01,(d),1.57702e-05,black,#241f1f
-1,1,open-square,,0,8.89252e+01,(d),5.36232e-05,black,#241f1f
-1,1,open-square,,0,9.00063e+01,(d),2.83922e-05,black,#241f1f
-1,1,open-square,,0,9.08844e+01,(d),1.26059e-05,black,#241f1f
-1,1,open-square,,0,9.19942e+01,(d),7.9043e-05,black,#241f1f
-1,1,open-square,,0,9.28917e+01,(d),5.36232e-05,black,#241f1f
-1,1,open-square,,0,9.40211e+01,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,9.49334e+01,(d),1.57702e-05,black,#241f1f
-1,1,open-square,,0,9.60825e+01,(d),1.04161e-04,black,#241f1f
-1,1,open-square,,0,9.70199e+01,(d),2.52827e-05,black,#241f1f
-1,1,open-square,,0,9.79613e+01,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,9.89171e+01,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,9.98769e+01,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,1.01102e+02,(d),2.83922e-05,black,#241f1f
-1,1,open-square,,0,1.02083e+02,(d),1.57702e-05,black,#241f1f
-1,1,open-square,,0,1.03073e+02,(d),1.26059e-05,black,#241f1f
-1,1,open-square,,0,1.04068e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.05089e+02,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,1.06873e+02,(d),1.57702e-05,black,#241f1f
-1,1,open-square,,0,1.07916e+02,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,1.08969e+02,(d),1.26059e-05,black,#241f1f
-1,1,open-square,,0,1.10032e+02,(d),1.26059e-05,black,#241f1f
-1,1,open-square,,0,1.11099e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.11906e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.12997e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.14106e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.14934e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.16043e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.16903e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.18025e+02,(d),1.57702e-05,black,#241f1f
-1,1,open-square,,0,1.20042e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.20919e+02,(d),1.26059e-05,black,#241f1f
-1,1,open-square,,0,1.22099e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.25085e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.26e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.26921e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.29082e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.30018e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.31926e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.34833e+02,(d),3.16265e-05,black,#241f1f
-1,1,open-square,,0,1.36148e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.37136e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.41869e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.43935e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.44995e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.47098e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.47814e+02,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,1.51071e+02,(d),3.7654e-03,black,#241f1f
-1,1,open-square,,0,1.51798e+02,(d),4.89655e-04,black,#241f1f
-1,1,open-square,,0,1.52916e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.54033e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.55151e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.55906e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.57801e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.60879e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.62835e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.68055e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.70917e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,1.72175e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.73004e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.73836e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.78098e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.78974e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.81141e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.82898e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.86928e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.91057e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.92921e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.94793e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.98121e+02,(d),1.57702e-05,black,#241f1f
-1,1,open-square,,0,1.99064e+02,(d),1.57702e-05,black,#241f1f
-1,1,open-square,,0,2.00995e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.01973e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,2.02956e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.03944e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.04937e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.07943e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.09961e+02,(d),1.26059e-05,black,#241f1f
-1,1,open-square,,0,2.10971e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.11998e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.14067e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.16155e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.17712e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,2.18748e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.19836e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.21969e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.24123e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.25226e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.30735e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.31858e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.32987e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.34677e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.36967e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.38132e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.38686e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,2.3986e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.41027e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.42789e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.43945e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,2.45106e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.48715e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,2.56662e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.66812e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.70712e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.72001e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.76647e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.84824e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.86195e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.8689e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.88271e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,2.88987e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.93211e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.1911e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,3.22223e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,3.4565e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.47314e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.48158e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.56693e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.61926e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.63668e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.68984e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.7347e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.77094e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.84488e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.88219e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,3.89142e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.97716e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.04531e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.14471e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.23558e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.26631e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,4.5108e+02,(d),1.89564e-05,black,#241f1f
-1,1,open-square,,0,4.522e+02,(d),2.52827e-05,black,#241f1f
-1,1,open-square,,0,4.54352e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.55433e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.56612e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.75722e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.80364e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.87386e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.88544e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.89757e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.95712e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.9815e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.01712e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.19027e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.2282e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.27921e+02,(d),4.7373e-05,black,#241f1f
-1,1,open-square,,0,5.3049e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.33016e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,5.40836e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.43468e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.55442e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.55442e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,5.75947e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,5.7875e+02,(d),2.83922e-05,black,#241f1f
-1,1,open-square,,0,5.88605e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,6.03036e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,6.07475e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,6.11915e+02,(d),9.4896e-06,black,#241f1f
-1,1,open-square,,0,6.13435e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,6.14861e+02,(d),2.83922e-05,black,#241f1f
-1,1,open-square,,0,6.85575e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,6.88875e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,6.95559e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,6.9725e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,7.48021e+02,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,7.57155e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,7.57155e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,8.38153e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,8.62744e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,8.62744e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,8.71161e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,8.75401e+02,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,8.79661e+02,(d),2.20667e-05,black,#241f1f
-1,1,open-square,,0,8.79661e+02,(d),2.20667e-05,black,#241f1f
-1,1,open-square,,0,1.02707e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.03458e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.09635e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.14241e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.17599e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.17891e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.18459e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.19318e+03,(d),2.20667e-05,black,#241f1f
-1,1,open-square,,0,1.19899e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.21658e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.21947e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.22845e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.22845e+03,(d),6.3105e-06,black,#241f1f
-1,1,open-square,,0,1.23137e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.23736e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.23736e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.26463e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.43075e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.6744e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.73218e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.88996e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.96927e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.10732e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.16938e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,2.34423e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.5627e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.5627e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.57136e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.57136e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.57136e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,3.57136e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.28199e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,4.29239e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,7.01512e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,7.61744e+03,(d),3.15931e-06,black,#241f1f
-1,1,open-square,,0,1.07138e+04,(d),3.15931e-06,black,#241f1f
+page,graph,symbol,series,legend_key,x_coord,x_top_coord,y_coord,y_right_coord,color,color_hex
+1,1,open-circle,,0,1.00496,(a) out k,2.18535e+04,N k,black,#241f1f
+1,1,open-circle,,0,1.99316,(a) out k,1.74924e+04,N k,black,#241f1f
+1,1,open-circle,,0,3.00198,(a) out k,1.21615e+04,N k,black,#241f1f
+1,1,open-circle,,0,3.99064,(a) out k,1.68549e+04,N k,black,#241f1f
+1,1,open-circle,,0,4.99854,(a) out k,9.14007e+03,N k,black,#241f1f
+1,1,open-circle,,0,5.98674,(a) out k,1.27168e+04,N k,black,#241f1f
+1,1,open-circle,,0,6.99602,(a) out k,9.20908e+03,N k,black,#241f1f
+1,1,open-circle,,0,8.0053,(a) out k,4.08656e+03,N k,black,#241f1f
+1,1,open-circle,,0,8.9935,(a) out k,3.31982e+03,N k,black,#241f1f
+1,1,open-circle,,0,10.00278,(a) out k,2.71752e+03,N k,black,#241f1f
+1,1,open-circle,,0,10.99097,(a) out k,2.24892e+03,N k,black,#241f1f
+1,1,open-circle,,0,11.9998,(a) out k,1.94626e+03,N k,black,#241f1f
+1,1,open-circle,,0,12.98845,(a) out k,2.30845e+03,N k,black,#241f1f
+1,1,open-circle,,0,13.99636,(a) out k,1.39897e+03,N k,black,#241f1f
+1,1,open-circle,,0,15.0061,(a) out k,1.17948e+03,N k,black,#241f1f
+1,1,open-circle,,0,15.99338,(a) out k,7.50153e+02,N k,black,#241f1f
+1,1,open-circle,,0,17.00266,(a) out k,8.83157e+02,N k,black,#241f1f
+1,1,open-circle,,0,17.99085,(a) out k,9.83383e+02,N k,black,#241f1f
+1,1,open-circle,,0,19.00059,(a) out k,7.33592e+02,N k,black,#241f1f
+1,1,open-circle,,0,19.98833,(a) out k,4.11259e+02,N k,black,#241f1f
+1,1,open-circle,,0,20.99761,(a) out k,7.95974e+02,N k,black,#241f1f
+1,1,open-circle,,0,22.00598,(a) out k,3.44219e+02,N k,black,#241f1f
+1,1,open-circle,,0,22.99417,(a) out k,3.10238e+02,N k,black,#241f1f
+1,1,open-circle,,0,24.00346,(a) out k,2.38407e+02,N k,black,#241f1f
+1,1,open-circle,,0,24.99165,(a) out k,3.68002e+02,N k,black,#241f1f
+1,1,open-circle,,0,26.00093,(a) out k,6.34814e+02,N k,black,#241f1f
+1,1,open-circle,,0,26.98821,(a) out k,6.09406e+02,N k,black,#241f1f
+1,1,open-circle,,0,27.99795,(a) out k,1.93692e+02,N k,black,#241f1f
+1,1,open-circle,,0,29.00677,(a) out k,8.19956e+02,N k,black,#241f1f
+1,1,open-circle,,0,29.99451,(a) out k,4.11259e+02,N k,black,#241f1f
+1,1,open-circle,,0,31.00334,(a) out k,2.16477e+02,N k,black,#241f1f
+1,1,open-circle,,0,31.99062,(a) out k,4.66492e+02,N k,black,#241f1f
+1,1,open-circle,,0,32.9999,(a) out k,8.16779e+02,N k,black,#241f1f
+1,1,open-circle,,0,33.98809,(a) out k,3.72072e+02,N k,black,#241f1f
+1,1,open-circle,,0,34.99737,(a) out k,1.30713e+02,N k,black,#241f1f
+1,1,open-circle,,0,36.0062,(a) out k,6.41835e+02,N k,black,#241f1f
+1,1,open-circle,,0,36.99439,(a) out k,1.05811e+02,N k,black,#241f1f
+1,1,open-circle,,0,38.00276,(a) out k,7.98262e+01,N k,black,#241f1f
+1,1,open-circle,,0,38.99141,(a) out k,4.02245e+02,N k,black,#241f1f
+1,1,open-circle,,0,40.00115,(a) out k,7.49395e+01,N k,black,#241f1f
+1,1,open-circle,,0,40.98889,(a) out k,6.99123e+02,N k,black,#241f1f
+1,1,open-circle,,0,41.99909,(a) out k,4.39266e+01,N k,black,#241f1f
+1,1,open-circle,,0,43.00745,(a) out k,5.88837e+01,N k,black,#241f1f
+1,1,open-circle,,0,43.99565,(a) out k,7.08832e+01,N k,black,#241f1f
+1,1,open-circle,,0,45.00493,(a) out k,4.23719e+02,N k,black,#241f1f
+1,1,open-circle,,0,45.99313,(a) out k,5.00239e+01,N k,black,#241f1f
+1,1,open-circle,,0,47.00241,(a) out k,4.41385e+02,N k,black,#241f1f
+1,1,open-circle,,0,47.98969,(a) out k,6.70572e+01,N k,black,#241f1f
+1,1,open-circle,,0,48.99897,(a) out k,2.69258e+01,N k,black,#241f1f
+1,1,open-circle,,0,50.00825,(a) out k,7.19634e+01,N k,black,#241f1f
+1,1,open-circle,,0,50.99599,(a) out k,2.40023e+01,N k,black,#241f1f
+1,1,open-circle,,0,52.00481,(a) out k,2.90036e+01,N k,black,#241f1f
+1,1,open-circle,,0,52.99301,(a) out k,4.75444e+02,N k,black,#241f1f
+1,1,open-circle,,0,54.00229,(a) out k,2.9984e+01,N k,black,#241f1f
+1,1,open-circle,,0,54.99094,(a) out k,4.71919e+02,N k,black,#241f1f
+1,1,open-circle,,0,55.99931,(a) out k,2.10035e+01,N k,black,#241f1f
+1,1,open-circle,,0,57.00813,(a) out k,4.89769e+02,N k,black,#241f1f
+1,1,open-circle,,0,57.99633,(a) out k,3.19392e+01,N k,black,#241f1f
+1,1,open-circle,,0,59.00515,(a) out k,2.19607e+01,N k,black,#241f1f
+1,1,open-circle,,0,59.99381,(a) out k,2.19607e+01,N k,black,#241f1f
+1,1,open-circle,,0,61.00309,(a) out k,2.5007e+01,N k,black,#241f1f
+1,1,open-circle,,0,61.99128,(a) out k,1.00023e+01,N k,black,#241f1f
+1,1,open-circle,,0,62.99965,(a) out k,3.19392e+01,N k,black,#241f1f
+1,1,open-circle,,0,63.98784,(a) out k,1.69994e+01,N k,black,#241f1f
+1,1,open-circle,,0,64.99667,(a) out k,1.79722e+01,N k,black,#241f1f
+1,1,open-circle,,0,66.00641,(a) out k,1.90006e+01,N k,black,#241f1f
+1,1,open-circle,,0,66.99369,(a) out k,2.79465e+01,N k,black,#241f1f
+1,1,open-circle,,0,68.00251,(a) out k,1.79722e+01,N k,black,#241f1f
+1,1,open-circle,,0,68.99025,(a) out k,2.69302e+01,N k,black,#241f1f
+1,1,open-circle,,0,69.99953,(a) out k,1.59626e+01,N k,black,#241f1f
+1,1,open-circle,,0,70.98818,(a) out k,6.25689e+02,N k,black,#241f1f
+1,1,open-circle,,0,71.99655,(a) out k,1.19959e+01,N k,black,#241f1f
+1,1,open-circle,,0,73.00537,(a) out k,8.98141e+00,N k,black,#241f1f
+1,1,open-circle,,0,73.99357,(a) out k,7.97714e+00,N k,black,#241f1f
+1,1,open-circle,,0,75.00285,(a) out k,7.97714e+00,N k,black,#241f1f
+1,1,open-circle,,0,75.99059,(a) out k,1.00023e+01,N k,black,#241f1f
+1,1,open-circle,,0,76.99941,(a) out k,1.09729e+01,N k,black,#241f1f
+1,1,open-circle,,0,77.98715,(a) out k,4.99774e+00,N k,black,#241f1f
+1,1,open-circle,,0,78.99597,(a) out k,1.29676e+01,N k,black,#241f1f
+1,1,open-circle,,0,80.00525,(a) out k,7.97714e+00,N k,black,#241f1f
+1,1,open-circle,,0,80.99345,(a) out k,6.97937e+00,N k,black,#241f1f
+1,1,open-circle,,0,82.00227,(a) out k,2.29598e+01,N k,black,#241f1f
+1,1,open-circle,,0,82.99001,(a) out k,5.99482e+00,N k,black,#241f1f
+1,1,open-circle,,0,83.99883,(a) out k,8.98286e+00,N k,black,#241f1f
+1,1,open-circle,,0,84.98703,(a) out k,4.00168e+00,N k,black,#241f1f
+1,1,open-circle,,0,85.99585,(a) out k,1.00039e+01,N k,black,#241f1f
+1,1,open-circle,,0,87.00513,(a) out k,2.7951e+01,N k,black,#241f1f
+1,1,open-circle,,0,87.99241,(a) out k,4.99936e+00,N k,black,#241f1f
+1,1,open-circle,,0,89.00215,(a) out k,1.19978e+01,N k,black,#241f1f
+1,1,open-circle,,0,89.98989,(a) out k,1.09764e+01,N k,black,#241f1f
+1,1,open-circle,,0,90.99917,(a) out k,7.97972e+00,N k,black,#241f1f
+1,1,open-circle,,0,91.98645,(a) out k,4.00233e+00,N k,black,#241f1f
+1,1,open-circle,,0,92.99573,(a) out k,7.97972e+00,N k,black,#241f1f
+1,1,open-circle,,0,94.00455,(a) out k,6.98163e+00,N k,black,#241f1f
+1,1,open-circle,,0,94.99229,(a) out k,5.99676e+00,N k,black,#241f1f
+1,1,open-circle,,0,96.00111,(a) out k,4.00233e+00,N k,black,#241f1f
+1,1,open-circle,,0,96.98931,(a) out k,2.00012e+00,N k,black,#241f1f
+1,1,open-circle,,0,97.99768,(a) out k,5.99676e+00,N k,black,#241f1f
+1,1,open-circle,,0,98.98633,(a) out k,2.99682e+00,N k,black,#241f1f
+1,1,open-circle,,0,99.99515,(a) out k,4.00233e+00,N k,black,#241f1f
+1,1,open-square,,0,0.993009,(b) in k,2.0049e+05,N k,black,#241f1f
+1,1,open-square,,0,2.00287,(b) in k,4.34899e+04,N k,black,#241f1f
+1,1,open-square,,0,2.99072,(b) in k,2.60633e+04,N k,black,#241f1f
+1,1,open-square,,0,3.99875,(b) in k,1.71395e+04,N k,black,#241f1f
+1,1,open-square,,0,4.98752,(b) in k,6.60666e+03,N k,black,#241f1f
+1,1,open-square,,0,5.99601,(b) in k,5.17232e+03,N k,black,#241f1f
+1,1,open-square,,0,7.00541,(b) in k,3.16972e+03,N k,black,#241f1f
+1,1,open-square,,0,7.99372,(b) in k,2.4449e+03,N k,black,#241f1f
+1,1,open-square,,0,9.00267,(b) in k,1.54932e+03,N k,black,#241f1f
+1,1,open-square,,0,9.99144,(b) in k,1.36577e+03,N k,black,#241f1f
+1,1,open-square,,0,10.99992,(b) in k,1.10952e+03,N k,black,#241f1f
+1,1,open-square,,0,11.98824,(b) in k,8.37044e+02,N k,black,#241f1f
+1,1,open-square,,0,12.99764,(b) in k,8.06603e+02,N k,black,#241f1f
+1,1,open-square,,0,14.00612,(b) in k,8.5283e+02,N k,black,#241f1f
+1,1,open-square,,0,14.9949,(b) in k,7.94687e+02,N k,black,#241f1f
+1,1,open-square,,0,16.00246,(b) in k,4.07682e+02,N k,black,#241f1f
+1,1,open-square,,0,16.99124,(b) in k,6.80214e+02,N k,black,#241f1f
+1,1,open-square,,0,18.00018,(b) in k,3.33638e+02,N k,black,#241f1f
+1,1,open-square,,0,18.98804,(b) in k,2.34543e+02,N k,black,#241f1f
+1,1,open-square,,0,19.9979,(b) in k,2.37157e+02,N k,black,#241f1f
+1,1,open-square,,0,21.00638,(b) in k,2.16162e+02,N k,black,#241f1f
+1,1,open-square,,0,21.9947,(b) in k,4.47206e+02,N k,black,#241f1f
+1,1,open-square,,0,23.00318,(b) in k,5.34305e+02,N k,black,#241f1f
+1,1,open-square,,0,23.99241,(b) in k,1.60046e+02,N k,black,#241f1f
+1,1,open-square,,0,25.00044,(b) in k,7.46099e+02,N k,black,#241f1f
+1,1,open-square,,0,25.98875,(b) in k,3.92729e+02,N k,black,#241f1f
+1,1,open-square,,0,26.99769,(b) in k,3.9127e+02,N k,black,#241f1f
+1,1,open-square,,0,28.0071,(b) in k,5.05465e+02,N k,black,#241f1f
+1,1,open-square,,0,28.99495,(b) in k,6.87682e+02,N k,black,#241f1f
+1,1,open-square,,0,30.00435,(b) in k,3.56632e+02,N k,black,#241f1f
+1,1,open-square,,0,30.99267,(b) in k,6.89548e+01,N k,black,#241f1f
+1,1,open-square,,0,32.00161,(b) in k,5.97207e+02,N k,black,#241f1f
+1,1,open-square,,0,32.99038,(b) in k,7.99814e+01,N k,black,#241f1f
+1,1,open-square,,0,33.99795,(b) in k,6.99887e+01,N k,black,#241f1f
+1,1,open-square,,0,35.00735,(b) in k,3.52702e+02,N k,black,#241f1f
+1,1,open-square,,0,35.99521,(b) in k,6.10072e+01,N k,black,#241f1f
+1,1,open-square,,0,37.00461,(b) in k,6.82584e+02,N k,black,#241f1f
+1,1,open-square,,0,37.99292,(b) in k,9.00651e+01,N k,black,#241f1f
+1,1,open-square,,0,39.00141,(b) in k,7.48244e+01,N k,black,#241f1f
+1,1,open-square,,0,39.98972,(b) in k,5.79201e+01,N k,black,#241f1f
+1,1,open-square,,0,40.99867,(b) in k,4.2136e+02,N k,black,#241f1f
+1,1,open-square,,0,42.00807,(b) in k,6.49696e+01,N k,black,#241f1f
+1,1,open-square,,0,42.99684,(b) in k,4.15169e+02,N k,black,#241f1f
+1,1,open-square,,0,44.00487,(b) in k,5.98827e+01,N k,black,#241f1f
+1,1,open-square,,0,44.9941,(b) in k,3.69658e+01,N k,black,#241f1f
+1,1,open-square,,0,46.00212,(b) in k,4.79325e+01,N k,black,#241f1f
+1,1,open-square,,0,46.98998,(b) in k,3.09399e+01,N k,black,#241f1f
+1,1,open-square,,0,47.99938,(b) in k,1.99681e+01,N k,black,#241f1f
+1,1,open-square,,0,49.00832,(b) in k,4.42135e+02,N k,black,#241f1f
+1,1,open-square,,0,49.99664,(b) in k,2.9921e+01,N k,black,#241f1f
+1,1,open-square,,0,51.00604,(b) in k,4.62211e+02,N k,black,#241f1f
+1,1,open-square,,0,51.99344,(b) in k,1.42611e+02,N k,black,#241f1f
+1,1,open-square,,0,53.00376,(b) in k,4.76175e+02,N k,black,#241f1f
+1,1,open-square,,0,53.99069,(b) in k,2.79872e+01,N k,black,#241f1f
+1,1,open-square,,0,55.0001,(b) in k,1.79998e+01,N k,black,#241f1f
+1,1,open-square,,0,56.00858,(b) in k,1.99681e+01,N k,black,#241f1f
+1,1,open-square,,0,56.99689,(b) in k,2.79872e+01,N k,black,#241f1f
+1,1,open-square,,0,58.0063,(b) in k,3.60154e+01,N k,black,#241f1f
+1,1,open-square,,0,58.99415,(b) in k,2.89333e+01,N k,black,#241f1f
+1,1,open-square,,0,60.0031,(b) in k,1.0988e+01,N k,black,#241f1f
+1,1,open-square,,0,60.99187,(b) in k,1.49503e+01,N k,black,#241f1f
+1,1,open-square,,0,62.00035,(b) in k,3.39339e+01,N k,black,#241f1f
+1,1,open-square,,0,63.00975,(b) in k,2.19821e+01,N k,black,#241f1f
+1,1,open-square,,0,63.99807,(b) in k,1.99616e+01,N k,black,#241f1f
+1,1,open-square,,0,65.00655,(b) in k,2.5976e+01,N k,black,#241f1f
+1,1,open-square,,0,65.99441,(b) in k,1.29802e+01,N k,black,#241f1f
+1,1,open-square,,0,67.00335,(b) in k,5.96821e+02,N k,black,#241f1f
+1,1,open-square,,0,67.99121,(b) in k,1.7994e+01,N k,black,#241f1f
+1,1,open-square,,0,69.00107,(b) in k,1.89515e+01,N k,black,#241f1f
+1,1,open-square,,0,70.00955,(b) in k,2.39422e+01,N k,black,#241f1f
+1,1,open-square,,0,70.99878,(b) in k,1.29823e+01,N k,black,#241f1f
+1,1,open-square,,0,72.00681,(b) in k,9.97724e+00,N k,black,#241f1f
+1,1,open-square,,0,72.99512,(b) in k,2.98859e+00,N k,black,#241f1f
+1,1,open-square,,0,74.00452,(b) in k,3.99166e+00,N k,black,#241f1f
+1,1,open-square,,0,74.99284,(b) in k,1.99479e+00,N k,black,#241f1f
+1,1,open-square,,0,76.00178,(b) in k,9.96958e-01,N k,black,#241f1f
+1,1,open-square,,0,77.00981,(b) in k,1.99479e+00,N k,black,#241f1f
+1,1,open-square,,0,77.99858,(b) in k,7.98682e+00,N k,black,#241f1f
+1,1,open-square,,0,79.00752,(b) in k,1.29844e+01,N k,black,#241f1f
+1,1,open-square,,0,79.99584,(b) in k,5.98029e+00,N k,black,#241f1f
+1,1,open-square,,0,81.00478,(b) in k,8.99304e+00,N k,black,#241f1f
+1,1,open-square,,0,81.9931,(b) in k,1.0988e+01,N k,black,#241f1f
+1,1,open-square,,0,83.00204,(b) in k,7.98682e+00,N k,black,#241f1f
+1,1,open-square,,0,84.01144,(b) in k,1.39841e+01,N k,black,#241f1f
+1,1,open-square,,0,84.9993,(b) in k,5.98029e+00,N k,black,#241f1f
+1,1,open-square,,0,86.00916,(b) in k,1.99479e+00,N k,black,#241f1f
+1,1,open-square,,0,86.99655,(b) in k,8.9945e+00,N k,black,#241f1f
+1,1,open-square,,0,88.00504,(b) in k,4.98764e+00,N k,black,#241f1f
+1,1,open-square,,0,88.99335,(b) in k,1.69609e+01,N k,black,#241f1f
+1,1,open-square,,0,90.0023,(b) in k,8.9945e+00,N k,black,#241f1f
+1,1,open-square,,0,91.0117,(b) in k,3.9923e+00,N k,black,#241f1f
+1,1,open-square,,0,92.00001,(b) in k,2.49464e+01,N k,black,#241f1f
+1,1,open-square,,0,93.00895,(b) in k,1.69609e+01,N k,black,#241f1f
+1,1,open-square,,0,93.99681,(b) in k,1.99511e+00,N k,black,#241f1f
+1,1,open-square,,0,95.00575,(b) in k,4.98845e+00,N k,black,#241f1f
+1,1,open-square,,0,95.99407,(b) in k,3.29548e+01,N k,black,#241f1f
+1,1,open-square,,0,97.00255,(b) in k,7.98941e+00,N k,black,#241f1f
+1,1,open-square,,0,98.01149,(b) in k,5.98222e+00,N k,black,#241f1f
+1,1,open-square,,0,98.99981,(b) in k,5.98222e+00,N k,black,#241f1f
+1,1,open-square,,0,100.00921,(b) in k,5.98222e+00,N k,black,#241f1f
+1,1,open-circle,,0,1.00012e+00,(c) out k,6.88461e-02,p k,black,#241f1f
+1,1,open-circle,,0,1.99825e+00,(c) out k,5.5253e-02,p k,black,#241f1f
+1,1,open-circle,,0,3.00086e+00,(c) out k,3.83938e-02,p k,black,#241f1f
+1,1,open-circle,,0,4.00201e+00,(c) out k,5.33029e-02,p k,black,#241f1f
+1,1,open-circle,,0,4.99993e+00,(c) out k,2.87869e-02,p k,black,#241f1f
+1,1,open-circle,,0,5.99479e+00,(c) out k,4.01225e-02,p k,black,#241f1f
+1,1,open-circle,,0,6.99897e+00,(c) out k,2.91354e-02,p k,black,#241f1f
+1,1,open-circle,,0,7.99605e+00,(c) out k,1.28852e-02,p k,black,#241f1f
+1,1,open-circle,,0,9.00263e+00,(c) out k,1.04654e-02,p k,black,#241f1f
+1,1,open-circle,,0,9.98989e+00,(c) out k,8.56928e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.10044e+01,(c) out k,7.10041e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.20074e+01,(c) out k,6.14769e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.30046e+01,(c) out k,7.30263e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.39847e+01,(c) out k,4.42931e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.50022e+01,(c) out k,3.72912e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.60141e+01,(c) out k,2.37319e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.70133e+01,(c) out k,2.78482e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.79864e+01,(c) out k,3.10233e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.9016e+01,(c) out k,2.32627e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.00084e+01,(c) out k,1.3024e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.09992e+01,(c) out k,2.51995e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.19869e+01,(c) out k,1.08804e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.30198e+01,(c) out k,9.8044e-04,p k,black,#241f1f
+1,1,open-circle,,0,2.39895e+01,(c) out k,7.5605e-04,p k,black,#241f1f
+1,1,open-circle,,0,2.49949e+01,(c) out k,1.16443e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.5982e+01,(c) out k,2.00624e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.7008e+01,(c) out k,1.92752e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.80065e+01,(c) out k,6.11609e-04,p k,black,#241f1f
+1,1,open-circle,,0,2.89716e+01,(c) out k,2.59149e-03,p k,black,#241f1f
+1,1,open-circle,,0,2.99714e+01,(c) out k,1.2973e-03,p k,black,#241f1f
+1,1,open-circle,,0,3.10058e+01,(c) out k,6.86829e-04,p k,black,#241f1f
+1,1,open-circle,,0,3.19947e+01,(c) out k,1.47437e-03,p k,black,#241f1f
+1,1,open-circle,,0,3.30169e+01,(c) out k,2.58089e-03,p k,black,#241f1f
+1,1,open-circle,,0,3.39909e+01,(c) out k,1.17381e-03,p k,black,#241f1f
+1,1,open-circle,,0,3.49956e+01,(c) out k,4.13258e-04,p k,black,#241f1f
+1,1,open-circle,,0,3.60223e+01,(c) out k,2.03036e-03,p k,black,#241f1f
+1,1,open-circle,,0,3.69951e+01,(c) out k,3.34335e-04,p k,black,#241f1f
+1,1,open-circle,,0,3.79962e+01,(c) out k,2.52741e-04,p k,black,#241f1f
+1,1,open-circle,,0,3.90223e+01,(c) out k,1.27165e-03,p k,black,#241f1f
+1,1,open-circle,,0,3.99769e+01,(c) out k,2.37028e-04,p k,black,#241f1f
+1,1,open-circle,,0,4.09548e+01,(c) out k,2.20844e-03,p k,black,#241f1f
+1,1,open-circle,,0,4.19566e+01,(c) out k,1.39249e-04,p k,black,#241f1f
+1,1,open-circle,,0,4.29875e+01,(c) out k,1.86467e-04,p k,black,#241f1f
+1,1,open-circle,,0,4.40414e+01,(c) out k,2.24121e-04,p k,black,#241f1f
+1,1,open-circle,,0,4.50117e+01,(c) out k,1.3395e-03,p k,black,#241f1f
+1,1,open-circle,,0,4.60034e+01,(c) out k,1.57621e-04,p k,black,#241f1f
+1,1,open-circle,,0,4.7017e+01,(c) out k,1.39433e-03,p k,black,#241f1f
+1,1,open-circle,,0,4.80554e+01,(c) out k,2.11917e-04,p k,black,#241f1f
+1,1,open-circle,,0,4.89925e+01,(c) out k,8.514e-05,p k,black,#241f1f
+1,1,open-circle,,0,4.99531e+01,(c) out k,2.27746e-04,p k,black,#241f1f
+1,1,open-circle,,0,5.10537e+01,(c) out k,7.58156e-05,p k,black,#241f1f
+1,1,open-circle,,0,5.20548e+01,(c) out k,9.14917e-05,p k,black,#241f1f
+1,1,open-circle,,0,5.2944e+01,(c) out k,1.49835e-03,p k,black,#241f1f
+1,1,open-circle,,0,5.39821e+01,(c) out k,9.48472e-05,p k,black,#241f1f
+1,1,open-circle,,0,5.50348e+01,(c) out k,1.49222e-03,p k,black,#241f1f
+1,1,open-circle,,0,5.59779e+01,(c) out k,6.64377e-05,p k,black,#241f1f
+1,1,open-circle,,0,5.70725e+01,(c) out k,1.54708e-03,p k,black,#241f1f
+1,1,open-circle,,0,5.80475e+01,(c) out k,1.01117e-04,p k,black,#241f1f
+1,1,open-circle,,0,5.90391e+01,(c) out k,6.94291e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.0054e+01,(c) out k,6.94291e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.10766e+01,(c) out k,7.89053e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.19694e+01,(c) out k,3.15796e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.30346e+01,(c) out k,1.01117e-04,p k,black,#241f1f
+1,1,open-circle,,0,6.39526e+01,(c) out k,5.37496e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.50519e+01,(c) out k,5.6845e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.59993e+01,(c) out k,6.01185e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.69676e+01,(c) out k,8.86097e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.795e+01,(c) out k,5.6845e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.89396e+01,(c) out k,8.514e-05,p k,black,#241f1f
+1,1,open-circle,,0,6.99546e+01,(c) out k,5.06194e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.09734e+01,(c) out k,1.97431e-03,p k,black,#241f1f
+1,1,open-circle,,0,7.20146e+01,(c) out k,3.79533e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.30711e+01,(c) out k,2.84591e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.39594e+01,(c) out k,2.52408e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.50405e+01,(c) out k,2.52408e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.59608e+01,(c) out k,3.15796e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.70711e+01,(c) out k,3.47593e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.8008e+01,(c) out k,1.5806e-05,p k,black,#241f1f
+1,1,open-circle,,0,7.89605e+01,(c) out k,4.11169e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.01147e+01,(c) out k,2.52408e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.10929e+01,(c) out k,2.21206e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.20831e+01,(c) out k,7.25553e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.30766e+01,(c) out k,1.89234e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.4091e+01,(c) out k,2.84591e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.51178e+01,(c) out k,1.26345e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.59392e+01,(c) out k,3.15796e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.69885e+01,(c) out k,8.86097e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.80414e+01,(c) out k,1.5806e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.91164e+01,(c) out k,3.79533e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.991e+01,(c) out k,3.47472e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.1003e+01,(c) out k,2.5232e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.18909e+01,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.3008e+01,(c) out k,2.5232e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.39055e+01,(c) out k,2.21129e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.50521e+01,(c) out k,1.89168e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.59795e+01,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.69057e+01,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,9.78512e+01,(c) out k,1.89168e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.90512e+01,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.00018e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.00988e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.01963e+02,(c) out k,2.5232e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.02957e+02,(c) out k,1.89168e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.03962e+02,(c) out k,5.06017e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.04976e+02,(c) out k,2.84492e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.05995e+02,(c) out k,3.47472e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.07029e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.08067e+02,(c) out k,2.5232e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.08857e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.09919e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.1098e+02,(c) out k,1.89168e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.12063e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.12876e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.13971e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.15077e+02,(c) out k,2.21129e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.15912e+02,(c) out k,3.79401e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.17886e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.19036e+02,(c) out k,2.84492e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.199e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.21063e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.21948e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.22839e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.24038e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.24944e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.25857e+02,(c) out k,1.89168e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.27078e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.28e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.28936e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.29858e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.30814e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.32083e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.33041e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.34014e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.35e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.3598e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.36973e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.3796e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.38968e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.39969e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.40992e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.42023e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.43038e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.43741e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.44777e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.45835e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.47966e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.4904e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.49773e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.5086e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.51946e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.53057e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.54918e+02,(c) out k,4.27037e-03,p k,black,#241f1f
+1,1,open-circle,,0,1.56042e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.56801e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.57939e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.58699e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.59842e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.61001e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.61785e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.63752e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.64949e+02,(c) out k,3.47472e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.65743e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.68975e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.69797e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.70632e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.7187e+02,(c) out k,2.21129e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.72698e+02,(c) out k,1.89168e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.7395e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.74788e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.75638e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.76931e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.77783e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.78648e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.79954e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.8081e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.8169e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.83028e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.85703e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.86587e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.87941e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.88846e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.89755e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.90668e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.91596e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.92528e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.9676e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.97717e+02,(c) out k,1.89168e-05,p k,black,#241f1f
+1,1,open-circle,,0,1.98679e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.99646e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.00597e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.02554e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.0453e+02,(c) out k,1.58005e-05,p k,black,#241f1f
+1,1,open-circle,,0,2.05503e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.07508e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.08507e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.09522e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.1053e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.11555e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.12596e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.16764e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.18868e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.20467e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.22618e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.23702e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.24766e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.2586e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.28618e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.3196e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.32511e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.36508e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.39965e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.40548e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.42895e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.45848e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.48837e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.50655e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,2.52487e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.53716e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.55557e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.56814e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.58691e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.61822e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.62458e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,2.64391e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.65677e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.6697e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.67605e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.68879e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.69532e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.71502e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,2.72823e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.76811e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.80857e+02,(c) out k,1.26301e-05,p k,black,#241f1f
+1,1,open-circle,,0,2.8983e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.91918e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.92612e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.93323e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.94735e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.01212e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.09331e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.10836e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.12316e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.13835e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.19213e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.34227e+02,(c) out k,2.84492e-05,p k,black,#241f1f
+1,1,open-circle,,0,3.3913e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.45762e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.55099e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.56808e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.59378e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.6467e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.65537e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.68189e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.73551e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.74478e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.76301e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.77215e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.79051e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.85567e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.93106e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.94062e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.00772e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.05644e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.08609e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.09624e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.15589e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.27827e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.33051e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.34058e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.44699e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.51199e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.66721e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.74694e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.83976e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,4.95842e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.00679e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.12927e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.17904e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.21689e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.22929e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.3708e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.40948e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.43552e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.51526e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.55556e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.56877e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.59499e+02,(c) out k,3.79401e-05,p k,black,#241f1f
+1,1,open-circle,,0,5.78808e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.88695e+02,(c) out k,9.46976e-06,p k,black,#241f1f
+1,1,open-circle,,0,5.89379e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.11137e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.12622e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.26086e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.33698e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.39847e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.41436e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.49234e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.79805e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,6.89778e+02,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,7.50702e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,7.82285e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,8.17093e+02,(c) out k,2.84492e-05,p k,black,#241f1f
+1,1,open-circle,,0,8.80763e+02,(c) out k,2.21129e-05,p k,black,#241f1f
+1,1,open-circle,,0,9.02308e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,9.04548e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,9.33399e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,9.49444e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,9.63321e+02,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.02586e+03,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.05612e+03,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.14656e+03,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.19776e+03,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.47487e+03,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.73423e+03,(c) out k,6.32317e-06,p k,black,#241f1f
+1,1,open-circle,,0,1.8922e+03,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.6423e+03,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,2.65516e+03,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-circle,,0,3.44005e+03,(c) out k,3.15243e-06,p k,black,#241f1f
+1,1,open-square,,0,1.00114e+00,(d) in k,6.32289e-01,p k,black,#241f1f
+1,1,open-square,,0,2.00022e+00,(d) in k,1.37215e-01,p k,black,#241f1f
+1,1,open-square,,0,3.00336e+00,(d) in k,8.22233e-02,p k,black,#241f1f
+1,1,open-square,,0,3.99651e+00,(d) in k,5.4033e-02,p k,black,#241f1f
+1,1,open-square,,0,5.00495e+00,(d) in k,2.08565e-02,p k,black,#241f1f
+1,1,open-square,,0,6.00147e+00,(d) in k,1.63405e-02,p k,black,#241f1f
+1,1,open-square,,0,7.00643e+00,(d) in k,9.9918e-03,p k,black,#241f1f
+1,1,open-square,,0,8.00333e+00,(d) in k,7.73531e-03,p k,black,#241f1f
+1,1,open-square,,0,9.01179e+00,(d) in k,4.903e-03,p k,black,#241f1f
+1,1,open-square,,0,1.00001e+01,(d) in k,4.31342e-03,p k,black,#241f1f
+1,1,open-square,,0,1.09895e+01,(d) in k,3.50399e-03,p k,black,#241f1f
+1,1,open-square,,0,1.19899e+01,(d) in k,2.64815e-03,p k,black,#241f1f
+1,1,open-square,,0,1.29864e+01,(d) in k,2.55447e-03,p k,black,#241f1f
+1,1,open-square,,0,1.39984e+01,(d) in k,2.69076e-03,p k,black,#241f1f
+1,1,open-square,,0,1.50153e+01,(d) in k,2.50396e-03,p k,black,#241f1f
+1,1,open-square,,0,1.59901e+01,(d) in k,1.28907e-03,p k,black,#241f1f
+1,1,open-square,,0,1.69887e+01,(d) in k,2.15084e-03,p k,black,#241f1f
+1,1,open-square,,0,1.80031e+01,(d) in k,1.05551e-03,p k,black,#241f1f
+1,1,open-square,,0,1.89896e+01,(d) in k,7.42329e-04,p k,black,#241f1f
+1,1,open-square,,0,1.99785e+01,(d) in k,7.48179e-04,p k,black,#241f1f
+1,1,open-square,,0,2.1021e+01,(d) in k,6.8253e-04,p k,black,#241f1f
+1,1,open-square,,0,2.20086e+01,(d) in k,1.41318e-03,p k,black,#241f1f
+1,1,open-square,,0,2.29891e+01,(d) in k,1.6919e-03,p k,black,#241f1f
+1,1,open-square,,0,2.4012e+01,(d) in k,5.05625e-04,p k,black,#241f1f
+1,1,open-square,,0,2.50196e+01,(d) in k,2.35793e-03,p k,black,#241f1f
+1,1,open-square,,0,2.60091e+01,(d) in k,1.24357e-03,p k,black,#241f1f
+1,1,open-square,,0,2.69692e+01,(d) in k,1.23363e-03,p k,black,#241f1f
+1,1,open-square,,0,2.79678e+01,(d) in k,1.59336e-03,p k,black,#241f1f
+1,1,open-square,,0,2.90018e+01,(d) in k,2.17689e-03,p k,black,#241f1f
+1,1,open-square,,0,3.00028e+01,(d) in k,1.12529e-03,p k,black,#241f1f
+1,1,open-square,,0,3.10333e+01,(d) in k,2.18295e-04,p k,black,#241f1f
+1,1,open-square,,0,3.20282e+01,(d) in k,1.88496e-03,p k,black,#241f1f
+1,1,open-square,,0,3.29696e+01,(d) in k,2.53116e-04,p k,black,#241f1f
+1,1,open-square,,0,3.40212e+01,(d) in k,2.20938e-04,p k,black,#241f1f
+1,1,open-square,,0,3.50268e+01,(d) in k,1.1162e-03,p k,black,#241f1f
+1,1,open-square,,0,3.59727e+01,(d) in k,1.92834e-04,p k,black,#241f1f
+1,1,open-square,,0,3.70301e+01,(d) in k,2.15084e-03,p k,black,#241f1f
+1,1,open-square,,0,3.80301e+01,(d) in k,2.84221e-04,p k,black,#241f1f
+1,1,open-square,,0,3.89625e+01,(d) in k,2.36491e-04,p k,black,#241f1f
+1,1,open-square,,0,4.00147e+01,(d) in k,1.83067e-04,p k,black,#241f1f
+1,1,open-square,,0,4.09914e+01,(d) in k,1.33088e-03,p k,black,#241f1f
+1,1,open-square,,0,4.19964e+01,(d) in k,2.05582e-04,p k,black,#241f1f
+1,1,open-square,,0,4.3026e+01,(d) in k,1.30981e-03,p k,black,#241f1f
+1,1,open-square,,0,4.39763e+01,(d) in k,1.89781e-04,p k,black,#241f1f
+1,1,open-square,,0,4.50544e+01,(d) in k,1.16961e-04,p k,black,#241f1f
+1,1,open-square,,0,4.60398e+01,(d) in k,1.517e-04,p k,black,#241f1f
+1,1,open-square,,0,4.69401e+01,(d) in k,9.77017e-05,p k,black,#241f1f
+1,1,open-square,,0,4.79769e+01,(d) in k,6.31826e-05,p k,black,#241f1f
+1,1,open-square,,0,4.90313e+01,(d) in k,1.39627e-03,p k,black,#241f1f
+1,1,open-square,,0,4.99901e+01,(d) in k,9.46324e-05,p k,black,#241f1f
+1,1,open-square,,0,5.09677e+01,(d) in k,1.45927e-03,p k,black,#241f1f
+1,1,open-square,,0,5.19643e+01,(d) in k,4.52059e-04,p k,black,#241f1f
+1,1,open-square,,0,5.29833e+01,(d) in k,1.5066e-03,p k,black,#241f1f
+1,1,open-square,,0,5.40165e+01,(d) in k,8.84013e-05,p k,black,#241f1f
+1,1,open-square,,0,5.49422e+01,(d) in k,5.69343e-05,p k,black,#241f1f
+1,1,open-square,,0,5.60136e+01,(d) in k,6.31826e-05,p k,black,#241f1f
+1,1,open-square,,0,5.69705e+01,(d) in k,8.84013e-05,p k,black,#241f1f
+1,1,open-square,,0,5.79407e+01,(d) in k,1.13732e-04,p k,black,#241f1f
+1,1,open-square,,0,5.89305e+01,(d) in k,9.16514e-05,p k,black,#241f1f
+1,1,open-square,,0,5.99403e+01,(d) in k,3.46745e-05,p k,black,#241f1f
+1,1,open-square,,0,6.09675e+01,(d) in k,4.7373e-05,p k,black,#241f1f
+1,1,open-square,,0,6.20058e+01,(d) in k,1.07539e-04,p k,black,#241f1f
+1,1,open-square,,0,6.30617e+01,(d) in k,6.95443e-05,p k,black,#241f1f
+1,1,open-square,,0,6.39868e+01,(d) in k,6.31826e-05,p k,black,#241f1f
+1,1,open-square,,0,6.49221e+01,(d) in k,8.19348e-05,p k,black,#241f1f
+1,1,open-square,,0,6.60347e+01,(d) in k,4.10166e-05,p k,black,#241f1f
+1,1,open-square,,0,6.69999e+01,(d) in k,1.88496e-03,p k,black,#241f1f
+1,1,open-square,,0,6.79793e+01,(d) in k,5.69343e-05,p k,black,#241f1f
+1,1,open-square,,0,6.89657e+01,(d) in k,5.99771e-05,p k,black,#241f1f
+1,1,open-square,,0,6.99774e+01,(d) in k,7.56439e-05,p k,black,#241f1f
+1,1,open-square,,0,7.10041e+01,(d) in k,4.10166e-05,p k,black,#241f1f
+1,1,open-square,,0,7.20457e+01,(d) in k,3.16265e-05,p k,black,#241f1f
+1,1,open-square,,0,7.29216e+01,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,7.39875e+01,(d) in k,1.26059e-05,p k,black,#241f1f
+1,1,open-square,,0,7.5069e+01,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,7.59776e+01,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,7.69094e+01,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,7.80295e+01,(d) in k,2.52827e-05,p k,black,#241f1f
+1,1,open-square,,0,7.89823e+01,(d) in k,4.10166e-05,p k,black,#241f1f
+1,1,open-square,,0,7.99425e+01,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,8.09144e+01,(d) in k,2.83922e-05,p k,black,#241f1f
+1,1,open-square,,0,8.19025e+01,(d) in k,3.46745e-05,p k,black,#241f1f
+1,1,open-square,,0,8.29025e+01,(d) in k,2.52827e-05,p k,black,#241f1f
+1,1,open-square,,0,8.39104e+01,(d) in k,4.42576e-05,p k,black,#241f1f
+1,1,open-square,,0,8.4935e+01,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,8.59585e+01,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,8.70081e+01,(d) in k,2.83922e-05,p k,black,#241f1f
+1,1,open-square,,0,8.80659e+01,(d) in k,1.57702e-05,p k,black,#241f1f
+1,1,open-square,,0,8.89252e+01,(d) in k,5.36232e-05,p k,black,#241f1f
+1,1,open-square,,0,9.00063e+01,(d) in k,2.83922e-05,p k,black,#241f1f
+1,1,open-square,,0,9.08844e+01,(d) in k,1.26059e-05,p k,black,#241f1f
+1,1,open-square,,0,9.19942e+01,(d) in k,7.9043e-05,p k,black,#241f1f
+1,1,open-square,,0,9.28917e+01,(d) in k,5.36232e-05,p k,black,#241f1f
+1,1,open-square,,0,9.40211e+01,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,9.49334e+01,(d) in k,1.57702e-05,p k,black,#241f1f
+1,1,open-square,,0,9.60825e+01,(d) in k,1.04161e-04,p k,black,#241f1f
+1,1,open-square,,0,9.70199e+01,(d) in k,2.52827e-05,p k,black,#241f1f
+1,1,open-square,,0,9.79613e+01,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,9.89171e+01,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,9.98769e+01,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,1.01102e+02,(d) in k,2.83922e-05,p k,black,#241f1f
+1,1,open-square,,0,1.02083e+02,(d) in k,1.57702e-05,p k,black,#241f1f
+1,1,open-square,,0,1.03073e+02,(d) in k,1.26059e-05,p k,black,#241f1f
+1,1,open-square,,0,1.04068e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.05089e+02,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,1.06873e+02,(d) in k,1.57702e-05,p k,black,#241f1f
+1,1,open-square,,0,1.07916e+02,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,1.08969e+02,(d) in k,1.26059e-05,p k,black,#241f1f
+1,1,open-square,,0,1.10032e+02,(d) in k,1.26059e-05,p k,black,#241f1f
+1,1,open-square,,0,1.11099e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.11906e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.12997e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.14106e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.14934e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.16043e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.16903e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.18025e+02,(d) in k,1.57702e-05,p k,black,#241f1f
+1,1,open-square,,0,1.20042e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.20919e+02,(d) in k,1.26059e-05,p k,black,#241f1f
+1,1,open-square,,0,1.22099e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.25085e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.26e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.26921e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.29082e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.30018e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.31926e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.34833e+02,(d) in k,3.16265e-05,p k,black,#241f1f
+1,1,open-square,,0,1.36148e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.37136e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.41869e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.43935e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.44995e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.47098e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.47814e+02,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,1.51071e+02,(d) in k,3.7654e-03,p k,black,#241f1f
+1,1,open-square,,0,1.51798e+02,(d) in k,4.89655e-04,p k,black,#241f1f
+1,1,open-square,,0,1.52916e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.54033e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.55151e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.55906e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.57801e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.60879e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.62835e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.68055e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.70917e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,1.72175e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.73004e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.73836e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.78098e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.78974e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.81141e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.82898e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.86928e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.91057e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.92921e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.94793e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.98121e+02,(d) in k,1.57702e-05,p k,black,#241f1f
+1,1,open-square,,0,1.99064e+02,(d) in k,1.57702e-05,p k,black,#241f1f
+1,1,open-square,,0,2.00995e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.01973e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,2.02956e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.03944e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.04937e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.07943e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.09961e+02,(d) in k,1.26059e-05,p k,black,#241f1f
+1,1,open-square,,0,2.10971e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.11998e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.14067e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.16155e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.17712e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,2.18748e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.19836e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.21969e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.24123e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.25226e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.30735e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.31858e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.32987e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.34677e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.36967e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.38132e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.38686e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,2.3986e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.41027e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.42789e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.43945e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,2.45106e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.48715e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,2.56662e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.66812e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.70712e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.72001e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.76647e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.84824e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.86195e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.8689e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.88271e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,2.88987e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.93211e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.1911e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,3.22223e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,3.4565e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.47314e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.48158e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.56693e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.61926e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.63668e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.68984e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.7347e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.77094e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.84488e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.88219e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,3.89142e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.97716e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.04531e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.14471e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.23558e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.26631e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,4.5108e+02,(d) in k,1.89564e-05,p k,black,#241f1f
+1,1,open-square,,0,4.522e+02,(d) in k,2.52827e-05,p k,black,#241f1f
+1,1,open-square,,0,4.54352e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.55433e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.56612e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.75722e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.80364e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.87386e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.88544e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.89757e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.95712e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.9815e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.01712e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.19027e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.2282e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.27921e+02,(d) in k,4.7373e-05,p k,black,#241f1f
+1,1,open-square,,0,5.3049e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.33016e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,5.40836e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.43468e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.55442e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.55442e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,5.75947e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,5.7875e+02,(d) in k,2.83922e-05,p k,black,#241f1f
+1,1,open-square,,0,5.88605e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,6.03036e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,6.07475e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,6.11915e+02,(d) in k,9.4896e-06,p k,black,#241f1f
+1,1,open-square,,0,6.13435e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,6.14861e+02,(d) in k,2.83922e-05,p k,black,#241f1f
+1,1,open-square,,0,6.85575e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,6.88875e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,6.95559e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,6.9725e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,7.48021e+02,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,7.57155e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,7.57155e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,8.38153e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,8.62744e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,8.62744e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,8.71161e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,8.75401e+02,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,8.79661e+02,(d) in k,2.20667e-05,p k,black,#241f1f
+1,1,open-square,,0,8.79661e+02,(d) in k,2.20667e-05,p k,black,#241f1f
+1,1,open-square,,0,1.02707e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.03458e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.09635e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.14241e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.17599e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.17891e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.18459e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.19318e+03,(d) in k,2.20667e-05,p k,black,#241f1f
+1,1,open-square,,0,1.19899e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.21658e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.21947e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.22845e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.22845e+03,(d) in k,6.3105e-06,p k,black,#241f1f
+1,1,open-square,,0,1.23137e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.23736e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.23736e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.26463e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.43075e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.6744e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.73218e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.88996e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.96927e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.10732e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.16938e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,2.34423e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.5627e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.5627e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.57136e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.57136e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.57136e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,3.57136e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.28199e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,4.29239e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,7.01512e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,7.61744e+03,(d) in k,3.15931e-06,p k,black,#241f1f
+1,1,open-square,,0,1.07138e+04,(d) in k,3.15931e-06,p k,black,#241f1f
