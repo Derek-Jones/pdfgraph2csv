@@ -42,6 +42,7 @@ from ..marks.filters import (
 )
 from ..marks.fragments import rebuild_fragmented_circles
 from ..marks.image_marks import image_symbols
+from ..marks.keyed_marks import add_keyed_marks
 from ..marks.stroke_markers import add_stroke_markers, mark_line_rectangles
 from ..marks.symbols import find_symbols
 from ..marks.text_markers import add_text_markers
@@ -581,6 +582,7 @@ GRAPH_RULES: list[Rule[GraphContext]] = [
     Rule("drop_side_ticks", lambda s, c: drop_side_ticks(s, c.graphs), drop_side_ticks.__doc__, needs=(FILLED_SQUARES,)),
     Rule("mark_big_series", lambda s, c: mark_big_series(s, c.texts, c.graphs, c.paths), mark_big_series.__doc__, needs=(SYMBOLS,)),
     Rule("add_stroke_markers", lambda s, c: add_stroke_markers(s, c.paths, c.graphs, page=c.page), add_stroke_markers.__doc__),
+    Rule("add_keyed_marks", lambda s, c: add_keyed_marks(s, c.paths, c.graphs, c.texts), add_keyed_marks.__doc__),
     Rule("mark_line_rectangles", lambda s, c: mark_line_rectangles(s, c.paths, c.graphs), mark_line_rectangles.__doc__),
     Rule("add_text_markers", lambda s, c: _text_markers(s, c), add_text_markers.__doc__),
     Rule("drop_foreign_crowds", lambda s, c: drop_foreign_crowds(s, c.graphs, page=c.page), drop_foreign_crowds.__doc__,

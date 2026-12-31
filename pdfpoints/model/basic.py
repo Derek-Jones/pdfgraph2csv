@@ -50,7 +50,8 @@ TURN_BACK: dict[Turn, Turn] = {0: 0, 90: -90, -90: 90, 180: 180}
 # what a mark is (Symbol.shape): a marker's shape ...
 MarkerShape = Literal[
     "circle", "square", "rectangle", "triangle", "diamond", "thin-diamond", "polygon", "arrow",
-    "cross", "plus", "asterisk", "vline", "hline", "square-plus", "bowtie", "hourglass", "image"]
+    "cross", "plus", "asterisk", "tripod-up", "tripod-down", "tripod-left", "tripod-right", "vline", "hline",
+    "unknown", "unknown-2", "unknown-3", "square-plus", "bowtie", "hourglass", "image"]
 # ... the ends of a letter-value plot's boxes, from the eighths on (charts.letters) ...
 LetterShape = Literal[
     "lv-8-lower", "lv-8-upper", "lv-16-lower", "lv-16-upper", "lv-32-lower", "lv-32-upper",

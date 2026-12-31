@@ -96,6 +96,7 @@ _THIN_PLACE_PT = 1.0    # its middle, and the plot's far side, within 1 pt (the 
 _BACKGROUND_PT = 0.15  # one-bar-134656f72cc6 (pdf-stress): a rectangle filling the plot box within 0.15 pt is its background (matplotlib: 0; octave's gnuplot, pdf-stress case c947a69e6ca5: 0.1, its frame's corners rounded to 0.05 pt)
 _WHITE_GROUND = 0.85     # white, or a light grey (pdf-stress seed 20: 1.0 in 7aa7247c5061, seaborn's 0.92 in e1175643466f)
 _GROUND_OFF_PT = 0.5       # its foot and top the plot's within 0.5 pt (pdf-stress seed 21, 4e0a7c1dd6a7: 0.2)
+_WHITE_GROUND_LEVEL = 0.9  # pdf-stress seed 27, 07c3003435f8: a white one 0.9 as wide or more, its sides as far in (0.92)
 _WHITE_GROUND_FRAC = 0.95  # pdf-stress seed 20, 7aa7247c5061: over 95% of the plot box's width (0.98)
 _AXIS_SPAN_FRAC = 0.9  # 787c29bea4c8 (pdf-stress): a level stroke that thin across 90% of the plot is the x axis line
 _GRID_STROKE_PT = 1.5  # gg-tests geom-path "lines": ggplot2's grid lines at the categories, 1.07 pt, from side to side
@@ -448,7 +449,9 @@ class _BarSearch:
         # through pdftocairo - pdf-stress seed 20, 7aa7247c5061; past
         # the top tick where no line is the plot's side: stress-mpl-
         # one-bar-open-right)
-        if white and not r.thick and bw >= _WHITE_GROUND_FRAC * self.w and \
+        # (of a small plot, as far in from both sides: seed 27's 07c3003435f8)
+        level = abs((r.x0 - x0) - (x1 - r.x1)) <= _GROUND_OFF_PT and rgb is not None and min(rgb) >= EDGE_WHITE
+        if white and not r.thick and bw >= (_WHITE_GROUND_LEVEL if level else _WHITE_GROUND_FRAC) * self.w and \
                 abs(r.y0 - y0) <= _GROUND_OFF_PT and r.y1 >= y1 - _GROUND_OFF_PT:
             return True
         # (a white upright right through the plot and on past both its

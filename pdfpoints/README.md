@@ -373,6 +373,8 @@ shares stays at the top of the package:
 
 | File | What it does |
 |---|---|
+| `marks/keyed_marks.py` | Marks of no known shape that a legend names, and those drawn alike in the plots (graph rule `add_keyed_marks`). |
+| `marks/line_styles.py` | The name of a line's style (solid, dot, dash, dash-dot ...) from its dash pattern or its pieces. |
 | `marks/symbols.py` | Marker symbols drawn as vector paths: the shape classifier, crossing strokes as plus signs and crosses, asterisks, fills merged with their outlines. |
 | `rules.py` | The symbol filter chain as a list of named rules, with the per-rule statistics and the trace; and `Step`, the name, function and reason of one step of the other ordered lists (axis detectors, graph steps, chart steps, naming steps). |
 | `marks/filters/` | The filters the rules run (see `marks/filters/README.md`). |
@@ -387,6 +389,7 @@ shares stays at the top of the package:
 | `charts/errbars.py` | Error bars (`--errbars`), and capped bars drawn without a marker. |
 | `naming/legend/` | Legends: keys with their labels, colour patches, line samples, and the naming of every symbol's series. |
 | `naming/datalabels.py` | Data labels: the short text set beside a point. |
+| `naming/own_colours.py` | Curves named by words in their own colours. |
 | `naming/endnames.py` | Marker series with no legend named by a description beside one end. |
 | `naming/barlist.py` | Bars labelled by a framed list of "<category value> <name>" lines in (about) their colours. |
 

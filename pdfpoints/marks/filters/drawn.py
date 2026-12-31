@@ -40,13 +40,13 @@ _HIDDEN_KIND_FRAC = 0.5        # dropped when half the dots of their kind are so
 
 _HALO_WHITE = 0.95             # a halo's fill: every channel 0.95 or more
 _HALO_CENTRE_FRAC = 0.05       # the marker's centre within 5% of the halo's size of its own
-_HALO_SIZE_MIN = 0.3           # the marker 0.3 to 0.95 of the halo's size
+_HALO_SIZE_MIN = 0.15          # the marker 0.15 (pdf-stress seed 27, a8c936fb6789: 0.17) to 0.95 of the halo's size
 _HALO_SIZE_MAX = 0.95
 _HALO_COVERED = 1.001          # (or its very size, drawn over it at once: stress-gnuplot-yerrorlines)
 _HALO_STEPS = 2                # drawn within 2 drawing steps after it
 
 
-_HALO_STROKES = ("cross", "plus", "asterisk")
+_HALO_STROKES = ("cross", "plus", "asterisk", "circle")     # (an open circle: pdf-stress seed 27, b2e6fc267309, 0.67)
 _HALO_STROKES_MAX = 0.8    # 22689e662572: the cross at most 0.8 of the disc's size (0.67)
 _NO_MARKS = ("line", "bar", "stem", "tick", "tile", "area")
 
@@ -61,7 +61,8 @@ def drop_marker_halos(symbols: list[Symbol]) -> list[Symbol]:
     stress-gnuplot-yerrorlines) - or, white-edged, under a smaller mark of
     strokes (a cross, a ring: gnuplot's yerrorbars, pdf-stress seed 23's
     41e74bc33056) - or, with no edge, under a cross or plus well within it
-    (gnuplot's PostScript yerrorbars, seed 24's 22689e662572)."""
+    (gnuplot's PostScript yerrorbars, seed 24's 22689e662572), or a ring
+    (seed 27's b2e6fc267309)."""
     if len(symbols) < 2:
         return symbols
     grid: dict[tuple[int, int], list[Symbol]] = collections.defaultdict(list)

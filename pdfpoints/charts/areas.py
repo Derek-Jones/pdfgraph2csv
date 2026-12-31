@@ -521,22 +521,27 @@ def _line_inside(p: Path, ch: BandChain, paths: list[Path]) -> bool:
     return False
 
 
-def _line_through(p: Path, ch: BandChain, paths: list[Path], tol: Pt) -> bool:
-    """Does a stroked line of band p's fill colour (or of the colour it is a
-    tint of) have a vertex at each of
-    the band's x positions (within tol), between its edges?"""
-    xs, top, bot = ch
-    rgb = p.fill_rgb
-    # (the vertices of one colour's strokes together: a line drawn piece by
-    # piece - pdf-stress seed 21's f0fbc03b4cc9)
+def _stroked(paths: list[Path]) -> dict[RGB, list[Point]]:
+    """The vertices of one colour's strokes together: a line drawn piece by
+    piece (pdf-stress seed 21's f0fbc03b4cc9)."""
     inks: dict[RGB, list[Point]] = {}
     for q in paths:
-        if not q.stroke or q.fill or q.stroke_rgb is None or rgb is None or \
-                (max(abs(u - v) for u, v in zip(q.stroke_rgb, rgb)) > _CI_LINE_RGB and not _tint_of(q.stroke_rgb, rgb)):
-            continue
-        inks.setdefault(q.stroke_rgb, []).extend(v for sp in q.subpaths for v in vertices(sp))
+        if q.stroke and not q.fill and q.stroke_rgb is not None:
+            inks.setdefault(q.stroke_rgb, []).extend(v for sp in q.subpaths for v in vertices(sp))
+    return inks
+
+
+def _line_through(p: Path, ch: BandChain, inks: dict[RGB, list[Point]], tol: Pt) -> bool:
+    """Does a stroked line (_stroked) of band p's fill colour (or of the
+    colour it is a tint of) have a vertex at each of the band's x positions
+    (within tol), between its edges?"""
+    xs, top, bot = ch
+    rgb = p.fill_rgb
+    if rgb is None:
+        return False
     return any(all(any(abs(v[0] - x) <= tol and b - tol <= v[1] <= t + tol for v in vs)
-                   for x, t, b in zip(xs, top, bot)) for vs in inks.values())
+                   for x, t, b in zip(xs, top, bot)) for ink, vs in inks.items()
+               if max(abs(u - v) for u, v in zip(ink, rgb)) <= _CI_LINE_RGB or _tint_of(ink, rgb))
 
 
 def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path, list[Symbol]]]:
@@ -555,6 +560,7 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
     rect = graph["rect"]
     tol = max(1.0, LINE_TOL_FRAC * longer_side(rect))
     bands: list[tuple[Path, BandChain]] = []
+    inks: dict[RGB, list[Point]] | None = None
     for p in paths:
         ch = band_chains(p, rect, tol, _CI_MIN_POINTS, inside=False, repeats=True, smoothed=True)
         if ch is None and p.fill and len(p.subpaths) == 1 and len(p.subpaths[0].segs) < 2 * _CI_MIN_POINTS:
@@ -563,7 +569,9 @@ def find_confidence_bands(graph: GraphOut, paths: list[Path]) -> list[tuple[Path
             # fill_between of three points through Inkscape, a hexagon -
             # pdf-stress bundle of 2026-12-15, seed 3, c1f7db509401)
             ch = band_chains(p, rect, tol, _CI_FEW_POINTS, inside=False, repeats=True)
-            if ch is not None and not _line_through(p, ch, paths, tol):
+            if ch is not None and inks is None:
+                inks = _stroked(paths)      # (once: 2600821.2600841's 5233 discs, each asked about)
+            if ch is not None and not _line_through(p, ch, inks or {}, tol):
                 ch = None
         if ch is None and p.fill and len(p.subpaths) == 1 and p.subpaths[0].segs.has_curves() and \
                 len(p.subpaths[0].segs) >= _BAND_LINED_MIN_SEGS:

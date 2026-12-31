@@ -99,7 +99,12 @@ FittedMap = Union[LinearMap, LogMap, FuncMap]                 # (one formula: sc
 AxisMap = Union[LinearMap, LogMap, NominalMap, PiecewiseMap, FuncMap]
 
 
-class BareAxis(TypedDict):
+class _BareExtras(TypedDict, total=False):
+    """The keys a row of ticks may have."""
+    read_as: str            # its numbers all read alike, one character over and over: that character (axes.build)
+
+
+class BareAxis(_BareExtras):
     """Ticks without labels that may lend a scale (page.axis_facts.bare_axes): a
     run of an axis past a panel border, or an axis sharing another's
     labels."""

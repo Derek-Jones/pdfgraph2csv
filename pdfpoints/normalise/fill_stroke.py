@@ -5,6 +5,7 @@ painted both ways, so that the marks stage meets one marker.
 
 from __future__ import annotations
 
+import itertools
 import math
 from collections.abc import Set as AbstractSet
 
@@ -103,7 +104,7 @@ _HALF_THIN = 0.85         # one half's box at most 0.85 as wide as long (0.5; a 
 _HALF_OVERLAP = 0.5       # their boxes overlapping by under half the smaller's (a disc cut on the slant: 0.25; two bars on one foot: 1.0)
 _HALF_CHORD = 0.35        # the side they share 0.35 of the marker's size or more (a star's: 0.38; a triangle's top half: 0.5)
 _HALF_SAME_PT = 0.02      # their shared corners, and the markers' sizes, alike within 0.02 pt
-_HALF_GRID_PT = 0.5       # their sides filed by their middles in cells of 0.5 pt
+_HALF_GRID_PT = 0.05      # their sides filed by their middles in cells of 0.05 pt (more than twice the tolerance; 2600821.2600841: thousands of discs on a few spots)
 _CURVE = Segs([("c", (0.0, 0.0), (0.0, 0.0), (0.0, 0.0))]).kinds   # how a curve is noted among a subpath's kinds
 _HALF_ALIKE = 2           # two such markers or more
 
@@ -199,7 +200,9 @@ def half_markers(paths: list[Path], text_parts: AbstractSet[PartKey] = frozenset
 
     def partners(i: int, side: _Edge) -> list[int]:
         near = grid.near((side[0][0] + side[1][0]) / 2, (side[0][1] + side[1][1]) / 2)
-        return [k for k, other in near if k != i and _same_edge(side, other)]
+        # (two are as good as more, neither being a half then:
+        # 2600821.2600841's 609 markers on one spot)
+        return list(itertools.islice((k for k, other in near if k != i and _same_edge(side, other)), 2))
     shared: dict[int, list[tuple[int, _Edge]]] = {}
     for i, side in sides:
         for k in partners(i, side):

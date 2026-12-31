@@ -100,6 +100,11 @@ commit)
         step "rules of small functions, on random input"
         "$PYTHON" tests/check_rules.py || exit 1
     fi
+    # (redraw/ needs what pdfgraph2csv does not)
+    if "$PYTHON" -c 'import matplotlib, pikepdf' 2>/dev/null; then
+        step "redraw.py finds a pdf's output"
+        "$PYTHON" tests/check_redraw.py pdfgraph2csv.py || exit 1
+    fi
     # (the oldest Python here that has the libraries: OLD_PYTHON)
     if [ -n "${OLD_PYTHON:-}" ]; then
         step "$("$OLD_PYTHON" --version)"

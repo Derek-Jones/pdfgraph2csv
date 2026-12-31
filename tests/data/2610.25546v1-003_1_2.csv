@@ -1,403 +1,403 @@
-page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
-1,2,line,always ride (grouping),0,1.99981551e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.99981551e-02,12.0748879,black,#000000
-1,2,line,always ride (grouping),0,2.05594179e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.05594179e-02,11.7552949,black,#000000
-1,2,line,always ride (grouping),0,2.11396701e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.11396701e-02,11.4445028,black,#000000
-1,2,line,always ride (grouping),0,2.17290038e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.17290038e-02,11.1422759,black,#000000
-1,2,line,always ride (grouping),0,2.23391913e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.23391913e-02,10.847691,black,#000000
-1,2,line,always ride (grouping),0,2.29595065e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.29595065e-02,10.5615367,black,#000000
-1,2,line,always ride (grouping),0,2.35999339e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.35999339e-02,10.2830934,black,#000000
-1,2,line,always ride (grouping),0,2.4260069e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.4260069e-02,10.0127511,black,#000000
-1,2,line,always ride (grouping),0,2.49398109e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.49398109e-02,9.749218,black,#000000
-1,2,line,always ride (grouping),0,2.56393809e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.56393809e-02,9.4926242,black,#000000
-1,2,line,always ride (grouping),0,2.63597881e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.63597881e-02,9.2434888,black,#000000
-1,2,line,always ride (grouping),0,2.70987677e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.70987677e-02,9.0008888,black,#000000
-1,2,line,always ride (grouping),0,2.78589129e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.78589129e-02,8.7650655,black,#000000
-1,2,line,always ride (grouping),0,2.86276948e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.86276948e-02,8.5355438,black,#000000
-1,2,line,always ride (grouping),0,2.94387868e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.94387868e-02,8.3122866,black,#000000
-1,2,line,always ride (grouping),0,3.02581076e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.02581076e-02,8.0952359,black,#000000
-1,2,line,always ride (grouping),0,3.11092307e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.11092307e-02,7.8832571,black,#000000
-1,2,line,always ride (grouping),0,3.19764968e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.19764968e-02,7.6774146,black,#000000
-1,2,line,always ride (grouping),0,3.28684235e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.28684235e-02,7.4774015,black,#000000
-1,2,line,always ride (grouping),0,3.37893816e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.37893816e-02,7.2836048,black,#000000
-1,2,line,always ride (grouping),0,3.47361152e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.47361152e-02,7.094714,black,#000000
-1,2,line,always ride (grouping),0,3.5707216e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.5707216e-02,6.9104108,black,#000000
-1,2,line,always ride (grouping),0,3.6706585e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.6706585e-02,6.7314063,black,#000000
-1,2,line,always ride (grouping),0,3.7735631e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.7735631e-02,6.5578406,black,#000000
-1,2,line,always ride (grouping),0,3.8791168e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.8791168e-02,6.3881665,black,#000000
-1,2,line,always ride (grouping),0,3.9876242e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.9876242e-02,6.2235451,black,#000000
-1,2,line,always ride (grouping),0,4.0999174e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.0999174e-02,6.0633513,black,#000000
-1,2,line,always ride (grouping),0,4.2147917e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.2147917e-02,5.9077314,black,#000000
-1,2,line,always ride (grouping),0,4.3328209e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.3328209e-02,5.7559296,black,#000000
-1,2,line,always ride (grouping),0,4.4539502e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.4539502e-02,5.6084581,black,#000000
-1,2,line,always ride (grouping),0,4.5779768e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.5779768e-02,5.4650145,black,#000000
-1,2,line,always ride (grouping),0,4.7069678e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.7069678e-02,5.3254025,black,#000000
-1,2,line,always ride (grouping),0,4.837891e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.837891e-02,5.1896708,black,#000000
-1,2,line,always ride (grouping),0,4.973899e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,4.973899e-02,5.0575567,black,#000000
-1,2,line,always ride (grouping),0,5.1129505e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,5.1129505e-02,4.929031,black,#000000
-1,2,line,always ride (grouping),0,5.2558135e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,5.2558135e-02,4.804062,black,#000000
-1,2,line,always ride (grouping),0,5.4027462e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,5.4027462e-02,4.6823369,black,#000000
-1,2,line,always ride (grouping),0,5.5548035e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,5.5548035e-02,4.5641084,black,#000000
-1,2,line,always ride (grouping),0,5.7096592e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,5.7096592e-02,4.4491403,black,#000000
-1,2,line,always ride (grouping),0,5.8695468e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,5.8695468e-02,4.3370696,black,#000000
-1,2,line,always ride (grouping),0,6.0336388e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,6.0336388e-02,4.2280761,black,#000000
-1,2,line,always ride (grouping),0,6.2027932e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,6.2027932e-02,4.1222634,black,#000000
-1,2,line,always ride (grouping),0,6.3763927e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,6.3763927e-02,4.0193446,black,#000000
-1,2,line,always ride (grouping),0,6.5544562e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,6.5544562e-02,3.9181581,black,#000000
-1,2,line,always ride (grouping),0,6.7385165e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,6.7385165e-02,3.8209755,black,#000000
-1,2,line,always ride (grouping),0,6.9267943e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,6.9267943e-02,3.7261496,black,#000000
-1,2,line,always ride (grouping),0,7.1200067e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,7.1200067e-02,3.6340066,black,#000000
-1,2,line,always ride (grouping),0,7.320172e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,7.320172e-02,3.5444684,black,#000000
-1,2,line,always ride (grouping),0,7.5256201e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,7.5256201e-02,3.4572397,black,#000000
-1,2,line,always ride (grouping),0,7.7342377e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,7.7342377e-02,3.3721588,black,#000000
-1,2,line,always ride (grouping),0,7.9515518e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,7.9515518e-02,3.289626,black,#000000
-1,2,line,always ride (grouping),0,8.1747226e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,8.1747226e-02,3.2094515,black,#000000
-1,2,line,always ride (grouping),0,8.403765e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,8.403765e-02,3.1309471,black,#000000
-1,2,line,always ride (grouping),0,8.6388393e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,8.6388393e-02,3.0549674,black,#000000
-1,2,line,always ride (grouping),0,8.8807551e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,8.8807551e-02,2.9810587,black,#000000
-1,2,line,always ride (grouping),0,9.1298632e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,9.1298632e-02,2.90916204,black,#000000
-1,2,line,always ride (grouping),0,9.3846727e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,9.3846727e-02,2.83912806,black,#000000
-1,2,line,always ride (grouping),0,9.6479186e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,9.6479186e-02,2.77103513,black,#000000
-1,2,line,always ride (grouping),0,9.9179406e-02,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,9.9179406e-02,2.70481968,black,#000000
-1,2,line,always ride (grouping),0,1.02000322e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.02000322e-01,2.64039054,black,#000000
-1,2,line,always ride (grouping),0,1.04799115e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.04799115e-01,2.57769267,black,#000000
-1,2,line,always ride (grouping),0,1.07696033e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.07696033e-01,2.51675246,black,#000000
-1,2,line,always ride (grouping),0,1.10798058e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.10798058e-01,2.45740151,black,#000000
-1,2,line,always ride (grouping),0,1.13899061e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.13899061e-01,2.39967193,black,#000000
-1,2,line,always ride (grouping),0,1.16999316e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.16999316e-01,2.34351186,black,#000000
-1,2,line,always ride (grouping),0,1.2029954e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.2029954e-01,2.28891062,black,#000000
-1,2,line,always ride (grouping),0,1.23698515e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.23698515e-01,2.23582037,black,#000000
-1,2,line,always ride (grouping),0,1.2719748e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.2719748e-01,2.18409431,black,#000000
-1,2,line,always ride (grouping),0,1.30699586e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.30699586e-01,2.13379435,black,#000000
-1,2,line,always ride (grouping),0,1.34396546e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.34396546e-01,2.08490559,black,#000000
-1,2,line,always ride (grouping),0,1.38094718e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.38094718e-01,2.03741758,black,#000000
-1,2,line,always ride (grouping),0,1.41996523e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.41996523e-01,1.9906768,black,#000000
-1,2,line,always ride (grouping),0,1.45992937e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.45992937e-01,1.94604751,black,#000000
-1,2,line,always ride (grouping),0,1.50088088e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.50088088e-01,1.90207115,black,#000000
-1,2,line,always ride (grouping),0,1.54295798e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.54295798e-01,1.85948453,black,#000000
-1,2,line,always ride (grouping),0,1.58589966e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.58589966e-01,1.81810182,black,#000000
-1,2,line,always ride (grouping),0,1.62993697e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.62993697e-01,1.77788313,black,#000000
-1,2,line,always ride (grouping),0,1.67578508e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.67578508e-01,1.73860847,black,#000000
-1,2,line,always ride (grouping),0,1.72281818e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.72281818e-01,1.70051215,black,#000000
-1,2,line,always ride (grouping),0,1.77084707e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.77084707e-01,1.66340314,black,#000000
-1,2,line,always ride (grouping),0,1.82082498e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.82082498e-01,1.62742646,black,#000000
-1,2,line,always ride (grouping),0,1.87184366e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.87184366e-01,1.5923258,black,#000000
-1,2,line,always ride (grouping),0,1.92358625e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.92358625e-01,1.5580764,black,#000000
-1,2,line,always ride (grouping),0,1.97748314e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,1.97748314e-01,1.52491248,black,#000000
-1,2,line,always ride (grouping),0,2.0329522e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.0329522e-01,1.49259186,black,#000000
-1,2,line,always ride (grouping),0,2.08994588e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.08994588e-01,1.46113395,black,#000000
-1,2,line,always ride (grouping),0,2.1488968e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.1488968e-01,1.4305803,black,#000000
-1,2,line,always ride (grouping),0,2.20893876e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.20893876e-01,1.40079258,black,#000000
-1,2,line,always ride (grouping),0,2.27097017e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.27097017e-01,1.37193941,black,#000000
-1,2,line,always ride (grouping),0,2.33392369e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.33392369e-01,1.34370085,black,#000000
-1,2,line,always ride (grouping),0,2.39895175e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.39895175e-01,1.31642603,black,#000000
-1,2,line,always ride (grouping),0,2.46695891e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.46695891e-01,1.28972345,black,#000000
-1,2,line,always ride (grouping),0,2.53596373e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.53596373e-01,1.2638134,black,#000000
-1,2,line,always ride (grouping),0,2.60697976e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.60697976e-01,1.23863277,black,#000000
-1,2,line,always ride (grouping),0,2.68002539e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.68002539e-01,1.21410106,black,#000000
-1,2,line,always ride (grouping),0,2.75482189e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.75482189e-01,1.19020033,black,#000000
-1,2,line,always ride (grouping),0,2.83192352e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.83192352e-01,1.16702023,black,#000000
-1,2,line,always ride (grouping),0,2.91087215e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.91087215e-01,1.14441344,black,#000000
-1,2,line,always ride (grouping),0,2.99179262e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,2.99179262e-01,1.12253566,black,#000000
-1,2,line,always ride (grouping),0,3.07590198e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.07590198e-01,1.10110941,black,#000000
-1,2,line,always ride (grouping),0,3.16194083e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.16194083e-01,1.08033999,black,#000000
-1,2,line,always ride (grouping),0,3.25073351e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.25073351e-01,1.06012291,black,#000000
-1,2,line,always ride (grouping),0,3.3415617e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.3415617e-01,1.04052397,black,#000000
-1,2,line,always ride (grouping),0,3.43471613e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.43471613e-01,1.02133261,black,#000000
-1,2,line,always ride (grouping),0,3.53089943e-01,1.00003676,black,#000000
-1,2,line,always wake (no idle cost),0,3.53089943e-01,1.00272528,black,#000000
-1,2,line,always ride (grouping),0,3.6294993e-01,1.01559796,black,#000000
-1,2,line,always wake (no idle cost),0,3.6294993e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.7317086e-01,1.03411304,black,#000000
-1,2,line,always wake (no idle cost),0,3.7317086e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.8351563e-01,1.05272445,black,#000000
-1,2,line,always wake (no idle cost),0,3.8351563e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.9437565e-01,1.07150701,black,#000000
-1,2,line,always wake (no idle cost),0,3.9437565e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.0539472e-01,1.09050855,black,#000000
-1,2,line,always wake (no idle cost),0,4.0539472e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.1678525e-01,1.1095082,black,#000000
-1,2,line,always wake (no idle cost),0,4.1678525e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.283979e-01,1.1287873,black,#000000
-1,2,line,always wake (no idle cost),0,4.283979e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.4039444e-01,1.1481387,black,#000000
-1,2,line,always wake (no idle cost),0,4.4039444e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.527891e-01,1.16753587,black,#000000
-1,2,line,always wake (no idle cost),0,4.527891e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.6539056e-01,1.18713555,black,#000000
-1,2,line,always wake (no idle cost),0,4.6539056e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.784963e-01,1.20680555,black,#000000
-1,2,line,always wake (no idle cost),0,4.784963e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.9189562e-01,1.22659584,black,#000000
-1,2,line,always wake (no idle cost),0,4.9189562e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,5.0558559e-01,1.2464242,black,#000000
-1,2,line,always wake (no idle cost),0,5.0558559e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,5.1977522e-01,1.26641996,black,#000000
-1,2,line,always wake (no idle cost),0,5.1977522e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,5.3429847e-01,1.28644172,black,#000000
-1,2,line,always wake (no idle cost),0,5.3429847e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,5.4927718e-01,1.3065004,black,#000000
-1,2,line,always wake (no idle cost),0,5.4927718e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,5.6467597e-01,1.32675061,black,#000000
-1,2,line,always wake (no idle cost),0,5.6467597e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,5.8046202e-01,1.34688341,black,#000000
-1,2,line,always wake (no idle cost),0,5.8046202e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,5.966715e-01,1.36721699,black,#000000
-1,2,line,always wake (no idle cost),0,5.966715e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,6.1338043e-01,1.3874338,black,#000000
-1,2,line,always wake (no idle cost),0,6.1338043e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,6.3055727e-01,1.4079065,black,#000000
-1,2,line,always wake (no idle cost),0,6.3055727e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,6.481752e-01,1.42826764,black,#000000
-1,2,line,always wake (no idle cost),0,6.481752e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,6.6633639e-01,1.44868038,black,#000000
-1,2,line,always wake (no idle cost),0,6.6633639e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,6.8492303e-01,1.46904824,black,#000000
-1,2,line,always wake (no idle cost),0,6.8492303e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,7.0417853e-01,1.48945175,black,#000000
-1,2,line,always wake (no idle cost),0,7.0417853e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,7.2377655e-01,1.50984039,black,#000000
-1,2,line,always wake (no idle cost),0,7.2377655e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,7.4405581e-01,1.53025054,black,#000000
-1,2,line,always wake (no idle cost),0,7.4405581e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,7.6490391e-01,1.55058129,black,#000000
-1,2,line,always wake (no idle cost),0,7.6490391e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,7.863115e-01,1.57101485,black,#000000
-1,2,line,always wake (no idle cost),0,7.863115e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,8.0837991e-01,1.59135359,black,#000000
-1,2,line,always wake (no idle cost),0,8.0837991e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,8.3108083e-01,1.61153708,black,#000000
-1,2,line,always wake (no idle cost),0,8.3108083e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,8.5428912e-01,1.6318269,black,#000000
-1,2,line,always wake (no idle cost),0,8.5428912e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,8.7826562e-01,1.6519698,black,#000000
-1,2,line,always wake (no idle cost),0,8.7826562e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,9.0279106e-01,1.67195294,black,#000000
-1,2,line,always wake (no idle cost),0,9.0279106e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,9.2808632e-01,1.69210051,black,#000000
-1,2,line,always wake (no idle cost),0,9.2808632e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,9.5407605e-01,1.7119674,black,#000000
-1,2,line,always wake (no idle cost),0,9.5407605e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,9.8076338e-01,1.7318034,black,#000000
-1,2,line,always wake (no idle cost),0,9.8076338e-01,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.00798157e+00,1.75173624,black,#000000
-1,2,line,always wake (no idle cost),0,1.00798157e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.03597065e+00,1.77124981,black,#000000
-1,2,line,always wake (no idle cost),0,1.03597065e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.06498182e+00,1.79098013,black,#000000
-1,2,line,always wake (no idle cost),0,1.06498182e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.09497155e+00,1.81032259,black,#000000
-1,2,line,always wake (no idle cost),0,1.09497155e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.1259782e+00,1.82979097,black,#000000
-1,2,line,always wake (no idle cost),0,1.1259782e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.1569799e+00,1.84881828,black,#000000
-1,2,line,always wake (no idle cost),0,1.1569799e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.1899963e+00,1.86807233,black,#000000
-1,2,line,always wake (no idle cost),0,1.1899963e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.22298416e+00,1.88683716,black,#000000
-1,2,line,always wake (no idle cost),0,1.22298416e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.25700156e+00,1.90555678,black,#000000
-1,2,line,always wake (no idle cost),0,1.25700156e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.29297088e+00,1.92443238,black,#000000
-1,2,line,always wake (no idle cost),0,1.29297088e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.32899616e+00,1.94281412,black,#000000
-1,2,line,always wake (no idle cost),0,1.32899616e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.36598351e+00,1.96086149,black,#000000
-1,2,line,always wake (no idle cost),0,1.36598351e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.403936e+00,1.97898609,black,#000000
-1,2,line,always wake (no idle cost),0,1.403936e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.44395524e+00,1.99706624,black,#000000
-1,2,line,always wake (no idle cost),0,1.44395524e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.48391475e+00,2.01534064,black,#000000
-1,2,line,always wake (no idle cost),0,1.48391475e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.52595895e+00,2.03291408,black,#000000
-1,2,line,always wake (no idle cost),0,1.52595895e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.56792463e+00,2.0503907,black,#000000
-1,2,line,always wake (no idle cost),0,1.56792463e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.61188129e+00,2.06770219,black,#000000
-1,2,line,always wake (no idle cost),0,1.61188129e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.65686803e+00,2.0847151,black,#000000
-1,2,line,always wake (no idle cost),0,1.65686803e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.7038636e+00,2.10160952,black,#000000
-1,2,line,always wake (no idle cost),0,1.7038636e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.75088313e+00,2.1182872,black,#000000
-1,2,line,always wake (no idle cost),0,1.75088313e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.7999136e+00,2.13486768,black,#000000
-1,2,line,always wake (no idle cost),0,1.7999136e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.85091004e+00,2.15121803,black,#000000
-1,2,line,always wake (no idle cost),0,1.85091004e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.90271255e+00,2.16729678,black,#000000
-1,2,line,always wake (no idle cost),0,1.90271255e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,1.95560735e+00,2.18319495,black,#000000
-1,2,line,always wake (no idle cost),0,1.95560735e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.0109849e+00,2.1987739,black,#000000
-1,2,line,always wake (no idle cost),0,2.0109849e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.06695213e+00,2.2142944,black,#000000
-1,2,line,always wake (no idle cost),0,2.06695213e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.12493082e+00,2.22955068,black,#000000
-1,2,line,always wake (no idle cost),0,2.12493082e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.18393596e+00,2.24460519,black,#000000
-1,2,line,always wake (no idle cost),0,2.18393596e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.24499056e+00,2.2595184,black,#000000
-1,2,line,always wake (no idle cost),0,2.24499056e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.30792873e+00,2.27411508,black,#000000
-1,2,line,always wake (no idle cost),0,2.30792873e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.37295653e+00,2.2884908,black,#000000
-1,2,line,always wake (no idle cost),0,2.37295653e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.43899701e+00,2.30271297,black,#000000
-1,2,line,always wake (no idle cost),0,2.43899701e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.50695334e+00,2.31670359,black,#000000
-1,2,line,always wake (no idle cost),0,2.50695334e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.5780222e+00,2.33049581,black,#000000
-1,2,line,always wake (no idle cost),0,2.5780222e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.64993223e+00,2.34397558,black,#000000
-1,2,line,always wake (no idle cost),0,2.64993223e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.72397353e+00,2.35735517,black,#000000
-1,2,line,always wake (no idle cost),0,2.72397353e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.79991272e+00,2.37055705,black,#000000
-1,2,line,always wake (no idle cost),0,2.79991272e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.87893353e+00,2.38339646,black,#000000
-1,2,line,always wake (no idle cost),0,2.87893353e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,2.95892098e+00,2.39601321,black,#000000
-1,2,line,always wake (no idle cost),0,2.95892098e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.04187501e+00,2.40851225,black,#000000
-1,2,line,always wake (no idle cost),0,3.04187501e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.1267235e+00,2.42081786,black,#000000
-1,2,line,always wake (no idle cost),0,3.1267235e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.21472433e+00,2.43281527,black,#000000
-1,2,line,always wake (no idle cost),0,3.21472433e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.3046463e+00,2.44461182,black,#000000
-1,2,line,always wake (no idle cost),0,3.3046463e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.3968244e+00,2.45624112,black,#000000
-1,2,line,always wake (no idle cost),0,3.3968244e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.49189432e+00,2.46758497,black,#000000
-1,2,line,always wake (no idle cost),0,3.49189432e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.5896768e+00,2.47875472,black,#000000
-1,2,line,always wake (no idle cost),0,3.5896768e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.6896386e+00,2.48986213,black,#000000
-1,2,line,always wake (no idle cost),0,3.6896386e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.7933078e+00,2.50059838,black,#000000
-1,2,line,always wake (no idle cost),0,3.7933078e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,3.8997719e+00,2.51119029,black,#000000
-1,2,line,always wake (no idle cost),0,3.8997719e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.0089783e+00,2.52159492,black,#000000
-1,2,line,always wake (no idle cost),0,4.0089783e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.1209285e+00,2.53169564,black,#000000
-1,2,line,always wake (no idle cost),0,4.1209285e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.2368475e+00,2.54176087,black,#000000
-1,2,line,always wake (no idle cost),0,4.2368475e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.3549602e+00,2.55155231,black,#000000
-1,2,line,always wake (no idle cost),0,4.3549602e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.476983e+00,2.56110962,black,#000000
-1,2,line,always wake (no idle cost),0,4.476983e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.6029124e+00,2.57050405,black,#000000
-1,2,line,always wake (no idle cost),0,4.6029124e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.7308732e+00,2.57969987,black,#000000
-1,2,line,always wake (no idle cost),0,4.7308732e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.8638011e+00,2.58868938,black,#000000
-1,2,line,always wake (no idle cost),0,4.8638011e+00,1.00003676,black,#000000
-1,2,line,always ride (grouping),0,4.9999258e+00,2.59763348,black,#000000
-1,2,line,always wake (no idle cost),0,4.9999258e+00,1.00003676,black,#000000
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,line_style
+1,2,line,always ride (grouping),0,1.99981551e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.99981551e-02,12.0748879,black,#000000,dash
+1,2,line,always ride (grouping),0,2.05594179e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.05594179e-02,11.7552949,black,#000000,dash
+1,2,line,always ride (grouping),0,2.11396701e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.11396701e-02,11.4445028,black,#000000,dash
+1,2,line,always ride (grouping),0,2.17290038e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.17290038e-02,11.1422759,black,#000000,dash
+1,2,line,always ride (grouping),0,2.23391913e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.23391913e-02,10.847691,black,#000000,dash
+1,2,line,always ride (grouping),0,2.29595065e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.29595065e-02,10.5615367,black,#000000,dash
+1,2,line,always ride (grouping),0,2.35999339e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.35999339e-02,10.2830934,black,#000000,dash
+1,2,line,always ride (grouping),0,2.4260069e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.4260069e-02,10.0127511,black,#000000,dash
+1,2,line,always ride (grouping),0,2.49398109e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.49398109e-02,9.749218,black,#000000,dash
+1,2,line,always ride (grouping),0,2.56393809e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.56393809e-02,9.4926242,black,#000000,dash
+1,2,line,always ride (grouping),0,2.63597881e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.63597881e-02,9.2434888,black,#000000,dash
+1,2,line,always ride (grouping),0,2.70987677e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.70987677e-02,9.0008888,black,#000000,dash
+1,2,line,always ride (grouping),0,2.78589129e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.78589129e-02,8.7650655,black,#000000,dash
+1,2,line,always ride (grouping),0,2.86276948e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.86276948e-02,8.5355438,black,#000000,dash
+1,2,line,always ride (grouping),0,2.94387868e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.94387868e-02,8.3122866,black,#000000,dash
+1,2,line,always ride (grouping),0,3.02581076e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.02581076e-02,8.0952359,black,#000000,dash
+1,2,line,always ride (grouping),0,3.11092307e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.11092307e-02,7.8832571,black,#000000,dash
+1,2,line,always ride (grouping),0,3.19764968e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.19764968e-02,7.6774146,black,#000000,dash
+1,2,line,always ride (grouping),0,3.28684235e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.28684235e-02,7.4774015,black,#000000,dash
+1,2,line,always ride (grouping),0,3.37893816e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.37893816e-02,7.2836048,black,#000000,dash
+1,2,line,always ride (grouping),0,3.47361152e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.47361152e-02,7.094714,black,#000000,dash
+1,2,line,always ride (grouping),0,3.5707216e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.5707216e-02,6.9104108,black,#000000,dash
+1,2,line,always ride (grouping),0,3.6706585e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.6706585e-02,6.7314063,black,#000000,dash
+1,2,line,always ride (grouping),0,3.7735631e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.7735631e-02,6.5578406,black,#000000,dash
+1,2,line,always ride (grouping),0,3.8791168e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.8791168e-02,6.3881665,black,#000000,dash
+1,2,line,always ride (grouping),0,3.9876242e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.9876242e-02,6.2235451,black,#000000,dash
+1,2,line,always ride (grouping),0,4.0999174e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.0999174e-02,6.0633513,black,#000000,dash
+1,2,line,always ride (grouping),0,4.2147917e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.2147917e-02,5.9077314,black,#000000,dash
+1,2,line,always ride (grouping),0,4.3328209e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.3328209e-02,5.7559296,black,#000000,dash
+1,2,line,always ride (grouping),0,4.4539502e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.4539502e-02,5.6084581,black,#000000,dash
+1,2,line,always ride (grouping),0,4.5779768e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.5779768e-02,5.4650145,black,#000000,dash
+1,2,line,always ride (grouping),0,4.7069678e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.7069678e-02,5.3254025,black,#000000,dash
+1,2,line,always ride (grouping),0,4.837891e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.837891e-02,5.1896708,black,#000000,dash
+1,2,line,always ride (grouping),0,4.973899e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.973899e-02,5.0575567,black,#000000,dash
+1,2,line,always ride (grouping),0,5.1129505e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.1129505e-02,4.929031,black,#000000,dash
+1,2,line,always ride (grouping),0,5.2558135e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.2558135e-02,4.804062,black,#000000,dash
+1,2,line,always ride (grouping),0,5.4027462e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.4027462e-02,4.6823369,black,#000000,dash
+1,2,line,always ride (grouping),0,5.5548035e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.5548035e-02,4.5641084,black,#000000,dash
+1,2,line,always ride (grouping),0,5.7096592e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.7096592e-02,4.4491403,black,#000000,dash
+1,2,line,always ride (grouping),0,5.8695468e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.8695468e-02,4.3370696,black,#000000,dash
+1,2,line,always ride (grouping),0,6.0336388e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.0336388e-02,4.2280761,black,#000000,dash
+1,2,line,always ride (grouping),0,6.2027932e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.2027932e-02,4.1222634,black,#000000,dash
+1,2,line,always ride (grouping),0,6.3763927e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.3763927e-02,4.0193446,black,#000000,dash
+1,2,line,always ride (grouping),0,6.5544562e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.5544562e-02,3.9181581,black,#000000,dash
+1,2,line,always ride (grouping),0,6.7385165e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.7385165e-02,3.8209755,black,#000000,dash
+1,2,line,always ride (grouping),0,6.9267943e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.9267943e-02,3.7261496,black,#000000,dash
+1,2,line,always ride (grouping),0,7.1200067e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.1200067e-02,3.6340066,black,#000000,dash
+1,2,line,always ride (grouping),0,7.320172e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.320172e-02,3.5444684,black,#000000,dash
+1,2,line,always ride (grouping),0,7.5256201e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.5256201e-02,3.4572397,black,#000000,dash
+1,2,line,always ride (grouping),0,7.7342377e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.7342377e-02,3.3721588,black,#000000,dash
+1,2,line,always ride (grouping),0,7.9515518e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.9515518e-02,3.289626,black,#000000,dash
+1,2,line,always ride (grouping),0,8.1747226e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.1747226e-02,3.2094515,black,#000000,dash
+1,2,line,always ride (grouping),0,8.403765e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.403765e-02,3.1309471,black,#000000,dash
+1,2,line,always ride (grouping),0,8.6388393e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.6388393e-02,3.0549674,black,#000000,dash
+1,2,line,always ride (grouping),0,8.8807551e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.8807551e-02,2.9810587,black,#000000,dash
+1,2,line,always ride (grouping),0,9.1298632e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.1298632e-02,2.90916204,black,#000000,dash
+1,2,line,always ride (grouping),0,9.3846727e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.3846727e-02,2.83912806,black,#000000,dash
+1,2,line,always ride (grouping),0,9.6479186e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.6479186e-02,2.77103513,black,#000000,dash
+1,2,line,always ride (grouping),0,9.9179406e-02,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.9179406e-02,2.70481968,black,#000000,dash
+1,2,line,always ride (grouping),0,1.02000322e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.02000322e-01,2.64039054,black,#000000,dash
+1,2,line,always ride (grouping),0,1.04799115e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.04799115e-01,2.57769267,black,#000000,dash
+1,2,line,always ride (grouping),0,1.07696033e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.07696033e-01,2.51675246,black,#000000,dash
+1,2,line,always ride (grouping),0,1.10798058e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.10798058e-01,2.45740151,black,#000000,dash
+1,2,line,always ride (grouping),0,1.13899061e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.13899061e-01,2.39967193,black,#000000,dash
+1,2,line,always ride (grouping),0,1.16999316e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.16999316e-01,2.34351186,black,#000000,dash
+1,2,line,always ride (grouping),0,1.2029954e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.2029954e-01,2.28891062,black,#000000,dash
+1,2,line,always ride (grouping),0,1.23698515e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.23698515e-01,2.23582037,black,#000000,dash
+1,2,line,always ride (grouping),0,1.2719748e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.2719748e-01,2.18409431,black,#000000,dash
+1,2,line,always ride (grouping),0,1.30699586e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.30699586e-01,2.13379435,black,#000000,dash
+1,2,line,always ride (grouping),0,1.34396546e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.34396546e-01,2.08490559,black,#000000,dash
+1,2,line,always ride (grouping),0,1.38094718e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.38094718e-01,2.03741758,black,#000000,dash
+1,2,line,always ride (grouping),0,1.41996523e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.41996523e-01,1.9906768,black,#000000,dash
+1,2,line,always ride (grouping),0,1.45992937e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.45992937e-01,1.94604751,black,#000000,dash
+1,2,line,always ride (grouping),0,1.50088088e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.50088088e-01,1.90207115,black,#000000,dash
+1,2,line,always ride (grouping),0,1.54295798e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.54295798e-01,1.85948453,black,#000000,dash
+1,2,line,always ride (grouping),0,1.58589966e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.58589966e-01,1.81810182,black,#000000,dash
+1,2,line,always ride (grouping),0,1.62993697e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.62993697e-01,1.77788313,black,#000000,dash
+1,2,line,always ride (grouping),0,1.67578508e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.67578508e-01,1.73860847,black,#000000,dash
+1,2,line,always ride (grouping),0,1.72281818e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.72281818e-01,1.70051215,black,#000000,dash
+1,2,line,always ride (grouping),0,1.77084707e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.77084707e-01,1.66340314,black,#000000,dash
+1,2,line,always ride (grouping),0,1.82082498e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.82082498e-01,1.62742646,black,#000000,dash
+1,2,line,always ride (grouping),0,1.87184366e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.87184366e-01,1.5923258,black,#000000,dash
+1,2,line,always ride (grouping),0,1.92358625e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.92358625e-01,1.5580764,black,#000000,dash
+1,2,line,always ride (grouping),0,1.97748314e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.97748314e-01,1.52491248,black,#000000,dash
+1,2,line,always ride (grouping),0,2.0329522e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.0329522e-01,1.49259186,black,#000000,dash
+1,2,line,always ride (grouping),0,2.08994588e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.08994588e-01,1.46113395,black,#000000,dash
+1,2,line,always ride (grouping),0,2.1488968e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.1488968e-01,1.4305803,black,#000000,dash
+1,2,line,always ride (grouping),0,2.20893876e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.20893876e-01,1.40079258,black,#000000,dash
+1,2,line,always ride (grouping),0,2.27097017e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.27097017e-01,1.37193941,black,#000000,dash
+1,2,line,always ride (grouping),0,2.33392369e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.33392369e-01,1.34370085,black,#000000,dash
+1,2,line,always ride (grouping),0,2.39895175e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.39895175e-01,1.31642603,black,#000000,dash
+1,2,line,always ride (grouping),0,2.46695891e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.46695891e-01,1.28972345,black,#000000,dash
+1,2,line,always ride (grouping),0,2.53596373e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.53596373e-01,1.2638134,black,#000000,dash
+1,2,line,always ride (grouping),0,2.60697976e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.60697976e-01,1.23863277,black,#000000,dash
+1,2,line,always ride (grouping),0,2.68002539e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.68002539e-01,1.21410106,black,#000000,dash
+1,2,line,always ride (grouping),0,2.75482189e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.75482189e-01,1.19020033,black,#000000,dash
+1,2,line,always ride (grouping),0,2.83192352e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.83192352e-01,1.16702023,black,#000000,dash
+1,2,line,always ride (grouping),0,2.91087215e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.91087215e-01,1.14441344,black,#000000,dash
+1,2,line,always ride (grouping),0,2.99179262e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.99179262e-01,1.12253566,black,#000000,dash
+1,2,line,always ride (grouping),0,3.07590198e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.07590198e-01,1.10110941,black,#000000,dash
+1,2,line,always ride (grouping),0,3.16194083e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.16194083e-01,1.08033999,black,#000000,dash
+1,2,line,always ride (grouping),0,3.25073351e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.25073351e-01,1.06012291,black,#000000,dash
+1,2,line,always ride (grouping),0,3.3415617e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.3415617e-01,1.04052397,black,#000000,dash
+1,2,line,always ride (grouping),0,3.43471613e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.43471613e-01,1.02133261,black,#000000,dash
+1,2,line,always ride (grouping),0,3.53089943e-01,1.00003676,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.53089943e-01,1.00272528,black,#000000,dash
+1,2,line,always ride (grouping),0,3.6294993e-01,1.01559796,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.6294993e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.7317086e-01,1.03411304,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.7317086e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.8351563e-01,1.05272445,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.8351563e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.9437565e-01,1.07150701,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.9437565e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.0539472e-01,1.09050855,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.0539472e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.1678525e-01,1.1095082,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.1678525e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.283979e-01,1.1287873,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.283979e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.4039444e-01,1.1481387,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.4039444e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.527891e-01,1.16753587,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.527891e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.6539056e-01,1.18713555,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.6539056e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.784963e-01,1.20680555,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.784963e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.9189562e-01,1.22659584,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.9189562e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,5.0558559e-01,1.2464242,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.0558559e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,5.1977522e-01,1.26641996,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.1977522e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,5.3429847e-01,1.28644172,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.3429847e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,5.4927718e-01,1.3065004,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.4927718e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,5.6467597e-01,1.32675061,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.6467597e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,5.8046202e-01,1.34688341,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.8046202e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,5.966715e-01,1.36721699,black,#000000,solid
+1,2,line,always wake (no idle cost),0,5.966715e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,6.1338043e-01,1.3874338,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.1338043e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,6.3055727e-01,1.4079065,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.3055727e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,6.481752e-01,1.42826764,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.481752e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,6.6633639e-01,1.44868038,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.6633639e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,6.8492303e-01,1.46904824,black,#000000,solid
+1,2,line,always wake (no idle cost),0,6.8492303e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,7.0417853e-01,1.48945175,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.0417853e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,7.2377655e-01,1.50984039,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.2377655e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,7.4405581e-01,1.53025054,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.4405581e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,7.6490391e-01,1.55058129,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.6490391e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,7.863115e-01,1.57101485,black,#000000,solid
+1,2,line,always wake (no idle cost),0,7.863115e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,8.0837991e-01,1.59135359,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.0837991e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,8.3108083e-01,1.61153708,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.3108083e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,8.5428912e-01,1.6318269,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.5428912e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,8.7826562e-01,1.6519698,black,#000000,solid
+1,2,line,always wake (no idle cost),0,8.7826562e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,9.0279106e-01,1.67195294,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.0279106e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,9.2808632e-01,1.69210051,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.2808632e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,9.5407605e-01,1.7119674,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.5407605e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,9.8076338e-01,1.7318034,black,#000000,solid
+1,2,line,always wake (no idle cost),0,9.8076338e-01,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.00798157e+00,1.75173624,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.00798157e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.03597065e+00,1.77124981,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.03597065e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.06498182e+00,1.79098013,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.06498182e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.09497155e+00,1.81032259,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.09497155e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.1259782e+00,1.82979097,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.1259782e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.1569799e+00,1.84881828,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.1569799e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.1899963e+00,1.86807233,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.1899963e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.22298416e+00,1.88683716,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.22298416e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.25700156e+00,1.90555678,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.25700156e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.29297088e+00,1.92443238,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.29297088e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.32899616e+00,1.94281412,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.32899616e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.36598351e+00,1.96086149,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.36598351e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.403936e+00,1.97898609,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.403936e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.44395524e+00,1.99706624,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.44395524e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.48391475e+00,2.01534064,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.48391475e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.52595895e+00,2.03291408,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.52595895e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.56792463e+00,2.0503907,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.56792463e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.61188129e+00,2.06770219,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.61188129e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.65686803e+00,2.0847151,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.65686803e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.7038636e+00,2.10160952,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.7038636e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.75088313e+00,2.1182872,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.75088313e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.7999136e+00,2.13486768,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.7999136e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.85091004e+00,2.15121803,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.85091004e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.90271255e+00,2.16729678,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.90271255e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,1.95560735e+00,2.18319495,black,#000000,solid
+1,2,line,always wake (no idle cost),0,1.95560735e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.0109849e+00,2.1987739,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.0109849e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.06695213e+00,2.2142944,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.06695213e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.12493082e+00,2.22955068,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.12493082e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.18393596e+00,2.24460519,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.18393596e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.24499056e+00,2.2595184,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.24499056e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.30792873e+00,2.27411508,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.30792873e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.37295653e+00,2.2884908,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.37295653e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.43899701e+00,2.30271297,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.43899701e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.50695334e+00,2.31670359,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.50695334e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.5780222e+00,2.33049581,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.5780222e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.64993223e+00,2.34397558,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.64993223e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.72397353e+00,2.35735517,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.72397353e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.79991272e+00,2.37055705,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.79991272e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.87893353e+00,2.38339646,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.87893353e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,2.95892098e+00,2.39601321,black,#000000,solid
+1,2,line,always wake (no idle cost),0,2.95892098e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.04187501e+00,2.40851225,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.04187501e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.1267235e+00,2.42081786,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.1267235e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.21472433e+00,2.43281527,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.21472433e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.3046463e+00,2.44461182,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.3046463e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.3968244e+00,2.45624112,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.3968244e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.49189432e+00,2.46758497,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.49189432e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.5896768e+00,2.47875472,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.5896768e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.6896386e+00,2.48986213,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.6896386e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.7933078e+00,2.50059838,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.7933078e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,3.8997719e+00,2.51119029,black,#000000,solid
+1,2,line,always wake (no idle cost),0,3.8997719e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.0089783e+00,2.52159492,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.0089783e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.1209285e+00,2.53169564,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.1209285e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.2368475e+00,2.54176087,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.2368475e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.3549602e+00,2.55155231,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.3549602e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.476983e+00,2.56110962,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.476983e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.6029124e+00,2.57050405,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.6029124e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.7308732e+00,2.57969987,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.7308732e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.8638011e+00,2.58868938,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.8638011e+00,1.00003676,black,#000000,dash
+1,2,line,always ride (grouping),0,4.9999258e+00,2.59763348,black,#000000,solid
+1,2,line,always wake (no idle cost),0,4.9999258e+00,1.00003676,black,#000000,dash

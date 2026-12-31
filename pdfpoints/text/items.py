@@ -14,6 +14,7 @@ from ..model import Text
 # a word of running text: three letters or more (shorter ones - "of",
 # "a", unit symbols, variable names - turn up in labels and legends too)
 WORD_RE = re.compile(r"[^\W\d_]{3,}")
+PART_LETTER_RE = re.compile(r"\(?[A-Za-z][.)]$")   # a panel's letter: "A.", "b)", "(G)"
 
 
 def is_number(t: Text) -> bool:

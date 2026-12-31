@@ -1,0 +1,17 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,1,open-circle,alpha,0,0.999,94.99,steelblue,#1f78b5,,,85.7,104.3
+1,1,open-circle,beta,0,0.999,49,darkorange,#ff800d,,,44.19,53.81
+1,1,open-circle,alpha,0,3,34.99,steelblue,#1f78b5,,,30.69,39.29
+1,1,open-circle,beta,0,3,17.99,darkorange,#ff800d,,,15.99,20.02
+1,1,open-circle,alpha,0,5.001,47.99,steelblue,#1f78b5,,,44.61,51.39
+1,1,open-circle,beta,0,5.001,1.32,darkorange,#ff800d,,,1.05,1.56
+1,1,open-circle,alpha,0,7.001,19.01,steelblue,#1f78b5,,,15.99,22.02
+1,1,open-circle,beta,0,7.001,89.01,darkorange,#ff800d,,,72.52,105.5
+1,1,open-circle,alpha,0,8.999,87.01,steelblue,#1f78b5,,,72.25,101.8
+1,1,open-circle,beta,0,8.999,73,darkorange,#ff800d,,,65.95,80.05
+1,1,open-circle,alpha,0,11,19.01,steelblue,#1f78b5,,,15.81,22.2
+1,1,open-circle,beta,0,11,3.2,darkorange,#ff800d,,,2.93,3.47
+1,1,open-circle,alpha,1,12.926,115.73,steelblue,#1f78b5,12.35,13.504,,
+1,1,open-circle,beta,1,12.926,110.94,darkorange,#ff800d,12.35,13.504,,
+1,1,open-circle,alpha,0,13.001,41,steelblue,#1f78b5,,,33.11,48.88
+1,1,open-circle,beta,0,13.001,44.01,darkorange,#ff800d,,,41.36,46.64

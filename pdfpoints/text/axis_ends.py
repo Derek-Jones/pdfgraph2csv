@@ -11,13 +11,17 @@ with one at its x axis's end takes no title from under its labels
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Sequence
 
 from ..geometry import mid_x, mid_y
 from ..model import Axis, Label, Text, text_of
-from .items import is_number
+from .items import PART_LETTER_RE, is_number
 
 _PAST_EMS = 2.5          # 2001.10488v4-210: an x description starting within 2.5 of its size past the axis's end (0.8)
+_LONG_EMS = 12.0         # a description over an axis up to 12 of its size long (2001.10488v4-210's fraction: 6; 2305.15675v1's running header 24)
+_CAPTION_RE = re.compile(r"\s*(fig(ure)?|table|tab|chart|graph|listing)s?\b\.?\s*[A-Z]?\.?\d", re.IGNORECASE)
+_LINE_WORDS_MAX = 5      # nor a piece of a longer line (2507.19457v2-030's titles, set over the y axis word by word: 12)
 _LEVEL_EMS = 1.2         # level with the axis line within 1.2 of its size (0.1)
 _OVER_EMS = 2.5          # a y description's foot within 2.5 of its size over the axis's top (1.0)
 _ACROSS_EMS = 4.0        # its middle within 4 of its size of the axis line, across (0.0; the fraction E(...)/K: 1.5)
@@ -47,7 +51,11 @@ def line_end_texts(level: bool, pos: float, hi: float, texts: list[Text]) -> lis
             if -_SLACK_PT <= b[0] - hi <= _PAST_EMS * s and abs(mid_y(b) - pos) <= _LEVEL_EMS * s and \
                     not in_text_column(t, texts):
                 out.append(t)
-        elif -_SLACK_PT <= b[1] - hi <= _OVER_EMS * s and abs(mid_x(b) - pos) <= _ACROSS_EMS * s:
+        elif -_SLACK_PT <= b[1] - hi <= _OVER_EMS * s and abs(mid_x(b) - pos) <= _ACROSS_EMS * s and \
+                not PART_LETTER_RE.fullmatch(t.text.strip()) and not _CAPTION_RE.match(t.text) and b[2] - b[0] <= _LONG_EMS * s and \
+                _line_words(t, texts) <= _LINE_WORDS_MAX:
+            # (no panel's letter, "(G)" - 2304.10304v3-007 -, no caption of
+            # the figure above - 2305.15675v1-015 -, no running header)
             out.append(t)
     if out and not level:
         # (lines stacked over the first: a fraction's numerator)

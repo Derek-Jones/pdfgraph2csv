@@ -572,6 +572,12 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
     # (what stands in another panel describes none: 2309.04414v1-003's inset)
     boxes = [g["rect"] for g in cand]
     outside = [t for t in unkeyed if not any(b[0] < mid_x(t.bbox) < b[2] and b[1] < mid_y(t.bbox) < b[3] for b in boxes)]
+    # (nor does a title over the panel below describe the x axis over it:
+    # pdf-stress seed 27's a3a27b626494, "Panel D" under panel A)
+    over: dict[str, list[Box]] = {}
+    for g in cand:
+        over.setdefault(g["title"], []).append(g["rect"])
+    measured = [t for t in outside if not any(r[0] <= mid_x(t.bbox) <= r[2] and mid_y(t.bbox) >= r[3] for r in over.get(t.text.strip(), ()))]
     titled: dict[int, str] = {}     # the panels of lattices named by their titles
 
     apart: set[frozenset[int]] = set()      # the groups judged, and found to be no lattice
@@ -591,7 +597,7 @@ def find_lattices(graphs: list[GraphText], texts: list[Text], paths_between: Cal
             told = names_of(block, unkeyed, outside, lines, cand, tops)
         inset = any(h["rect"] != g["rect"] and _within(g["rect"], h["rect"]) for g in block for h in cand)
         # (a row of a grid, of other names than the next, is no chart of its panels' categories: pdf-stress seed 23's f7f2469bb5d9)
-        if inset and told.way != "strips" or part and told.way == "categories" or not is_lattice(_answers(block, inside, told, unkeyed, outside, whole=whole)):
+        if inset and told.way != "strips" or part and told.way == "categories" or not is_lattice(_answers(block, inside, told, unkeyed, measured, whole=whole)):
             apart.add(frozenset(mine))
             return False
         if not tag:

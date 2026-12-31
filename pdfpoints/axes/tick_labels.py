@@ -25,7 +25,6 @@ from ..model import (
 )
 from ..parse import parse_number
 from ..parts import map_boxes, parts_of
-from ..scales import fit_axis
 from ..text.label_pieces import (
     join_digits_at_ticks,
     join_label_pieces,
@@ -411,34 +410,6 @@ def first_digit_apart(m: LinearMap, pairs: ScaleTicks, numeric: list[Text]) -> S
             if whole is not None and abs(whole - want) <= _APART_OFF * abs(want):
                 out[i] = (c, whole)
                 return ScaleTicks(out, pairs.angles, pairs.items)
-    return None
-
-
-_STRAY_REST_PT = 0.15    # the other labels' ticks on one line within 0.15 pt (2311.12139-014: 0.01)
-_STRAY_STEPS = (0.05, 0.3)   # the end one off it by 0.05 to 0.3 of their step (0.13)
-_STRAY_MIN = 4           # of four labels or more
-
-
-def without_stray_end(pairs: ScaleTicks) -> LinearMap | None:
-    """The scale of the other labels when one at an end is a little off
-    the line all the others stand on exactly: a plot's side drawn short of
-    its label's place (2311.12139-014's -80, 4.3 pt in, by which every bar
-    read up to 1.4 too high).  None otherwise."""
-    ps = sorted(pairs)
-    if len(ps) < _STRAY_MIN:
-        return None
-    for end, rest in ((ps[0], ps[1:]), (ps[-1], ps[:-1])):
-        (c0, v0), (c1, v1) = rest[0], rest[-1]
-        if v0 == v1 or c0 == c1:
-            continue
-        a = (v1 - v0) / (c1 - c0)
-        step = (c1 - c0) / (len(rest) - 1)
-        off = abs(end[0] - (c0 + (end[1] - v0) / a))
-        if _STRAY_STEPS[0] * step <= off <= _STRAY_STEPS[1] * step and \
-                all(abs(c - (c0 + (v - v0) / a)) <= _STRAY_REST_PT for c, v in rest):
-            m = fit_axis(rest)
-            if m is not None and m["kind"] == "linear" and m["n"] == len(rest):
-                return m
     return None
 
 

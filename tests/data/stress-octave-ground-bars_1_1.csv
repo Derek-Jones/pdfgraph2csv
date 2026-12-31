@@ -1,0 +1,3 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex
+1,1,bar,,0,Ant,100.01,darkcyan,#0073bd
+1,1,bar,,0,Ant,98,chocolate,#d9541a

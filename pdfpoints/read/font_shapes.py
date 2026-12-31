@@ -160,6 +160,13 @@ _SIBLINGS: PageCache[str, list[FontSpec]] = PageCache()     # base name without 
 _OUTLINES: PageCache[int, dict[str, Any]] = PageCache()     # id(font spec) -> {glyph name: (ops, coords, width)}
 
 
+def name_text(v: object) -> str:
+    """A pdf name's text, "" for anything else: pdfminer leaves a name that
+    is not UTF-8 as bytes (2600821.2600841's "MS Gothic", in Shift-JIS)."""
+    name = getattr(resolve1(v), "name", None)
+    return name.decode("latin-1") if isinstance(name, bytes) else name if isinstance(name, str) else ""
+
+
 def _family(base: str) -> str:
     return base[7:] if len(base) > 7 and base[6] == "+" else base
 
@@ -170,7 +177,7 @@ def register_fonts(specs: Iterable[Any]) -> None:
         spec = resolve1(spec)
         if not isinstance(spec, dict):
             continue
-        base = getattr(resolve1(spec.get("BaseFont")), "name", None)
+        base = name_text(spec.get("BaseFont"))
         if base:
             fam = _SIBLINGS.setdefault(_family(base), [])
             if all(o is not spec for o in fam):

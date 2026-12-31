@@ -398,6 +398,20 @@ Some PDF writers convert every character into a filled path. Then:
   its size) and reaches the middle of all four sides (2355585.2355594-006's
   exponents "+4.0": the plus as tall as the digits, its 0.19 pt bars
   thinner than a raster cell).
+* **Numbers alone tell their font** (`outlined_text.letters._fonts_of_numbers`):
+  numbers are read by their exact outlines in the fonts of the words read,
+  and in a font of which three different digits or more stand on the page in
+  one size and direction (2401.02772-027, its only words "log2(k)"). Of
+  turned text 0, 1, 6, 8 and 9 do not count: they are digits upside down too,
+  and the font told is told for that direction only (stress-wk-plot-over-names:
+  "650" upside down is "059").
+* **Which way up** (`outlined_text.close.rows_way_up`): three numbers or more
+  in a row are read the way up that suits them all best, where the page's
+  longer words say nothing of that direction (6 and 9).
+* **Close readings** (`outlined_text.close.close_readings`): a number of six
+  digits or fewer keeps the others its shapes are within 0.05 as good as,
+  the same way up or upside down (at quality 0.75 or more; none starting
+  "01": stress-wk-twelve-scales's "100"), for the axis to choose from.
 * A trailing "%" drawn as three shapes (two small rings and a slash) is
   recognised and dropped. "10" followed by a small raised number is 10^n;
   an exponent's minus sign drawn as a separate thin dash makes it 10^-n.

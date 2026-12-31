@@ -49,7 +49,7 @@ from .captions import (
     in_paragraph,
     text_lines,
 )
-from .items import is_number
+from .items import PART_LETTER_RE, is_number
 
 if TYPE_CHECKING:
     from ..page import Page
@@ -521,9 +521,6 @@ def _title_candidate(ts: _TitleSearch, t: Text) -> _Candidate | None:
     if lead and _CAPTION_RE.match(lead + " " + txt):
         return None
     return _Candidate((-round(s, 1), gap), txt, s, t, lead, words)      # (biggest font first, then closest)
-
-
-PART_LETTER_RE = re.compile(r"\(?[A-Za-z][.)]$")   # "A.", "b)"
 
 
 _FRAME_OUT_EMS = 0.3       # 2507.19457v2-030: a title out of its chart's ground by up to 0.3 of its size (0.14)

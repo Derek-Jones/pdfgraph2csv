@@ -203,8 +203,10 @@ def find_stems(graph: GraphOut, paths: list[Path], marks: Sequence[Symbol]) -> t
                 # plot's top: 2609.19924v1-0017's TP panels)
                 break
             # (the foot the plot box's, or a line of value 0 on it:
-            # langdon_2022_TELO-019's log axis labels its foot "0")
-            if (tick_len and abs(min(base, top) - y0) <= _STEM_FOOT_PT and abs(abs(top - base) - tick_len) <= _STEM_ON_TICK_PT
+            # langdon_2022_TELO-019's log axis labels its foot "0"; ticks
+            # inwards that end on that line, 0.18 pt off its foot: pdf-stress
+            # seed 27's e92d87e4975f)
+            if (tick_len and abs(min(base, top) - y0) <= _STEM_FOOT_PT and abs(abs(top - base) - tick_len) <= _STEM_FOOT_PT
                     and on_tick_run(x)):
                 break                          # a tick mark of the x axis
             key = (round(x, 2), round(base, 2), round(top, 2))

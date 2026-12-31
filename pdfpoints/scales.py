@@ -41,6 +41,7 @@ from .model import (
     ScaleTicks,
     text_of,
 )
+from .parse import parse_number
 from .scope import once_a_page
 from .typing_compat import assert_never
 
@@ -623,10 +624,45 @@ def piecewise_axis(pairs: ScaleTicks, orient: Orient, apos: float, *, page: Page
             "n": n, "resid": max(m1["resid"], m2["resid"]), "range": max(vals) - min(vals)}
 
 
+_STRAY_REST_PT = 0.15    # the other labels' ticks on one line within 0.15 pt (2311.12139-014: 0.01)
+_STRAY_STEPS = (0.05, 0.3)   # the end one off it by 0.05 to 0.3 of their step (0.13)
+_STRAY_SCALE_FRAC = 0.05  # the labels of the scale: within 5% of its range (0.4%)
+_STRAY_MIN = 4           # of four labels or more
+
+
+def without_stray_end(pairs: Sequence[Point], m: LinearMap, ticks: Sequence[float]) -> LinearMap | None:
+    """The scale of the other labels when one at an end is a little off
+    the line all the others stand on exactly: a plot's side drawn short of
+    its label's place (2311.12139-014's -80, 4.3 pt in, by which every bar
+    read up to 1.4 too high) - or by less, with a tick just where it should
+    be (stress-wk-twelve-scales: a 0 set 0.96 pt off, to the plot's corner,
+    its own tick taken by another panel's 100 printed over it).  Labels far
+    off the scale `m` found, as that 100, are left out first.  None
+    otherwise."""
+    ps = sorted(p for p in pairs if abs(map_number(m, p[0]) - p[1]) <= _STRAY_SCALE_FRAC * m["range"])
+    if len(ps) < _STRAY_MIN:
+        return None
+    for end, rest in ((ps[0], ps[1:]), (ps[-1], ps[:-1])):
+        (c0, v0), (c1, v1) = rest[0], rest[-1]
+        if v0 == v1 or c0 == c1:
+            continue
+        a = (v1 - v0) / (c1 - c0)
+        step = (c1 - c0) / (len(rest) - 1)
+        due = c0 + (end[1] - v0) / a
+        off = abs(end[0] - due)
+        least = _STRAY_REST_PT if any(abs(t - due) <= _STRAY_REST_PT for t in ticks) else _STRAY_STEPS[0] * step
+        if least < off <= _STRAY_STEPS[1] * step and \
+                all(abs(c - (c0 + (v - v0) / a)) <= _STRAY_REST_PT for c, v in rest):
+            own = fit_axis(rest)
+            if own is not None and own["kind"] == "linear" and own["n"] == len(rest):
+                return own
+    return None
+
+
 _NO_SCALE_FRAC = 0.1     # labels off the scale by over a tenth of their range (1217935.1217942-008: 0.21; roache_fundamentals_2009-266's one misread label: 0.82)
 _SCALE_LABELS = 4        # four labels on one scale are no chance (uneven-ticks: 3)
 _NO_SCALE_MIN = 3        # three labels or more
-_DECIMAL_COMMA_RE = re.compile(r"[-\u2212+]?\d+,\d{1,2}")
+_DECIMAL_COMMA_RE = re.compile(r"[-\u2212+]?\d+,\d{1,2}(?:[x\u00d7]10\^[-\u2212+]?\d+)?")   # (and "2,5x10^9": pg2c-slow-bars)
 
 
 def decimal_commas(pairs: ScaleTicks) -> ScaleTicks | None:
@@ -636,8 +672,8 @@ def decimal_commas(pairs: ScaleTicks) -> ScaleTicks | None:
     texts = [text_of(t).strip() for t in pairs.items]
     if not any(_DECIMAL_COMMA_RE.fullmatch(s) for s in texts):
         return None
-    vals = [float(s.replace(",", ".").replace("\u2212", "-")) if _DECIMAL_COMMA_RE.fullmatch(s) else v
-            for s, (_c, v) in zip(texts, pairs)]
+    points = [parse_number(s.replace(",", ".")) if _DECIMAL_COMMA_RE.fullmatch(s) else None for s in texts]
+    vals = [v if p is None else p for p, (_c, v) in zip(points, pairs)]
     return ScaleTicks([(c, v) for (c, _), v in zip(pairs, vals)], pairs.angles, pairs.items)
 
 

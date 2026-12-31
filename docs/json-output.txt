@@ -363,6 +363,10 @@ side, a colour bar's scale).
       "angle": 45,                     label rotation, degrees     [new]
       "font": "DejaVuSans", "size": 10.0,                          [internal]
       "outlined": false,               read from glyph outlines    [internal]
+      "corrected": [{"text": "6", "first_read": "9"}],
+                                       outlined labels read as the
+                                       number the others lead to
+                                       expect (only where any)     [new]
       "decimal_comma": false                                       [new]
     },
 
@@ -458,7 +462,11 @@ side, a colour bar's scale).
                                        point written as that value)
 
   Identity
-    "symbol":        shape: circle | square | triangle | … | bar | line |
+    "symbol":        shape: circle | square | triangle | … | hline (a
+                     level stroke) | tripod-up, -down, -left, -right
+                     (three arms, by the lone one) | unknown (a mark of
+                     no known shape that a legend names; a second and
+                     third kind: unknown-2, unknown-3) | bar | line |
                      tick | tile | box-min | box-median | … | band-upper …  [now]
     "filled":        true | false                                  [new]
     "series":        legend name, or the name chosen for the series [now]
@@ -525,10 +533,19 @@ side, a colour bar's scale).
     "symbol_size":          diameter or mean side, points (--sizesymbol) [now]
     "rotation":             degrees (--rotation)                   [now]
     "hatched":              1 for a hatched bar                    [new]
+    "line_style":           a line's: solid | dot | dash | long-dash |
+                            dash-dot | dash-dot-dot ..., in a graph
+                            where some line is not solid           [now]
+    "dash":                 its dashes and gaps, points: "3.7 1.6"
+                            (none for a line drawn dash by dash)   [internal]
+    "line_width":           points                                 [internal]
+    "direction":            which way a triangle points: up | down |
+                            left | right                           [new]
     "picture":              1 if the marker or cell is an image    [new]
 
   Text attached to the point
     "label":                data label printed beside it           [now]
+    "label_x", "label_y":   the middle of its text on the page     [internal]
     "annotation":           text an arrow points from (not yet)    [new]
 
   Position on the page

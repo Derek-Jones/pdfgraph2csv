@@ -27,6 +27,7 @@ from ...model import QUARTERS, RGB, TURN_BACK, Blob, Box, PartKey, Path, Text, T
 from ...shapes import as_closed, subpath_shape
 from ..occlusion import Cover
 from .blobs import blob_items, small_blob_pt
+from .close import close_readings, rows_way_up
 from .common import READ_QUALITY, WORD_MAX, readable
 from .digits import (
     exponent_minus,
@@ -473,7 +474,7 @@ def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Se
     readings = join_split_exponents(readings, read, dashes, page_rot, page=page)
     readings = join_e_notation(readings, read, dashes, page_rot, page=page)
     readings = leading_minus(readings, read, dashes, page=page)
-    turned = _turned_columns(readings, read, page_rot)
+    turned = {**rows_way_up(readings, page_rot, read), **_turned_columns(readings, read, page_rot)}
     texts, used = [t for _word, t in lettered], set(named) | cut_keys
     # an unreadable "word" made only of plain upright rectangles is the
     # segments of bars standing side by side, not a label
@@ -505,6 +506,7 @@ def outlined_text(paths: list[Path], blobs: list[Blob] | None = None, covers: Se
         elif q >= READ_QUALITY and readable(text) and not crowded(word) and wb[3] > wb[1]:
             # (of some height: every later step's texts have a size)
             texts.append(text_item(word, rot, text, wb))
+            texts[-1].close = close_readings(word, best, read)
             read_keys.update(m for gl in word for m in gl["members"])
             if len(word) == 1:
                 alone_read.append((word[0], texts[-1]))

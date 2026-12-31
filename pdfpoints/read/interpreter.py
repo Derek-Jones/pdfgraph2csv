@@ -248,7 +248,7 @@ _UNIT_LABEL_CHARS = 8      # a label of a number and a unit: 8 characters or few
 # matplotlib's Type 3 glyphs beyond the font's 256 codes, drawn as forms
 # "/F1-DejaVuSans-delta" scaled to the font size / 1000 (pdf-stress bundle of
 # 2026-12-17, seed 16, 375cbdd41def: "δ-shift", "ﬁeld" lost their δ and ﬁ)
-_GLYPH_FORM_RE = re.compile(r"^F\d+-[^-]+-([A-Za-z0-9_.]+)$")
+_GLYPH_FORM_RE = re.compile(r"^F\d+-(.+)-([A-Za-z0-9_.]+)$")   # (its font, its glyph: "F2-DejaVuSans-Oblique-sigma", 2304.10304v3-007)
 _TURNED_SAME_COS = 0.999   # turned glyphs joined: baselines parallel within 2.6 degrees (92592da7071a)
 _TURNED_ON_EMS = 0.1       # the next glyph on the baseline within 0.1 of a size, not before the end by more
 _TURNED_GAP_EMS = 0.35     # and after it within 0.35 of a size (92592da7071a: LibreOffice's 45-degree names)
@@ -1173,19 +1173,22 @@ class ContentInterpreter(PDFPageInterpreter):
 
     def _glyph_form(self, name: str, xobj: PDFStream) -> bool:
         """A form that is one glyph of matplotlib's Type 3 text (its name
-        "F1-DejaVuSans-uni03BC" naming the glyph, placed upright at the
-        text's start by a scale of size / 1000): recorded as that letter, a
+        "F1-DejaVuSans-uni03BC" naming the glyph, placed level at the
+        text's start, or turned a quarter, by a scale of size / 1000): recorded as that letter, a
         text of its own that the words step joins to its neighbours.
         Whether it was taken."""
         m = _GLYPH_FORM_RE.match(name)
         if not m:
             return False
-        letter = to_unicode(m.group(1))
+        letter = to_unicode(m.group(2))
         if not letter or len(letter) != 1 or not letter.isprintable() or letter.isspace():
             return False
         a, b, c, d, e, f = self.ctm
-        if abs(b) > 1e-9 * abs(a) or abs(c) > 1e-9 * abs(a) or a <= 0 or abs(a - d) > 1e-6 * a:
-            return False                      # (only upright glyphs: no slanted or turned text)
+        z = math.hypot(a, b)
+        # (its direction: level, up or down the page; no slanted or mirrored text)
+        ux, uy = (round(a / z), round(b / z)) if z > 0 else (0, 0)
+        if abs(ux) + abs(uy) != 1 or ux < 0 or max(abs(a - ux * z), abs(b - uy * z), abs(c + uy * z), abs(d - ux * z)) > 1e-6 * z:
+            return False
         try:
             data = xobj.get_data()
         except Exception as fault:  # noqa: BLE001 - (an unreadable glyph: drawn as a form)
@@ -1197,12 +1200,12 @@ class ContentInterpreter(PDFPageInterpreter):
         # (its advance: the outline's extent plus a side bearing as wide as
         # the left one)
         width = max(xs) + max(0.0, min(xs))
-        size = a * 1000.0                     # (glyph units: 1/1000 em)
+        size = z * 1000.0                     # (glyph units: 1/1000 em)
         p0 = (e, f)
-        p1 = (e + width * a, f)
+        p1 = (e + width * z * ux, f + width * z * uy)
         text: Text = Text(
-            text=letter, p0=p0, p1=p1, up=(0.0, CAP_HEIGHT * size), size=above_0(size),
-            font=name.split("-")[1], rgb=self.extra.fill, clip=self.extra.clip,
+            text=letter, p0=p0, p1=p1, up=(-uy * CAP_HEIGHT * size, ux * CAP_HEIGHT * size), size=above_0(size),
+            font=m.group(1), rgb=self.extra.fill, clip=self.extra.clip,
             form_box=getattr(self.extra, "form_box", None),
             glyphs=[(letter, p0, p1)], idx=self.page.step())
         self._join_glyph(text)

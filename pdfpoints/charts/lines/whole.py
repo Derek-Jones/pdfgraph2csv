@@ -260,6 +260,12 @@ def _dashes(p: Path, graph: GraphOut) -> tuple[list[Point], float] | None:
     return simplify(line, width / 3), width
 
 
+def _lengths(p: Path) -> list[float]:
+    """The lengths of a path's outlined dashes, from the left."""
+    boxes = sorted(bbox_of(list(flatten_subpath(sp))) for sp in p.subpaths)
+    return [math.hypot(b[2] - b[0], b[3] - b[1]) for b in boxes]
+
+
 def dashed_wholes(graph: GraphOut, paths: list[Path]) -> tuple[list[LineSeries], set[int]] | None:
     """The lines of a plot each drawn as one path of filled outlines, the
     dashes of its line or the whole of it, in a colour of its own, three
@@ -278,4 +284,7 @@ def dashed_wholes(graph: GraphOut, paths: list[Path]) -> tuple[list[LineSeries],
         return None
     out: list[LineSeries] = [{"pts": ln, "points": ln, "rgb": rgb, "dashed": len(p.subpaths) != 1, "width": round(w, 2),
                               "idx": p.idx, "pieces": len(p.subpaths)} for rgb, (ln, w, p) in found.items()]
+    for line, (_l, _w, p) in zip(out, found.values()):
+        if line["dashed"]:
+            line["dash_lens"], line["steps"] = _lengths(p), [p.idx]
     return out, {p.idx for _l, _w, p in found.values()}

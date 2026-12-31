@@ -189,6 +189,12 @@
             "y_right": {"anyOf": [{"type": "array", "items": {"type": ["number", "string", "null"]}}, {"type": ["number", "string", "null"]}]},
             "x_unc": {"anyOf": [{"type": "array", "items": {"type": ["number", "null"], "minimum": 0}}, {"type": ["number", "null"], "minimum": 0}]},
             "y_unc": {"anyOf": [{"type": "array", "items": {"type": ["number", "null"], "minimum": 0}}, {"type": ["number", "null"], "minimum": 0}]},
+            "line_style": {"anyOf": [{"type": "array", "items": {"type": ["string", "null"]}}, {"type": ["string", "null"]}]},
+            "dash": {"anyOf": [{"type": "array", "items": {"type": ["string", "null"]}}, {"type": ["string", "null"]}]},
+            "line_width": {"anyOf": [{"type": "array", "items": {"type": ["number", "null"]}}, {"type": ["number", "null"]}]},
+            "direction": {"anyOf": [{"type": "array", "items": {"type": ["string", "null"]}}, {"type": ["string", "null"]}]},
+            "label_x": {"anyOf": [{"type": "array", "items": {"type": ["number", "null"]}}, {"type": ["number", "null"]}]},
+            "label_y": {"anyOf": [{"type": "array", "items": {"type": ["number", "null"]}}, {"type": ["number", "null"]}]},
             "color_hex": {"anyOf": [{"type": "array", "items": {"type": ["string", "null"]}}, {"type": ["string", "null"]}]}
           }
         },
@@ -248,6 +254,14 @@
             "font": {"type": "string"},
             "size": {"type": "number"},
             "outlined": {"type": "boolean"},
+            "corrected": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {"text": {"type": "string"}, "first_read": {"type": "string"}},
+                "required": ["text", "first_read"]
+              }
+            },
             "decimal_comma": {"type": "boolean"}
           }
         },

@@ -1,0 +1,8 @@
+page,graph,symbol,series,legend_key,x_coord,y_coord,color,color_hex,x_low,x_high,y_low,y_high
+1,6,filled-diamond,,0,1.0001,85,steelblue,#1f77b4,,,80.225,89.772
+1,6,filled-diamond,,0,1.9998,7.205,steelblue,#1f77b4,,,,
+1,6,filled-diamond,,0,3.0003,28.003,steelblue,#1f77b4,,,22.904,33.102
+1,6,filled-diamond,,0,3.9999,6.104,steelblue,#1f77b4,,,,
+1,6,filled-diamond,,0,5.0003,24.001,steelblue,#1f77b4,,,,
+1,6,filled-diamond,,0,6,97,steelblue,#1f77b4,,,83.43,110.57
+1,6,filled-diamond,,0,7.0004,83.003,steelblue,#1f77b4,,,75.785,90.22

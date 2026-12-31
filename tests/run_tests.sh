@@ -1161,6 +1161,25 @@ t_help() {
     fi
 }
 
+# t_expected: labels off the scale of the others (tests/check_expected.py)
+t_expected() {
+    local name='labels off the scale of the others: read as the number expected where their shape allows it, dropped when of another kind, else left (tests/check_expected.py)'
+    take_case "$name" || return
+    [ "$update" -eq 1 ] && return
+    local root
+    root=$(dirname "$PROGRAM")
+    if "$PYTHON" "$root/tests/check_expected.py" "$root" >"$TMP/why" 2>&1; then
+        passed=$((passed + 1))
+        [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' 0 "$name"
+    else
+        failed=$((failed + 1))
+        failed_names="$failed_names  $name
+"
+        printf 'FAIL  %4ds  %s\n' 0 "$name"
+        sed 's/^/      /' "$TMP/why"
+    fi
+}
+
 # t_thresholds: docs/THRESHOLDS.md is the catalogue of thresholds as the
 # program has it now, and PDFPOINTS_SET changes one for a run
 t_thresholds() {
@@ -1435,7 +1454,7 @@ t_pdf_stress() {
 # (run time, memory and the command line left out); --update rewrites the
 # snapshots.  Also --dir writes one document, INPUT.json, and no csv.
 t_json() {
-    local name='json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins valued by their colour bar, a lattice of three panels, a record each); one document, DIR/INPUT.json with --dir (no csv), else on stdout'
+    local name='json output (--json): documents valid against docs/output.schema.json, their points those of the CSV, the same as their snapshots (a step line with censor ticks, a forest plot with --errbars --internal, two graphs with legends, a twin scale, polar bars, euro and pound labels, a month axis, hexbins valued by their colour bar, a lattice of three panels, a record each); one document, DIR/INPUT.json with --dir (no csv), else on stdout; --redraw writes all that a redrawing needs'
     take_case "$name" || return
     local t0 why="" spec f opts got d
     t0=$(date +%s)
@@ -1462,6 +1481,15 @@ t_json() {
     grep -q '"format"' "$TMP/json_stdout" || why="$why no document on stdout without -o or --dir;"
     "$PYTHON" -I "$PROGRAM" --json --meta-only -meta m.csv "$DATA/month-axis.pdf" >/dev/null 2>&1 &&
         why="$why --meta-only with --json accepted;"
+    # --redraw: json by itself, csv files and meta data with -meta
+    f="$DATA/2304_10304v3-005.pdf"
+    "$PYTHON" -I "$PROGRAM" --redraw -o "$d/r.json" "$f" 2>/dev/null
+    for got in '"line_style"' '"dash"' '"line_width"' '"pdf_x"' '"symbol_size"' '"plot_box"'; do
+        grep -q -- "$got" "$d/r.json" || why="$why --redraw without $got;"
+    done
+    grep -q 'dash-dot' "$d/r.json" || why="$why --redraw without a dash-dot line;"
+    "$PYTHON" -I "$PROGRAM" --redraw --dir "$d" -meta "$d/r-meta.csv" "$f" 2>/dev/null
+    head -1 "$d/2304_10304v3-005_1_1.csv" 2>/dev/null | grep -q 'line_style.*pdf_x' || why="$why --redraw -meta without its csv columns;"
     if [ -z "$why" ]; then
         passed=$((passed + 1))
         [ "$verbose" -eq 1 ] && printf 'ok    %4ds  %s\n' $(( $(date +%s) - t0 )) "$name"
@@ -2123,6 +2151,7 @@ t_help
 t_progress
 t_inspect
 t_producers
+t_expected
 t_thresholds
 t_records
 t_together

@@ -8,6 +8,6 @@ page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_t
 1,7,,,,,matplotlib,35,0,60,20,80,y right,200,1000
 1,8,,,,,matplotlib,35,1990,2002,20,80,y right,200,900
 1,9,,,,,matplotlib,35,1990,2050,40,80,y right,200,1000
-1,10,,,,,matplotlib,35,0,13,20,100,y right,500,700
-1,11,,,,,matplotlib,35,1990,2050,30,60,y right,800,1000
+1,10,,,,,matplotlib,35,0,13,20,100,y right,400,800
+1,11,,,,,matplotlib,35,1990,2050,20,70,y right,800,1000
 1,12,,,,,matplotlib,38,0,13,10,90,y right,0,800

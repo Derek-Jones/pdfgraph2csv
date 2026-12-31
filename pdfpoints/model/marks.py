@@ -62,6 +62,9 @@ class MarkChanges(_MarkOptions, total=False):
     x_group: str
     key_of: int | None
     slot: tuple[str, int] | None
+    direction: str
+    label_at: tuple[float, float] | None
+    line_style: str
 
 
 _READERS: dict[type[Symbol], tuple[tuple[str, ...], Callable[[Symbol], tuple[Any, ...]]]] = {}
@@ -85,8 +88,8 @@ class Symbol:
     ask each of them; only a variant's own can be set."""
 
     __slots__ = (
-        "bean", "clip", "confidence", "cx", "cy", "down", "face_of", "filled", "frame", "h", "hatched", "idx", "image",
-        "key_of", "label", "last", "made_by", "marker", "outline_rgb", "paint_rgb", "patch", "rebuilt", "res",
+        "bean", "clip", "confidence", "cx", "cy", "direction", "down", "face_of", "filled", "frame", "h", "hatched", "idx", "image",
+        "key_of", "label", "label_at", "last", "line_style", "made_by", "marker", "outline_rgb", "paint_rgb", "patch", "rebuilt", "res",
         "rgb", "ring", "scale", "series_name", "shape", "size", "slot", "tool", "turned", "value", "w", "x_group",
     )
 
@@ -115,11 +118,14 @@ class Symbol:
     face_of: bool           # the face of a two-part marker (symbols.py)
     ring: bool              # an open circle drawn as a ring
     down: bool              # a triangle standing on its tip
+    direction: str          # which way a triangle or an arrow points: "up", "down", "left", "right" ("": not known)
     turned: bool            # a shape turned 45 degrees (a diamond's square)
     rebuilt: bool           # put together from fragments (fragments.py)
     confidence: Share | None  # how sure the rebuilt circle is (rows: confidence column)
     bean: bool              # a bean plot's point (charts.beans): no legend key
     label: str              # its data label (datalabels.py)
+    label_at: tuple[float, float] | None  # and the middle of that text on the page
+    line_style: str         # a line's point: its line's style where its path does not tell ("": it does; marks.line_styles)
     value: float | None     # its colour-bar value (colourbar.py); a key's range is key_value
     x_group: str            # the group label of a bar (grouplabels.py)
     key_of: int | None      # a legend key's graph (naming.legend.homes)
@@ -172,6 +178,14 @@ class Symbol:
         self.x_group = ""
         self.key_of = None
         self.slot = None
+        self.direction = ""
+        self.label_at = None
+        self.line_style = ""
+
+    def pointing(self, direction: str) -> Self:
+        """This mark, its direction set."""
+        self.direction = direction
+        return self
 
     # --- what every kind answers
 

@@ -18,6 +18,7 @@ from ..colours import color_name
 from ..context import SETTINGS
 from ..graphs import graph_locator
 from ..graphs.twin_axes import both_x_scales, placed_key, twin_view
+from ..marks.line_styles import SOLID, styles_of
 from ..marks.symbols import LINE_SHAPES
 from ..model import (
     RGB,
@@ -72,7 +73,7 @@ class _RowsState:
     of touching boxes made once the rows are sorted."""
 
     __slots__ = ("accuracies", "dense", "estimates", "keyed", "keys_seen", "locate", "moves", "orders",
-                 "rows", "stands_between", "tile_span", "touching", "unturn")
+                 "rows", "stands_between", "styles", "tile_span", "touching", "unturn")
 
     def __init__(self, graphs: list[GraphOut], symbols: list[Symbol], legend: Legend, page: Page) -> None:
         self.rows: list[Row] = []
@@ -93,6 +94,7 @@ class _RowsState:
         # boxes dodged side by side, touching: the place each stands for, as
         # (page axis, coordinate), by id of its points (_touching_boxes)
         self.touching = _touching_boxes(symbols, legend, self.locate)
+        self.styles = styles_of(page.drawn.paths, {s.idx for s in symbols if s.shape == "line"})
         self.moves: list[tuple[Row, Literal["x_num", "y_num"], float]] = []  # (row, its column, the value it is written with)
 
 
@@ -181,6 +183,11 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             name, hexs, series,
             (g["rot"] + page.turn + 180) % 360 - 180 if page.turn else g["rot"],
             symbol_size(s), 1 if is_key else 0, px, py, extra=_optional_columns(s, side, group, is_key))
+        how = st.styles.get(s.idx, SOLID)
+        if s.shape == "line":
+            row.more["line_style"] = s.line_style or how.name
+        if s.direction:
+            row.more["direction"] = s.direction
         if (parts := g.get("legend_parts")) is not None and (own := parts.of.get(s.series_name or series)) is not None:
             row.more["part_1"], row.more["part_2"] = own
         if (tb := st.touching.get(id(seen))) is not None:
@@ -213,9 +220,16 @@ def make_rows(pno: int, graphs: list[GraphOut], symbols: list[Symbol], legend: L
             # (--json: the fields only the JSON output writes, kept apart
             # from the CSV's columns: output/jsonout.py)
             row.json = point_extras(s, g, xc, yc, res, d, is_key, step)
+            if s.shape == "line" and how.width > 0:
+                row.json["line_width"] = how.width
+                if how.dash:
+                    row.json["dash"] = " ".join(f"{d:.4g}" for d in how.dash)
+            if s.label_at is not None:
+                row.json["label_x"], row.json["label_y"] = st.unturn(s.label_at) if st.unturn else s.label_at
             key = panel_key(g["rect"])
             row.json["panel"] = panels.setdefault(key, key)     # (one tuple for all its rows)
     _feet_at_zero(st.rows)
+    _drop_solid_styles(st.rows)
     return _sorted_rows(st, graphs)
 
 
@@ -546,6 +560,14 @@ def _strip_columns(row: Row, s: Symbol, g: GraphOut, strip_x: str, strip_y: str,
         row.more["y_right_words"] = strip_y if not row.has("y_right") else f"{row['y_right']},{strip_y}"
     if (s.x_value is not None or s.ridge_x) and row.has("x_coord_low"):
         del row.more["x_coord_low"], row.more["x_coord_high"]     # (printed: exact; a turned ridge's x a category)
+
+
+def _drop_solid_styles(rows: list[Row]) -> None:
+    """Leave the column out of a graph all of whose lines are solid."""
+    told = {(r.page, r.graph) for r in rows if (r.optional or {}).get("line_style", "solid") != "solid"}
+    for r in rows:
+        if (r.page, r.graph) not in told and r.optional and "line_style" in r.optional:
+            del r.more["line_style"]
 
 
 def _sorted_rows(st: _RowsState, graphs: list[GraphOut]) -> list[Row]:

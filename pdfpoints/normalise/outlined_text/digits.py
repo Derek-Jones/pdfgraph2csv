@@ -674,6 +674,27 @@ def read_word(word: list[Glyph], rot: Turn) -> tuple[str, float, Box]:
     return text, qual if line_ok else 0.0, wb
 
 
+def close_digits(word: list[Glyph], rot: Turn, raw: str, within: float) -> list[list[str]]:
+    """For each glyph of a word read as `raw` in the frame turned by `rot`,
+    the digits whose templates it is within `within` of the best of (its own
+    first); a point, a minus and a narrow 1 stand for themselves."""
+    fr = sorted(((gl, frame_rect(_outline_box(gl), rot)) for gl in word), key=lambda g: g[1][0])
+    out: list[list[str]] = []
+    for ch, (gl, b) in zip(raw, fr):
+        asp = (b[2] - b[0]) / max(b[3] - b[1], 1e-9)
+        if not ch.isdigit() or asp < _ONE_ASPECT:
+            out.append([ch])
+            continue
+        cells = _raster([[to_frame(q, rot) for q in poly] for poly in gl["polys"]], b)
+        like: dict[str, float] = {}
+        for c, tasp, bits in _TEMPLATES:
+            q = (_NCELLS - _popcount(cells ^ bits)) / float(_NCELLS) - _ASPECT_PENALTY * abs(asp - tasp)
+            like[c] = max(q, like.get(c, 0.0))
+        least = max(READ_QUALITY, like[ch] - within)
+        out.append([ch, *sorted((c for c, q in like.items() if c != ch and q >= least), key=lambda c: -like[c])])
+    return out
+
+
 def text_item(word: list[Glyph], rot: Turn, text: str, wb: Box) -> Text:
     """A text item (as made by the interpreter) for a word read in the
     frame turned by `rot`."""

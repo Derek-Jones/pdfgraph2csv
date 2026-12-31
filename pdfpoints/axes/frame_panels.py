@@ -145,7 +145,10 @@ def detect_frame_panel_axes(s: AxisSearch) -> None:
         bottom = col[-1]
         x0, y0, x1, _y1 = bottom
         grid = _grid_xs(bottom, s.vs_all)
-        if len(grid) < _LABELS_MIN:
+        # (one of them inside it: its own two sides are no grid - pdf-stress
+        # seed 27's de28b3a5565e, "20" and "100" of a plot's five numbers
+        # by the sides, lent to the plot over it)
+        if len(grid) < _LABELS_MIN or not any(x0 + _GRID_SPAN_PT < g < x1 - _GRID_SPAN_PT for g in grid):
             continue
         nums = [t for t in s.numeric if not t.rotated and 0 <= y0 - t.bbox[3] <= _UNDER_EMS * t.size and
                 any(abs(t.center[0] - g) <= _ON_GRID_EMS * t.size for g in grid)]

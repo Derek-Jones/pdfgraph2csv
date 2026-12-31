@@ -15,7 +15,7 @@ from ..model import (
     is_nominal,
     new_axis,
 )
-from ..scales import fit_axis, map_number, nominal_map
+from ..scales import fit_axis, map_number, nominal_map, without_stray_end
 
 _L = TypeVar("_L", NumberLabel, NameLabel)   # labelled ticks of one kind
 
@@ -243,6 +243,8 @@ def resolve_shared_labels(axes: list[Axis]) -> list[Axis]:
                 continue
             pairs = LabelPairs.of(kept_nums)
             m = fit_axis(pairs)
+            if m is not None and m["kind"] == "linear" and a.get("has_line"):
+                m = without_stray_end(pairs, m, a["tick_pos"]) or m
             b = None if m is None else new_axis({**a, "map": m, "ticks": pairs, "labels": kept_nums,
                                                  "label_angle": snapped_angle(pairs.angles)})
         if b is not None:

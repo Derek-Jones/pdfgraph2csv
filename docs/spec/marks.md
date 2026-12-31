@@ -346,7 +346,28 @@ and made them silver), else the most common
 opaque colour (a gradient marker's border).  Image markers are filled; a
 legend key exported as an outline names them by shape and colour.
 
-### 11.7 Which symbols are reported
+### 11.7 Three-armed marks, strokes and marks of no known shape
+
+Three strokes of one length meeting at a point, evenly turned, are a marker
+`tripod-up`, `tripod-down`, `tripod-left` or `tripod-right`, by the way the
+lone arm points.  A triangle's direction is kept likewise (`direction`, in the
+json output and, with `--redraw`, in the csv).
+
+A legend name beside which no known key is found is looked at again (rule
+`add_keyed_marks`): the mark drawn beside it, and the marks in the plots drawn
+just like it, become points.  A level stroke is `hline`, an upright one
+`vline`, anything else `unknown`; a second and third kind on the page are
+`unknown-2` and `unknown-3`.
+
+### 11.8 Line styles
+
+A line's style is named from its dash pattern, measured in line widths, or,
+where a program draws each dash as a line or a filled outline of its own, from
+the lengths of the pieces: `solid`, `dot`, `dash`, `long-dash`, `dash-dot`,
+`dash-dot-dot`.  The `line_style` column is written for graphs in which some
+line is not solid.
+
+### 11.9 Which symbols are reported
 
 For each symbol, find its graph (section 10) and:
 

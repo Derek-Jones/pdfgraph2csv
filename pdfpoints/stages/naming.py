@@ -54,6 +54,7 @@ from ..naming.legend import (
     two_part_legend,
 )
 from ..naming.line_styles import name_by_line_style
+from ..naming.own_colours import own_colour_names
 from ..naming.stack_order import group_order_names, stack_order_names
 from ..options import Options
 from ..page import Page
@@ -198,6 +199,16 @@ def _unconfirmed_lines(n: NamingRun) -> None:
         return
     entries = {e.name for r in _blocks(n) for e in r if e.key.line and e.key.bare()}
     n.symbols[:] = [s for s in n.symbols if id(s) not in early or n.line_names.get(id(s)) in entries]
+
+
+def _own_colours(n: NamingRun) -> None:
+    """Curves named by words in their own colours (naming.own_colours):
+    before the legends, so that no corner of theirs level with its name is
+    a key."""
+    named = own_colour_names(n.graphs, n.symbols, n.texts, n.line_names)
+    for s in n.symbols if named else ():
+        if id(s) in named:
+            s.series_name = n.line_names[id(s)] = named[id(s)]
 
 
 def _page_legend(n: NamingRun) -> None:
@@ -604,7 +615,7 @@ def _bar_lists(n: NamingRun) -> None:
 
 
 NAMING_STEPS: list[NamingStep] = [Step(name, fn, fn.__doc__) for name, fn in (
-    ("swatches", _swatches), ("past_caption", _past_caption), ("unconfirmed_lines", _unconfirmed_lines), ("page_legend", _page_legend), ("line_styles", _line_styles), ("boxed_names", _boxed_names),
+    ("swatches", _swatches), ("past_caption", _past_caption), ("unconfirmed_lines", _unconfirmed_lines), ("own_colours", _own_colours), ("page_legend", _page_legend), ("line_styles", _line_styles), ("boxed_names", _boxed_names),
     ("grey_keys", _grey_keys), ("two_parts", _two_parts),
     ("end_names", _end_names), ("data_labels", _data_labels), ("bar_end_pairs", _bar_end_pairs),
     ("joined_labels", _joined_label_names),

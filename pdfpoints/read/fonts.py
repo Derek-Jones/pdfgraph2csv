@@ -33,6 +33,7 @@ from .font_shapes import (
     controls,
     glyphs_of_cids,
     ligature_of,
+    name_text,
     outline_ligature,
     outline_twin,
     shape_char,
@@ -151,22 +152,24 @@ class FontInfo:
         # "<PDFObjRef:22>" - the name is the object's (pdf-stress invariance
         # check, matplotlib pgf-pdflatex 5c7e952bbb73's font names changed
         # by qpdf, which numbers the objects anew)
-        if self.base.startswith("<PDFObjRef"):
-            v = resolve1(spec.get("BaseFont"))
-            self.base = str(getattr(v, "name", None) or "") if v is not None else ""
+        # (nor its text of a name in bytes: font_shapes.name_text)
+        if self.base.startswith(("<PDFObjRef", "b'", 'b"')):
+            self.base = name_text(spec.get("BaseFont"))
         # the font's name without a subset prefix ("ABCDEF+DejaVuSans")
         name = self.base
         if not name:                      # Type 3 fonts (matplotlib): /BaseFont or /Name
             for key in ("BaseFont", "Name"):
                 v = resolve1(spec.get(key))
                 if v is not None:
-                    name = getattr(v, "name", None) or str(v)
+                    name = name_text(v) or str(v)
                     break
         self.name = name.split("+", 1)[1] if len(name) > 7 and name[6] == "+" else name
         # (Acrobat puts Adobe Pi Std, with ZapfDingbats' metrics, in the
         # place of ZapfDingbats: ArianeWuerbach-Phd-083's R points, black
         # and grey circles drawn as glyphs of AdobePiStd)
-        self.dingbats = "dingbat" in self.base.lower() or "adobepistd" in self.base.lower()
+        # (and URW's own copy of it, D050000L, which pdftocairo embeds on
+        # Linux for R's pdf(): pdf-stress seed 27's 99e9b211debf)
+        self.dingbats = any(n in self.base.lower() for n in ("dingbat", "adobepistd", "d050000l"))
         # (PSTricks' dot font: its glyphs are markers too, by glyph name -
         # producers.recorded.PSTRICKS_DOT_SYMBOLS)
         self.pstricks_dots = "pstricksdotfont" in self.base.lower()

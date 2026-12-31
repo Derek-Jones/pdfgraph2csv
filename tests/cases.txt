@@ -4819,6 +4819,100 @@ case --add-axis with one value: an error
   stderr argument --add-axis
   args --add-axis x 100
 
+case stress-mpl-heat-tall-bar, with meta file: pdf-stress seed 27, 8b6ee989c3ce: matplotlib cairo: a heat map without ticks, its colour bar as tall and labelled at both ends: the rows by their names, not by the bars numbers
+  pdf stress-mpl-heat-tall-bar.pdf
+  expect stress-mpl-heat-tall-bar.csv
+  meta stress-mpl-heat-tall-bar.meta.csv
+
+case stress-mpl-two-line-rows, with meta file: pdf-stress seed 27, 3014142fc565: matplotlib cairo: arrows on rows named in two lines, 0.6 of a size apart (matplotlibs own spacing)
+  pdf stress-mpl-two-line-rows.pdf
+  expect stress-mpl-two-line-rows.csv
+  meta stress-mpl-two-line-rows.meta.csv
+
+case stress-mpl-one-two-line-name, with meta file: pdf-stress seed 27, 543d6062158a: matplotlib pdf: one bar named in two lines, the axis title under them
+  pdf stress-mpl-one-two-line-name.pdf
+  expect stress-mpl-one-two-line-name.csv
+  meta stress-mpl-one-two-line-name.meta.csv
+
+case stress-gg-arrows-ticks-in, with meta file: pdf-stress seed 27, de28b3a5565e: ggplot2 cairo_pdf: twelve facets of arrows, ticks inwards: the frames sides are no grid lines
+  pdf stress-gg-arrows-ticks-in.pdf
+  expect stress-gg-arrows-ticks-in.csv
+  meta stress-gg-arrows-ticks-in.meta.csv
+
+case stress-r-spikes-ticks-in, with meta file: pdf-stress seed 27, e92d87e4975f: base R through mutool: spikes from the line of 0; the ticks inwards end on that line and are no stems
+  pdf stress-r-spikes-ticks-in.pdf
+  expect stress-r-spikes-ticks-in.csv
+  meta stress-r-spikes-ticks-in.meta.csv
+
+case stress-gg-names-touching, with meta file: pdf-stress seed 27, dad47062d772: ggplot2 pdf: twelve facets of grouped bars, their seven names run together in two strings
+  pdf stress-gg-names-touching.pdf
+  expect stress-gg-names-touching.csv
+  meta stress-gg-names-touching.meta.csv
+
+case stress-mpl-titles-below, with meta file: pdf-stress seed 27, a3a27b626494: matplotlib cairo: 3 x 3 dumbbell plots, a title over each: one lattice; the titles of the next row describe no x axis
+  pdf stress-mpl-titles-below.pdf
+  expect stress-mpl-titles-below.csv
+  meta stress-mpl-titles-below.meta.csv
+
+case stress-gg-bare-band, with meta file: pdf-stress seed 27, ef8438008b62: ggplot2 SVG through Ghostscript: a line in a band, no axis lines, ticks or grid; one label 0.11 pt smaller
+  pdf stress-gg-bare-band.pdf
+  expect stress-gg-bare-band.csv
+  meta stress-gg-bare-band.meta.csv
+
+case stress-mpl-heat-rows-clipped, with meta file: pdf-stress seed 27, 67fc5dd6f1f5: matplotlib SVG through Ghostscript: a heat map whose first and last rows are clipped apart from the others
+  pdf stress-mpl-heat-rows-clipped.pdf
+  expect stress-mpl-heat-rows-clipped.csv
+  meta stress-mpl-heat-rows-clipped.meta.csv
+
+case stress-gnuplot-ring-halos, with meta file: pdf-stress seed 27, b2e6fc267309: gnuplot PostScript: error bars with open circles, a white disc under each
+  pdf stress-gnuplot-ring-halos.pdf
+  expect stress-gnuplot-ring-halos.csv
+  meta stress-gnuplot-ring-halos.meta.csv
+  args --errbars
+
+case stress-gnuplot-dot-halos, with meta file: pdf-stress seed 27, a8c936fb6789: gnuplot PostScript: error bars with dots of 0.5 pt, a white disc of 3 pt under each
+  pdf stress-gnuplot-dot-halos.pdf
+  expect stress-gnuplot-dot-halos.csv
+  meta stress-gnuplot-dot-halos.meta.csv
+  args --errbars
+
+case stress-r-d050000l, with meta file: pdf-stress seed 27, 99e9b211debf: base R pdf through pdftocairo on Linux: markers set in D050000L, the copy of ZapfDingbats
+  pdf stress-r-d050000l.pdf
+  expect stress-r-d050000l.csv
+  meta stress-r-d050000l.meta.csv
+
+case stress-r-grid-no-ticks, with meta file: pdf-stress seed 27, 01d0ae6ea594: base R pdf: 3 x 3 dumbbell plots without ticks, the numbers midway between two plots
+  pdf stress-r-grid-no-ticks.pdf
+  expect stress-r-grid-no-ticks.csv
+  meta stress-r-grid-no-ticks.meta.csv
+
+case stress-r-errbars-grid, with meta file: pdf-stress seed 27, 401e2337b873: base R SVG: 2 x 6 plots with error bars and a minor grid, no ticks: caps beside two numbers are no ticks
+  pdf stress-r-errbars-grid.pdf
+  expect stress-r-errbars-grid.csv
+  meta stress-r-errbars-grid.meta.csv
+  args --errbars
+
+case stress-pstricks-diamonds, with meta file: pdf-stress seed 27, ce43981cd991: PSTricks through dvips: a line with diamonds of PSTricksDotFont
+  pdf stress-pstricks-diamonds.pdf
+  expect stress-pstricks-diamonds.csv
+  meta stress-pstricks-diamonds.meta.csv
+
+case stress-wk-rings-ghostscript, with meta file: pdf-stress seed 27, dac9fab8acb3: matplotlib SVG through wkhtmltopdf and Ghostscript: open circles, a transparent black copy under each
+  pdf stress-wk-rings-ghostscript.pdf
+  expect stress-wk-rings-ghostscript.csv
+  meta stress-wk-rings-ghostscript.meta.csv
+
+case stress-octave-ground-bars, with meta file: pdf-stress seed 27, 07c3003435f8: Octave gnuplot: 3 x 3 plots of two bars; the white ground of a plot is no bar
+  pdf stress-octave-ground-bars.pdf
+  expect stress-octave-ground-bars.csv
+  meta stress-octave-ground-bars.meta.csv
+
+case digits-lost: a base R line plot whose numbers are all set as 0 (a font that has lost its digits, as a page of the user had): no points, the warning in place of No vector graphics found
+  pdf digits-lost.pdf
+  meta -
+  stderr warning: page 1: numeric axis values read as all zeroes
+  no-stderr No vector graphics found
+
 case 2612.26678v1-016, with meta file: from the user: two matplotlib scatter plots side by side, (a) and (b), on the same 0 to 100 scales, (b) with no y labels of its own: one lattice named by their titles; the legend of 15 model names right of (b), a marker before each, is no y axis (four names level with grid lines made one); a grouped bar chart and a scatter plot on a log x axis below
   pdf 2612.26678v1-016.pdf
   expect 2612.26678v1-016.csv
@@ -5717,11 +5811,6 @@ case Derex_etal_NatHumBeh_2019-004, with meta file: from the user: four maps of 
   expect Derex_etal_NatHumBeh_2019-004.csv
   meta Derex_etal_NatHumBeh_2019-004.meta.csv
 
-case Multitasking_Mind-202: from the user: a scatter plot whose axis numbers are all stored as 0: no points
-  pdf Multitasking_Mind-202.pdf
-  meta -
-  stderr No vector graphics found
-
 case tacl_a_00596-012: from the user: six panels, two by three, a caption of two lines under them (typeguard: a caption head given as a line); error bars drawn as thin filled shapes behind their markers
   pdf tacl_a_00596-012.pdf
   expect tacl_a_00596-012.csv
@@ -5844,3 +5933,18 @@ case 2000_005_001_13754-039, with meta file: from the user: a line chart whose l
   pdf 2000_005_001_13754-039.pdf
   expect 2000_005_001_13754-039.csv
   meta 2000_005_001_13754-039.meta.csv
+
+case 2401.02772-027, with meta file: from the user: a survival function on log2 scales, all text outlined in Computer Modern; the x label 6, read as 9 by its template, is read by its exact outline: numbers alone tell their font
+  pdf 2401.02772-027.pdf
+  expect 2401.02772-027.csv
+  meta 2401.02772-027.meta.csv
+
+case 220222_2-169, with meta file: from the user: three plots of curves named by words in their own colours (coal, oil and gas; fossil fuel prediction and CO2 measurement), no legend: no corner of a curve is a key
+  pdf 220222_2-169.pdf
+  expect 220222_2-169.csv
+  meta 220222_2-169.meta.csv
+
+case 2600821.2600841, with meta file: from the user: a font whose name is Shift-JIS bytes; 5233 discs, many on one spot, in good time (3 s; 88 s before)
+  pdf 2600821.2600841.pdf
+  expect 2600821.2600841.csv
+  meta 2600821.2600841.meta.csv

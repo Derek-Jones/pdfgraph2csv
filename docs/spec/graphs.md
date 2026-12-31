@@ -583,6 +583,9 @@ columns, all of them or none, of three panels or more
 at all. Rows of the same category names, one a panel, are a chart each
 (2505.02346v1-006).
 
+A title standing over the panel below is no description of the x axis above it
+(`find_lattices`: `measured`; pdf-stress seed 27, a3a27b626494).
+
 **One search for names, by place** (`panel_names.same_place`; the user,
 2026-12-30): a line of words in the same place beside every one of some
 boxes, within 4 pt (across, or 0.08 of a box's width), different for each.

@@ -19,7 +19,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
     usage: pdfgraph2csv.py [--add-axis AXIS LOWER,UPPER] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
                        [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--log AXIS] [--max-symbol-frac MAX_SYMBOL_FRAC]
                        [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
-                       [--progress] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
+                       [--progress] [--redraw] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
                        [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
 
     positional arguments:
@@ -48,6 +48,7 @@ By default the message ``No vector graphics found`` is output, when no data poin
       --pages PAGES         comma separated page numbers, e.g. 1,3
       --password PASSWORD   password of an encrypted pdf (user or owner password)
       --progress            output page number as processed and seconds since processing started
+      --redraw              output everything redraw/redraw.py needs to draw the graphs again: sets --errbars, --internal, --rotation and --sizesymbol, and --json unless -meta is given (then csv files and meta data are written)
       --rotation            output rotation of each point's graph (0, 90, -90 or 180 degrees)
       --sizesymbol          output size of each point's marker in pdf points (1/72 inch) - circle diameter, average edge length of box (other shapes: the mean of their bounding box's width and height)
       --value-name NAME     series name of column of numbers appearing beside chart's categories, one per category (default: column's heading, if any)
@@ -71,6 +72,8 @@ Numbers under a bar chart that are evenly spaced, as they would be on no linear 
 A category whose name is not printed, or cannot be read, is written as its place along the axis: "#2" for the second.  (Programs leave out some of the names when there is no room for them all.)
 
 In a scatter plot of more than four points whose one axis has numeric labels and whose other axis cannot be read, the values along the unread axis are written NA.
+
+In a graph where some line is not solid, the `line_style` column gives each line's style: `solid`, `dot`, `dash`, `long-dash`, `dash-dot` or `dash-dot-dot`.  Markers of three arms are `tripod-up`, `tripod-down`, `tripod-left` or `tripod-right`, by the way the lone arm points; a level stroke used as a marker is `hline`; a mark of no known shape that a legend names is `unknown` (`unknown-2`, `unknown-3`: a second and third kind).
 
 Each value has its own column.  In a graph with a second scale, values read on the right y axis are written in a column named after that axis's description, and values read on the top x axis in a column named after its description; where an axis has no description the columns are `y_right_coord` and `x_top_coord`.  This holds both for series drawn against the right (or top) axis, whose `y_coord` (or `x_coord`) is then empty, and for points read on both scales.  The left and bottom axes' values stay in `y_coord` and `x_coord`, and the `axis` column names the scale each point belongs to.  A third y scale, on an axis of its own further right, has a column of its own likewise (`y_outer_coord` where it has no description; the `axis` column then says `outer right`).  A graph with one y scale drawn on the right, or one x scale along the top, writes its values in `y_coord` or `x_coord`.
 
@@ -121,6 +124,8 @@ or the meta file alone, without the data point values:
     python3 pdfgraph2csv.py interesting.pdf -meta interesting-meta.csv --meta-only
 
 with the columns page, graph, title, figure (number), caption, tool (the program that drew the graph, when the pdf records it: e.g. `R 4.0.2`, `Matplotlib v3.7.2`, `MATLAB ... (R2017b)`, `Adobe Illustrator CS5`; taken from the information an embedded graphic keeps about its own file, or from the document information when the pdf is itself a plot; programs that only convert to pdf, such as Ghostscript, Acrobat Distiller or a printer driver, are not reported), tool_guess (a best guess from the drawing style, independent of the recorded tool: `R`, `R (ggplot2)`, `R (lattice)`, `matplotlib`, `MATLAB`, `Excel`, `gnuplot`, `Mathematica` or `Stata`, from default colours, fonts, line caps and joins, the decimals of the coordinates and the names given to marker drawings and graphics states; empty when no program stands out; see `pdfpoints/producers/styles.py`), points (the number of data points output for the graph), x_tick_min, x_tick_max, y_tick_min, y_tick_max (the values of the lowest and highest labelled ticks of each axis; for a category axis, the first and last category); and, when some graph has a scale on both sides, axis2, axis2_tick_min, axis2_tick_max (which second scale, e.g. `y right`, and its lowest and highest labelled ticks).  Title, figure and caption are empty when none is found; a caption is the paragraph starting "Fig. N" or "Figure N" below the graph, shared by all the graphs of that figure.  The file is only created when graphs are found.
+
+With `--redraw` the meta file also has the columns x_description and y_description: the descriptions of the axes (those of a grid of panels that has several are joined by ` | `).
 
 A myriad of different ways are used to display symbols denoting data values, e.g., instruction to output a circle, or four instructions that output the four (sometimes eight) bezier curves forming the quadrants of a circle.
 

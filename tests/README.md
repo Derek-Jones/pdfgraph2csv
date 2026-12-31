@@ -719,6 +719,24 @@ later:
 | stress-pgf-hatched-tiles.pdf | pdf-stress seed 26, 668aa27a2b3a: matplotlib through pgf: one lying bar, its hatching drawn in tiles, a path of slanted lines each: no line of the data; expected CSV and meta file |
 | stress-mpl-3x3-one-note.pdf | pdf-stress seed 26, d230887c8423: matplotlib through cairo: 3 x 3 scatter plots on shared scales, the same note in each: one lattice, numbered; expected CSV and meta file |
 | stress-mpl-symlog-grid.pdf | pdf-stress seed 26, ed45b02a84d9: matplotlib: 2 x 2 line charts on one symlog scale, the outer panels labelled: one lattice; expected CSV and meta file |
+| stress-mpl-heat-tall-bar.pdf | pdf-stress seed 27, 8b6ee989c3ce: matplotlib cairo: a heat map without ticks, its colour bar as tall and labelled at both ends: the rows by their names, not by the bar's numbers; expected CSV and meta file |
+| stress-mpl-two-line-rows.pdf | pdf-stress seed 27, 3014142fc565: matplotlib cairo: arrows on rows named in two lines, 0.6 of a size apart (matplotlib's own spacing); expected CSV and meta file |
+| stress-mpl-one-two-line-name.pdf | pdf-stress seed 27, 543d6062158a: matplotlib pdf: one bar named in two lines, the axis title under them; expected CSV and meta file |
+| stress-gg-arrows-ticks-in.pdf | pdf-stress seed 27, de28b3a5565e: ggplot2 cairo_pdf: twelve facets of arrows, ticks inwards: the frames' sides are no grid lines; expected CSV and meta file |
+| stress-r-spikes-ticks-in.pdf | pdf-stress seed 27, e92d87e4975f: base R through mutool: spikes from the line of 0; the ticks inwards end on that line and are no stems; expected CSV and meta file |
+| stress-gg-names-touching.pdf | pdf-stress seed 27, dad47062d772: ggplot2 pdf: twelve facets of grouped bars, their seven names run together in two strings; expected CSV and meta file |
+| stress-mpl-titles-below.pdf | pdf-stress seed 27, a3a27b626494: matplotlib cairo: 3 x 3 dumbbell plots, a title over each: one lattice; the titles of the next row describe no x axis; expected CSV and meta file |
+| stress-gg-bare-band.pdf | pdf-stress seed 27, ef8438008b62: ggplot2 SVG through Ghostscript: a line in a band, no axis lines, ticks or grid; one label 0.11 pt smaller; expected CSV and meta file |
+| stress-mpl-heat-rows-clipped.pdf | pdf-stress seed 27, 67fc5dd6f1f5: matplotlib SVG through Ghostscript: a heat map whose first and last rows are clipped apart from the others; expected CSV and meta file |
+| stress-gnuplot-ring-halos.pdf | pdf-stress seed 27, b2e6fc267309: gnuplot PostScript: error bars with open circles, a white disc under each; expected CSV and meta file |
+| stress-gnuplot-dot-halos.pdf | pdf-stress seed 27, a8c936fb6789: gnuplot PostScript: error bars with dots of 0.5 pt, a white disc of 3 pt under each; expected CSV and meta file |
+| stress-r-d050000l.pdf | pdf-stress seed 27, 99e9b211debf: base R pdf through pdftocairo on Linux: markers set in D050000L, the copy of ZapfDingbats; expected CSV and meta file |
+| stress-r-grid-no-ticks.pdf | pdf-stress seed 27, 01d0ae6ea594: base R pdf: 3 x 3 dumbbell plots without ticks, the numbers midway between two plots; expected CSV and meta file |
+| stress-r-errbars-grid.pdf | pdf-stress seed 27, 401e2337b873: base R SVG: 2 x 6 plots with error bars and a minor grid, no ticks: caps beside two numbers are no ticks; expected CSV and meta file |
+| stress-pstricks-diamonds.pdf | pdf-stress seed 27, ce43981cd991: PSTricks through dvips: a line with diamonds of PSTricksDotFont; expected CSV and meta file |
+| stress-wk-rings-ghostscript.pdf | pdf-stress seed 27, dac9fab8acb3: matplotlib SVG through wkhtmltopdf and Ghostscript: open circles, a transparent black copy under each; expected CSV and meta file |
+| stress-octave-ground-bars.pdf | pdf-stress seed 27, 07c3003435f8: Octave gnuplot: 3 x 3 plots of two bars; the white ground of a plot is no bar; expected CSV and meta file |
+| digits-lost.pdf | made from stress-r-d050000l.pdf, every digit of its numbers set as 0: no points, a warning |
 | stress-gg-bare-strips-side.pdf | pdf-stress seed 26, d7d2206ef1d7: ggplot2: two histograms side by side with no axis lines under the names P1 and P2: one lattice; expected CSV and meta file |
 | stress-symlog-one-sided.pdf | pdf-stress seed 1, ffec897533f6: matplotlib symlog scale from 0 up, labelled 0, 1, 10, 100, 1000: linear to 1, not a log scale with a stray 0; expected CSV and meta file |
 | stress-lone-box-ruled.pdf | pdf-stress seed 1, 05194d5c6f39: one matplotlib box of 0.15 of the plot on grid lines with no axis: read, its name found; expected CSV and meta file |
@@ -810,7 +828,6 @@ later:
 | ArianeWuerbach-Phd-240.pdf | from the user, 2026-12-28: a turned grid of 22 histograms, a title over each: one lattice |
 | 2609.12708v2-024.pdf | from the user, 2026-12-28: a 3 x 2 grid of scatter plots with one legend, one lattice; under it a row of three heat maps, each with its own colour bar, one lattice |
 | Derex_etal_NatHumBeh_2019-004.pdf | from the user, 2026-12-28: four maps of four quarters each, scales running out from the middle, one lattice; four heat maps, a row of colour bars one picture; bars with dots of several sizes up their middles |
-| Multitasking_Mind-202.pdf | from the user, 2026-12-28: a scatter plot whose axis numbers are all stored as 0: no points |
 | tacl_a_00596-012.pdf | from the user, 2026-12-28: page 12 of the paper: six panels in two columns and three rows, error bars drawn as thin filled shapes behind their markers (`--errbars`); two are wholly hidden by theirs. Its caption stopped the page under typeguard |
 | 16016-061.pdf | from the user, 2026-12-29: a page of a regression table: two rules across, one upright: no graph |
 | 2001.10488v4-126.pdf | from the user, 2026-12-29: three rows of three closed curves, each named by the number in its middle: one lattice |
@@ -832,6 +849,9 @@ later:
 | tbc-146.pdf | from the user, 2026-12-30: two by two plots of three lines, a plot of two lines set in each, a legend in the first of either: a lattice of the outer plots and one of the insets; error bars of no length in three circles are no points; expected CSV and meta file |
 | 2000_005_001_13754-038.pdf | from the user, 2026-12-30: a line chart whose line is filled outlines, four corners a piece: eight values (its page stopped with a Typeguard error); expected CSV and meta file |
 | 2000_005_001_13754-039.pdf | from the user, 2026-12-30: a line chart whose line is a filled outline with stepped joints: eight values; expected CSV and meta file |
+| 2401.02772-027.pdf | from the user, 2026-12-31: a survival function on log2 scales, all text outlined in Computer Modern: the x label 6, read as 9 by its template, read by its exact outline; expected CSV and meta file |
+| 220222_2-169.pdf | from the user, 2026-12-31: three plots of curves named by words in their own colours (coal, oil, gas), no legend; expected CSV and meta file |
+| 2600821.2600841.pdf | from the user, 2026-12-31: a font whose name is Shift-JIS bytes (Typeguard); 5233 discs, many on one spot, once 88 s; expected CSV and meta file |
 | ESEUR-227.pdf | from the user, 2026-12-29: three scatter plot matrices, a lattice each, the third with notched box plots down its diagonal |
 | Maj-Petr_PhD-154.pdf | from the user, 2026-12-29: three histograms of dates at half opacity on a pseudo-log scale |
 | WorkFragDevInteractiondata-019.pdf | from the user, 2026-12-29: two rows of three box plots under a ruled table, a lattice each |

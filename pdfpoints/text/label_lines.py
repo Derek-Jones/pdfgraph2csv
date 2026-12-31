@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from ..page import Page
 
 
-_LINE_GAP_EMS = 0.6    # a category name's second line: under 0.6 of a font size from the first
+_LINE_GAP_EMS = 0.61   # a category name's second line: within 0.61 of a font size of the first (matplotlib's own: 0.6; pdf-stress seed 27, 3014142fc565)
 _LINE_GAP_WIDE_EMS = 0.85  # or 0.85 when every name has one, all different (seed 17's 798b617ad1e4: gnuplot, 0.68; seed 20's 4920c7f87ea1: 0.79; not boxer-45's "um" under each)
 _LINE_ALIGN_EMS = 0.5  # centred on it (x) or level with it on the axis side (y), within half a size
 _LINE_EDGE_EMS = 0.1   # (an x name's: or flush with it, an edge level within 0.1 size)
@@ -41,6 +41,8 @@ _LINE_SIZE_FRAC = 0.1  # in the same size, within 10%
 _LINE_LEVEL_EMS = 0.3  # and alone on its line: no word level with it (within 0.3 size)
 _LINE_WORD_EMS = 0.5   # half a size away or nearer (a space is about a quarter)
 _TITLE_NAMES_MIN = 3    # ggplot-title-joined-de3c9fa27f81 (pdf-stress): a lone second line centred on an axis of 3 names or more is its title
+
+_TITLE_UNDER_EMS = 1.5  # the title within 1.5 sizes under a lone name's second line (pdf-stress seed 27's 543d6062158a: 0.8)
 
 
 # a label paired with a category place: (place, the label, its distance off it)
@@ -218,7 +220,12 @@ def _join_lines_at(pairs: list[Placed], orient: Orient, apos: float | None, gap_
         middles = [(min(places) + max(places)) / 2]
         if len(row) > len(pairs) >= _TITLE_NAMES_MIN:
             middles.append((min(b[0] for b in row) + max(b[2] for b in row)) / 2)
-        if min(abs(mid_x(t.bbox) - m) for m in middles) <= _LINE_ALIGN_EMS * size:
+        # (not where the title stands under it: a lone name of two lines -
+        # pdf-stress seed 27's 543d6062158a)
+        titled = len(pairs) == 1 and any(
+            u is not t and 0 < t.bbox[1] - u.bbox[3] <= _TITLE_UNDER_EMS * size and abs(mid_x(u.bbox) - middles[0]) <= _LINE_ALIGN_EMS * size
+            for u in page.text_facts.nominal_labels)
+        if not titled and min(abs(mid_x(t.bbox) - m) for m in middles) <= _LINE_ALIGN_EMS * size:
             out[i] = pairs[i]
     return out
 

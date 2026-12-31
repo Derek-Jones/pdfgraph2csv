@@ -37,6 +37,7 @@ from ..model import (
 from ..normalise.outlined_text.glyphs import sliver_paths
 from ..observe import found
 from ..output.meta import RunInfo
+from ..output.row_record import panel_key
 from ..read.images import one_value
 from ..text.axis_ends import end_description
 
@@ -181,8 +182,14 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
             # where the axis is described beside it - pdf-stress's 3f58d2b54893)
             if end and k == "y" and end == g.get("title"):
                 end = _axis_name(axes, box, others, texts, page) or end
+            # (nor over a description set along the axis: 2600821.2600841's
+            # "Frequency", under the last line of a paragraph)
+            elif end and k == "y" and (along := _axis_name(axes, box, others, texts, page)) and any(t.rotated and t.text and t.text in along for t in texts):
+                end = along
             got.append(titled[i] if titled is not None else end or _axis_name(axes, box, others, texts, page))
         names[(pno, g["no"])] = (got[0], got[1])
+        if len(cells) > 1 and titled is None:
+            _panel_descriptions(pno, cells, graphs, (got[0], got[1]), texts, info, page)
         # (a second scale, along the top or at the right: its column's name)
         if "x2" in g or "y2" in g:
             top = _axis_name([g["x2"]], g["rect"], others, texts, page) if "x2" in g else ""
@@ -198,6 +205,21 @@ def axis_names(pno: int, graphs: list[GraphOut], texts: list[Text], info: RunInf
                     right = _axis_name([c["y2"]], c["rect"], others + beside, texts, page)
             outer = _axis_name([g["y3"]], g["rect"], others, texts, page) if "y3" in g else ""
             info.twin_names[(pno, g["no"])] = (top, right, outer)
+
+
+def _panel_descriptions(pno: int, cells: list[GraphOut], graphs: list[GraphOut], shared: tuple[str, str], texts: list[Text],
+                        info: RunInfo, page: Page | None) -> None:
+    """The descriptions of a lattice's panels that have one each, not all
+    the same (2304.10304v3-007's three scatter plots: mu, sigma and
+    "Distance" up their sides)."""
+    own: list[list[str]] = []
+    for i in range(2):
+        named = [_axis_name([c["y"] if i else c["x"]], c["rect"], [(h["rect"], "y2" in h, "x2" in h) for h in graphs if h is not c], texts, page)
+                 for c in cells]
+        own.append(named if all(named) and len(set(named)) > 1 else [shared[i]] * len(cells))
+    if any(len(set(named)) > 1 for named in own):
+        for c, x, y in zip(cells, *own):
+            info.panel_names[(pno, c["no"], panel_key(c["rect"]))] = (x, y)
 
 
 def _titled_side(r: Box, right: bool, top: bool, t: Text, orient: Orient) -> bool:

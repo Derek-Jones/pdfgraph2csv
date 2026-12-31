@@ -42,8 +42,8 @@ def unread_axis(bare: BareAxis) -> Axis:
                      "unread": True})
 
 
-def _meets(a: Axis, bare: BareAxis) -> bool:
-    """Do numeric axis a and bare axis `bare` (of the other direction) meet
+def _meets(a: Axis | BareAxis, bare: BareAxis) -> bool:
+    """Do axis a and bare axis `bare` (of the other direction) meet
     at a corner: each one's line ending on the other's?"""
     # (or a tick length and that: an axis's extent may take in the other's
     # ticks, pointing out past the corner)
@@ -122,3 +122,20 @@ def unread_scale_graphs(s: GraphSearch) -> None:
             break
     if len(have) > before:
         s.graphs = order_graphs(s.graphs)       # (reading order: the upper panel first)
+
+
+def misread_scales(axes: list[Axis], graphs: list[GraphGeometry], bares: list[BareAxis]) -> str:
+    """What the numbers of a plot's axis were read as when all are one
+    character over and over ("0", "00": the user's Multitasking_Mind-202,
+    whose font has lost its digits), or "".  The axis meets another at a
+    corner, and no graph reads its values."""
+    for b in bares:
+        if "read_as" not in b:
+            continue
+        of_graphs = [g["x"] if b["orient"] == "x" else g["y"] for g in graphs]
+        if any(abs(a["pos"] - b["pos"]) <= _CORNER_PT and a["lo"] < b["hi"] and b["lo"] < a["hi"] and not a.get("unread") for a in of_graphs):
+            continue
+        across = [a for a in axes if a["has_line"]] + [o for o in bares if len(o["tick_pos"]) >= _UNREAD_TICKS_MIN]
+        if any(a["orient"] != b["orient"] and _meets(a, b) for a in across):
+            return b["read_as"]
+    return ""

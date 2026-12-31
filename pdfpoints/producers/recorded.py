@@ -265,7 +265,11 @@ DINGBAT_BY_UNICODE = {"\u271b": 59, "\u25cf": 108, "\u25a0": 110, "\u25b2": 115,
 # PSTricksDotFont, by glyph name: the bullet a filled circle centred on its
 # origin, a font size across (FontBBox -500 -500 500 533; the user's
 # pdf-stress seed 18, 384976004587).
-PSTRICKS_DOT_SYMBOLS: dict[str, tuple[MarkerShape, tuple[int, int, int, int]]] = {"Bullet": ("circle", (-500, -500, 500, 500))}
+PSTRICKS_DOT_SYMBOLS: dict[str, tuple[MarkerShape, tuple[int, int, int, int]]] = {
+    "Bullet": ("circle", (-500, -500, 500, 500)),
+    "SolidSquare": ("square", (-450, -450, 450, 450)),        # (pdf-stress seed 25's 06ee7f40b359)
+    "SolidDiamond": ("diamond", (-429, -743, 429, 743)),      # (seed 27's ce43981cd991)
+}
 
 
 def dingbat_code(code: int, u: str) -> int | None:

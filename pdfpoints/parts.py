@@ -581,10 +581,20 @@ def _tile_blocks(rects: list[RectPart]) -> list[list[RectPart]]:
         for b in blocks.values():
             for grp in touching_groups([r.box + (k,) for k, r in enumerate(b)], _TILE_APART * min(tw, th)):
                 split.append([b[q[4]] for q in grp])
-        out += [_uneven_columns(b, rects, tw, th) for b in split if len(b) >= _TILES_MIN or _full_grid(b, tw, th, coloured=True)]
+        whole = [len(b) >= _TILES_MIN or _full_grid(b, tw, th, coloured=True) for b in split]
+        maps = [b for b, ok in zip(split, whole) if ok]
+        # (the first and last rows clipped apart from the others, by the
+        # plot's edge: pdf-stress seed 27's 67fc5dd6f1f5, through Ghostscript)
+        rest = [b for b, ok in zip(split, whole) if not ok and len(b) >= _GRID_SIDE_MIN]
+        for b in rest if maps else []:
+            at_map = next((k for k, m in enumerate(maps) if len(m) < _EDGE_ROWS_MAX and _full_grid(m + b, tw, th, coloured=True)), None)
+            if at_map is not None:
+                maps[at_map] = maps[at_map] + b
+        out += [_uneven_columns(b, rects, tw, th) for b in maps]
     return out
 
 
+_EDGE_ROWS_MAX = 2500   # a map of up to 2500 tiles is looked at for rows clipped apart (28)
 _COLUMN_FRAC = 0.25  # a spreadsheet column's cells up to a quarter wider or narrower (3030207.3030221-007)
 ABUT_PT = 0.5       # side by side with a tile of the block within 0.5 pt
 

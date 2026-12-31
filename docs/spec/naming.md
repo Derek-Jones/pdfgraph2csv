@@ -65,6 +65,10 @@ Part of the specification; the contents are in [../SPECIFICATION.md](../SPECIFIC
   "Postman" and "Bruno (open source)"). Labels beside many points
   (Korotayev_Doomsday_preprint-005) and marker characters set as text
   (Seongmin-PhD-044's "● ●") name nothing (`naming/endnames.py`).
+- Curves of two colours or more, each with one name in the plot written in the
+  curve's own colour, are named by it, and the one black curve left by the one
+  black name of their size left.  Their corners are then no legend keys
+  (220222_2-169's coal, oil and gas; `naming/own_colours.py`).
 
 * Line samples set as text: a run of three or more underscores or dashes
   is a solid sample, of full stops a dotted one (640000.640010-007:

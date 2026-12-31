@@ -138,6 +138,8 @@ class TextChanges(TypedDict, total=False):
     parts: list[Text] | None
     pieces: list[Text] | None
     group_name: tuple[str, str] | None
+    close: tuple[str, ...] | None
+    first_read: str | None
     _sub: bool | None
     _minus_x0: float | None
 
@@ -148,7 +150,7 @@ class Text(LabelRecord):
     outlines (normalise/outlined_text).  A word drawn as outlines that could not be read
     is a Blob, not a Text."""
 
-    __slots__ = ("_minus_x0", "_sub", "angle", "apart", "bbox", "center", "clip", "date", "font", "form_box",
+    __slots__ = ("_minus_x0", "_sub", "angle", "apart", "bbox", "center", "clip", "close", "date", "first_read", "font", "form_box",
                  "glyphs", "group_name", "idx", "month", "outlined", "p0", "p1", "pair", "parts", "pieces",
                  "rgb", "rotated", "size", "text", "up", "value")
     _FIELDS: ClassVar[tuple[str, ...]] = __slots__
@@ -177,6 +179,8 @@ class Text(LabelRecord):
     parts: list[Text] | None    # the words of a name set over several lines (axes.brackets)
     pieces: list[Text] | None   # a tick label read from a word or fragments of texts: those texts (axes.tick_reading)
     group_name: tuple[str, str] | None  # a label of two rows: (its group's name, its own) (axes.categories)
+    close: tuple[str, ...] | None  # the number as read from outlines, then others its shapes are as good as (outlined_text.close)
+    first_read: str | None  # what it was read as before the labels beside it told its number (scales.expected_readings)
     _sub: bool | None       # while joining subscripts: a word ending with one (normalise.words.join_subscripts)
     _minus_x0: float | None  # while joining minus signs: where the sign began (normalise.drawn_numbers)
     # (a Blob's own fields, read through a Label: none on a text)
@@ -191,7 +195,8 @@ class Text(LabelRecord):
                  glyphs: list[tuple[str, Point, Point]] | None = None, date: bool | None = None,
                  pair: float | None = None, outlined: bool | None = None, apart: bool | None = None,
                  month: int | None = None, parts: list[Text] | None = None, pieces: list[Text] | None = None,
-                 group_name: tuple[str, str] | None = None, _sub: bool | None = None,
+                 group_name: tuple[str, str] | None = None,
+                 close: tuple[str, ...] | None = None, first_read: str | None = None, _sub: bool | None = None,
                  _minus_x0: float | None = None) -> None:
         self.text, self.idx, self.p0, self.p1, self.size, self.value = text, idx, p0, p1, size, value
         # (fields set later in a text's life, or always given: left unset
@@ -205,6 +210,7 @@ class Text(LabelRecord):
         self.font, self.rgb, self.clip, self.form_box = font, rgb, clip, form_box
         self.date, self.pair, self.outlined, self.apart = date, pair, outlined, apart
         self.month, self.parts, self.pieces, self.group_name = month, parts, pieces, group_name
+        self.close, self.first_read = close, first_read
         self._sub, self._minus_x0 = _sub, _minus_x0
 
     def replace(self, **changes: Unpack[TextChanges]) -> Text:

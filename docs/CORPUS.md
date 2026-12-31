@@ -106,6 +106,8 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | embeddedsystems-study-181105_en-143 | the shading of one heading row is no row of bars (cell_tables._holds_bars) |
 | 1707.08356v2-018 | graphs.panel_names: figure letters and descriptions; naming.legend.blocks.settle (a symbol three times: one key) |
 | 2001.10488v4-312 | the arrow is no data |
+| 220222_2-169 | naming.own_colours |
+| 2600821.2600841 | read.font_shapes.name_text; normalise.fill_stroke.half_markers, charts.areas._stroked (speed) |
 | 2507.19457v2-030 | graphs.panel_names.same_place; naming.legend.blocks (flat patches) |
 | 2510.01272v1-022 | graphs.lattice._TABLE; graphs.twin_axes |
 | 3475716.3475783-007 | graphs.panel_names: y descriptions in a line |
@@ -783,6 +785,24 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | stress-pgf-hatched-tiles | parts._hatch_tiles |
 | stress-mpl-3x3-one-note | graphs.lattice._TABLE |
 | stress-mpl-symlog-grid | graphs.lattice_pairs._values; graphs.lattice._TABLE |
+| stress-mpl-heat-tall-bar | axes.labelled._on_loan |
+| stress-mpl-two-line-rows | text.label_lines |
+| stress-mpl-one-two-line-name | text.label_lines |
+| stress-gg-arrows-ticks-in | axes.frame_panels |
+| stress-r-spikes-ticks-in | charts.stems |
+| stress-gg-names-touching | normalise.words.split_even_rows |
+| stress-mpl-titles-below | graphs.lattice.find_lattices |
+| stress-gg-bare-band | axes.bare_labels |
+| stress-mpl-heat-rows-clipped | parts._tile_blocks |
+| stress-gnuplot-ring-halos | marks.filters.drawn.drop_marker_halos |
+| stress-gnuplot-dot-halos | marks.filters.drawn.drop_marker_halos |
+| stress-r-d050000l | read.fonts |
+| stress-r-grid-no-ticks | axes.labelled._hung_outside |
+| stress-r-errbars-grid | axes.labelled._whose_labels |
+| stress-pstricks-diamonds | producers.recorded.PSTRICKS_DOT_SYMBOLS |
+| stress-wk-rings-ghostscript | producers.merge_invisible_copies |
+| stress-octave-ground-bars | charts.bars |
+| digits-lost | graphs.unread.misread_scales |
 | stress-gg-bare-strips-side | graphs.lattice._TABLE |
 | stress-symlog-one-sided | funcscales: _zero_as_drawn |
 | stress-lone-box-ruled | axes.lone_names: _BOX_THICK_FRAC |
@@ -809,7 +829,6 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | 2609.12708v2-024 | read.images.read_image (4 bits); charts.heat_tiles |
 | Derex_etal_NatHumBeh_2019-004 | charts.colourbar._parted; graphs.panel_names._letters_beside; charts.marker_charts._bars_under_dots |
 | 120875-008 | naming.legend.blocks (lines solid and dashed name the markers on them) |
-| Multitasking_Mind-202 | axes (every label 0) |
 | tacl_a_00596-012 | text.captions.CaptionHead (typeguard); charts.errbars |
 | 16016-061 | graphs.nongraphs._labels_in_number_column (a cell of the column taken for a category's name) |
 | 2001.10488v4-126 | charts.violin_outlines._violin_profile (mirrored both ways); graphs.panel_names.same_place |
@@ -913,3 +932,4 @@ Every real PDF of the regression suite (`tests/data`) and what it tests
 | pg2c-slow-legends | axes.category_labels._within_reach; stages.symbols._flanked_by_letters |
 | pg2c-turned-boxes, pg2c-turned-names, pg2c-turned-histograms, pg2c-turned-bands | stages.setup._odd_way: words down the page; eight numbers alone |
 | pg2c-turned-names-up, pg2c-turned-lines-up | stages.setup._odd_way: words up the page, none level |
+| 2401.02772-027 | normalise.outlined_text.letters._fonts_of_numbers: no word in the numbers' font, whose digits tell it; outlined_text.close.rows_way_up and axes.expected_values read the same label where the font is unknown |

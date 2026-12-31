@@ -735,7 +735,6 @@
 18	R curves drawn as 441 000 one-segment strokes of 0.01 pt beside long axes (the stroke grid once scanned 10^8 cells per long stroke: hours); 9 999 tiny circles per graph
 2	stress-pgfplots-log-hbars, with meta file: pdf-stress (seed 11, 84e7805b1d8d): pgfplots horizontal bars on a log x axis, drawn from 1, two of them going left of it
 92	static types: mypy finds no error in pdfpoints, record keys included, and reports five broken facts (a needless test of a size, a misspelt shape ...); no fallback that does nothing (skipped when mypy is not installed)
-1	Multitasking_Mind-202: from the user: a scatter plot whose axis numbers are all stored as 0: no points
 1	Vul_management_Linux_distrib-024, with meta file: from the user: two distributions back to back on a y scale of 1000, 0, 1000: the lower half read as negative counts, the outlines as lines
 1	random10 dingbat-circle: the same points with 10-digit coordinates (ZapfDingbats a71 circles (R pdf())); every point within their precision (1.25e-8)
 1	2001.10488v4-121: two 3-D cube plots (not processed) and a degenerate box 3x10^9 points across - must finish quickly with no graph

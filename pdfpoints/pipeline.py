@@ -29,6 +29,7 @@ from .graphs.nongraphs import text_boxes
 from .graphs.radial import drop_covered_graphs, find_radial, take_symbols
 from .graphs.radial_rows import chart_graph, radial_rows
 from .graphs.twin_axes import warn_twin_unsure
+from .graphs.unread import misread_scales
 from .model import CHECKING, Bar, Box, GraphOut, Point, Turn, check_step, label_box
 from .normalise.outlined_text import outlined_text
 from .normalise.outlined_text.letters import quarter_words
@@ -518,6 +519,10 @@ def _page_rows(run: PageRun, pdf_page: PDFPage) -> list[Row]:
         info.why.extend(lines)
         if info.json:
             info.page_why[pno] = info.page_why.get(pno, []) + lines
+    alike = misread_scales(page.graph_facts.axes, graphs, page.axis_facts.bare_axes)
+    if alike:
+        pdf.warn(f"page {pno}: numeric axis values read as all " + ("zeroes" if alike == "0" else f'"{alike}"'))
+        info.misread_pages.append(pno)
     if not graphs and not charts:
         return []
     # (made for the axes: a million pieces of axis lines, and each rectangle

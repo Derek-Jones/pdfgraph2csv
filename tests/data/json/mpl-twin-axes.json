@@ -190,7 +190,8 @@
     "color_hex",
     "x_unc",
     "y_unc",
-    "outline_hex"
+    "outline_hex",
+    "direction"
    ],
    "coordinate_resolution": 1e-10,
    "data": {
@@ -253,6 +254,26 @@
      "#1f77b4",
      "#d62728",
      "#2ca02c"
+    ],
+    "direction": [
+     null,
+     null,
+     "up",
+     null,
+     null,
+     "up",
+     null,
+     null,
+     "up",
+     null,
+     null,
+     "up",
+     null,
+     null,
+     "up",
+     null,
+     null,
+     "up"
     ],
     "filled": true,
     "legend_key": [

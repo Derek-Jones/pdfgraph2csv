@@ -90,6 +90,8 @@ _SIZE_MIN_PT, _SIZE_MAX_PT = 1.0, 100.0      # font sizes read
 _NUMBER_CHARS = frozenset("0123456789.,-\u2212%")   # plain numbers (no exponents)
 _INK_CHARS = frozenset("0123456789.-\u2212")   # those of digits' height and no lower
 _NUMBER_GLYPHS = 2        # a number of two glyphs or more tells its size (dea158ee6072: "10.0")
+_FONT_DIGITS = 3          # three different digits or more tell a font (tacl_a_00596-012: 0, 6 and 9)
+_BOTH_WAYS = frozenset("01689")     # digits that are digits upside down: they tell nothing of turned text
 _RAISED_REACH_EMS = 0.6   # no shape unread within 0.6 em of a number's ends: an exponent, a unit
 _DIGIT_GAP_EMS = 0.35     # nor within 0.35 em of a number's: "1" stands apart (cellBiologyByTheNumbersJuly2015-255's "100": 0.23)
 _POWER_LAP_EMS = 0.15     # an exponent starts from 0.15 em before the ten's end on,
@@ -350,15 +352,16 @@ def read_letters(paths: Sequence[Path], covers: Sequence[Cover] = (), *, page: P
     taken: set[int] = set()
     good: set[tuple[int, int]] = set()       # (font, size in 2% steps) of the lines read
     out: list[tuple[list[Glyph], Text]] = []
-    out += _read(glyphs, found, QUARTERS, taken, good)
+    told: set[tuple[int, int]] = set()       # (font, direction) that numbers alone told
+    out += _read(glyphs, found, QUARTERS, taken, good, told)
     if good and len(taken) < len(glyphs):
         # (the same words again in the fonts and sizes read, more loosely:
         # another version of a font draws some of its letters a little
         # otherwise - cellBiologyByTheNumbersJuly2015-255's Myriad, "a",
         # "e", "o" and "s" as in the template, "n", "p", "r" and "t" 4% off)
-        out = _joined(out, _read(glyphs, found, QUARTERS, taken, good, loose=True))
+        out = _joined(out, _read(glyphs, found, QUARTERS, taken, good, told, loose=True))
     if len(taken) < len(glyphs):
-        out += _read(glyphs, found, _slants(found, [len(gl["polys"]) - 1 for gl in glyphs], taken), taken, good)
+        out += _read(glyphs, found, _slants(found, [len(gl["polys"]) - 1 for gl in glyphs], taken), taken, good, told)
     return out
 
 
@@ -374,7 +377,7 @@ def quarter_words(paths: Sequence[Path]) -> list[Text]:
     glyphs = _glyphs(paths, (), page=None)
     if len(glyphs) < _WORD_LETTERS:
         return []
-    return [t for _word, t in _read(glyphs, [moments(gl["polys"]) for gl in glyphs], QUARTERS, set(), set())]
+    return [t for _word, t in _read(glyphs, [moments(gl["polys"]) for gl in glyphs], QUARTERS, set(), set(), set())]
 
 
 def _joined(first: list[tuple[list[Glyph], Text]], then: list[tuple[list[Glyph], Text]]) -> list[tuple[list[Glyph], Text]]:
@@ -620,8 +623,26 @@ def _take_short(short: list[_Line], good: set[tuple[int, int]], take: Callable[[
             take(ln)
 
 
+def _fonts_of_numbers(lines: list[_Line], taken: set[int]) -> set[tuple[int, int]]:
+    """The fonts that numbers alone tell, each with the direction told, on a
+    page without a name in them: enough different digits of one font, one size and one direction, each
+    the exact shape (2401.02772-027: the only words are "log2(k)" in two
+    fonts, and "6" was left to the digit reader, which read "9").  No digit
+    of one known font is another digit of any other, and none has letters
+    like two digits of another; but upside down 6 and 9 are each other."""
+    digits: dict[tuple[int, int, int], set[str]] = {}
+    for ln in lines:
+        if ln.turn in QUARTERS and not ln.letters and set(ln.text) <= _NUMBER_CHARS and parse_number(ln.text) is not None and \
+                not any(h.glyph in taken for h in ln.hits):
+            step = round(math.log(ln.hits[0].size) / _SIZE_TOL)
+            for d in (-1, 0, 1):
+                digits.setdefault((ln.hits[0].form.font, step + d, ln.turn), set()).update(
+                    ch for ch in ln.text if ch.isdigit() and (ln.turn == 0 or ch not in _BOTH_WAYS))
+    return {(font, turn) for (font, _step, turn), seen in digits.items() if len(seen) >= _FONT_DIGITS}
+
+
 def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int], taken: set[int],
-          good: set[tuple[int, int]], *, loose: bool = False) -> list[tuple[list[Glyph], Text]]:
+          good: set[tuple[int, int]], told: set[tuple[int, int]], *, loose: bool = False) -> list[tuple[list[Glyph], Text]]:
     lines: list[_Line] = []
     frames: dict[int, dict[int, Box]] = {}
     holes = [len(gl["polys"]) - 1 for gl in glyphs]
@@ -772,10 +793,15 @@ def _read(glyphs: list[Glyph], found: list[Moments | None], turns: Sequence[int]
     # (numbers in the fonts of the names read: the short ones of a size a
     # longer one has)
     fonts = {f for f, _k in good}
+    if not loose:
+        told |= {(font, turn) for font, turn in _fonts_of_numbers(lines, taken) if font not in fonts}
+    fonts -= {font for font, _turn in told}
     sizes: set[tuple[int, int]] = set()
     for ln in lines:
         key = (ln.hits[0].form.font, round(math.log(ln.hits[0].size) / _SIZE_TOL))
-        if key[0] not in fonts or ln.letters or not set(ln.text) <= _NUMBER_CHARS or parse_number(ln.text) is None:
+        # (a font told by numbers is told for their direction: "650" upside
+        # down is "059", stress-wk-plot-over-names)
+        if key[0] not in fonts and (key[0], ln.turn) not in told or ln.letters or not set(ln.text) <= _NUMBER_CHARS or parse_number(ln.text) is None:
             continue
         # (turned, "6" is "9" the other way up: such digits alone are left to
         # the digit reader, which looks at the labels beside them -

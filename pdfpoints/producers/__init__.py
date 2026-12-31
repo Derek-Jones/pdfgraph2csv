@@ -102,8 +102,12 @@ def merge_invisible_copies(paths: list[Path], invisible: list[int], doc_source: 
         src = p.draw.source or doc_source
         if src not in layouts:
             prof = profile(*src)
-            layouts[src] = None if prof is None or INVISIBLE_COPIES not in prof.habits else \
-                (prof.copy_layout() or (frozenset({"before", "alpha 0"}), 0, 0.0))
+            # (no profile, but the Creator's own files have such copies:
+            # wkhtmltopdf's through Ghostscript, pdf-stress seed 27's
+            # dac9fab8acb3)
+            draws = INVISIBLE_COPIES in prof.habits if prof is not None else current().first_drew(src[0].strip(), INVISIBLE_COPIES)
+            layouts[src] = None if not draws else \
+                (prof is not None and prof.copy_layout() or (frozenset({"before", "alpha 0"}), 0, 0.0))
         return layouts[src]
     # (white-on-white copies, for producers measured hiding copies so)
     white = [p.idx for p in paths if p.fill and not p.stroke and p.fill_rgb == _WHITE

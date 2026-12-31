@@ -166,6 +166,8 @@ def point_extras(s: Symbol, g: GraphOut, xc: float, yc: float, res: float | None
         out["fill_hex"] = color_name(s.paint_rgb)[1]
     if s.outline_rgb is not None:
         out["outline_hex"] = color_name(s.outline_rgb)[1]
+    if s.direction:
+        out["direction"] = s.direction
     if s.hatched:
         out["hatched"] = 1
     if s.image or s.picture:

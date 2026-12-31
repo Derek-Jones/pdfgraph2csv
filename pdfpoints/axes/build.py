@@ -20,6 +20,7 @@ from ..geometry import (
 from ..model import (
     Axis,
     AxisMap,
+    BareAxis,
     Line,
     NameLabel,
     NameTicks,
@@ -44,6 +45,7 @@ from ..scales import (
     map_number,
     piecewise_axis,
     rounded_repeats,
+    without_stray_end,
 )
 from ..text.keyed_labels import colour_keyed, marker_keyed, swatch_keyed
 from ..text.label_values import (
@@ -57,6 +59,7 @@ from ..text.label_values import (
 from ..text.labels import facet_side, nominal_axis
 from ..text.shared_labels import snapped_angle
 from .date_scales import date_time_axis, has_clock_times, month_pieces
+from .expected_values import expected_readings, without_strays
 from .group_tools import (
     FEW_LABELS_TICKS,
     FIT_MIN_TICKS,
@@ -79,7 +82,6 @@ from .tick_labels import (
     paired_labels,
     scaled_unit,
     values_inside,
-    without_stray_end,
 )
 from .tick_names import category_names, names_scale
 
@@ -93,6 +95,7 @@ _KEYED_MAX = 12             # a legend's numbers: 12 at most (pdf-stress seed 20
 _EXT_SPACING_FRAC = 0.03  # an extended tick: on the spacing within 3%
 _EXTRA_GAPS_FRAC = 0.02   # extra ticks: gaps within 2% of the spacing
 _RESID_SLACK = 1e-4       # residual allowance when comparing fits
+_MARK_LEN_PT = 10.0       # tick marks, not strokes of the plot: up to 10 pt long (Multitasking_Mind-202: 4.2; 2310.07991-003's: 70)
 _LONG_TICKS_PT = 8.0      # ticks spanning less than 8 pt
 
 
@@ -220,6 +223,7 @@ def axes_from_group(g: TickGroup, orient: Orient, line: Line | None, numeric: li
     if m is not None and line is not None and fits_no_scale(m, pairs):
         evened = between_ticks(pairs)
         m = None
+    read_items = list(pairs.items)
     low, lab = category_names(g, orient, line, m, pairs, axes, debug, page)
     if evened is not None and (lab is None or len(lab) < len(g["pos"])):
         m, low, lab = evened, None, None
@@ -232,8 +236,14 @@ def axes_from_group(g: TickGroup, orient: Orient, line: Line | None, numeric: li
         if line is not None and not g.get("frame_ends"):
             # a graph sharing another graph's labelled axis (stacked panels
             # with the labels under the bottom one only) keeps its own ticks
-            page.axis_facts.bare_axes.append({"orient": orient, "pos": line.pos, "lo": alo, "hi": ahi,
-                                              "tick_pos": list(g["pos"]), "tick_len": g["len"]})
+            bare: BareAxis = {"orient": orient, "pos": line.pos, "lo": alo, "hi": ahi, "tick_pos": list(g["pos"]), "tick_len": g["len"]}
+            # (its numbers one digit over and over, a font that has lost its
+            # digits: told of - graphs.unread.misread_scales; not the zero lines
+            # of several panels, a "0" beside each: sarroRE15-008)
+            read = {ch for t in read_items for ch in text_of(t).strip()}
+            if len(read_items) >= FIT_MIN_TICKS and len(read) == 1 and not g["grid"] and g["len"] <= _MARK_LEN_PT:
+                bare["read_as"] = read.pop()
+            page.axis_facts.bare_axes.append(bare)
         return False
     axes.append(_new_group_axis(g, orient, line, (alo, ahi), apos, outer, m, pairs, names, low is not None and lab is low))
     return True
@@ -354,6 +364,14 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
     if dur is not None:
         pairs, work = dur
     m: AxisMap | None = fit_axis(pairs, rescue=line is not None)
+    if m is None or m.get("n", 0) < len(pairs):
+        if m is not None and (own := without_strays(pairs, m, orient)) is not None:
+            pairs, m = own, fit_axis(own, rescue=line is not None)
+        if (told := expected_readings(pairs, m)) is not None:
+            if debug:
+                print(f"[debug] {orient}-axis: read as the others lead to expect: " + ", ".join(
+                    f"{t.first_read!r} as {t.text!r}" for t in told.items if isinstance(t, Text) and t.first_read), file=sys.stderr)
+            pairs, m = told, fit_axis(told, rescue=line is not None)
     if len(pairs) > 2 and (m is None or m.get("n", 0) < len(pairs)):
         # (years and months that pass for decimals until the year turns:
         # "2020.12", "2021.01" - electronics-11-03827-017)
@@ -433,7 +451,7 @@ def _fitted_scale(g: TickGroup, orient: Orient, line: Line | None, ends: tuple[f
         dta = date_time_axis(nl) if nl else None
         if dta is not None and dta[0]["n"] > m["n"]:
             m, pairs = dta
-    if m is not None and m["kind"] == "linear" and line is not None and (cut := without_stray_end(pairs)) is not None:
+    if m is not None and m["kind"] == "linear" and line is not None and (cut := without_stray_end(pairs, m, g["pos"])) is not None:
         m = cut
     if orient == "y" and m is not None and m["kind"] == "linear" and m["n"] == len(pairs) - 1:
         joined = first_digit_apart(m, pairs, numeric)

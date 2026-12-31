@@ -113,7 +113,10 @@ def find_symbols(paths: list[Path], glyph_symbols: Sequence[Symbol] = (), text_p
         # strokes)
         cls = [classify_subpath(as_closed(sp) if p.fill else sp) for sp in p.subpaths]
         if p.fill:
-            outer = [k for k in range(len(cls)) if k not in holes and k not in inner]
+            # (a stroke of one line, painted as well, holds nothing: no
+            # letter - matplotlib's three-armed markers, 2401.16279-023)
+            outer = [k for k, sp in enumerate(p.subpaths) if k not in holes and k not in inner and
+                     not (p.stroke and not sp.closed and sp.segs.single_line_end() is not None)]
             if len(outer) >= _WORD_OUTLINES and sum(1 for k in outer if cls[k]) < _WORD_FRAC * len(outer):
                 continue            # a word of outlined letters, not markers
         for k, sp in enumerate(p.subpaths):
@@ -259,6 +262,10 @@ _HUB_SAME_PT = 0.01      # rays from one hub: their inner ends within 0.01 pt
 _HUB_RAY_EVEN = 0.15     # their lengths within 15% of each other (logpaper4DynamicCodecoveraage-007's
                          # "+": arms 3.2 pt across, 3.54 pt up and down)
 _HUB_APART_DEG = 20.0    # their directions at least 20 degrees apart
+_TRIPOD_EVEN_DEG = 25.0  # three rays spread evenly within 25 degrees (matplotlib's: 116, 122 and 122)
+# three rays, by the one that is level or upright: (level, to the right or up)
+_TRIPODS: dict[tuple[bool, bool], MarkerShape] = {
+    (False, True): "tripod-up", (False, False): "tripod-down", (True, False): "tripod-left", (True, True): "tripod-right"}
 _HUB_MAX_PT = 20.0       # and the marker at most 20 pt across (not a radar chart's spokes)
 
 
@@ -300,6 +307,10 @@ def _hub_rays(lines: list[OpenLine]) -> tuple[list[Symbol], list[OpenLine]]:
             tol = VERTEX_SAME_FRAC * 2 * max(lens)
             level = all(abs(q[0] - hub[0]) <= tol or abs(q[1] - hub[1]) <= tol for q in tips)
             shape = "plus" if level else "cross"
+        elif len(tips) == 3 and max(gaps) - min(gaps) <= _TRIPOD_EVEN_DEG:
+            lone = next((q for q in tips if axis_aligned(hub, q)), None)
+            if lone is not None:
+                shape = _TRIPODS[abs(lone[0] - hub[0]) > abs(lone[1] - hub[1]), lone[0] + lone[1] > hub[0] + hub[1]]
         out.append(Symbol(shape=shape, cx=hub[0], cy=hub[1], size=2 * max(lens),
                     filled=False, rgb=rgb, idx=idx, last=idx))
         taken.update(ks)
@@ -579,7 +590,8 @@ def merge_fill_outline(syms: list[Symbol]) -> list[Symbol]:
     return out
 
 
-LINE_SHAPES: tuple[Shape, ...] = ("plus", "cross", "asterisk")
+TRIPOD_SHAPES: tuple[Shape, ...] = ("tripod-up", "tripod-down", "tripod-left", "tripod-right")
+LINE_SHAPES: tuple[Shape, ...] = ("plus", "cross", "asterisk", *TRIPOD_SHAPES)
 
 
 def symbol_signature(s: Symbol) -> tuple[str, bool, str]:

@@ -56,6 +56,7 @@ from ..geometry import (
     path_bbox,
     rect_area,
     same_box,
+    union_box,
     width,
 )
 from ..graphs.nongraphs import axis_label_ids, axis_labels, text_boxes
@@ -861,6 +862,12 @@ def _place(queue: list[LabelLine], grid: BoxGrid[int], symbols: list[Symbol], ti
     return unsure
 
 
+def _set_label(s: Symbol, lines: list[LabelLine]) -> None:
+    """A mark's label and the middle of its text."""
+    s.label = " ".join(ln["text"] for ln in lines)
+    s.label_at = mid_point(union_box([ln["bbox"] for ln in lines])) if lines else None
+
+
 def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[Text], legend: Legend, names: set[str], boxes: list[Box],
                     is_marker: Callable[[Symbol], bool], *, page: Page) -> None:
     """Set s["label"] on each symbol that has a data label.  `names` are
@@ -943,7 +950,7 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
         return
     if not cands:
         for k, lns in got.items():
-            symbols[k].label = " ".join(ln["text"] for ln in lns)
+            _set_label(symbols[k], lns)
         return
     grid: BoxGrid[int] = BoxGrid(max(_LABEL_CELL_PT, *(symbols[k].size for k in marks)))
     for k in marks:
@@ -969,4 +976,4 @@ def add_data_labels(graphs: list[GraphOut], symbols: list[Symbol], texts: list[T
                                                 not any(t.rotated for t in ln["items"]) for ln in lns):
             lns = [ln for ln in lns if not any(t.rotated for t in ln["items"])]
         lns.sort(key=lambda ln: (-ln["bbox"][3], ln["bbox"][0]))
-        symbols[k].label = " ".join(ln["text"] for ln in lns)
+        _set_label(symbols[k], lns)

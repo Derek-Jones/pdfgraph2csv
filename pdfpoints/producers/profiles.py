@@ -513,6 +513,11 @@ class Producers:
             self._cache[key] = _of_version(Profile(c, p, hit)) if hit else None
         return self._cache[key]
 
+    def first_drew(self, creator: str, habit: str) -> bool:
+        """Has the program named as Creator the habit, whatever rewrote its
+        file since (Ghostscript, which keeps the Creator)?"""
+        return bool(creator) and any(r.creator_re is not None and r.creator_re.search(creator) and habit in r.habits for r in self.routes)
+
     def coverage_note(self, creator: str | None, producer: str | None) -> str:
         """For a Producer / Creator pair that matches no route: the programs
         it names that pdf-habits.sh measured, with the routes of theirs it

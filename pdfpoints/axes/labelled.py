@@ -28,6 +28,7 @@ from ..model import (
     Path,
     Pt,
     Text,
+    axis_copy,
     is_nominal,
     label_box,
     number_of,
@@ -122,6 +123,13 @@ def detect_tickless_axes(s: AxisSearch) -> None:
                 if orient == "y" and _ruled_past(trial[-1], hs_lines):
                     continue
                 axes[:] = trial
+            elif there and all(_on_loan(b, axes) for b in there):
+                # (the two end numbers of a colour bar as tall as its heat map,
+                # read on the map's other side: the names there, where there
+                # are any, before them - pdf-stress seed 27's 8b6ee989c3ce)
+                trial = list(others)
+                if category_label_ticks_axis(orient, Line(lo, hi, pos), trial, debug, page=page) and not _names_of_scale(trial[len(others):], others, orient):
+                    axes[:] = trial
             elif not there:
                 # category labels (words, or outlines that cannot be read)
                 n0 = len(axes)
@@ -161,6 +169,33 @@ def detect_tickless_axes(s: AxisSearch) -> None:
             if category_label_ticks_axis("x", line, axes, debug, page=page, least=_CORNER_CATS) and len(axes) == n0 + 1 and \
                     len(axes[n0]["labels"]) == 1 and _ruled_for_below(axes[n0], axes[:n0], vs_lines):
                 del axes[n0]
+
+
+def _on_loan(b: Axis, axes: list[Axis]) -> bool:
+    """Has axis b two numbers only, both those of a longer scale on another
+    line?"""
+    mine = {id(t) for _v, t in b["labels"]}
+    return not is_nominal(b) and len(mine) == 2 and any(
+        a is not b and a["orient"] == b["orient"] and a["pos"] != b["pos"] and len(a["labels"]) >= RUN_MIN_TICKS and
+        mine <= {id(t) for _v, t in a["labels"]} for a in axes)
+
+
+_AS_NEAR_EMS = 0.5      # numbers as near the next plot's line, within half their size (0.05)
+
+
+def _whose_labels(axes: list[Axis]) -> Axis | None:
+    """The axis that the numbers of the last one made belong to: one of two
+    of those numbers, other strokes near them taken for its ticks, its line
+    about as near right of them, or over them (pdf-stress seed 27's 401e2337b873:
+    the caps of error bars, "60" and "80" of a plot's 20 ... 80)."""
+    a = axes[-1]
+    i = 0 if a["orient"] == "y" else 1
+
+    def gap(b: Axis) -> float:
+        return min(max(t.bbox[i] - b["pos"], b["pos"] - t.bbox[i + 2]) for _v, t in a["labels"])
+    size = median([t.size for _v, t in a["labels"]]) if a["labels"] else 0.0
+    return next((b for b in axes[:-1] if b["has_line"] and _on_loan(b, [a]) and 0 <= gap(b) <= gap(a) + _AS_NEAR_EMS * size and
+                 a["pos"] < a["labels"][0][1].center[i] < b["pos"]), None)
 
 
 def _names_of_scale(made: list[Axis], axes: list[Axis], orient: Orient) -> bool:
@@ -547,6 +582,10 @@ def label_ticks_axis(orient: Orient, line: Line, numeric: list[Text], axes: list
     ok = axes_from_group(g, orient, line, [t for _, t, _ in row], axes, debug, page=page)
     for a in axes[n:]:
         a["from_labels"] = True           # (placed by its labels: _labels_inside)
+    if ok and len(axes) == n + 1 and (own := _whose_labels(axes)) is not None:
+        # (the whole row of numbers is that plot's, not its neighbour's
+        # across the gap)
+        axes[:] = [a for a in axes[:n] if a is not own] + [axis_copy(axes[n], pos=own["pos"], lo=own["lo"], hi=own["hi"])]
     return ok
 
 
@@ -736,6 +775,25 @@ _BEYOND_INNER_FRAC = 0.5  # Thesis_SJ_Final2020-101: a nearer line within this o
 _INNER_GAP_TIMES = 2.0  # an axis inside a chart's border: up to twice the border's gap off the labels (2305.04309v2-013: 1.2)
 
 
+_LEVEL_GAPS = 0.6        # labels between two plots, the smaller gap 0.6 of the larger or more (0.90)
+_HUNG_LEVEL_PT = 0.5     # the outermost plot's labels as far from it as these, within 0.5 pt (pdf-stress seed 27's 01d0ae6ea594: 0.0)
+
+
+def _hung_outside(orient: Orient, line: Line, gap: float, *, page: Page) -> bool:
+    """In a column (row) of plots with the same ends as `line`, has the
+    lowest (leftmost) one labels under it (left of it) `gap` away, and the
+    highest (rightmost) none as far over it (right of it)?  Then such
+    labels between two of the plots are the upper (right) one's."""
+    lo, hi, pos = line
+    i = 1 if orient == "x" else 0
+    tol = _BEYOND_ENDS * (hi - lo)
+    alike = [q for a, b, q in page.axis_facts.all_lines[1 - i] if abs(a - lo) <= tol and abs(b - hi) <= tol]
+    texts = [t for t in page.text_facts.nominal_texts if not t.rotated and lo - tol <= t.center[1 - i] <= hi + tol]
+    first, last = min(alike, default=pos), max(alike, default=pos)
+    return any(abs(first - t.bbox[i + 2] - gap) <= _HUNG_LEVEL_PT for t in texts) and \
+        not any(0 <= t.bbox[i] - last <= gap + _HUNG_LEVEL_PT for t in texts)
+
+
 def _nearer_line_beyond(orient: Orient, line: Line, c: float, near: Pt, far: float, gap: Pt, *, page: Page) -> bool:
     """Does a label (spanning near ... far across the line, at c along it)
     stand between this line and a nearer parallel line with the same ends
@@ -763,9 +821,12 @@ def _nearer_line_beyond(orient: Orient, line: Line, c: float, near: Pt, far: flo
         # y axis's, the side labels hang from: not 2311.12139-014's line
         # under the right chart's 0 and 20, inside the chart below them)
         reach = _INNER_GAP_TIMES * gap if inner and not same_ends else gap
-        if pos <= near and far <= opos and opos - far < reach:
+        # (about as near both: where the outermost plot has its own - pdf-
+        # stress seed 27's 01d0ae6ea594, base R's plots without ticks)
+        level = same_ends and _LEVEL_GAPS * max(gap, opos - far, near - opos) <= min(gap, max(opos - far, near - opos))
+        if pos <= near and far <= opos and (opos - far < reach or level and _hung_outside(orient, line, opos - far, page=page)):
             return True
-        if opos <= near and far <= pos and near - opos < gap:
+        if opos <= near and far <= pos and near - opos < gap and not (level and _hung_outside(orient, line, gap, page=page)):
             return True
     return False
 

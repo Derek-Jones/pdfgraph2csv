@@ -708,6 +708,23 @@ Further rules on which texts are labels:
   step of more than three digits) are misread names, and give no scale
   (`tick_names._uneven_values`, zheng-phd-182: 8001 and 1800).
 
+- A label at an end of an axis, a little off the line all the others stand on
+  within 0.15 pt, is left out of the scale (`scales.without_stray_end`): off
+  by 0.05 to 0.3 of their step (2311.12139-014), or by less where a tick
+  stands just where it should be (stress-wk-twelve-scales). Tried again when
+  labels claimed by two axes have been given to one (`resolve_shared_labels`).
+- A label off the scale of the others (`axes/expected_values.py`) is no
+  label of the axis when four others are on it and it is turned where they
+  are not, or lies wholly outside their row or column (220222_2-169: the
+  "2" of "CO2" in the y title, level with a minor tick). An outlined one is
+  read as the number expected at its tick when its shapes are nearly as
+  good as that number (text.md, close readings) and three others are on the scale,
+  or two, one on either side. Where the labels fit no scale, the one choice
+  of close readings that fits them all is taken. A number the shapes do not
+  support is never put in: a misprint stays, with its warning
+  (1209.1411v2-012's "0" between 1 and 100). `--debug` and the JSON's
+  `labels.corrected` tell what was changed.
+
 ### 9.3 Value mapping
 
 * **Two labels, log**: an axis with an axis line and two ticks only,
@@ -1077,6 +1094,22 @@ Further rules on which texts are labels:
   line of words (`label_lines.join_second_lines`: Excel's legend under the
   chart).
 
+**Numbers and names between plots** (pdf-stress seed 27). Numbers about as near
+two plots of a grid belong to the one they hang from, the plot over them or
+right of them, when the outermost plot of the column or row has labels of its
+own as far from it and none on its other side (`labelled._hung_outside`); and
+a row of numbers of which two are the numbers of the next plot's axis is that
+axis's (`labelled._whose_labels`). The end numbers of a colour bar as tall as
+its heat map, read on the map's other side, give way to the rows' names there
+(`labelled._on_loan`). A frame's own two sides are no grid lines
+(`frame_panels`). Capitalised names run together after a row of such names are
+split at the row's step (`normalise.words.split_even_rows`).
+
+**Numbers that cannot be right.** Tick marks (up to 10 pt long) with three
+numbers or more that all read as one character over and over, beside an axis
+across, make no axis: `warning: page N: numeric axis values read as all zeroes`
+(or `read as all "8"`), `graphs.unread.misread_scales`.
+
 * Turned powers of ten set off their decades (Fuchs_PhD-062: matplotlib
   2.1 placed 0.01 ... 10 by their top ends, 4.1 pt above the decades,
   their middles up to 8 pt off and nearer the 9 x 10^n ticks): when only
@@ -1181,7 +1214,7 @@ divided evenly (uneven-ticks); else names. A single label off among four or
 more is misread, and four on one scale are a scale: it stays, with a
 warning. Where every point of the plot stands at a tick the numbers are
 names (`charts.tick_names`). Before that a comma among whole numbers is
-tried as a decimal point ("1", "1,5", "2": `scales.decimal_commas`), and a number off the scale and smaller than the
+tried as a decimal point ("1", "1,5", "2"; "2,5x10^9": `scales.decimal_commas`), and a number off the scale and smaller than the
 others is no label (the 2 of "CO2" beside 220222_2-166's axis).
 
 **Names by turns** (`alternating.alternating_names`): an x axis whose ticks,

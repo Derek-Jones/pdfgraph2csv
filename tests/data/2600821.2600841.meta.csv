@@ -1,0 +1,4 @@
+page,graph,title,figure,caption,tool,tool_guess,points,x_tick_min,x_tick_max,y_tick_min,y_tick_max
+4,1,,3,Defect density values in the testing phase,Microsoft® Office Word 2007,,222,0,28,0,12
+4,2,,2,Planned time vs. actual time for WBS elements Q 2) How much of the data are obviously incorrect?,Microsoft® Office Word 2007,,5233,0,25000,0,30000
+5,1,,4,Frequency of work time data which have less than 500 minutes with lognormal distribution overlay,Microsoft® Office Word 2007,,264,0,455,0,20000

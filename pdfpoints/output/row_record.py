@@ -28,6 +28,8 @@ class RowExtras(TypedDict, total=False):
     each, the words' after WORDS."""
     axis: str               # the scale it is read on, of two
     label: str
+    direction: str          # which way a triangle points (written with --redraw)
+    line_style: str         # a line's: "solid", "dash" ... (marks.line_styles), in graphs where some are not solid
     confidence: float
     x_group: str
     part_1: str
@@ -79,6 +81,11 @@ class PointExtras(TypedDict, total=False):
     x_text: str
     rank: int
     clipped: int
+    dash: str               # a line's dashes and gaps, points: "3.7 1.6"
+    line_width: float
+    label_x: float          # the middle of its label's text on the page
+    label_y: float
+    direction: str          # which way a triangle points
     panel: tuple[float, ...]    # its plot (panel_key): which record of a lattice it is written in
 
 

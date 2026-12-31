@@ -37,8 +37,8 @@ from ..parse import parse_number
 from ..parts import parts_of
 from ..spatial import BoxGrid, SortedIndex
 from ..text.axis_ends import in_text_column
+from ..text.items import PART_LETTER_RE
 from ..text.labels import label_anchor, label_middle
-from ..text.titles import PART_LETTER_RE
 from .group_tools import (
     KEY_BOX_MAX_PT,
     LABEL_LEVEL_EMS,

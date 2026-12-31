@@ -28,7 +28,7 @@ from ..colours import color_name
 from ..context import SETTINGS
 from ..funcscales import func_parameters
 from ..geometry import exact_sum
-from ..model import Axis, GraphOut, Labelled, Orient, split_labels, text_of
+from ..model import Axis, GraphOut, Labelled, Orient, Text, split_labels, text_of
 from ..producers.recorded import tool_accuracy
 from ..scales import map_number
 from .meta import tick_ends
@@ -140,7 +140,7 @@ def _graph_record(pno: int, k: int, g: GraphOut, numbered: list[GraphOut], info:
     if g.get("radial"):
         rec["radial"] = {"kind": g["radial"]}
     # axes
-    names = info.axis_names.get((pno, g["no"]), ("", ""))
+    names = info.panel_names.get((pno, g["no"], panel_key(g["rect"]))) or info.axis_names.get((pno, g["no"]), ("", ""))
     axes: J = {}
     xk, yk = "x", "y"
     axes[xk] = axis_record(g["x"], g["rect"], "x", names[0], internal)
@@ -281,6 +281,8 @@ def axis_record(a: Axis, rect: tuple[float, float, float, float], orient: Orient
             lab["font"] = t0.font
         lab["size"] = t0.size
         lab["outlined"] = any(t.outlined for _, t in labels)
+    if told := [{"text": t.text, "first_read": t.first_read} for _, t in labels if isinstance(t, Text) and t.first_read]:
+        lab["corrected"] = told
     lab["decimal_comma"] = bool(SETTINGS.decimal_comma)
     rec["labels"] = lab
     ends = tick_ends(a)
@@ -596,7 +598,7 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
             put("z_coord", i, _number(cell(r, "z_coord")))
         if r.has("value"):
             put("z_coord", i, _number(r["value"]))
-        for col in ("label", "axis", "part_1", "part_2"):
+        for col in ("label", "axis", "part_1", "part_2", "line_style"):
             if r.get(col):
                 put(col, i, r[col])
         if r.has("confidence"):
@@ -617,10 +619,13 @@ def points_columns(part: list[Row], csv_cols: list[str], cell: Callable[[Row, st
         put("color", i, r.color)
         put("color_hex", i, r.color_hex)
         for col in ("x_unc", "y_unc", "width", "height", "fill_hex", "outline_hex", "hatched", "picture",
-                    "x_text", "clipped"):
+                    "x_text", "clipped", "direction"):
             if (extra := by_name.get(col)) is not None:
                 put(col, i, extra)
         if internal:
+            for col in ("dash", "line_width", "label_x", "label_y"):
+                if (extra := by_name.get(col)) is not None:
+                    put(col, i, round(extra, 3) if isinstance(extra, float) else extra)
             put("pdf_x", i, _number(cell(r, "pdf_x")))
             put("pdf_y", i, _number(cell(r, "pdf_y")))
             put("x_digits", i, r.x_digits)

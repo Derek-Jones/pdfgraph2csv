@@ -66,10 +66,12 @@ class RunInfo:
         "json_graphs",
         "json_internal",
         "meta",
+        "misread_pages",
         "out_of_memory",
         "page_rules",
         "page_why",
         "pages_read",
+        "panel_names",
         "part_names",
         "twin_names",
         "warnings",
@@ -79,6 +81,7 @@ class RunInfo:
     def __init__(self) -> None:
         self.graphs = 0
         self.graph_pages: list[int] = []
+        self.misread_pages: list[int] = []  # an axis there has numbers that all read alike (graphs.unread.misread_scales)
         self.warnings: list[str] = []
         self.out_of_memory: list[int] = []
         self.meta: list[MetaRecord] = []
@@ -86,6 +89,9 @@ class RunInfo:
         # the top x axis's and right y axis's descriptions, "" where none:
         # the names of their columns (cli.column_heads)
         self.twin_names: dict[tuple[int, int], tuple[str, str, str]] = {}
+        # the x and y descriptions of a lattice's panels, by page, graph and
+        # plot (row_record.panel_key), where they are not all the same
+        self.panel_names: dict[tuple[int, int, tuple[float, ...]], tuple[str, str]] = {}
         # the headings of a legend's two parts: the names of their columns
         self.part_names: dict[tuple[int, int], tuple[str, str]] = {}
         self.why: list[str] = []
@@ -117,10 +123,12 @@ class RunInfo:
         run's own: pipeline.extract_pages.)"""
         self.graphs += part.graphs
         self.graph_pages += part.graph_pages
+        self.misread_pages += part.misread_pages
         self.meta += part.meta
         self.axis_names.update(part.axis_names)
         self.twin_names.update(part.twin_names)
         self.part_names.update(part.part_names)
+        self.panel_names.update(part.panel_names)
         self.why += part.why
         self.json_graphs += part.json_graphs
         self.page_why.update(part.page_why)

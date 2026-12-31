@@ -40,7 +40,7 @@ HELP = """\
 usage: pdfgraph2csv.py [--add-axis AXIS LOWER,UPPER] [--decimal-comma] [--digits N] [--dir DIR] [--errbars] [--exclude-legend] [--glyph-centre {marker,bbox}]
                    [-h] [--inside-only] [--integer AXIS] [-j N] [--json] [--log AXIS] [--max-symbol-frac MAX_SYMBOL_FRAC]
                    [--max-words N] [-meta FILE] [--meta-only] [--namecol] [-o OUTPUT] [--pages PAGES] [--password PASSWORD]
-                   [--progress] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
+                   [--progress] [--redraw] [--rotation] [--sizesymbol] [--value-name NAME] [--version]
                    [--debug] [--guess-weights] [--habits FILE] [--internal] [--producers FILE] pdf
 
 positional arguments:
@@ -69,6 +69,7 @@ options:
   --pages PAGES         comma separated page numbers, e.g. 1,3
   --password PASSWORD   password of an encrypted pdf (user or owner password)
   --progress            output page number as processed and seconds since processing started
+  --redraw              output everything redraw/redraw.py needs to draw the graphs again: sets --errbars, --internal, --rotation and --sizesymbol, and --json unless -meta is given (then csv files and meta data are written)
   --rotation            output rotation of each point's graph (0, 90, -90 or 180 degrees)
   --sizesymbol          output size of each point's marker in pdf points (1/72 inch) - circle diameter, average edge length of box (other shapes: the mean of their bounding box's width and height)
   --value-name NAME     series name of column of numbers appearing beside chart's categories, one per category (default: column's heading, if any)
@@ -164,6 +165,9 @@ def _options() -> _Parser:
                          "that lacks that axis (may be given once for x and once for y)")
     ap.add_argument("--internal", action="store_true",
                     help="output the symbol centres in PDF page coordinates")
+    ap.add_argument("--redraw", action="store_true",
+                    help="output all that redraw/redraw.py needs to draw the graphs again: sets --errbars, --internal, "
+                    "--rotation and --sizesymbol, and --json unless -meta is given (csv files and meta data)")
     ap.add_argument("--password", default="",
                     help="password of an encrypted PDF (user or owner password)")
     ap.add_argument("--progress", action="store_true",
@@ -222,6 +226,9 @@ def _check_options(args: argparse.Namespace, ap: _Parser) -> int:
         ap.error("--meta-only writes no data points: --json cannot be given with it")
     if args.digits is not None and not 1 <= args.digits <= 17:
         ap.error("--digits must be between 1 and 17")
+    if args.redraw:
+        args.errbars = args.internal = args.rotation = args.sizesymbol = True
+        args.json = args.json or not args.meta
     if args.max_words < 0:
         ap.error("--max-words must be 0 or more")
     if args.jobs < 0:
@@ -397,16 +404,20 @@ def _write_output(args: argparse.Namespace, info: RunInfo, store: RowStore, num:
         with open(why, "w", encoding="utf-8") as f:
             f.writelines(line + "\n" for line in info.why)
     if args.meta and info.meta:
-        write_meta(args.meta, info.meta, num)
+        write_meta(args.meta, info.meta, num, _descriptions(info) if args.redraw else None)
     if args.meta_only:
-        if not info.graphs:
+        if not info.graphs and not info.misread_pages:
             print("No vector graphics found", file=sys.stderr)
         return
     if not store.use.count:
         # no points: no output at all - not even the header, and no -o file
         # (the user asked for no "warning:" before "No vector graphics found")
         # (the pages with graphs named: the user asked for the page number)
+        # (nothing more after "numeric axis values read as all zeroes": the
+        # warning the user asked for in its place)
         found = info.graph_pages
+        if not found and info.misread_pages:
+            return
         where = (f"page {found[0]}: " if len(found) == 1 else
                  "pages {}: ".format(", ".join(str(p) for p in found)) if found else "")
         print("No vector graphics found" if not info.graphs
@@ -627,6 +638,7 @@ _AFTER_Y = (
     "value",           # heat maps: what each tile's (or point's) colour stands for on the colour bar
 )
 _AT_END = (
+    "line_style",      # a line's: solid, dash, dot, dash-dot ..., in a graph where some are not solid
     "label",           # text printed beside points (values, names)
     "axis",            # a graph with a scale on both sides: which one each value is read against
     "confidence",      # points reconstructed (flattened markers rebuilt): how sure each is
@@ -652,6 +664,8 @@ def _columns(rows: list[Row], args: argparse.Namespace) -> list[str]:
         cols += ["x_low", "x_high", "y_low", "y_high"]
     if args.internal:
         cols += ["pdf_x", "pdf_y"]
+    if args.redraw and "direction" in use:
+        cols.append("direction")
     return cols
 
 
@@ -752,16 +766,37 @@ META_COLUMNS = ["page", "graph", "title", "figure", "caption", "tool", "tool_gue
 META_TWIN = ["axis2", "axis2_tick_min", "axis2_tick_max"]
 
 
-def write_meta(path: str, records: list[MetaRecord], num: str = "%g") -> None:
-    """The --meta file: one row per graph (value_name when a graph has one)."""
+# the x and y axes' descriptions (--redraw)
+META_NAMES = ["x_description", "y_description"]
+
+
+def _descriptions(info: RunInfo) -> dict[tuple[int, int], tuple[str, str]]:
+    """Each graph's x and y descriptions; those of a lattice whose panels
+    have their own one after another: "mu | sigma"."""
+    out = dict(info.axis_names)
+    panels: dict[tuple[int, int], list[tuple[str, str]]] = {}
+    for (page, graph, _rect), names in info.panel_names.items():
+        panels.setdefault((page, graph), []).append(names)
+    for key, named in panels.items():
+        x, y = (" | ".join(dict.fromkeys(n[i] for n in named)) for i in range(2))
+        out[key] = (x, y)
+    return out
+
+
+def write_meta(path: str, records: list[MetaRecord], num: str = "%g", names: dict[tuple[int, int], tuple[str, str]] | None = None) -> None:
+    """The --meta file: one row per graph (value_name when a graph has one;
+    with `names`, its axes' descriptions)."""
     try:
         with open(path, "w", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
             cols = META_COLUMNS + (META_TWIN if any(r.get("axis2") for r in records) else []) + \
                 (["value_name"] if any(r.get("value_name") for r in records) else [])
+            if names is not None:
+                cols = cols + META_NAMES
             w.writerow(cols)
             for record in records:
                 r = meta_cells(record)
+                r["x_description"], r["y_description"] = (names or {}).get((record["page"], record["graph"] or 0), ("", ""))
                 w.writerow([num % r[c] if isinstance(r[c], float) else r[c]
                             for c in cols])
     except OSError as e:

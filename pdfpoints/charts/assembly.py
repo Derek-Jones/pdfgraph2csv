@@ -13,6 +13,7 @@ from ..geometry import rect_area, subpath_bbox, union_box
 from ..graphs import graph_for_symbol, graph_locator
 from ..graphs.lookup import graphs_at
 from ..graphs.nongraphs import labelled_box
+from ..marks.line_styles import pieces_name
 from ..model import RGB, Box, GraphOut, LineSeries, Path, Symbol, Text
 from ..observe import found
 from ..parts import parts_of, untiled
@@ -178,9 +179,12 @@ class Assembly:
                     line_names[id(tick)] = names[k]
                 sym_of.setdefault((id(g), k), []).append(tick)
                 symbols.append(tick)
+            # (gathered from dashes drawn as shapes: no path tells its style)
+            style = pieces_name(line["dash_lens"]) if line.get("dashed") and line.get("dash_lens") and "steps" in line else ""
             for q in line["points"]:
                 sym: Symbol = Symbol(shape="line", cx=q[0], cy=q[1], size=0.0,
                                filled=False, rgb=line["rgb"], idx=line["idx"])
+                sym.line_style = style
                 if line.get("clip"):
                     # (a vertex clipped out of view stays with its graph)
                     sym.clip = line["clip"]

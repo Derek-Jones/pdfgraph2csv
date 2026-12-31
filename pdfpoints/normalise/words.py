@@ -651,6 +651,34 @@ def split_even_names(t: Text) -> list[Text]:
     return [run_text(t, r) for r in runs]
 
 
+def _middle(t: Text) -> float:
+    return (t.p0[0] + t.p1[0]) / 2
+
+
+def split_even_rows(texts: list[Text]) -> list[Text]:
+    """split_even_names for a page's texts; and capitalised names run
+    together at the end of such a row, "FoxGnu" after "AntBeeCatDogEel",
+    too few to tell by themselves, whose middles go on at the row's step
+    (pdf-stress seed 27's dad47062d772, ggplot2's facets)."""
+    parts = [split_even_names(t) for t in texts]
+    rows = [p for p in parts if len(p) > 1]
+    if not rows:
+        return texts
+    out: list[Text] = []
+    for t, part in zip(texts, parts):
+        runs = capital_runs(t) if len(part) == 1 else []
+        mids = [(r.glyphs[0][1][0] + r.glyphs[-1][2][0]) / 2 for r in runs]
+        for row in rows if runs else []:
+            first, step = _middle(row[0]), (_middle(row[-1]) - _middle(row[0])) / (len(row) - 1)
+            ks = [round((m - first) / step) for m in mids]
+            if abs(row[0].p0[1] - t.p0[1]) <= _EVEN_NAMES_PT and row[0].size == t.size and ks[0] in (len(row), -len(runs)) and \
+                    ks == list(range(ks[0], ks[0] + len(ks))) and all(abs(m - first - k * step) <= _EVEN_NAMES_PT for m, k in zip(mids, ks)):
+                part = [run_text(t, r) for r in runs]
+                break
+        out += part
+    return out
+
+
 def run_text(t: Text, run: GlyphRun) -> Text:
     """A level text's run of glyphs as a text item of its own, boxed by
     the run's baseline and the text's up vector."""

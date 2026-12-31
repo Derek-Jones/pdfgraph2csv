@@ -241,7 +241,7 @@ def classify_subpath(sp: Subpath) -> Symbol | None:
     if c is None:
         return None
     # (a new mark: callers add to it)
-    return Symbol(shape=c.shape, cx=c.cx, cy=c.cy, size=c.size, w=c.w, h=c.h, turned=c.turned, ring=c.ring, down=c.down)
+    return Symbol(shape=c.shape, cx=c.cx, cy=c.cy, size=c.size, w=c.w, h=c.h, turned=c.turned, ring=c.ring, down=c.down).pointing(c.direction)
 
 
 def subpath_shape(sp: Subpath) -> MarkerShape | None:
@@ -270,6 +270,7 @@ class _Shape(NamedTuple):
     turned: bool = False
     ring: bool = False
     down: bool = False
+    direction: str = ""
 
 
 def as_closed(sp: Subpath) -> Subpath:
@@ -304,6 +305,7 @@ _RECT_ASPECT = 0.5        # a rectangle (or diamond) has aspect 0.5 or more
 _DIAMOND_TIP_FRAC = 0.12  # a diamond's tips within 12% of the box's middle lines
 _ROUND_POLYGON = 10       # a polygon of 10 corners or more, about round, is a circle (ea5a2e23ea0f, pdf-stress: octave's circles are decagons; no marker has 10 corners round)
 _OCTAGON = 8              # (or 8 corners, one at each compass point: _cardinal_octagon)
+_POINTS_FRAC = 0.08       # a triangle's middle off its box's by 0.08 of its size (0.17)
 _TIP_FRAC = 0.25          # a triangle's corners at its top or foot: within a quarter of its height (opeq-012: 0)
 _DOT_MAX_PT = 1.0         # a polygon under 1 pt of 8 corners or more, about round, is a dot
 _DOT_CORNERS = 8
@@ -392,6 +394,24 @@ def _on_its_tip(sp: Subpath, y0: float, y1: float) -> bool:
     at the foot?"""
     corners = set(vertices(sp))
     return sum(1 for v in corners if y1 - v[1] <= _TIP_FRAC * (y1 - y0)) > sum(1 for v in corners if v[1] - y0 <= _TIP_FRAC * (y1 - y0))  # whole numbers
+
+
+def _points_to(sp: Subpath, box: Box) -> str:
+    """Which way a triangle points: from the middle of its area to that of
+    its box (2304.10304v3-007's four kinds in one legend)."""
+    pts = flatten_subpath(sp)
+    turns = [(a[0] * b[1] - b[0] * a[1], a[0] + b[0], a[1] + b[1]) for a, b in zip(pts, [*pts[1:], *pts[:1]])]
+    area = exact_sum(t for t, _x, _y in turns) / 2
+    size = max(box[2] - box[0], box[3] - box[1])
+    if abs(area) <= 1e-9 * size * size:
+        return ""
+    dx = (box[0] + box[2]) / 2 - exact_sum(t * x for t, x, _y in turns) / (6 * area)
+    dy = (box[1] + box[3]) / 2 - exact_sum(t * y for t, _x, y in turns) / (6 * area)
+    if max(abs(dx), abs(dy)) < _POINTS_FRAC * size:
+        return ""
+    if abs(dx) > abs(dy):
+        return "right" if dx > 0 else "left"
+    return "up" if dy > 0 else "down"
 
 
 def _polygon_shape(sp: Subpath, shape: MarkerShape | None, centre: Point, size: float, box: Box) -> tuple[MarkerShape | None, Point, float | None]:
@@ -566,7 +586,8 @@ def _classify_packed(sp: Subpath) -> _Shape | None:
         w = h = turned
     if shape == "circle" and size != max(w, h):      # measured on the curve
         w = h = size
-    return _Shape(shape, centre[0], centre[1], size, w, h, turned is not None, bool(ring), shape == "triangle" and _on_its_tip(sp, y0, y1))
+    return _Shape(shape, centre[0], centre[1], size, w, h, turned is not None, bool(ring), shape == "triangle" and _on_its_tip(sp, y0, y1),
+                  _points_to(sp, (x0, y0, x1, y1)) if shape == "triangle" else "")
 
 
 _DISC_POLYGON = 24             # a strip disc is redrawn as a 24-gon
